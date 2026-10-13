@@ -15,7 +15,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 # Per-business ad accounts. Keys match the folder names under clients/.
 AD_ACCOUNTS = {
-    "nidbak": os.getenv("META_AD_ACCOUNT_NIDBAK"),
+    "needbak": os.getenv("META_AD_ACCOUNT_NEEDBAK"),
     "madpesa": os.getenv("META_AD_ACCOUNT_MADPESA"),
 }
 
@@ -47,7 +47,7 @@ def get_api():
 
 
 def resolve_account(business: str) -> str:
-    """Map a business name (nidbak/madpesa) to its ad account id.
+    """Map a business name (needbak/madpesa) to its ad account id.
 
     Guards against the worst failure mode: spending one business's budget on
     the other's audience.

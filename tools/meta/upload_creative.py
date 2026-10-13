@@ -15,7 +15,7 @@ from _client import get_api, resolve_account
 
 def main():
     parser = argparse.ArgumentParser(description="Upload an ad creative to Meta")
-    parser.add_argument("--business", required=True, choices=["nidbak", "madpesa"])
+    parser.add_argument("--business", required=True, choices=["needbak", "madpesa"])
     parser.add_argument("--image", required=True, type=Path)
     parser.add_argument("--copy", required=True, type=Path, help="JSON: primary_text, headline, description, link")
     parser.add_argument("--dry-run", action="store_true")

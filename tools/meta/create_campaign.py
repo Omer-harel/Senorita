@@ -4,7 +4,7 @@ Every entity is created PAUSED. Activation is a separate, separately-approved st
 See rules/safety.md.
 
 Usage:
-    python tools/meta/create_campaign.py --business nidbak --config campaign.json --dry-run
+    python tools/meta/create_campaign.py --business needbak --config campaign.json --dry-run
 """
 
 import argparse
@@ -35,7 +35,7 @@ def check_budget(config: dict):
 
 def main():
     parser = argparse.ArgumentParser(description="Create a Meta campaign (PAUSED)")
-    parser.add_argument("--business", required=True, choices=["nidbak", "madpesa"])
+    parser.add_argument("--business", required=True, choices=["needbak", "madpesa"])
     parser.add_argument("--config", required=True, type=Path, help="JSON with campaign structure")
     parser.add_argument("--dry-run", action="store_true", help="Print the plan without creating anything")
     args = parser.parse_args()

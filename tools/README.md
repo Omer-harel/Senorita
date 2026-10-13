@@ -22,11 +22,11 @@ cp .env.example .env   # ואז למלא את המפתחות
 
 ```bash
 # קריאת ביצועים (בטוח)
-python tools/meta/get_insights.py --account <AD_ACCOUNT_ID> --days 7
+python tools/meta/get_insights.py --business needbak --days 7
 
 # יצירת קמפיין — תמיד dry-run קודם!
-python tools/meta/create_campaign.py --dry-run --config path/to/campaign.json
-python tools/meta/create_campaign.py --config path/to/campaign.json
+python tools/meta/create_campaign.py --business needbak --dry-run --config path/to/campaign.json
+python tools/meta/create_campaign.py --business needbak --config path/to/campaign.json
 
 # יצירת תמונה
 python tools/ai/generate_image.py --prompt "..." --out clients/<עסק>/campaigns/<קמפיין>/creatives/
@@ -35,4 +35,4 @@ python tools/ai/generate_image.py --prompt "..." --out clients/<עסק>/campaign
 ## מצב פיתוח
 
 הסקריפטים כרגע **שלד** — המבנה, ה-CLI וה-guardrails קיימים; הלוגיקה מול ה-API מסומנת ב-`TODO`.
-להשלמה צריך credentials אמיתיים של Meta (System User token + ad account IDs של נדבק ומדפסה).
+להשלמה צריך credentials אמיתיים של Meta (System User token + ad account IDs של needbak ומדפסה).

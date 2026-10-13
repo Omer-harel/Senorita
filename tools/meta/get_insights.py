@@ -1,7 +1,7 @@
 """Read campaign performance from Meta. READ-ONLY — safe to run without approval.
 
 Usage:
-    python tools/meta/get_insights.py --business nidbak --days 7
+    python tools/meta/get_insights.py --business needbak --days 7
 """
 
 import argparse
@@ -24,7 +24,7 @@ FIELDS = [
 
 def main():
     parser = argparse.ArgumentParser(description="Fetch Meta ad insights (read-only)")
-    parser.add_argument("--business", required=True, choices=["nidbak", "madpesa"])
+    parser.add_argument("--business", required=True, choices=["needbak", "madpesa"])
     parser.add_argument("--days", type=int, default=7, help="Lookback window in days")
     parser.add_argument("--level", default="campaign", choices=["campaign", "adset", "ad"])
     args = parser.parse_args()
