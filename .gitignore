@@ -1,0 +1,18 @@
+# סודות — לעולם לא ב-git
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# מערכת
+.DS_Store
+
+# נכסים כבדים ותמונות שנוצרו
+*.psd
+*.ai
+clients/*/assets/**/*.mp4
+clients/*/campaigns/**/creatives/*.png
+clients/*/campaigns/**/creatives/*.jpg
