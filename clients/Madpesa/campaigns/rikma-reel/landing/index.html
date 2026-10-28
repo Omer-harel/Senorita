@@ -272,6 +272,42 @@
     .cap-swatch-note::before { content: "🎨 "; }
     .caps-note { text-align: center; font-size: 14px; color: var(--muted); margin-top: 16px; }
 
+    /* ---------- Lifestyle ---------- */
+    .lifestyle { background: var(--white); }
+    .life-hero {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-lg);
+    }
+    .life-hero img { width: 100%; display: block; aspect-ratio: 3 / 2; object-fit: cover; }
+    .life-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .life-grid figure {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      background: var(--white);
+      position: relative;
+    }
+    .life-grid img { width: 100%; display: block; aspect-ratio: 3 / 2; object-fit: cover; }
+    .life-grid figcaption {
+      position: absolute;
+      bottom: 0; right: 0; left: 0;
+      padding: 18px 14px 10px;
+      background: linear-gradient(to top, rgba(24,27,30,0.72), rgba(24,27,30,0));
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-align: right;
+    }
+    .life-grid figcaption span { font-weight: 600; opacity: 0.9; }
+
     /* ---------- Trust / B2B ---------- */
     .trust { background: var(--white); text-align: center; }
     .trust-grid {
@@ -341,6 +377,7 @@
       .trust-grid { grid-template-columns: repeat(4, 1fr); }
       .caps-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
       .cap-type { margin-bottom: 0; }
+      .life-grid { grid-template-columns: repeat(3, 1fr); }
       .sticky-cta { display: none; }
       body { padding-bottom: 0; }
     }
@@ -455,6 +492,31 @@
       </div>
 
       <p class="caps-note">לא בטוחים איזה כובע מתאים? ספרו לנו על הצוות ואנחנו נמליץ.</p>
+    </div>
+  </section>
+
+  <!-- Lifestyle -->
+  <section class="lifestyle">
+    <div class="wrap">
+      <h2 class="section-title">ככה זה נראה על הצוות</h2>
+      <p class="section-lead">מיתוג נקי על כובע שאנשים באמת אוהבים ללבוש - נראה כמו מותג, לא כמו מוצר פרסום.</p>
+      <div class="life-hero">
+        <img src="assets/life-team.webp" alt="שלושה אנשים לובשים כובעים ממותגים - מצחייה, גרב ובאקט" loading="lazy" />
+      </div>
+      <div class="life-grid">
+        <figure>
+          <img src="assets/life-cap.webp" alt="מצחייה זית ממותגת, נלבשת" loading="lazy" />
+          <figcaption>מצחייה <span>· רקמה</span></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/life-beanie.webp" alt="כובע גרב אפור ממותג, נלבש" loading="lazy" />
+          <figcaption>גרב <span>· רקמה</span></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/life-bucket.webp" alt="כובע באקט בז' ממותג, נלבש" loading="lazy" />
+          <figcaption>באקט <span>· הדפס</span></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
