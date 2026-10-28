@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-28T16:47:48.366101+00:00",
+  "client": "Madpesa",
+  "campaign": "agents-explainer",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "A sleek futuristic infographic visualization of an AI marketing team as a glowing node network. Dark near-black background (deep charcoal #0A0D0F). One bright central hub node in vibrant teal (#13ABBD) connected by thin glowing light-lines to seven smaller surrounding nodes arranged in a balanced constellation, each a softly glowing teal orb representing an AI agent. A few focal accent points glow in burnt orange (#EA591B) to draw the eye. Surrounding abstract HUD and dashboard elements made of light: thin concentric data rings, a subtle perspective grid, delicate circuit traces, small abstract bar-chart and donut-chart motifs, floating translucent glass panels - all teal with orange highlights. Clean high-tech minimal premium AI control-center aesthetic, soft bloom, shallow depth of field, cinematic lighting. No text, no letters, no numbers, no logos, no faces, no people. Wide landscape composition with generous negative space, elegant and modern.",
+  "size": "1536x1024",
+  "quality": "high",
+  "endpoint": "images/generations",
+  "references": [],
+  "output_tokens_total": 2744,
+  "run_cost_usd": 0.0823,
+  "images_in_run": 2
+}

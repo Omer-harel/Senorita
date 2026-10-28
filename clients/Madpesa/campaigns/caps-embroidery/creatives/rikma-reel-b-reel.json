@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-10-28T15:45:15.608907+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "name": "rikma-reel-b",
+  "engine": "ffmpeg (editor)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 15.0,
+  "style": "clean",
+  "transitions": "crossfade",
+  "scenes": 4,
+  "inputs": [
+    "footage/ai/scene-1-cine-veo.mp4",
+    "footage/ai/scene-2-kling.mp4",
+    "footage/ai/scene-3-seedance.mp4"
+  ],
+  "spec": "clients/Madpesa/campaigns/caps-embroidery/video/rikma-reel-b.json",
+  "poster": "rikma-reel-b-reel.jpg",
+  "audio": [
+    "סאונד הקליפ · סצנה 1 · 0.0-4.0ש'",
+    "סאונד הקליפ · סצנה 2 · 3.6-8.6ש'",
+    "קריינות 1 · footage/audio/vo-b-1-take-a.mp3 · 0.1-4.1ש' (4.0ש')",
+    "קריינות 2 · footage/audio/vo-b-2-take-a.mp3 · 4.3-8.9ש' (4.6ש')",
+    "קריינות 3 · footage/audio/vo-b-3-take-a.mp3 · 9.0-13.2ש' (4.2ש')",
+    "מוזיקה · footage/audio/music-acoustic.mp3 (15.0ש') · יורדת מתחת לקריינות",
+    "עוצמה סופית: -14 LUFS"
+  ],
+  "render_cost_usd": 0
+}

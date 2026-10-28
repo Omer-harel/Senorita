@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-10-28T12:05:24.212511+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Photorealistic close-up photograph, vertical frame, inside a real embroidery workshop. The white multi-needle commercial embroidery machine head from the first reference photo (same white body, same row of needle bars and colourful thread cones above), seen up close from slightly below and to the side. A structured six-panel baseball cap in the exact caramel-brown cotton twill of the second reference photo is mounted on the machine's round cap frame under the needles, its front panel facing the camera. The needle is mid-stitch, embroidering the logo icon from the third reference in solid black thread: a blocky geometric mark of flat rectangles - a wide top bar with a short square leg at each end, an empty window between them, a solid rectangle below touching the legs, and a tiny T-shaped nozzle beneath. The icon is about two thirds finished, with fresh dense satin stitches and a few loose thread tails, so it is clearly being sewn right now. Black thread runs up from the needle to the tension discs. Soft natural workshop light, shallow depth of field, the background machine body softly blurred, crisp detail on the stitches and fabric weave. No people, no hands, no faces. No text, no brand names, no letters on the machine, no labels or stickers on the cap, no watermark.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "PHOTO-2026-10-15-19-44-07.jpg",
+    "PHOTO-2026-10-27-16-46-31.jpg",
+    "logo-icon-flat.png"
+  ],
+  "output_tokens_total": 1372,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}

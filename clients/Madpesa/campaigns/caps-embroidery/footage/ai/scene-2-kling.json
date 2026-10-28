@@ -1,0 +1,17 @@
+{
+  "saved_at": "2026-10-28T12:34:38.769033+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "kind": "clip",
+  "source": "https://dnznrvs05pmza.cloudfront.net/kling-3-0-pro/944394410447078388/Extreme_close_up_macro_shot__The_embroidery_needle_moves_rapidly_up_and_down__piercing_the_brown_cap.mp4",
+  "bytes": 14553539,
+  "duration_sec": 5.04,
+  "tool": "runway",
+  "model": "kling-3-pro",
+  "seconds": 5,
+  "resolution": "1080p",
+  "audio": true,
+  "credits": 85,
+  "taskId": "c85fc8f2-3119-4b89-9d9d-2fdcb3a3a7a7",
+  "start_frame": "footage/start-frames/closeup-9x16.png"
+}

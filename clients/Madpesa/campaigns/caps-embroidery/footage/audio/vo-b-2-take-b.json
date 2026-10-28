@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-10-28T15:37:59.623130+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "kind": "voice",
+  "source": "https://storage.googleapis.com/xi-backend/database/workspace/e2848aefca8f4db38a07dcd3044905a9/content_generation/MORKf9YfE3Yyof33r89l/mKgNa4NyuGAK3vJITP9L/content.mp3",
+  "bytes": 92401,
+  "duration_sec": 4.64,
+  "tool": "elevenlabs",
+  "model": "eleven_v3",
+  "voice": "Nimrod ZiofZHcEBTn5sRySe5h8",
+  "text": "חוט אחרי חוט, הלוגו נתפר לתוך הבד ומקבל נפח וטקסטורה.",
+  "credits": 53,
+  "copy": "copy.md גרסה 3"
+}

@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-10-28T12:28:51.286795+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Cinematic brand-film still, vertical frame, professional commercial production. A compact embroidery workshop at golden hour: a white two-head commercial embroidery machine like the one in the first reference (same white body, rows of needle bars, colourful thread cones on top), photographed from a low three-quarter angle with a 35mm lens. Both heads are embroidering at the same time - a caramel-brown structured baseball cap (exact colour of the second reference) and a matte black baseball cap are each mounted on the round cap frames under the needles, front panels facing out, the black geometric logo icon from the third reference half-stitched on each. Warm directional light from a side window cuts through a light haze, crisp highlights on the machine, the background falls off into soft darkness with blurred thread cones and pegboard. Rich contrast, shallow depth of field, premium advertising look, photorealistic. No people, no hands. No text, no brand names or letters on the machine, no signs, no stickers on the caps, no watermark.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "PHOTO-2026-10-15-19-44-07.jpg",
+    "PHOTO-2026-10-27-16-46-31.jpg",
+    "logo-icon-flat.png"
+  ],
+  "output_tokens_total": 1372,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}

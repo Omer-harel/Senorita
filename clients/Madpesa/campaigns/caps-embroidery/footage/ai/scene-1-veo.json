@@ -1,0 +1,17 @@
+{
+  "saved_at": "2026-10-28T12:23:19.279639+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "kind": "clip",
+  "source": "https://dnznrvs05pmza.cloudfront.net/veo3.1/projects/vertex-ai-claude-431722/locations/us-central1/publishers/google/models/veo-3.1-generate-001/operations/d8a9a28c-efe8-4b3b-8ea6-7e2588869227/Wide_shot_of_a_small_embroidery_workshop__The_two_head_comme.mp4",
+  "bytes": 3197378,
+  "duration_sec": 4.01,
+  "tool": "runway",
+  "model": "veo-3.1",
+  "seconds": 4,
+  "resolution": "720p",
+  "audio": true,
+  "credits": 160,
+  "taskId": "91ecff95-64f2-404b-a31d-1a73b02bd5c5",
+  "start_frame": "footage/PHOTO-2026-10-15-19-44-07.jpg"
+}

@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-10-28T12:28:49.406826+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Cinematic product still, vertical frame, professional commercial production. Three finished embroidered caps arranged on a worn light wooden workbench in an embroidery workshop: in front a caramel-brown structured baseball cap like the first reference, behind it on the left a khaki ribbed knit beanie with a folded cuff like the second reference, and on the right a beige cotton bucket hat like the third reference. Each one carries the same embroidered logo icon from the fourth reference in solid black thread, with raised, dense satin stitching and visible thread texture: a blocky geometric mark of flat rectangles - a wide top bar with a short square leg at each end, an empty window between them, a solid rectangle below touching the legs, and a tiny T-shaped nozzle beneath. Behind them, softly out of focus, a white embroidery machine and colourful thread cones. Warm side light with soft falloff, gentle haze, shallow depth of field, rich premium advertising look, photorealistic. No people, no hands. No text, no letters, no wordmark, no labels, tags or stickers, no watermark.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "PHOTO-2026-10-27-16-46-31.jpg",
+    "beanie-v2-1.png",
+    "bucket-v2-1.png",
+    "logo-icon-flat.png"
+  ],
+  "output_tokens_total": 1372,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}

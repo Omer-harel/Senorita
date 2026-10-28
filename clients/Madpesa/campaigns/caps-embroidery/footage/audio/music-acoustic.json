@@ -1,0 +1,16 @@
+{
+  "saved_at": "2026-10-28T12:36:51.322034+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "kind": "music",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-music-v2-5/127991d2-8b4d-4642-9457-c29a0690499b/madpesa_embroidery_reel_bed.mp3",
+  "bytes": 240788,
+  "duration_sec": 15.05,
+  "tool": "runway",
+  "model": "eleven-music-v2.5",
+  "seconds": 15,
+  "instrumental": true,
+  "credits_actual": 5,
+  "credits_gate_estimate": 196,
+  "taskId": "127991d2-8b4d-4642-9457-c29a0690499b"
+}

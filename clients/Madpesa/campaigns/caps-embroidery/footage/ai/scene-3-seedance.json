@@ -1,0 +1,17 @@
+{
+  "saved_at": "2026-10-28T12:35:15.147786+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "kind": "clip",
+  "source": "https://dnznrvs05pmza.cloudfront.net/seedance_2_5/cgt-20261028203200-zqa6e/Cinematic_product_shot__Slow__smooth_camera_arc_around_the_three_embroidered_caps_on_the_wooden_work_browser_preview.mp4",
+  "bytes": 3607162,
+  "duration_sec": 4.04,
+  "tool": "runway",
+  "model": "seedance-2.5",
+  "seconds": 4,
+  "resolution": "1080p",
+  "audio": false,
+  "credits": 272,
+  "taskId": "ba613105-1db3-4bbd-a2c6-59ae3a3806cd",
+  "start_frame": "footage/start-frames/lineup-9x16.png"
+}

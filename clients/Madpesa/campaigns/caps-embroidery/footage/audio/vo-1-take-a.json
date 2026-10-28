@@ -1,0 +1,14 @@
+{
+  "saved_at": "2026-10-28T12:32:46.027139+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "kind": "voice",
+  "source": "https://storage.googleapis.com/xi-backend/database/workspace/e2848aefca8f4db38a07dcd3044905a9/content_generation/G5Pu0HP5M27AQ0BRIBhX/oxqBuhkPGV1GBjfEr8Sn/content.mp3",
+  "bytes": 75683,
+  "duration_sec": 3.6,
+  "tool": "elevenlabs",
+  "model": "eleven_v3",
+  "voice": "Nimrod ZiofZHcEBTn5sRySe5h8",
+  "text": "לוגו שהודפס על כובע נוטה להיסדק ולהתקלף עם הכביסות.",
+  "credits": 51
+}

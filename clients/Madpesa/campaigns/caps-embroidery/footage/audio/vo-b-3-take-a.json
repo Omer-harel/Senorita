@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-10-28T15:38:00.598459+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "kind": "voice",
+  "source": "https://storage.googleapis.com/xi-backend/database/workspace/e2848aefca8f4db38a07dcd3044905a9/content_generation/gIZe8dpWUwX4jfN52u2x/F6jQaK4oGDvgGlnz9Grs/content.mp3",
+  "bytes": 86132,
+  "duration_sec": 4.24,
+  "tool": "elevenlabs",
+  "model": "eleven_v3",
+  "voice": "Nimrod ZiofZHcEBTn5sRySe5h8",
+  "text": "גימור שמרגיש פרימיום מהרגע הראשון. שלחו לנו הודעה בוואטסאפ.",
+  "credits": 59,
+  "copy": "copy.md גרסה 3"
+}

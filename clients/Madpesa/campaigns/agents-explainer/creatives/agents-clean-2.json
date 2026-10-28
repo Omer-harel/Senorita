@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-28T16:57:07.504766+00:00",
+  "client": "Madpesa",
+  "campaign": "agents-explainer",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "A clean minimal futuristic infographic of a central hub connected to seven evenly-spaced nodes arranged in a symmetrical ring around it. Soft clean studio background - a smooth subtle gradient in very dark teal-charcoal, calm and uncluttered, NOT outer space, no stars, no cosmic nebula, no scattered particles. One central glowing orb in vibrant teal (#13ABBD); seven equal smaller glowing teal orbs evenly spaced in a balanced ring around it, each connected to the center by a thin clean glowing teal light-line of equal length. A few small burnt-orange (#EA591B) accent highlights as focal points. Very clean, flat, modern, minimal, lots of empty negative space, premium tech-brand aesthetic, soft even lighting, gentle soft shadows. No text, no letters, no numbers, no logos, no faces, no people, no busy dashboard clutter, no floating UI panels. Wide landscape composition, symmetrical and balanced, generous margins.",
+  "size": "1536x1024",
+  "quality": "high",
+  "endpoint": "images/generations",
+  "references": [],
+  "output_tokens_total": 2744,
+  "run_cost_usd": 0.0823,
+  "images_in_run": 2
+}

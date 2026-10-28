@@ -1,0 +1,17 @@
+{
+  "saved_at": "2026-10-28T12:32:05.997227+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "kind": "clip",
+  "source": "https://dnznrvs05pmza.cloudfront.net/veo3.1/projects/vertex-ai-claude-431722/locations/us-central1/publishers/google/models/veo-3.1-generate-001/operations/0a28872c-9204-49ea-8d5c-2d6e06d4641a/Cinematic_commercial_shot__The_two_head_embroidery_machine_i.mp4",
+  "bytes": 2273928,
+  "duration_sec": 4.01,
+  "tool": "runway",
+  "model": "veo-3.1",
+  "seconds": 4,
+  "resolution": "720p",
+  "audio": true,
+  "credits": 160,
+  "taskId": "d938e4c6-435e-4a6d-a861-609d557a3e0a",
+  "start_frame": "footage/start-frames/wide-cine-9x16.png"
+}

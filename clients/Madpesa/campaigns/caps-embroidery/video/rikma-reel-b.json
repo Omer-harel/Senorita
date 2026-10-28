@@ -1,0 +1,45 @@
+{
+  "name": "rikma-reel-b",
+  "format": "reel",
+  "style": "clean",
+  "transitions": "crossfade",
+  "fps": 30,
+  "poster": 1.4,
+  "palette": { "brand": "#13ABBD", "accent": "#EA591B", "ink": "#0A0A0A", "light": "#FFFFFF" },
+  "audio": {
+    "voiceover": [
+      { "source": "footage/audio/vo-b-1-take-a.mp3", "at": 0.1 },
+      { "source": "footage/audio/vo-b-2-take-a.mp3", "at": 4.3 },
+      { "source": "footage/audio/vo-b-3-take-a.mp3", "at": 9.0 }
+    ],
+    "music": { "source": "footage/audio/music-acoustic.mp3", "volume": 0.25, "duck": true, "fade_out": 1.0 },
+    "loudness": -14
+  },
+  "scenes": [
+    {
+      "type": "clip", "source": "footage/ai/scene-1-cine-veo.mp4", "duration": 4.0, "sound": true, "volume": 0.5,
+      "overlays": [
+        { "kind": "headline", "text": "יש כובעים שפשוט נולדו לרקמה", "box": "dark", "anim": "slide-up", "start": 0.3 }
+      ]
+    },
+    {
+      "type": "clip", "source": "footage/ai/scene-2-kling.mp4", "duration": 5.0, "sound": true, "volume": 0.5,
+      "overlays": [
+        { "kind": "caption", "text": "חוט אחרי חוט, נפח וטקסטורה", "start": 0.7 }
+      ]
+    },
+    {
+      "type": "clip", "source": "footage/ai/scene-3-seedance.mp4", "duration": 4.0,
+      "overlays": [
+        { "kind": "caption", "text": "גימור שמרגיש פרימיום", "start": 0.8 }
+      ]
+    },
+    {
+      "type": "gradient", "bg": "brand", "bg2": "ink", "shape": "radial", "duration": 3.2,
+      "overlays": [
+        { "kind": "logo", "source": "assets/logo.png", "size": "large", "pos": "center", "anim": "fade", "start": 0.1 },
+        { "kind": "cta", "text": "דברו איתנו בוואטסאפ", "pos": "bottom", "anim": "pop", "start": 0.6 }
+      ]
+    }
+  ]
+}

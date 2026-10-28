@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-10-28T15:37:57.664993+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-embroidery",
+  "kind": "voice",
+  "source": "https://storage.googleapis.com/xi-backend/database/workspace/e2848aefca8f4db38a07dcd3044905a9/content_generation/ckbfurfE3SJBkhOWqszx/VIUSTstI4wadVMQWh9Q2/content.mp3",
+  "bytes": 83624,
+  "duration_sec": 4.08,
+  "tool": "elevenlabs",
+  "model": "eleven_v3",
+  "voice": "Nimrod ZiofZHcEBTn5sRySe5h8",
+  "text": "יש מוצרים שפשוט נולדו לרקמה - וכובע הוא אחד מהם.",
+  "credits": 48,
+  "copy": "copy.md גרסה 3"
+}

@@ -1,0 +1,32 @@
+{
+  "_הערה": "תיעוד תוכנית בלבד. קמפיין וואטסאפ נבנה ידנית ב-Ads Manager (ראה manual-setup.md), לא דרך meta-upload.js. אושר ע\"י מתן 28/10/2026: גרסה A, 25 ₪ ליום.",
+  "client": "Madpesa",
+  "campaign": "rikma-reel",
+  "campaignName": "ריל רקמה על כובעים",
+  "objective": "Leads",
+  "conversionLocation": "WhatsApp",
+  "whatsappNumber": "+972 50-232-7660",
+  "structure": "single-adset",
+  "status": "PAUSED",
+  "adsets": [
+    {
+      "name": "רקמה - ריל",
+      "dailyBudgetIls": 25,
+      "_budgetNote": "אושר. תקרת safety.json: 30 ₪ ליום לאד-סט.",
+      "locations": ["IL"],
+      "ageMin": 28,
+      "ageMax": 55,
+      "gender": "all",
+      "detailedTargeting": "ריק (בשלב הזה)",
+      "placements": "Advantage+ (כולל Reels ו-Stories ל-9:16)"
+    }
+  ],
+  "ad": {
+    "name": "ריל רקמה - כובעים",
+    "format": "Single video / Reels",
+    "media": "creatives/rikma-reel-b-reel.mp4",
+    "thumbnail": "creatives/rikma-reel-b-reel.jpg",
+    "cta": "Send WhatsApp message",
+    "copyVersion": "A (ב-copy.md)"
+  }
+}
