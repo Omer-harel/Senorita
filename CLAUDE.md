@@ -32,9 +32,9 @@
 1. הסוכנים מייצרים תוצרים לתוך `clients/<לקוח>/campaigns/<קמפיין>/`: קופי (`copy.md`), קריאייטיבים - תמונות וסרטונים (`creatives/`), ותוכנית (`plan.json`). חומרי גלם שהמשתמש מעלה לעריכת וידאו - ב-`footage/`, קליפים וסאונד שנוצרו במחברים - ב-`footage/ai/` וב-`footage/audio/`, ה-specs של הסרטונים - ב-`video/`.
 2. `node tools/meta-upload.js <נתיב-קמפיין>` - dry-run שמראה מה ייווצר.
 3. אחרי אישור המשתמש: אותה פקודה עם `--confirm` - יוצר הכל ב-PAUSED.
-4. דוחות: `node tools/meta-report.js` (נתונים לאנליסט).
+4. דוחות: `node tools/meta-report.js` (נתונים לאנליסט, רמת קמפיין - לידים מטופס/אתר). לקמפיין וואטסאפ/הודעות עם A/B: `python3 tools/meta-adset-report.py` (קריאה בלבד, רמת אד-סט + מדדי וואטסאפ).
 
-**יעד וואטסאפ או הודעות:** `tools/meta-upload.js` לא מתאים (הוא בונה אד-סט להמרות באתר), והאפליקציה עדיין במצב Development עד סיום אימות העסק. קמפיין כזה נבנה ידנית ב-Ads Manager לפי מדריך `manual-setup.md` בתיקיית הקמפיין (מודל: `clients/Madpesa/campaigns/caps-embroidery/`). לפני כל קמפיין חדש: `docs/lessons-first-campaign.md`.
+**יעד וואטסאפ או הודעות:** `tools/meta-upload.js` לא מתאים (הוא בונה אד-סט להמרות באתר), והאפליקציה עדיין במצב Development עד סיום אימות העסק. קמפיין כזה נבנה ידנית ב-Ads Manager לפי מדריך `manual-setup.md` בתיקיית הקמפיין (מודל: `clients/Madpesa/campaigns/caps-embroidery/`). **למדידה שלו** `meta-report.js` עיוור (רמת קמפיין, לידים בלבד) - משתמשים ב-`python3 tools/meta-adset-report.py` שמדווח לפי אד-סט וסופר שיחות וואטסאפ (A מול B). לפני כל קמפיין חדש: `docs/lessons-first-campaign.md`.
 
 ## שפה וסגנון
 - כל פלט למשתמש - בעברית פשוטה, בלי ז'רגון טכני בלי תרגום.
