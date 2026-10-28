@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-10-28T18:44:30.775627+00:00",
+  "client": "Madpesa",
+  "campaign": "hats-catalog",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Lifestyle photograph, a fictional non-identifiable person wearing a grey ribbed cuffed beanie, soft winter daylight. A small clean fictional brand wordmark reading 'NORVA' embroidered on the cuff in raised teal #13ABBD stitching, chest-pocket size. Omit any supplier tags. Neutral background with a teal #13ABBD tone. Not a real or recognisable person, generic unremarkable features, candid premium editorial feel. no watermark, no extra text.",
+  "size": "1536x1024",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "catalog-beanie.webp"
+  ],
+  "output_tokens_total": 1372,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}

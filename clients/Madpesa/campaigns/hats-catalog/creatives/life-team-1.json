@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-10-28T18:45:41.659141+00:00",
+  "client": "Madpesa",
+  "campaign": "hats-catalog",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Lifestyle photograph, three fictional non-identifiable people together, each wearing a different headwear piece - an olive dad cap, a grey beanie and a beige bucket hat - each carrying a small embroidered or printed fictional brand wordmark (KAVLIN, NORVA, OAKLINE), relaxed team feel, natural light, neutral background with teal #13ABBD accents. Not real or recognisable people, generic unremarkable features, candid premium editorial feel. no watermark, no extra text, no supplier tags.",
+  "size": "1536x1024",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "catalog-cap-jacopro.webp",
+    "catalog-beanie.webp",
+    "catalog-bucket-premium.webp"
+  ],
+  "output_tokens_total": 1372,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}
