@@ -5,7 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>מדפסה · חולצות ממותגות שהצוות באמת ילבש</title>
   <meta name="description" content="לא חולצת חברה. מותג. חולצות אוברסייז בהדפס DTF וכובעי קסקט ברקמה לצוותים ולחברות - מהרעיון עד ההדמיה. שלחו לנו את הלוגו בוואטסאפ." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="he_IL" />
+  <meta property="og:title" content="מדפסה · חולצות ממותגות שהצוות באמת ילבש" />
+  <meta property="og:description" content="לא חולצת חברה. מותג. חולצות אוברסייז בהדפס DTF לצוותים ולחברות - מהרעיון עד ההדמיה. שלחו לנו את הלוגו בוואטסאפ." />
+  <meta property="og:url" content="https://go.madpesa.co.il/hitech-tshirts/" />
+  <meta property="og:image" content="https://go.madpesa.co.il/hitech-tshirts/gallery-v1.png" />
   <link rel="icon" href="favicon.ico" />
+  <!-- Meta Pixel - המזהה מוזרק מ-.env ע"י tools/publish-landing.py בעותק המפורסם בלבד -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '__META_PIXEL_ID__');
+    fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=__META_PIXEL_ID__&ev=PageView&noscript=1" /></noscript>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
@@ -662,6 +676,8 @@
     var WA_NUMBER = "972502327660"; // 050-2327660
 
     function openWA(text) {
+      // הקליק לוואטסאפ הוא הליד - האד-סט ממוטב לאירוע Lead. נשלח לפני הפתיחה; הדף נשאר פתוח.
+      if (window.fbq) { fbq("track", "Lead", { content_name: "hitech-tshirts" }); }
       var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
       window.open(url, "_blank");
     }

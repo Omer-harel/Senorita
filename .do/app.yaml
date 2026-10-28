@@ -1,0 +1,24 @@
+# דף הנחיתה של כל קמפיין מתארח כאן: https://go.madpesa.co.il/<slug>/
+# אפליקציה נפרדת לגמרי מהאתר הראשי של מדפסה (oyster-app-ee4e8). מוגשת רק תיקיית public/ - לא שאר הריפו.
+# עריכת הקובץ הזה לא משנה כלום ב-DO עד שמריצים: doctl apps update <app-id> --spec .do/app.yaml
+# ההקמה והפרסום מתועדים ב-docs/landing-hosting.md
+name: madpesa-go
+region: fra
+static_sites:
+  - name: landing
+    environment_slug: html        # buildpack HTML: בלי שלב build
+    github:
+      repo: MatanNavon2024/Marketing-For-Madpesa
+      branch: main
+      deploy_on_push: true        # כל push ל-main = פריסה (כדקה)
+    source_dir: /
+    output_dir: public            # מפורש - מונע "No output dir"; רק התיקייה הזו מוגשת
+    index_document: index.html
+    error_document: 404.html      # בלי catchall_document - שלא יחזיר 200 לכל נתיב
+    routes:
+      - path: /
+# הדומיין נוסף בשלב השני, אחרי שהאפליקציה עובדת בכתובת ברירת המחדל (docs/landing-hosting.md):
+# domains:
+#   - domain: go.madpesa.co.il
+#     type: PRIMARY
+#     wildcard: false
