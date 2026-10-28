@@ -33,6 +33,13 @@
 הכלי לא עושה commit/push ולא נוגע ב-DO. הערך היחיד מ-`.env` שנכנס לדף הוא `META_PIXEL_ID`
 (מחליף את `__META_PIXEL_ID__` רק בעותק המפורסם; הכלי לא מדפיס אותו).
 
+## בינתיים - בלי הדומיין (הכתובת הזמנית של DO)
+כל עוד `go.madpesa.co.il` לא ACTIVE (ה-CNAME ב-Box עוד לא הוסף), הדף מוגש ב-**`https://madpesa-go-8mwnt.ondigitalocean.app/<slug>/`** - HTTPS תקין, בלי מגבלת ה-HSTS (לא תחת madpesa.co.il), ואפשר להשתמש בה כ-`link_url` במודעה. כדי שהתצוגה המקדימה בוואטסאפ/פייסבוק תעבוד, מפרסמים עם הדגל:
+```bash
+python3 tools/publish-landing.py <קמפיין> --base-url https://madpesa-go-8mwnt.ondigitalocean.app
+```
+הדגל משכתב את `og:url` / `og:image` **רק בעותק המפורסם**; דף המקור נשאר על הכתובת הקבועה. כשהדומיין יעלה: לפרסם שוב בלי הדגל, commit, push - וזהו. החיסרון היחיד של הכתובת הזמנית: הקישור במודעה נראה פחות ממותג (`ondigitalocean.app` במקום `madpesa.co.il`).
+
 ## הקמה חד-פעמית (כבר בוצעה? ראו "סטטוס" בתחתית)
 ### א. טוקן של DigitalOcean
 DigitalOcean → API → **Generate New Token** → היקף מינימלי: **Apps (create / read / update)** בלבד,
@@ -103,8 +110,8 @@ doctl apps logs <app-id> --type build
 ל-GiB. באלפי קליקים בחודש: סנטים עד ~3$. לבדוק ב-Billing אחרי החודש הראשון.
 
 ## סטטוס ההקמה
-- [ ] טוקן ב-`.env`
-- [ ] אפליקציה `madpesa-go` נוצרה (ID: ______ · DefaultIngress: ______)
-- [ ] אימות בכתובת הזמנית עבר (כולל פרטיות)
-- [ ] דומיין נוסף ב-DO + CNAME ב-Box → ACTIVE
+- [x] טוקן ב-`.env` (28/10/2026, תוקף 90 יום - לחדש עד סוף ינואר 2027)
+- [x] אפליקציה `madpesa-go` נוצרה (ID: `ae099292-8c22-41f9-9e9d-c01aa75be912` · DefaultIngress: `https://madpesa-go-8mwnt.ondigitalocean.app`)
+- [x] אימות בכתובת הזמנית עבר (28/10/2026: כל הנתיבים הציבוריים 200, כל הפרטיים 404, פיקסל מוזרק)
+- [ ] דומיין נוסף ב-DO + CNAME ב-Box (`go` → `madpesa-go-8mwnt.ondigitalocean.app`) → ACTIVE
 - [ ] פיקסל נבדק ב-Events Manager

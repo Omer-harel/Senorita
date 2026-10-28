@@ -12,6 +12,9 @@
 #   python3 tools/publish-landing.py <קמפיין>                 ← dry-run: מה יועתק, גדלים, אזהרות, הכתובת
 #   python3 tools/publish-landing.py <קמפיין> --confirm       ← כותב בפועל ל-public/<slug>/
 #   python3 tools/publish-landing.py <קמפיין> --client Madpesa --slug <slug>
+#   python3 tools/publish-landing.py <קמפיין> --base-url https://madpesa-go-8mwnt.ondigitalocean.app
+#       ← כשהדומיין go.madpesa.co.il עדיין לא ACTIVE: og:url/og:image בעותק המפורסם משוכתבים לכתובת הזמנית.
+#         דף המקור תמיד נשאר על הכתובת הקבועה; כשהדומיין יעלה - מפרסמים שוב בלי הדגל.
 #
 # כמו שאר הכלים: dry-run כברירת מחדל, --confirm מבצע. הכלי לא עושה commit/push ולא קורא ל-doctl.
 # המזהה היחיד מ-.env שנכנס לדף הוא META_PIXEL_ID (מזהה ציבורי - חריג מפורש ב-CLAUDE.md), והוא
@@ -30,7 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CLIENTS_DIR = ROOT / "clients"
 PUBLIC_DIR = ROOT / "public"
-BASE_URL = "https://go.madpesa.co.il"
+CANONICAL_URL = "https://go.madpesa.co.il"   # הכתובת הקבועה; דף המקור תמיד כותב אותה ב-og:url / og:image
 
 # רק סוגי קבצים שדף נחיתה צריך. כל השאר (copy.md, plan.json, dotfiles) לעולם לא מתפרסם.
 ALLOWED_EXT = {".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg",
@@ -104,7 +107,7 @@ def collect_refs(html, slug):
             if is_local_ref(m.group(1)):
                 refs.append(clean_ref(m.group(1)))
     og_keep = set()
-    prefix = f"{BASE_URL}/{slug}/"
+    prefix = f"{CANONICAL_URL}/{slug}/"
     for m in OG_IMAGE_RE.finditer(html):
         value = m.group(1).strip()
         if value.startswith(prefix):
@@ -172,7 +175,7 @@ def rewrite_refs(html, rename):
     return html
 
 
-def build(src_dir, slug, env, Image, work):
+def build(src_dir, slug, env, Image, work, base_url):
     """בונה את העותק המפורסם בתוך תיקייה זמנית. מחזיר שורות דוח, אזהרות וקבצים שדולגו."""
     html = (src_dir / "index.html").read_text(encoding="utf-8")
     refs, og_keep = collect_refs(html, slug)
@@ -221,10 +224,13 @@ def build(src_dir, slug, env, Image, work):
 
     new_html = rewrite_refs(html, rename)
     for old, new in og_rename.items():
-        new_html = new_html.replace(f"{BASE_URL}/{slug}/{old}", f"{BASE_URL}/{slug}/{new}")
+        new_html = new_html.replace(f"{CANONICAL_URL}/{slug}/{old}", f"{CANONICAL_URL}/{slug}/{new}")
     status, pixel_warn = pixel_status(new_html, env)
     if PIXEL_PLACEHOLDER in new_html and env.get("META_PIXEL_ID"):
         new_html = new_html.replace(PIXEL_PLACEHOLDER, env["META_PIXEL_ID"])
+    if base_url != CANONICAL_URL:
+        # הדומיין הקבוע עוד לא פעיל: og:url / og:image בעותק המפורסם מצביעים לכתובת שבאמת עובדת.
+        new_html = new_html.replace(f"{CANONICAL_URL}/{slug}/", f"{base_url}/{slug}/")
     (work / "index.html").write_text(new_html, encoding="utf-8")
     rows.insert(0, dict(name="index.html", out="index.html", action="HTML",
                         before=len(html.encode("utf-8")), after=len(new_html.encode("utf-8"))))
@@ -271,6 +277,7 @@ def main():
     parser.add_argument("--client", help="שם הלקוח (חובה רק אם יש כמה לקוחות)")
     parser.add_argument("--slug", help="הנתיב בכתובת (ברירת מחדל: שם הקמפיין)")
     parser.add_argument("--confirm", action="store_true", help="לכתוב בפועל ל-public/<slug>/ (בלי זה: dry-run)")
+    parser.add_argument("--base-url", help="הכתובת שבה הדף באמת מוגש (ברירת מחדל: go.madpesa.co.il; כשהדומיין לא פעיל - הכתובת הזמנית של DO)")
     args = parser.parse_args()
 
     client = pick_client(args.client)
@@ -285,12 +292,15 @@ def main():
     env = load_env()
     Image = try_pillow()
     dst = PUBLIC_DIR / slug
-    url = f"{BASE_URL}/{slug}/"
+    base_url = (args.base_url or CANONICAL_URL).strip().rstrip("/")
+    url = f"{base_url}/{slug}/"
 
     with tempfile.TemporaryDirectory(prefix="publish-landing-") as tmp:
         work = Path(tmp) / slug
         work.mkdir()
-        rows, warnings, skipped, status = build(src_dir, slug, env, Image, work)
+        rows, warnings, skipped, status = build(src_dir, slug, env, Image, work, base_url)
+        if base_url != CANONICAL_URL:
+            warnings.append(f"מפורסם בכתובת זמנית ({base_url}). כשהדומיין {CANONICAL_URL} יהיה ACTIVE - לפרסם שוב בלי --base-url")
         before, after = sum(r["before"] for r in rows), sum(r["after"] for r in rows)
 
         mode = "פרסום" if args.confirm else "DRY-RUN (שום דבר לא נכתב)"

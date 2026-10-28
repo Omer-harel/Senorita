@@ -1,6 +1,8 @@
 # דף הנחיתה של כל קמפיין מתארח כאן: https://go.madpesa.co.il/<slug>/
 # אפליקציה נפרדת לגמרי מהאתר הראשי של מדפסה (oyster-app-ee4e8). מוגשת רק תיקיית public/ - לא שאר הריפו.
-# עריכת הקובץ הזה לא משנה כלום ב-DO עד שמריצים: doctl apps update <app-id> --spec .do/app.yaml
+# עריכת הקובץ הזה לא משנה כלום ב-DO עד שמריצים:
+#   doctl apps update ae099292-8c22-41f9-9e9d-c01aa75be912 --spec .do/app.yaml
+# App ID: ae099292-8c22-41f9-9e9d-c01aa75be912 · כתובת זמנית: https://madpesa-go-8mwnt.ondigitalocean.app
 # ההקמה והפרסום מתועדים ב-docs/landing-hosting.md
 name: madpesa-go
 region: fra
@@ -17,8 +19,9 @@ static_sites:
     error_document: 404.html      # בלי catchall_document - שלא יחזיר 200 לכל נתיב
     routes:
       - path: /
-# הדומיין נוסף בשלב השני, אחרי שהאפליקציה עובדת בכתובת ברירת המחדל (docs/landing-hosting.md):
-# domains:
-#   - domain: go.madpesa.co.il
-#     type: PRIMARY
-#     wildcard: false
+# נוסף בשלב השני, אחרי שהאפליקציה אומתה בכתובת הזמנית (docs/landing-hosting.md).
+# ה-DNS של madpesa.co.il מנוהל ב-Box (לא ב-DO): רשומת CNAME בשם go → madpesa-go-8mwnt.ondigitalocean.app
+domains:
+  - domain: go.madpesa.co.il
+    type: PRIMARY
+    wildcard: false
