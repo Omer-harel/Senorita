@@ -1,0 +1,45 @@
+{
+  "name": "demo-motion",
+  "format": ["reel", "feed-square"],
+  "style": "motion",
+  "transitions": "crossfade",
+  "fps": 30,
+  "audio": null,
+  "palette": { "brand": "#13ABBD", "accent": "#EA591B", "ink": "#0A0A0A", "light": "#FFFFFF" },
+  "scenes": [
+    {
+      "type": "gradient", "shape": "radial", "bg": "brand", "bg2": "ink", "duration": 4.2,
+      "overlays": [
+        { "kind": "headline", "text": "נתתם לעובדים חולצה ממותגת.", "anim": "slide-up", "start": 0.3, "end": 2.1 },
+        { "kind": "headline", "text": "ראיתם אותה אי פעם מחוץ למשרד?", "anim": "slide-up", "start": 2.2 }
+      ]
+    },
+    {
+      "type": "color", "bg": "ink", "duration": 2.6,
+      "overlays": [
+        { "kind": "headline", "text": "לא עוד חולצה למגירה", "color": "accent", "scale": 1.2, "anim": "pop", "start": 0.2 }
+      ]
+    },
+    {
+      "type": "gradient", "bg": "brand", "bg2": "ink", "duration": 4.6,
+      "overlays": [
+        { "kind": "headline", "text": "מה יגרום לעובדים לרצות ללבוש את זה?", "scale": 0.7, "pos": "top", "anim": "fade", "start": 0.1 },
+        { "kind": "bullets", "items": ["גזרת אוברסייז", "הדפס DTF נקי", "מיתוג קטן ומדויק"], "anim": "slide-in", "start": 0.6 }
+      ]
+    },
+    {
+      "type": "image", "source": "assets/reference-cap-dadstone-front.png", "fit": "contain", "motion": "kenburns-in", "duration": 3.2,
+      "overlays": [
+        { "kind": "caption", "text": "אפשר גם כובע קסקט ברקמה באותה שפה", "anim": "slide-up", "start": 0.4 }
+      ]
+    },
+    {
+      "type": "gradient", "bg": "brand", "bg2": "ink", "duration": 3.4,
+      "overlays": [
+        { "kind": "logo", "source": "assets/logo.png", "size": "medium", "pos": "top", "anim": "fade", "start": 0.1 },
+        { "kind": "headline", "text": "ספרו לנו על הצוות", "anim": "fade", "start": 0.3 },
+        { "kind": "cta", "text": "שלחו לנו הודעה בוואטסאפ", "anim": "pop", "start": 0.8 }
+      ]
+    }
+  ]
+}

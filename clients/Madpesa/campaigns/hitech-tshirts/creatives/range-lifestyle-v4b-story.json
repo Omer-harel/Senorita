@@ -1,0 +1,21 @@
+{
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "name": "range-lifestyle-v4b-story",
+  "adset": "A/B story - לייף-סטייל (כותרת: ביגוד שהצוות רוצה ללבוש) - רקע נקי",
+  "headline": "ביגוד שהצוות רוצה ללבוש",
+  "style": "לייף-סטייל אדיטוריאלי - סטורי אנכי",
+  "format": "story",
+  "size": "1024x1536",
+  "quality": "high",
+  "n": 1,
+  "refs": [
+    "assets/reference-shirt-oversize.png",
+    "assets/reference-shirt-triko.png",
+    "assets/reference-cap-dadstone-front.png"
+  ],
+  "estimated_cost_usd": 0.079,
+  "post_process": "הרכבת לשונית+logo.png בתחתית-שמאל ב-PIL (add_logo_tab.py). המודל לא מצייר את לוגו מדפסה.",
+  "notes": "רג'ן של range-lifestyle-v4-story. זהה בדיוק, בתוספת שלילה מפורשת של טקסט מומצא/כותרות ספרים ברקע (ב-v4-story המקורי הופיעו כותרות ספרים קריאות על השולחן).",
+  "prompt": "Vertical 9:16 story-format editorial lifestyle photograph of a young, minimalist creative team of three to four fictional young adults in a bright, clean, modern creative studio. The group gathered casually around a studio table, a warm candid atmosphere at eye level, framed vertically to fill the tall portrait frame. Natural candid posture, relaxed and casual. The people are fictional with natural, realistic faces; not any recognizable real person. No children.\n\nThey wear clean, plain t-shirts in WHITE or BLACK only - a natural mix of white and black across the group. Take the garment cut, fit and drape ONLY from the reference shirts (the oversized drop-shoulder tee and the classic crew tee) and IGNORE any graphic or print shown on the references - the shirts are plain and clean with no graphics. The mood is calm, premium and minimalist.\n\nHeadwear with embroidery: one person wears a classic dad-cap in khaki / sand colour (NOT black); another person wears a classic bucket hat (classic cut, plain, neutral tone).\n\nBranding, the INVENTED fashion brand 'Nuvio' only: on the left chest of the t-shirts a small, minimalist clean sans-serif wordmark reading exactly \"Nuvio\" as a crisp DTF digital print - a thin, slightly glossy printed layer sitting on the fabric weave - chest-pocket sized, never large. On the dad-cap and on the bucket hat the same \"Nuvio\" wordmark as raised embroidered stitching with visible thread texture, small, on the front.\n\nLighting and environment: soft directional daylight from the upper left, long soft shadows, white walls and pale wood, warm greys. A teal #13ABBD accent lives subtly in the background - a teal wall panel or a teal object - never colouring the clothing. Burnt orange #EA591B appears only as a tiny single focal accent in the scene, never on the apparel.\n\nOne short Hebrew headline near the top of the frame, reading exactly \"ביגוד שהצוות רוצה ללבוש\" in a clean, bold, modern Hebrew typeface. Keep the lower-left corner clean and uncluttered.\n\nKeep the background clean and unbranded: no visible third-party brand logos on devices, no readable book titles or invented text anywhere in the background, plain unbranded objects only.\n\nTall vertical 1024x1536 portrait story composition, shallow depth of field, shot on 85mm, premium minimalist editorial advertising aesthetic, generous negative space. no watermark, no extra invented text, no invented logos other than the specified \"Nuvio\" wordmark. No Madpesa logo, no call-to-action button, no WhatsApp icon."
+}

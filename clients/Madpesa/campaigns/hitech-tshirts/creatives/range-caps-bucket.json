@@ -1,0 +1,17 @@
+{
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "name": "range-caps-bucket",
+  "adset": "B - כובעי רקמה (באקט בודד)",
+  "headline": "",
+  "style": "צילום מוצר (בלי אנשים)",
+  "format": "feed",
+  "size": "1024x1024",
+  "quality": "high",
+  "n": 1,
+  "refs": [],
+  "estimated_cost_usd": 0.053,
+  "post_process": "הרכבת לשונית+logo.png בפינה שמאל-עליונה ב-PIL (add_logo_tab.py). המודל לא מצייר את לוגו מדפסה.",
+  "notes": "כובע באקט בודד בפוקוס, בלי אנשים. אין רפרנס קטלוגי לכובע באקט - גזרה גנרית (classic bucket hat). צבע מותג (טורקיז או חול), רקמת Nuvio קטנה בחזית. השראה מרפרנס שהמשתמש הדביק - לא העתקה.",
+  "prompt": "Editorial product photograph of a single classic bucket hat (classic cut) in sharp focus, in a brand colour - teal #13ABBD or sand - presented on a clean neutral light-grey background, product-shot style. A small raised embroidered 'Nuvio' wordmark with visible thread texture on the front, reading exactly \"Nuvio\". Soft directional studio lighting from the upper left, long soft shadow, shallow depth of field, premium catalog aesthetic. No people, no faces, no children. Keep the upper-left corner clean and uncluttered. Omit any third-party brand labels, woven tags or care labels. Square 1024x1024 feed composition. no watermark, no extra invented text, no invented logos other than the specified \"Nuvio\" wordmark. No Madpesa logo."
+}

@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-10-27T11:58:46.442211+00:00",
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "name": "hook-a-video",
+  "engine": "ffmpeg (motion graphics)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 14.8,
+  "style": "motion",
+  "transitions": "crossfade",
+  "scenes": 5,
+  "inputs": [
+    "creatives/hook-a-landscape-1.png",
+    "creatives/hook-a-9x16.png",
+    "creatives/hook-b-landscape-1.png"
+  ],
+  "spec": "clients/Madpesa/campaigns/hitech-tshirts/video/hook-a-video.json",
+  "poster": "hook-a-video-reel.jpg",
+  "render_cost_usd": 0
+}

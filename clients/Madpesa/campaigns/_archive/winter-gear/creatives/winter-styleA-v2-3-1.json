@@ -1,0 +1,21 @@
+{
+  "created_at": "2026-10-25T00:37:51.814582+00:00",
+  "client": "Madpesa",
+  "campaign": "winter-gear",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Quiet premium studio product photograph of a branded winter workwear set, Hebrew right-to-left layout. FOUR PRODUCTS, each in its own real colour, arranged as a calm still life with clear separation and plenty of breathing room: a black softshell jacket with stand collar and zip, a black long-sleeve crewneck sweatshirt, a charcoal grey stone-washed cotton dad cap with a curved brim placed LARGE in the foreground angled so its front panel faces the viewer, and an OPEN black umbrella standing upright behind and beside the group, its canopy fully and symmetrically opened with straight even ribs, correct undistorted geometry, a smooth regular dome and a straight shaft - not warped, not folded, not collapsed. All garments flat-lay and ghost-mannequin style, empty, nobody wearing them. SET: a seamless warm light grey studio sweep with a soft teal #13ABBD gradient glow washing the background behind the products, and a smooth matte pale grey surface underneath. Soft directional light from the upper left, long soft shadows, gentle falloff, shot on 85mm with shallow depth of field. No brush strokes, no geometric graphic shapes, no collage elements - this is a photographic set, not a poster. Generous negative space, especially in the upper area. THE FULL BRAND MARK, reproduce precisely and identically wherever it appears: the Hebrew word \"מדפסה\" right-to-left in a bold blocky geometric display face where every letter is built from solid rectangular blocks with hard square corners and no curves, in teal #13ABBD, with a few tiny square diamond dots below some letters; directly beneath, noticeably smaller, a casual handwritten script line reading \"סדנת דפוס\" in burnt orange #EA591B. THE ICON, used on the cap only: the single Hebrew letter samech \"ס\" in the same blocky style - a closed rectangular ring of thick straight bars with one clean rectangular hollow centre, hard square corners, no curves, a short stem below. PLACEMENT: softshell left chest, full brand mark, chest-pocket size, raised embroidery with visible thread texture; sweatshirt left chest, full brand mark, chest-pocket size, crisp DTF print rendered in the brand mark own colours - teal wordmark with the orange script beneath, never white; on one front-facing panel of the open umbrella canopy, the full brand mark centred and modest, pure white single-colour DTF print; cap front panel, ONLY the samech icon embroidered in teal #13ABBD with raised thread texture, large enough to read crisply. TEXT, all Hebrew, minimal and clean:\n one short bold Hebrew headline in the upper area reading exactly \"שייראו כמו צוות אחד\" in a clean modern sans-serif, dark charcoal, with no sub-headline and no badge pills anywhere. Near the bottom a small restrained green WhatsApp pill button with a white WhatsApp phone icon reading exactly \"דברו איתנו בוואטסאפ\". At the very bottom edge one thin line of small grey contact text separated by dot separators, reading exactly \"050-2327660 · office@madpesa.co.il · www.madpesa.co.il\" spelled precisely and legibly. A small version of the full brand mark sits quietly in one lower corner. Omit any third-party brand labels, woven tags or care labels. No watermark, no people, no faces, no hands, and no extra text beyond what is specified here.",
+  "size": "1024x1024",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-jacket-softshell-black.png",
+    "reference-sweatshirt-black.png",
+    "reference-cap-dadstone-front.png",
+    "reference-umbrella-black.png",
+    "logo.png",
+    "logo-icon.png"
+  ],
+  "output_tokens_total": 1756,
+  "run_cost_usd": 0.0527,
+  "images_in_run": 1
+}

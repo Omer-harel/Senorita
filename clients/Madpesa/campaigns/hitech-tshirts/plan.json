@@ -1,0 +1,18 @@
+{
+  "_הסבר": "קמפיין B מתוך A/B - יעד אתר (homepage). להרצה: להעתיק ל-plan.json ואז node tools/meta-upload.js clients/Madpesa/campaigns/hitech-tshirts (dry-run), ורק אחרי אישור --confirm.",
+  "name": "חולצות היי-טק B - לא עוד חולצה למגירה",
+  "objective": "OUTCOME_LEADS",
+  "daily_budget_ils": 10,
+  "link_url": "https://www.madpesa.co.il",
+  "cta": "LEARN_MORE",
+  "optimization_goal": "LANDING_PAGE_VIEWS",
+  "audience": { "countries": ["IL"], "age_min": 28, "age_max": 55 },
+  "is_dynamic_creative": false,
+  "url_tags": "utm_source=facebook&utm_medium=paid&utm_campaign=hitech-tshirts-b&utm_content={{ad.name}}",
+  "primary_texts": [
+    "נתתם לעובדים חולצה ממותגת. ראיתם אותה אי פעם מחוץ למשרד?\n\nזה מתסכל - משקיעים בביגוד לצוות, והוא נשאר מקופל בארון כי הוא פשוט לא כיף ללבוש.\n\nאנחנו מתחילים מהשאלה הנכונה: לא \"איפה שמים לוגו\", אלא \"מה יגרום לעובדים לרצות ללבוש את זה\". גזרת אוברסייז, הדפס DTF נקי ומיתוג קטן ומדויק - וזה כבר בגד שיוצא מהמשרד. אפשר גם כובע קסקט ברקמה באותה שפה.\n\nיש לכם צוות שצריך ביגוד? לחצו לפרטים והצעת מחיר. 👉"
+  ],
+  "headlines": ["ביגוד שהצוות באמת ילבש"],
+  "descriptions": ["ביגוד ממותג לצוות - מהרעיון למוצר."],
+  "images": ["creatives/hook-b-1x1-web.png"]
+}

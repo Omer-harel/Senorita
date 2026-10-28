@@ -1,0 +1,17 @@
+{
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "name": "range-caps-bucket-brown",
+  "adset": "B - כובעי רקמה (באקט בודד, חום שוקולד)",
+  "headline": "",
+  "style": "צילום מוצר (בלי אנשים)",
+  "format": "feed",
+  "size": "1024x1024",
+  "quality": "high",
+  "n": 1,
+  "refs": [],
+  "estimated_cost_usd": 0.053,
+  "post_process": "הרכבת לשונית+logo.png בתחתית-שמאל ב-PIL (add_logo_tab.py, מיקום מעודכן). המודל לא מצייר את לוגו מדפסה.",
+  "notes": "גרסת חום שוקולד של range-caps-bucket לבקשת המשתמש. זהה פרט לצבע הכובע (חום שוקולד עשיר במקום טורקיז) ולצבע חוט הרקמה (קרם/בהיר לקריאות על החום). בלי אנשים. אין רפרנס קטלוגי לבאקט - גזרה גנרית.",
+  "prompt": "Editorial product photograph of a single classic bucket hat (classic cut) in sharp focus, in a rich chocolate brown colour, presented on a clean neutral light-grey background, product-shot style. A small raised embroidered 'Nuvio' wordmark with visible thread texture on the front, reading exactly \"Nuvio\", stitched in a light cream / off-white thread so it stays clearly legible against the dark brown fabric. Soft directional studio lighting from the upper left, long soft shadow, shallow depth of field, premium catalog aesthetic. No people, no faces, no children. Keep the lower-left corner clean and uncluttered. Omit any third-party brand labels, woven tags or care labels. Square 1024x1024 feed composition. no watermark, no extra invented text, no invented logos other than the specified \"Nuvio\" wordmark. No Madpesa logo."
+}

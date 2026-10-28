@@ -1,0 +1,24 @@
+{
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "name": "range-dtf-feed-1",
+  "adset": "B - ביגוד שהצוות רוצה ללבוש (הרחבת טווח חולצות)",
+  "headline": "ביגוד שהצוות רוצה ללבוש",
+  "style": "ב׳ - פוסטר מבצע",
+  "format": "feed",
+  "size": "1024x1024",
+  "quality": "high",
+  "n": 1,
+  "refs": [
+    "assets/reference-shirt-oversize.png",
+    "assets/reference-shirt-triko.png",
+    "assets/reference-shirt-triko-polo.png",
+    "assets/reference-shirt-drifit.png",
+    "assets/reference-shirt-drifit-polo.png",
+    "assets/reference-cap-dadstone-front.png",
+    "assets/logo.png"
+  ],
+  "estimated_cost_usd": 0.053,
+  "notes": "הרחבת טווח של קמפיין hitech-tshirts מעבר לאוברסייז. סגנון ב׳ (פוסטר מבצע): צבעי מותג בשטחים גדולים ברקע, 5 סוגי חולצות מדורגים בגדלים מעל + כובע. ללא פרצופים, ללא ילדים (לא נעשה שימוש ב-reference-shirt-drifit-kids/triko-kids). חולצות: לקחת רק גזרה/נפילה/בד מהרפרנסים, להתעלם מכל הדפס. מיתוג על הביגוד: Nuvio (מותג אופנה מומצא, עקבי עם creative-a) כהדפס DTF בכיס חזה; על הכובע Nuvio ברקמה. לוקאפ מפרסם: logo.png האמיתי (מדפסה טורקיז + סדנת דפוס כתום) בשליש התחתון + כפתור CTA כתום עם אייקון וואטסאפ. צבעים: טורקיז #13ABBD בסיס, כתום #EA591B מוקד בלבד.",
+  "prompt": "Bold promotional product poster showcasing a RANGE of team apparel. Five different clean shirt styles arranged in staggered depth and staggered sizes across the lower two thirds, giving a sense of a full collection and abundance: (1) a relaxed OVERSIZED drop-shoulder crew t-shirt, (2) a classic fitted cotton crew t-shirt, (3) a cotton pique polo shirt with a collar and short button placket, (4) an athletic technical dry-fit performance t-shirt in a smooth moisture-wicking knit, (5) a technical dry-fit performance polo with a collar. Take the garment cut, fit, drape and fabric type ONLY from the reference images and IGNORE any graphic or print shown on the references - the garments are plain and clean. Vary the colours naturally across the collection (black, white, heather grey, navy) so the range reads as a real product line, not monochrome. In the foreground, placed prominently, a classic embroidered dad-cap. All garments presented flat-lay and ghost-mannequin style, empty, with nobody wearing them - absolutely no people, no faces, no children. Omit any third-party brand labels, woven tags or care labels.\n\nBackground in brand style: large bold areas of teal #13ABBD as the dominant base - a wide diagonal teal brush stroke and clean geometric teal shapes filling the backdrop - with small burnt orange #EA591B geometric accents used only as sparing focal points, never dominating. Bright, even studio lighting, products cleanly cut out and layered over the graphic background.\n\nBranding layer 1, the INVENTED fashion brand on the apparel (brand name 'Nuvio'): on each t-shirt and polo a small, minimalist clean sans-serif wordmark reading exactly \"Nuvio\" on the left chest, rendered as a crisp DTF digital print - a thin, slightly glossy printed layer sitting on the fabric weave - chest-pocket sized, never large. On the dad-cap the same \"Nuvio\" wordmark as raised embroidered stitching with visible thread texture, small, on the front panel.\n\nBranding layer 2, the advertiser lockup (Madpesa): in the lower third of the frame as a clean layout element, the Hebrew wordmark reading exactly \"מדפסה\" in a blocky geometric teal #13ABBD typeface, with a small burnt orange #EA591B handwritten script line reading exactly \"סדנת דפוס\" directly beneath it - rendered in the brand mark own colours, teal wordmark with orange script, never white. Directly beneath it a small burnt orange #EA591B rounded call-to-action button containing a simple white WhatsApp glyph icon and no text.\n\nOne short bold Hebrew headline in the upper area, reading exactly \"ביגוד שהצוות רוצה ללבוש\" in a clean, bold, modern Hebrew typeface.\n\nSquare 1024x1024 feed composition, bright and energetic promotional poster aesthetic with clear size hierarchy among the products. no watermark, no extra invented text, no invented logos other than the specified \"Nuvio\" wordmark."
+}

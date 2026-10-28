@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__runway__.*|mcp__elevenlabs__.*",
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/media_guard.py\"" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__runway__.*|mcp__elevenlabs__.*",
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/media_guard.py\" --log" }]
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_הסבר": "בלם החירום של מכונת הקמפיינים. הכלים אוכפים את הערכים האלה בקוד - קלוד לא יכול לעקוף אותם. לשינוי התקרה: ערכו את הקובץ הזה בעצמכם, בידיים.",
+  "maxDailyBudgetIls": 30,
+  "currency": "ILS",
+  "allowedCountries": ["IL"],
+  "maxImagesPerRun": 4,
+  "maxImageCostUsd": 1.0,
+  "maxVideoSecondsPerRun": 60,
+  "maxVideosPerRun": 3,
+  "maxVideoCostUsd": 3.0,
+  "maxClipSeconds": 10,
+  "maxRunwayCreditsPerMonth": 2250,
+  "maxElevenLabsCreditsPerMonth": 30000,
+  "allowedVideoModels": ["veo3.1", "kling-3-pro", "seedance2.5", "gen4.5"],
+  "_הערה": "maxDailyBudgetIls = תקציב יומי מקסימלי בשקלים לכל אד-סט שנוצר דרך tools/meta-upload.js",
+  "_הערה2": "maxImagesPerRun / maxImageCostUsd = תקרת כמות ותקרת עלות (בדולרים) להרצה אחת של הסקיל generate-image",
+  "_הערה3": "maxVideoSecondsPerRun / maxVideosPerRun / maxVideoCostUsd = תקרת אורך (שניות), כמות ועלות (בדולרים) להרצה אחת של הסקיל generate-video. מושן-גרפיקס מקומי עולה $0",
+  "_הערה4": "יצירה במחברי Runway ו-ElevenLabs: maxVideoCostUsd = תקרה לקריאה אחת, maxClipSeconds = אורך קליפ, maxRunwayCreditsPerMonth / maxElevenLabsCreditsPerMonth = תקרה חודשית לפי המנויים (Pro / Starter), allowedVideoModels = המודלים המורשים. נאכף ע\"י .claude/hooks/media_guard.py"
+}

@@ -1,0 +1,21 @@
+{
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "name": "range-lifestyle-v4",
+  "adset": "A/B - לייף-סטייל (כותרת: ביגוד שהצוות רוצה ללבוש)",
+  "headline": "ביגוד שהצוות רוצה ללבוש",
+  "style": "לייף-סטייל אדיטוריאלי",
+  "format": "feed",
+  "size": "1024x1024",
+  "quality": "high",
+  "n": 1,
+  "refs": [
+    "assets/reference-shirt-oversize.png",
+    "assets/reference-shirt-triko.png",
+    "assets/reference-cap-dadstone-front.png"
+  ],
+  "estimated_cost_usd": 0.053,
+  "post_process": "הרכבת לשונית+logo.png בפינה שמאל-עליונה ב-PIL (add_logo_tab.py). המודל לא מצייר את לוגו מדפסה.",
+  "notes": "וריאציה 4 מתוך 4. וריאציית סצנה: קבוצה מתכנסת רגוע סביב שולחן סטודיו, אווירה חמה, גובה עיניים.",
+  "prompt": "Editorial lifestyle photograph of a young, minimalist creative team of three to four fictional young adults in a bright, clean, modern creative studio. The group gathered casually around a studio table, a warm candid atmosphere at eye level. Natural candid posture, relaxed and casual. The people are fictional with natural, realistic faces; not any recognizable real person. No children.\n\nThey wear clean, plain t-shirts in WHITE or BLACK only - a natural mix of white and black across the group. Take the garment cut, fit and drape ONLY from the reference shirts (the oversized drop-shoulder tee and the classic crew tee) and IGNORE any graphic or print shown on the references - the shirts are plain and clean with no graphics. The mood is calm, premium and minimalist.\n\nHeadwear with embroidery: one person wears a classic dad-cap in khaki / sand colour (NOT black); another person wears a classic bucket hat (classic cut, plain, neutral tone).\n\nBranding, the INVENTED fashion brand 'Nuvio' only: on the left chest of the t-shirts a small, minimalist clean sans-serif wordmark reading exactly \"Nuvio\" as a crisp DTF digital print - a thin, slightly glossy printed layer sitting on the fabric weave - chest-pocket sized, never large. On the dad-cap and on the bucket hat the same \"Nuvio\" wordmark as raised embroidered stitching with visible thread texture, small, on the front.\n\nLighting and environment: soft directional daylight from the upper left, long soft shadows, white walls and pale wood, warm greys. A teal #13ABBD accent lives subtly in the background - a teal wall panel or a teal object - never colouring the clothing. Burnt orange #EA591B appears only as a tiny single focal accent in the scene, never on the apparel.\n\nOne short Hebrew headline in the upper-right area, reading exactly \"ביגוד שהצוות רוצה ללבוש\" in a clean, bold, modern Hebrew typeface. Keep the upper-left corner clean and uncluttered.\n\nSquare 1024x1024 feed composition, shallow depth of field, shot on 85mm, premium minimalist editorial advertising aesthetic, generous negative space. no watermark, no extra invented text, no invented logos other than the specified \"Nuvio\" wordmark. No Madpesa logo, no call-to-action button, no WhatsApp icon."
+}

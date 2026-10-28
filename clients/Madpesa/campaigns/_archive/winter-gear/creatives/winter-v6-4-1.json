@@ -1,0 +1,21 @@
+{
+  "created_at": "2026-10-24T19:40:05.646072+00:00",
+  "client": "Madpesa",
+  "campaign": "winter-gear",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Bold promotional product poster for a branded winter workwear collection, Hebrew right-to-left layout, clean white background. FOUR PRODUCTS arranged in staggered depth across the middle band, each in its own real colour: a black softshell jacket with stand collar and zip; a black long-sleeve crewneck sweatshirt; a charcoal grey stone-washed cotton dad cap with a curved brim, placed LARGE and prominent in the foreground, angled so its front panel faces the viewer; and an open black umbrella. All garments presented flat-lay and ghost-mannequin style, empty, with nobody wearing them. A wide diagonal teal #13ABBD brush stroke sweeps through with burnt orange #EA591B geometric accent shapes. Bright even studio lighting, products cleanly cut out and placed on the graphic. THE FULL BRAND MARK, reproduce it precisely and identically wherever it appears: the Hebrew word \"מדפסה\" written right-to-left in a bold blocky geometric display face where every letter is built from solid rectangular blocks with hard square corners and no curves, coloured teal #13ABBD, with a few tiny square diamond dots below some letters; directly beneath it, noticeably smaller, a casual handwritten script line reading \"סדנת דפוס\" in burnt orange #EA591B. THE ICON, used on the cap only: the single Hebrew letter samech \"ס\" in the same blocky geometric style - a closed rectangular ring of thick straight bars with one clean rectangular hollow centre, hard square corners, no curves, with a short stem below it. PLACEMENT per item: softshell left chest, the full brand mark, small as a chest pocket, raised embroidery with visible thread texture; sweatshirt left chest, the full brand mark, small, crisp white DTF print; umbrella front-facing panel, the full brand mark horizontally centred, modest, clearly smaller than half the panel, pure white single-colour DTF print with the word and script both white; cap front panel, ONLY the samech icon, embroidered in teal #13ABBD with visible raised thread texture, rendered large enough on the panel to be crisply legible, no words and no script. BRAND LOCKUP: place one larger version of the full brand mark as a standalone layout element in the lower third, above the call-to-action. TEXT LAYOUT, all Hebrew, clean and correctly spelled:\n at the top a bold heavy Hebrew headline reading exactly \"הלקוח מסתכל על מי שמגיע\", directly beneath it a lighter Hebrew sub-headline reading exactly \"לא על הלוגו שעל הדלת\", then a row of three small rounded teal badge pills, each carrying its own small simple white line icon beside the text, reading exactly \"הדמיה לפני ייצור\" and \"רקמה שמחזיקה\" and \"משלוח לכל הארץ\", near the bottom a green WhatsApp call-to-action pill button with a white WhatsApp phone icon reading exactly \"דברו איתנו בוואטסאפ\", and at the very bottom edge one thin single line of small dark contact text separated by dot separators, reading exactly \"050-2327660 · office@madpesa.co.il · www.madpesa.co.il\" spelled precisely and legibly. Omit any third-party brand labels, woven tags or care labels. No watermark, no people, no faces, no hands, and no extra text beyond what is specified here.",
+  "size": "1024x1024",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-jacket-softshell-black.png",
+    "reference-sweatshirt-black.png",
+    "reference-cap-dadstone-front.png",
+    "reference-umbrella-black.png",
+    "logo.png",
+    "logo-icon.png"
+  ],
+  "output_tokens_total": 1756,
+  "run_cost_usd": 0.0527,
+  "images_in_run": 1
+}

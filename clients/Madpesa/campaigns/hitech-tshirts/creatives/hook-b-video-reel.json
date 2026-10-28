@@ -1,0 +1,21 @@
+{
+  "created_at": "2026-10-27T11:59:35.808307+00:00",
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "name": "hook-b-video",
+  "engine": "ffmpeg (motion graphics)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 15.2,
+  "style": "motion",
+  "transitions": "crossfade",
+  "scenes": 6,
+  "inputs": [
+    "creatives/hook-b-landscape-1.png",
+    "creatives/hook-b-9x16.png"
+  ],
+  "spec": "clients/Madpesa/campaigns/hitech-tshirts/video/hook-b-video.json",
+  "poster": "hook-b-video-reel.jpg",
+  "render_cost_usd": 0
+}

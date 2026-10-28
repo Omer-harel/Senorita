@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוח ביצועים · מדפסה · 26.10.2026</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#181b22; --line:#262b35; --ink:#eef1f6; --muted:#9aa3b2;
+    --accent:#4f8cff; --good:#38c793; --warn:#f6a609; --bad:#ef5f5f;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Heebo","Assistant",-apple-system,"Segoe UI",Arial,sans-serif;
+    line-height:1.6; padding:32px 20px;
+  }
+  .wrap{max-width:960px; margin:0 auto}
+  header{display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px}
+  h1{font-size:26px; margin:0}
+  .range{color:var(--muted); font-size:15px}
+  .sub{color:var(--muted); margin:4px 0 28px; font-size:14px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-bottom:22px}
+  .card h2{font-size:18px; margin:0 0 14px}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th,td{padding:11px 10px; text-align:right; border-bottom:1px solid var(--line)}
+  th{color:var(--muted); font-weight:600; font-size:13px}
+  tbody tr:last-child td{border-bottom:none}
+  .empty{text-align:center; padding:34px 10px; color:var(--muted)}
+  .empty .big{font-size:40px; margin-bottom:6px}
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px}
+  .kpi{background:#11141a; border:1px solid var(--line); border-radius:12px; padding:16px}
+  .kpi .label{color:var(--muted); font-size:13px}
+  .kpi .val{font-size:26px; font-weight:700; margin-top:4px}
+  .target{display:inline-block; background:#13241b; border:1px solid #1f4634; color:var(--good);
+    padding:3px 10px; border-radius:999px; font-size:13px}
+  .status{display:grid; gap:10px}
+  .srow{display:flex; align-items:center; gap:12px; padding:12px 14px; background:#11141a;
+    border:1px solid var(--line); border-radius:10px}
+  .dot{width:10px; height:10px; border-radius:50%; flex:none}
+  .dot.review{background:var(--warn)} .dot.paused{background:var(--muted)} .dot.draft{background:var(--accent)}
+  .srow .name{font-weight:600} .srow .meta{color:var(--muted); font-size:13px; margin-inline-start:auto}
+  .vp{border-inline-start:3px solid var(--accent); padding-inline-start:16px}
+  .vp p{margin:0 0 12px}
+  .bottom{background:#141a26; border:1px solid #223049}
+  .bottom h2{color:var(--accent)}
+  ol{margin:8px 0 0; padding-inline-start:20px}
+  ol li{margin-bottom:8px}
+  .tag{font-size:12px; padding:2px 8px; border-radius:6px; margin-inline-end:6px; font-weight:600}
+  .tag.now{background:#3a2113; color:var(--warn)} .tag.wait{background:#1a2733; color:var(--muted)}
+  footer{color:var(--muted); font-size:12px; text-align:center; margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>דוח ביצועים · מדפסה</h1>
+    <span class="range">30 הימים האחרונים · 26.09.2026 – 26.10.2026</span>
+  </header>
+  <p class="sub">הופק ע״י האנליסט · מקור: Meta Insights (קריאה בלבד)</p>
+
+  <div class="card">
+    <h2>המספרים בטווח</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>קמפיין</th><th>הוצאה</th><th>חשיפות</th><th>קליקים</th>
+          <th>CTR</th><th>CPC</th><th>לידים</th><th>עלות לליד</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="8">
+          <div class="empty">
+            <div class="big">—</div>
+            <div>אין נתוני ביצועים בטווח הזה.</div>
+            <div style="margin-top:6px">אף קמפיין לא הוציא תקציב ב-30 הימים האחרונים, ולכן ל-Meta אין מה לדווח.</div>
+          </div>
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>למה 0? מצב הקמפיינים כרגע</h2>
+    <div class="status">
+      <div class="srow"><span class="dot review"></span><span class="name">caps-embroidery</span>
+        <span>הוגש לבדיקת Meta (A/B) ב-25.10 — עדיין לא רץ, לכן 0 הוצאה.</span>
+        <span class="meta">ממתין לאישור</span></div>
+      <div class="srow"><span class="dot draft"></span><span class="name">gibush-hitech</span>
+        <span>קמפיין לימוד — קריאייטיבים מוכנים, טרם עלה ל-Meta.</span>
+        <span class="meta">טיוטה</span></div>
+      <div class="srow"><span class="dot paused"></span><span class="name">branding-workshop</span>
+        <span>לא פעיל.</span>
+        <span class="meta">מושהה</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>יעד שנמדוד מולו (מה-brief)</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="label">יעד עלות לליד ראשוני</div><div class="val">80–120 ₪</div></div>
+      <div class="kpi"><div class="label">מדד ההצלחה</div><div class="val" style="font-size:18px">לידים איכותיים B2B</div></div>
+    </div>
+    <p class="sub" style="margin:14px 0 0">
+      היעד תיאורטי בשלב הזה (רווח גולמי × אחוז סגירה × הקצאה בריאה). נדייק אותו לפי נתוני אמת:
+      ממוצע הזמנה, יחס ליד→הצעה→הזמנה, ושיעור לקוחות חוזרים — ברגע שיצטברו.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>פרשנות הסמנכ״ל</h2>
+    <div class="vp">
+      <p>אין פה כישלון — אין עדיין משחק. אף שקל לא יצא, אז אין CTR, אין עלות לליד ואין מה להשוות מול היעד או מול העבר. כל מספר שהייתי כותב עכשיו יהיה המצאה.</p>
+      <p>התמונה פשוטה: caps-embroidery תקוע בתור של Meta לבדיקה (הוגש אתמול), והשאר או בטיוטה או מושהה. זה מצב תקין ללקוח שרק מתחיל להריץ — לא בעיית ביצועים.</p>
+      <p><strong>עוד מוקדם לקבוע כל דבר על ביצועים.</strong> כלל אצבע: צריך לפחות 4–7 ימי ריצה רצופה ו-50+ קליקים לכל מודעה כדי שהמספרים יפסיקו לקפוץ ויתחילו להעיד על משהו. לפני זה כל מסקנה היא רעש.</p>
+    </div>
+  </div>
+
+  <div class="card bottom">
+    <h2>שורה תחתונה</h2>
+    <p>אין על מה לקבל החלטות אופטימיזציה — פשוט כי שום דבר לא רץ. הצעד הבא הוא להתחיל לייצר דאטה, לא לנתח אותה.</p>
+    <ol>
+      <li><span class="tag now">דחוף</span>לוודא ש-caps-embroidery עבר את בדיקת Meta, ולהפעיל אותו ידנית ב-Ads Manager (המתג הכחול). בלי זה אין דאטה בכלל.</li>
+      <li><span class="tag now">דחוף</span>להגדיר מראש מה נחשב "ליד" במעקב (WhatsApp / בקשת הצעה / השארת פרטים) — אחרת גם כשיהיה תנועה, עלות-לליד תישאר ריקה בדוח.</li>
+      <li><span class="tag wait">יכול לחכות</span>להחליט אם מעלים את gibush-hitech במקביל, כדי שתהיה השוואה בין שני קמפיינים — אבל רק אחרי שהראשון רץ ויציב.</li>
+      <li><span class="tag wait">יכול לחכות</span>לחזור לדוח הזה בעוד ~שבוע של ריצה. אז יהיו מספרים אמיתיים להשוות מול יעד 80–120 ₪ לליד.</li>
+    </ol>
+    <p style="margin-top:14px; color:var(--muted); font-size:13px">אני ממליץ — אתה מחליט. הפעלה/כיבוי קמפיינים נעשים ידנית על ידך ב-Ads Manager.</p>
+  </div>
+
+  <footer>מכונת הקמפיינים · האנליסט · report-2026-10-26</footer>
+</div>
+</body>
+</html>

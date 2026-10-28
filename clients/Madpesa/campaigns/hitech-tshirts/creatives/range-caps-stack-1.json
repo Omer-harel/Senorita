@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-10-26T16:38:22.264378+00:00",
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Editorial product photograph, close-up, of a neat stack of several folded and overlapping classic dad-caps in a range of colours - teal #13ABBD as the hero colour, plus light sky blue, sand / cream and white. Take the cap cut and proportions from the reference. Each cap shows a small raised embroidered 'Nuvio' wordmark with visible thread texture on the front panel, reading exactly \"Nuvio\". Clean neutral light-grey studio background, soft directional lighting from the upper left, long soft shadows, shallow depth of field, premium catalog aesthetic. No people, no faces, no children. Keep the upper-left corner clean and uncluttered. Omit any third-party brand labels, woven tags or care labels. Square 1024x1024 feed composition. no watermark, no extra invented text, no invented logos other than the specified \"Nuvio\" wordmark. No Madpesa logo.",
+  "size": "1024x1024",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-cap-dadstone-front.png"
+  ],
+  "output_tokens_total": 1756,
+  "run_cost_usd": 0.0527,
+  "images_in_run": 1
+}

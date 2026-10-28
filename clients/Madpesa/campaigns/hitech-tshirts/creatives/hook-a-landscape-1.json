@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-10-26T09:47:00.360615+00:00",
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Editorial lifestyle photograph of a young, minimalist high-tech team of three fictional people in a bright, clean modern office studio. They wear clean OVERSIZED black t-shirts with a relaxed drop-shoulder fit - take the garment cut and drape only from the reference shirt and IGNORE any graphic printed on the reference; the shirts are plain, clean black. One person also wears a plain black dad-cap. The mood is calm and premium: soft directional daylight from the upper left, long soft shadows, a minimalist palette of warm greys, white walls and pale wood. A teal #13ABBD accent lives in the background - a teal wall panel or a teal object - never coloring the clothing. Burnt orange #EA591B appears only as a tiny focal accent. Natural candid posture, relaxed mid-shot of the group, shallow depth of field, shot on 85mm. The people are fictional with natural, realistic faces, not any recognizable real person.\n\nBranding layer 1, the INVENTED fashion-tech brand on the apparel: a small, minimalist, clean sans-serif wordmark reading exactly \"Nuvio\" on the left chest of the t-shirts, as a flat crisp DTF digital print - a thin, slightly glossy digital layer sitting on the fabric weave - chest-pocket sized, never large. On the dad-cap the same \"Nuvio\" wordmark as raised embroidered stitching with visible thread texture, small, on the front panel.\n\nBranding layer 2, the advertiser lockup (Madpesa): in the lower third of the frame, as a clean layout element, the Hebrew wordmark reading exactly \"מדפסה\" in a blocky geometric teal #13ABBD typeface, with a small burnt orange #EA591B handwritten script line reading exactly \"סדנת דפוס\" directly beneath it - rendered in the brand mark own colours, teal wordmark with orange script, never white. Directly beneath it a small burnt orange #EA591B rounded call-to-action button with a simple WhatsApp glyph icon and no text inside.\n\nOne short Hebrew headline in the upper area, reading exactly \"לא חולצת חברה. מותג.\" in a clean, bold, modern Hebrew typeface.\n\nHorizontal 1536x1024 landscape composition for a wide 1.91:1 ad. CRITICAL: the image will be cropped on the TOP and BOTTOM edges, so keep ALL text and key elements - the Hebrew headline, the Madpesa teal wordmark lockup, and the orange WhatsApp call-to-action button - inside the central horizontal band (the middle ~804px of height), never near the top or bottom edge. Place the headline in the upper-center band and the Madpesa lockup with the CTA in the lower-center band, both safely away from the extreme top and bottom edges. premium minimalist advertising aesthetic. no watermark, no extra invented text, no invented logos other than the specified \"Nuvio\" wordmark.",
+  "size": "1536x1024",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-shirt-oversize.png",
+    "reference-cap-dadstone-front.png",
+    "reference-cap-dadstone-side.png",
+    "logo.png"
+  ],
+  "output_tokens_total": 1372,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}

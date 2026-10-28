@@ -1,0 +1,20 @@
+{
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "name": "hook-b",
+  "adset": "B - החולצה שנגמרת במגירה",
+  "headline": "לא עוד חולצה למגירה",
+  "format": "feed",
+  "size": "1024x1024",
+  "quality": "high",
+  "n": 1,
+  "refs": [
+    "clients/Madpesa/assets/reference-shirt-oversize.png",
+    "clients/Madpesa/assets/reference-cap-dadstone-front.png",
+    "clients/Madpesa/assets/reference-cap-dadstone-side.png",
+    "clients/Madpesa/assets/logo.png"
+  ],
+  "estimated_cost_usd": 0.053,
+  "notes": "זווית שונה מ-A לצורך A/B: תקריב של שני אנשים, אחד מסדר את החולצה האוברסייז, אינטימי יותר, אותו חלל מינימליסטי. פרצופים מותרים (אישור מפורש) - אנשים מומצאים. Nuvio מומצא על הביגוד; לוגו מדפסה האמיתי לוקאפ מפרסם. חולצה: להתעלם מההדפס שברפרנס.",
+  "prompt": "Editorial lifestyle photograph, a closer two-person shot of a young minimalist high-tech duo (fictional people) in a bright, clean modern studio space. One is adjusting the shoulder of their clean OVERSIZED black t-shirt - take the garment cut and drape only from the reference shirt and IGNORE any graphic printed on the reference; the shirts are plain, clean black. The second person wears a plain black dad-cap. Intimate, relaxed framing, soft directional daylight from the upper left, long soft shadows, a minimalist palette of warm greys, white walls and pale wood. A teal #13ABBD accent lives in the background - a teal panel or object - never coloring the clothing. Burnt orange #EA591B appears only as a tiny focal accent. Shallow depth of field, shot on 85mm. The people are fictional with natural, realistic faces, not any recognizable real person.\n\nBranding layer 1, the INVENTED fashion-tech brand on the apparel: a small, minimalist, clean sans-serif wordmark reading exactly \"Nuvio\" on the left chest of the t-shirt, as a flat crisp DTF digital print - a thin, slightly glossy digital layer sitting on the fabric weave - chest-pocket sized, never large. On the dad-cap the same \"Nuvio\" wordmark as raised embroidered stitching with visible thread texture, small, on the front panel.\n\nBranding layer 2, the advertiser lockup (Madpesa): in the lower third of the frame, as a clean layout element, the Hebrew wordmark reading exactly \"מדפסה\" in a blocky geometric teal #13ABBD typeface, with a small burnt orange #EA591B handwritten script line reading exactly \"סדנת דפוס\" directly beneath it - rendered in the brand mark own colours, teal wordmark with orange script, never white. Directly beneath it a small burnt orange #EA591B rounded call-to-action button with a simple WhatsApp glyph icon and no text inside.\n\nOne short Hebrew headline in the upper area, reading exactly \"לא עוד חולצה למגירה\" in a clean, bold, modern Hebrew typeface.\n\nSquare 1024x1024 feed composition, generous negative space, premium minimalist advertising aesthetic. no watermark, no extra invented text, no invented logos other than the specified \"Nuvio\" wordmark."
+}

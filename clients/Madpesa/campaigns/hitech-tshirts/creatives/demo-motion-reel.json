@@ -1,0 +1,20 @@
+{
+  "created_at": "2026-10-27T11:41:13.447763+00:00",
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "name": "demo-motion",
+  "engine": "ffmpeg (motion graphics)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 16.4,
+  "style": "motion",
+  "transitions": "crossfade",
+  "scenes": 5,
+  "inputs": [
+    "assets/reference-cap-dadstone-front.png"
+  ],
+  "spec": "clients/Madpesa/campaigns/hitech-tshirts/video/demo-motion.json",
+  "poster": "demo-motion-reel.jpg",
+  "render_cost_usd": 0
+}

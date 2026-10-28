@@ -1,0 +1,19 @@
+{
+  "client": "Madpesa",
+  "campaign": "hitech-tshirts",
+  "name": "range-caps-stack",
+  "adset": "B - כובעי רקמה (ערימת dad-caps)",
+  "headline": "",
+  "style": "צילום מוצר אדיטוריאלי (בלי אנשים)",
+  "format": "feed",
+  "size": "1024x1024",
+  "quality": "high",
+  "n": 1,
+  "refs": [
+    "assets/reference-cap-dadstone-front.png"
+  ],
+  "estimated_cost_usd": 0.053,
+  "post_process": "הרכבת לשונית+logo.png בפינה שמאל-עליונה ב-PIL (add_logo_tab.py). המודל לא מצייר את לוגו מדפסה.",
+  "notes": "תמונת כובעים ממוקדת מוצר, בלי אנשים. השראה מרפרנס שהמשתמש הדביק (ערימת כובעים) - לא העתקה, מותאם לצבעי המותג. ערימת dad-caps בטורקיז #13ABBD (גיבור) + תכלת + חול/קרם + לבן, כל כובע ברקמת Nuvio מורמת. בלי כותרת בתמונה.",
+  "prompt": "Editorial product photograph, close-up, of a neat stack of several folded and overlapping classic dad-caps in a range of colours - teal #13ABBD as the hero colour, plus light sky blue, sand / cream and white. Take the cap cut and proportions from the reference. Each cap shows a small raised embroidered 'Nuvio' wordmark with visible thread texture on the front panel, reading exactly \"Nuvio\". Clean neutral light-grey studio background, soft directional lighting from the upper left, long soft shadows, shallow depth of field, premium catalog aesthetic. No people, no faces, no children. Keep the upper-left corner clean and uncluttered. Omit any third-party brand labels, woven tags or care labels. Square 1024x1024 feed composition. no watermark, no extra invented text, no invented logos other than the specified \"Nuvio\" wordmark. No Madpesa logo."
+}

@@ -1,0 +1,18 @@
+{
+  "_הסבר": "קמפיין A מתוך A/B - יעד אתר (homepage). להרצה: להעתיק ל-plan.json ואז node tools/meta-upload.js clients/Madpesa/campaigns/hitech-tshirts (dry-run), ורק אחרי אישור --confirm.",
+  "name": "חולצות היי-טק A - מותג לא חולצת חברה",
+  "objective": "OUTCOME_LEADS",
+  "daily_budget_ils": 10,
+  "link_url": "https://www.madpesa.co.il",
+  "cta": "LEARN_MORE",
+  "optimization_goal": "LANDING_PAGE_VIEWS",
+  "audience": { "countries": ["IL"], "age_min": 28, "age_max": 55 },
+  "is_dynamic_creative": false,
+  "url_tags": "utm_source=facebook&utm_medium=paid&utm_campaign=hitech-tshirts-a&utm_content={{ad.name}}",
+  "primary_texts": [
+    "דמיינו שהעובדים לובשים את חולצת החברה גם בסופ\"ש, לא רק ביום גיבוש.\n\nרוב הביגוד הממותג נגמר במגירה כי הוא מרגיש כמו \"חולצת חברה\" - גזרה ישנה, לוגו ענק באמצע.\n\nאנחנו עובדים אחרת. גזרה אוברסייז נקייה, הדפס DTF מדויק ומיתוג קטן במקום הנכון - וזה כבר נראה הרבה יותר כמו מותג אופנה והרבה פחות כמו מרצ' של חברה. אפשר להוסיף גם כובע קסקט ברקמה לאותה שפה.\n\nיש לכם לוגו? לחצו לפרטים והצעת מחיר, ונראה לכם איך זה יכול להיראות על החולצה. 👉"
+  ],
+  "headlines": ["ביגוד לצוות שנראה כמו מותג"],
+  "descriptions": ["חולצות אוברסייז בהדפס DTF, עם הדמיה לפני הזמנה."],
+  "images": ["creatives/hook-a-1x1-web.png"]
+}

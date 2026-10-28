@@ -1,0 +1,307 @@
+{
+  "_הסבר": "תעריפים שהשער (.claude/hooks/media_guard.py) וסקילי המדיה מחשבים מהם עלות משוערת לפני כל יצירה בתשלום. מתעדכנים לפי המיפוי ב-docs/media-tools.md. תעריף null = לא ידוע, והשער לא מאשר יצירה בלי תעריף.",
+  "providers": {
+    "runway": {
+      "usd_per_credit": 0.01,
+      "monthly_cap_key": "maxRunwayCreditsPerMonth"
+    },
+    "elevenlabs": {
+      "usd_per_credit": 0.0002,
+      "monthly_cap_key": "maxElevenLabsCreditsPerMonth"
+    }
+  },
+  "_הערה_providers": "usd_per_credit של Runway = סנט לקרדיט (עמוד התמחור של Runway). של ElevenLabs = $6 ל-30,000 קרדיטים במסלול Starter (elevenlabs.io/pricing, נבדק 28/10/2026). קריינות: קרדיט לתו (multilingual v2; ל-v3/v4 לא פורסם - מניחים אותו דבר). מוזיקה: 900 קרדיטים לדקה.",
+  "video_models": {
+    "veo-3.1": {
+      "credits_per_second": 40,
+      "_הערה": "עם סאונד מובנה (20 בלי סאונד). אורכים 4/6/8 בלבד; 1080p רק ב-8 שניות"
+    },
+    "gen-4.5": {
+      "credits_per_second": 12,
+      "_הערה": "בלי סאונד. 2-10 שניות. בלי תמונת פתיחה - רק 16:9"
+    },
+    "seedance-2.5": {
+      "credits_per_second": 68,
+      "_הערה": "לפי 1080p (הכי יקר). 720p = 30, 480p/טיוטה = 20. מינימום 80 לקליפ. וידאו-מקור/רפרנס: +34 לשנייה ב-1080p"
+    },
+    "kling-3-pro": {
+      "credits_per_second": 17,
+      "_הערה": "Kling 3.0 Pro, 1080p, עם סאונד (12 בלי). אורכים 5/10/15"
+    },
+    "kling-3-standard": {
+      "credits_per_second": 13,
+      "_הערה": "Kling 3.0 Standard, 720p, עם סאונד (9 בלי). 3-15 שניות"
+    }
+  },
+  "tools": {
+    "mcp__runway__whoami": {
+      "kind": "read"
+    },
+    "mcp__runway__get_task": {
+      "kind": "read"
+    },
+    "mcp__runway__list_recent": {
+      "kind": "read"
+    },
+    "mcp__runway__search_voices": {
+      "kind": "read"
+    },
+    "mcp__runway__show_plans_and_credits": {
+      "kind": "read"
+    },
+    "mcp__runway__get_brand_kit": {
+      "kind": "read"
+    },
+    "mcp__runway__list_brand_kits": {
+      "kind": "read"
+    },
+    "mcp__runway__get_skill": {
+      "kind": "read"
+    },
+    "mcp__runway__get_workflow": {
+      "kind": "read"
+    },
+    "mcp__runway__list_workflows": {
+      "kind": "read"
+    },
+    "mcp__runway__list_workspaces": {
+      "kind": "read"
+    },
+    "mcp__runway__validate_workflow_graph": {
+      "kind": "read"
+    },
+    "mcp__runway__init_upload": {
+      "kind": "read",
+      "_הערה": "העלאת קובץ מקומי ל-Runway - חינם. שלב בדרך ל-image-to-video"
+    },
+    "mcp__runway__complete_upload": {
+      "kind": "read"
+    },
+    "mcp__runway__generate_video": {
+      "kind": "video",
+      "model_param": "model",
+      "seconds_param": "duration",
+      "default_model": "seedance-2",
+      "default_seconds": 10,
+      "_הערה": "בלי model המחבר בוחר seedance-2, שלא ברשימה המורשית - ולכן השער חוסם. תמיד להעביר model ו-duration במפורש"
+    },
+    "mcp__runway__generate_speech": {
+      "kind": "tts",
+      "text_param": "text",
+      "credits_per_char": 0.02,
+      "_הערה": "eleven_v3 / eleven_multilingual_v2: קרדיט ל-50 תווים. eleven_v4 זול יותר (5 ל-1,000). בפרמטר dialogue השער לא סופר תווים"
+    },
+    "mcp__runway__generate_music": {
+      "kind": "fixed",
+      "credits_per_call": 196,
+      "_הערה": "המקרה היקר: eleven-music-v2.5 של 10 דקות. בפועל lyria-3-clip = 4, lyria-3-pro = 8, eleven-music-v2.5 = 10 ל-30 שניות"
+    },
+    "mcp__runway__generate_multishot_video": {
+      "kind": "fixed",
+      "credits_per_call": 255,
+      "_הערה": "Kling 3.0 Pro עם סאונד, 15 שניות (המקרה היקר)"
+    },
+    "mcp__runway__generate_sound_effect": {
+      "kind": "fixed",
+      "credits_per_call": 1200,
+      "_הערה": "המקרה היקר: mirelo-sfx-2 של 600 שניות - לכן נחסם תמיד. המודל הרגיל: קרדיט לשנייה, עד 30"
+    },
+    "mcp__runway__generate_image": {
+      "kind": "image",
+      "credits_per_call": 364,
+      "_הערה": "חסום בכוונה: תמונות רק דרך הסקיל generate-image (חוק 8). המקרה היקר: 4 תמונות GPT Image 2.5 ב-4K עם רפרנסים"
+    },
+    "mcp__runway__generate_product_marketing_video": {
+      "kind": "fixed",
+      "credits_per_call": 641,
+      "_הערה": "המחיר לא מופיע בתיאור. הערכה: לוח סטוריבורד + Seedance 2 ב-1080p ל-15 שניות - נחסם"
+    },
+    "mcp__runway__edit_video": {
+      "kind": "fixed",
+      "credits_per_call": 840,
+      "_הערה": "Aleph 2.0: 28 לשנייה של המקור (מינימום 56), עד 30 שניות - נחסם"
+    },
+    "mcp__runway__expand_video": {
+      "kind": "fixed",
+      "credits_per_call": 840,
+      "_הערה": "Aleph 2.0: 28 לשנייה של המקור, עד 30 שניות - נחסם"
+    },
+    "mcp__runway__enhance_video_draft": {
+      "kind": "fixed",
+      "credits_per_call": 2040,
+      "_הערה": "Seedance 2.5 ב-1080p: 68 לשנייה, עד 30 שניות - נחסם"
+    },
+    "mcp__runway__convert_video_to_hdr": {
+      "kind": "fixed",
+      "credits_per_call": 1200,
+      "_הערה": "20 לשנייה (40 מעל 4MP), עד 30 שניות - נחסם"
+    },
+    "mcp__runway__upscale_video": {
+      "kind": "fixed",
+      "credits_per_call": 1440,
+      "_הערה": "לפי פריים: 0.7 (720p) עד 1.2 (4K), עד 40 שניות - נחסם"
+    },
+    "mcp__runway__upscale_image": {
+      "kind": "fixed",
+      "credits_per_call": 150,
+      "_הערה": "25 לתמונה, 150 כשהפלט מעל 4096px"
+    },
+    "mcp__runway__enhance_frame_rate": {
+      "kind": "fixed",
+      "credits_per_call": 150,
+      "_הערה": "קרדיט ל-2 שניות, עד 300 שניות"
+    },
+    "mcp__runway__stitch_videos": {
+      "kind": "fixed",
+      "credits_per_call": 30,
+      "_הערה": "קרדיט ל-20 שניות של קלט. חיבור קליפים עושים מקומית ב-generate-video ($0)"
+    },
+    "mcp__runway__remove_video_background": {
+      "kind": "fixed",
+      "credits_per_call": 60,
+      "_הערה": "קרדיט לשנייה, עד 60 שניות"
+    },
+    "mcp__runway__remove_image_background": {
+      "kind": "fixed",
+      "credits_per_call": 1
+    },
+    "mcp__runway__localize_ad": {
+      "kind": "fixed",
+      "credits_per_call": 21,
+      "_הערה": "עברית לא ברשימת השפות הנתמכות"
+    },
+    "mcp__runway__create_workflow": {
+      "kind": "fixed",
+      "credits_per_call": 0,
+      "_הערה": "חינם, אבל יוצר workflow בחשבון - לכן עובר דרך חלון אישור"
+    },
+    "mcp__runway__save_workflow_version": {
+      "kind": "fixed",
+      "credits_per_call": 0,
+      "_הערה": "חינם, אבל שומר גרסה בחשבון"
+    },
+    "mcp__runway__feedback": {
+      "kind": "fixed",
+      "credits_per_call": 0,
+      "_הערה": "שולח דיווח ל-Runway"
+    },
+    "mcp__elevenlabs__creative_generate_speech": {
+      "kind": "tts",
+      "text_param": "prompt",
+      "credits_per_char": 4,
+      "_הערה": "קרדיט לתו × עד 4 גרסאות (generations_count, ברירת מחדל 2) - השער לא קורא את מספר הגרסאות, אז מחשב את המקסימום"
+    },
+    "mcp__elevenlabs__creative_generate_video": {
+      "kind": "video",
+      "model_param": "model_id",
+      "seconds_param": "duration",
+      "default_seconds": 10,
+      "_הערה": "אין פרמטר אורך, ושמות המודלים כאן (veo-3.1-generate-001, bytedance-seedance-v2.5...) לא ברשימה המורשית - כל וידאו ב-ElevenLabs נחסם. וידאו מייצרים ב-Runway"
+    },
+    "mcp__elevenlabs__creative_generate_in_flow": {
+      "kind": "fixed",
+      "credits_per_call": 30000,
+      "_הערה": "כלי כללי לכל סוג (וידאו, מוזיקה, תמונה...) - אי אפשר לחסום מחיר, אז נספר כמו כל התקרה החודשית ונחסם. מוזיקה מייצרים ב-Runway"
+    },
+    "mcp__elevenlabs__creative_run_flow_nodes": {
+      "kind": "fixed",
+      "credits_per_call": 30000,
+      "_הערה": "מריץ צמתים כלשהם על הקנבס - מחיר לא חסום, נחסם"
+    },
+    "mcp__elevenlabs__creative_generate_image": {
+      "kind": "image",
+      "credits_per_call": 30000,
+      "_הערה": "חסום בכוונה: תמונות רק דרך הסקיל generate-image (חוק 8)"
+    },
+    "mcp__elevenlabs__creative_edit_image": {
+      "kind": "image",
+      "credits_per_call": 30000,
+      "_הערה": "חסום בכוונה: תמונות רק דרך הסקיל generate-image (חוק 8)"
+    },
+    "mcp__elevenlabs__creative_create_flow": {
+      "kind": "fixed",
+      "credits_per_call": 0,
+      "_הערה": "יוצר קנבס ריק - חינם"
+    },
+    "mcp__elevenlabs__creative_add_flow_node": {
+      "kind": "fixed",
+      "credits_per_call": 0,
+      "_הערה": "מוסיף צומת בלי להריץ"
+    },
+    "mcp__elevenlabs__creative_add_flow_asset_node": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_attach_reference_file": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_upload_flow_reference": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_connect_flow_nodes": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_disconnect_flow_nodes": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_duplicate_flow_nodes": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_delete_flow_nodes": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_update_flow_nodes": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_update_node": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_save_designed_voice": {
+      "kind": "fixed",
+      "credits_per_call": 0,
+      "_הערה": "שומר קול שעוצב לספריית הקולות"
+    },
+    "mcp__elevenlabs__creative_create_brand_kit": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_add_brand_kit_item": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_update_brand_kit": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_update_brand_kit_item": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_delete_brand_kit": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_delete_brand_kit_item": {
+      "kind": "fixed",
+      "credits_per_call": 0
+    },
+    "mcp__elevenlabs__creative_show_flow_results": {
+      "kind": "read"
+    },
+    "mcp__elevenlabs__get_more_tools": {
+      "kind": "fixed",
+      "credits_per_call": 0,
+      "_הערה": "שולח ל-ElevenLabs בקשה לכלי חדש"
+    }
+  },
+  "_הערה_tools": "מפת כלי המחברים. לכל כלי: kind (read / video / tts / image / fixed), והשדות שמהם מחשבים עלות: model_param + seconds_param (+ default_seconds) לווידאו, text_param + credits_per_char לקול, credits_per_call לכלי במחיר קבוע. לכלים שהמחיר שלהם משתנה (אורך, רזולוציה, מודל) credits_per_call = המקרה היקר - השער אף פעם לא מעריך בחסר, גם במחיר של חסימה או הערכת יתר ביומן. לא ממופים בכוונה (חלון אישור עם אזהרה 'עלות לא ידועה'): mcp__runway__run_workflow (תלוי בגרף - להעריך קודם עם validate_workflow_graph), mcp__runway__import-claude-motion-from-url (מחיר לא מופיע). כלי שלא מופיע כאן: שמות קריאה (list/get/status...) עוברים, וכל השאר מקבלים חלון אישור עם אזהרה. ElevenLabs: creative_get_* / creative_list_* / agents_get_* / agents_list_* עוברים לפי השם. לא ממופים בכוונה (חלון אישור עם אזהרה): creative_design_voice ו-creative_transcribe_audio (עלות לא פורסמה), creative_create_brand_kit_from_website, וכל כלי agents_* שאינו קריאה (סוכנים קוליים - לא בשימוש במכונה; כולל מחיקות). שימו לב: estimate_only=true מחזיר מחיר בלי לייצר, אבל השער עדיין מתייחס לקריאה כיצירה.",
+  "_הערה_video_models": "המפתחות = ה-id המדויק שהמחבר מקבל בפרמטר model. התעריף = הגרסה היקרה של המודל (סאונד / רזולוציה הכי גבוהה), כי השער לא קורא רזולוציה. מקור: עמוד התמחור של Runway (docs.dev.runwayml.com/guides/pricing), תואם למספרים שבתיאורי הכלים במחבר. נבדק 28/10/2026."
+}

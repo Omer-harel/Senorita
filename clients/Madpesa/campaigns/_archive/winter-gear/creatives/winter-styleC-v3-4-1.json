@@ -1,0 +1,21 @@
+{
+  "created_at": "2026-10-25T01:45:46.920774+00:00",
+  "client": "Madpesa",
+  "campaign": "winter-gear",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Vertical promotional catalogue poster, Hebrew right-to-left, portrait 4:5. BACKGROUND: warm off-white cream paper with a subtle paper grain, a teal #13ABBD halftone dot cluster in the top-left corner and a burnt orange #EA591B halftone dot cluster in the bottom-left corner, plus rough torn brush strokes in teal and orange sweeping diagonally behind the headline area and along the left and right edges. TOP: the full brand mark centred at the very top - the Hebrew word \"מדפסה\" right-to-left in a bold blocky geometric display face built from solid rectangular blocks with hard square corners and no curves, in teal #13ABBD, with a few tiny square diamond dots below some letters, and directly beneath it a noticeably smaller casual handwritten script line reading \"סדנת דפוס\" in burnt orange #EA591B. The brand mark sits alone at the very top with a wide band of empty cream background beneath it; the headline starts well below that gap and must never touch, overlap or crowd the brand mark. GIANT HEADLINE well below the logo, two lines, heavy condensed Hebrew display type with a distressed worn texture, set at a slight dynamic angle and slightly overlapping: the first line reads exactly \"ביגוד חורף\" in deep teal, the second line beneath and overlapping reads exactly \"ממותג\" in burnt orange. Under the headline, a teal brush-stroke band carrying a white Hebrew sub-headline reading exactly \"ביגוד חורף שבאמת עובד בשטח\". To the right of the product area, a rough-edged orange circular badge with centred white Hebrew text reading exactly \"מושלם לצוותי שטח טכנאים ומוסכים\". A short dark Hebrew body line above the products reading exactly \"כל פריט ממותג בשיטה שמתאימה לו\". PRODUCTS: a single balanced row of four items, evenly lit and all fully inside the frame with clear margins on both sides, nothing cropped by the edges: a black softshell jacket, a black crewneck sweatshirt shown complete and unobstructed, a charcoal stone-washed dad cap placed FORWARD and scaled LARGE with its front panel clearly visible but positioned low and to the side so it never covers or hides the sweatshirt, and an open black umbrella sized to match the garments and kept well inside the right margin. All flat-lay and ghost-mannequin style, empty, nobody wearing them. Each garment carries the full brand mark embroidered or printed on its chest at chest-pocket size in the brand's own colours - teal wordmark with the orange script beneath, never white - except the umbrella panel which carries a single-colour all-white version of the same mark, and the cap front which carries ONLY the blocky Hebrew letter samech \"ס\" embroidered in teal, rendered LARGE on the front panel so it reads crisply, drawn as a closed rectangular ring of thick straight bars with one clean rectangular hollow centre and a short stem below, hard square corners, no curves. FEATURE BAR near the bottom: a wide rounded rectangle outlined in teal, divided by thin vertical separators into five equal cells, each holding a simple two-colour teal and orange line icon above its Hebrew caption, reading exactly \"הדמיה לפני ייצור\" and \"רקמה שמחזיקה\" spelled with no extra yod and \"מגוון צבעים ודגמים\" and \"משלוח לכל הארץ\" and \"עמיד ונוח\". BOTTOM BAR: a solid teal rounded bar split in two - on the left a white globe icon beside white Hebrew-neutral text reading exactly \"madpesa.co.il  ·  050-2327660\", and on the right a solid burnt orange rounded button with white Hebrew text reading exactly \"להצעת מחיר\" followed by a small white chevron arrow pointing left. Omit any third-party brand labels, woven tags or care labels. No watermark, no people, no faces, no hands, and no extra text beyond what is specified here.",
+  "size": "1024x1280",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-jacket-softshell-black.png",
+    "reference-sweatshirt-black.png",
+    "reference-cap-dadstone-front.png",
+    "reference-umbrella-black.png",
+    "logo.png",
+    "logo-icon.png"
+  ],
+  "output_tokens_total": 1510,
+  "run_cost_usd": 0.0453,
+  "images_in_run": 1
+}
