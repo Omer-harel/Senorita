@@ -137,6 +137,16 @@
 
 ---
 
+## HyperFrames - מושן-גרפיקס מקומי ($0)
+
+לא מחבר ולא בתשלום: CLI מקומי שמרנדר HTML לווידאו (heygen-com/hyperframes). **מופעל רק דרך `python3 .claude/skills/hyperframes-video/hf.py`** (גרסה קבועה, Node 22 מ-nvm, בלי טלמטריה, בלי מפתחות בסביבה). ההכרעות המלאות: `docs/hyperframes.md`.
+
+| מותר דרך `hf.py` | חסום |
+|---|---|
+| `init`, `render` (dry-run ← `--confirm`), ו-`run -- check / lint / validate / snapshot / timeline / keyframes / inspect / compositions / info / docs / doctor / catalog / add / media-treatment / compare / grade-compare` | `publish`, `auth`, `cloud` / `lambda` / `cloudrun`, `tts`, `transcribe`, `models`, `remove-background`, `capture`, `preview` / `present` / `open` / `catch-up`, `skills`, `upgrade`, `clean`, `beats` / `audio` / `normalize-audio`, `feedback`, וכל `npx hyperframes` ישיר |
+
+**החלקים בתשלום של HeyGen** (רינדור בענן, קול ומוזיקה של HeyGen, אווטארים) - לא בשימוש, ואין חשבון. סאונד לסרטון HyperFrames: ה-mp4 נכנס כ-`clip` ל-`generate-video`, וקול/מוזיקה מ-ElevenLabs/Runway דרך השער.
+
 ## לקחי מבחן ההשוואה
 
 **סבב ראשון (28/10/2026, ריל caps-embroidery):** כל מודל קיבל סצנה אחרת, אז זו לא השוואה מלאה. Kling 3.0 Pro נתן את התקריב המשכנע ביותר ב-85 קרדיטים בלבד. Veo 3.1 שמר יפה על פריים רחב, אבל הסאונד שלו חלש, ובצילום שאינו 9:16 הוסיף פסים שחורים. Seedance 2.5 ב-1080p נתן את הקליפ החד ביותר והכי יקר (272). המבחן המלא (אותו פריים בשלושתם) עוד פתוח. פירוט ב-`docs/video-styles.md` (סבב 2).
