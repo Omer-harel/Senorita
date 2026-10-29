@@ -160,10 +160,10 @@
     .team { background: var(--white); padding-block-end: 56px; }
     .team .wrap { padding-block-end: 24px; }
     .team .kicker { color: var(--ink-soft); }
-    .team-hero img { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 55% 50%; }
-    .team-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-block-start: 4px; }
-    .team-pair img { inline-size: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
-    .team-pair figcaption { padding: 8px var(--gutter) 0; font-size: 14.5px; color: var(--ink-soft); }
+    .team-hero img { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; }   /* היחס המקורי של הצילום - בלי לחתוך אנשים */
+    .team-pair { display: grid; grid-template-columns: 1fr; gap: 4px; margin-block-start: 4px; }
+    .team-pair img { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+    .team-pair figcaption { padding: 6px var(--gutter) 10px; font-size: 14.5px; color: var(--ink-soft); }
 
     /* =================== 6+7. ציטוט וסיום - חוזרים לחושך =================== */
     .finale { position: relative; isolation: isolate; color: var(--on-dark); background: var(--ink); }
@@ -228,8 +228,7 @@
       .steps li::before { text-align: start; font-size: 64px; }
 
       .team .wrap { padding-block: 0 32px; }
-      .team-media { max-inline-size: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
-      .team-hero img { aspect-ratio: auto; block-size: 100%; }
+      .team-media { max-inline-size: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); display: grid; grid-template-columns: 2fr 1fr; gap: 8px; align-items: start; }
       .team-pair { grid-template-columns: 1fr; margin-block-start: 0; gap: 8px; }
       .team-pair figcaption { padding-inline: 0; }
 

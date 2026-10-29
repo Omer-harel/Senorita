@@ -148,8 +148,9 @@
     /* =================== 4. הצוות - גלריה =================== */
     .team { background: var(--white); padding-block: 56px; }
     .team .rail { margin-block-start: 26px; }
-    .team figure { inline-size: 78%; }
-    .team figure img { inline-size: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 20%; border-radius: 14px; }
+    /* גובה אחיד, רוחב לפי התמונה עצמה - אף תמונה לא נחתכת */
+    .team .rail { align-items: flex-start; }
+    .team figure img { block-size: min(400px, 58svh); inline-size: auto; max-inline-size: none; border-radius: 14px; }
 
     /* =================== 5. הציטוט - כהה =================== */
     .quote { background: var(--ink); color: var(--on-dark); padding-block: 72px; }
@@ -222,8 +223,8 @@
       .range, .team, .how { padding-block: 80px; }
       .range .rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow: visible; max-inline-size: var(--wrap); margin-inline: auto; }
       .shirt { inline-size: auto; }
-      .team .rail { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; overflow: visible; max-inline-size: 1280px; margin-inline: auto; }
-      .team figure { inline-size: auto; }
+      .team .rail { flex-wrap: wrap; justify-content: center; gap: 10px; overflow: visible; max-inline-size: 1320px; margin-inline: auto; }
+      .team figure img { block-size: 300px; }
 
       .quote { padding-block: 112px; }
       .quote blockquote p { font-size: 48px; }
