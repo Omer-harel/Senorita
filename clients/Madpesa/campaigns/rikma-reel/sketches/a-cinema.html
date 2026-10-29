@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>סקיצה א׳ - קולנוע</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* סקיצה א׳ - "קולנוע": הסרטון הוא המסך. הכותרת למעלה על החושך של המכונה,
+       הכובע והמחט באמצע בלי שום דבר עליהם, ה-CTA למטה. */
+    :root {
+      --ink: #181B1E;
+      --wa: #25D366;
+      --brand: #13ABBD;
+      --white: #FFFFFF;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Heebo", Arial, sans-serif; background: var(--ink); color: var(--white); -webkit-font-smoothing: antialiased; }
+
+    .hero { position: relative; block-size: 100svh; min-block-size: 640px; overflow: hidden; isolation: isolate; }
+    /* הסרטון גבוה מהמסך ב-35%: הכתוביות הצרובות שלו יושבות ב-75% מהגובה ונחתכות מתחת לקצה */
+    .hero video {
+      position: absolute; inset-block-start: 0; inset-inline: 0;
+      inline-size: 100%; block-size: 135%;
+      object-fit: cover; object-position: 50% 0;
+      z-index: -2;
+    }
+    .hero::before, .hero::after { content: ""; position: absolute; inset-inline: 0; z-index: -1; pointer-events: none; }
+    .hero::before { inset-block-start: 0; block-size: 56%; background: linear-gradient(to bottom, rgba(24,27,30,.95) 0%, rgba(24,27,30,.85) 58%, rgba(24,27,30,0) 100%); }
+    .hero::after { inset-block-end: 0; block-size: 30%; background: linear-gradient(to top, rgba(24,27,30,.96) 0%, rgba(24,27,30,.7) 55%, rgba(24,27,30,0) 100%); }
+
+    .bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; }
+    .bar img { block-size: 30px; inline-size: auto; filter: brightness(0) invert(1); }
+    .bar a { color: var(--white); font-weight: 700; font-size: 15px; text-decoration: none; padding: 10px 2px; }
+
+    .top { padding: 12px 20px 0; }
+    h1 { font-size: 46px; line-height: 1.02; font-weight: 900; letter-spacing: -0.5px; max-inline-size: 9ch; }
+    .top p { margin-block-start: 14px; font-size: 17px; line-height: 1.5; color: rgba(255,255,255,.9); max-inline-size: 28ch; }
+
+    .bottom { position: absolute; inset-block-end: 0; inset-inline: 0; padding: 0 20px calc(22px + env(safe-area-inset-bottom)); }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      inline-size: 100%; min-block-size: 56px; border-radius: 999px;
+      background: var(--wa); color: var(--ink);
+      font: 700 17px/1.2 "Heebo", Arial, sans-serif; text-decoration: none;
+    }
+    .btn svg { inline-size: 22px; block-size: 22px; }
+    .note { margin-block-start: 10px; text-align: center; font-size: 14px; color: rgba(255,255,255,.8); }
+    .pause {
+      position: absolute; inset-block-start: 50%; inset-inline-start: 16px;
+      inline-size: 44px; block-size: 44px; border-radius: 50%; border: 0;
+      background: rgba(24,27,30,.55); color: var(--white); display: grid; place-items: center; cursor: pointer;
+    }
+    :focus-visible { outline: 3px solid #EA591B; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="hero">
+    <video id="v" src="../landing/assets/hero.mp4" poster="a-poster.jpg" muted playsinline preload="auto"
+      aria-label="מחט של מכונת רקמה רוקמת לוגו על כובע בסדנה של מדפסה"></video>
+    <div class="bar">
+      <img src="../landing/assets/logo.png" alt="מדפסה" />
+      <a href="#">דברו איתנו</a>
+    </div>
+    <div class="top">
+      <h1>יש כובעים שפשוט נולדו לרקמה</h1>
+      <p>רקמה עם נפח וטקסטורה, מותאמת לכל כובע - עם הדמיה לפני הזמנה.</p>
+    </div>
+    <button class="pause" type="button" aria-label="השהיית הסרטון">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+    </button>
+    <div class="bottom">
+      <a class="btn" href="#">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.73-1.979z"/></svg>
+        רוצים הדמיה? דברו איתנו בוואטסאפ
+      </a>
+      <p class="note">נראה לכם איך הלוגו ייראה רקום על כובע - בלי התחייבות</p>
+    </div>
+  </main>
+  <script>
+    // מנגנים רק את הקטע הנקי של הריל: בלי כרטיס הכותרת בהתחלה ובלי כרטיס הסיום
+    (function () {
+      var v = document.getElementById("v"), START = 4.1, END = 11.6;
+      var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      v.addEventListener("loadedmetadata", function () { v.currentTime = START; if (!reduce) v.play().catch(function(){}); });
+      v.addEventListener("timeupdate", function () { if (v.currentTime >= END || v.currentTime < START - 0.2) v.currentTime = START; });
+      document.querySelector(".pause").addEventListener("click", function () { v.paused ? v.play() : v.pause(); });
+    })();
+  </script>
+</body>
+</html>

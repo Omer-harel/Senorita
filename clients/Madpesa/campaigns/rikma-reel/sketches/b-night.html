@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>סקיצה ב׳ - סדנה בלילה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* סקיצה ב׳ - "סדנה בלילה": רקע כהה עם אריג, כותרת סריף ענקית,
+       ותפר כתום שנתפר מתחת ל"לרקמה" ברגע הטעינה. התמונה יוצאת מהשוליים. */
+    :root {
+      --ink: #181B1E;
+      --cream: #F3EFE8;
+      --accent: #EA591B;
+      --brand: #13ABBD;
+      --wa: #25D366;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Heebo", Arial, sans-serif; color: var(--cream); -webkit-font-smoothing: antialiased;
+      background-color: var(--ink);
+      /* אריג טוויל עדין - האלכסונים של בד הכובע */
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 1px, transparent 1px 5px),
+        radial-gradient(120% 60% at 80% 0%, rgba(234,89,27,.10), transparent 60%);
+      min-block-size: 100svh;
+    }
+    .bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; }
+    .bar img { block-size: 30px; inline-size: auto; filter: brightness(0) invert(1); opacity: .95; }
+    .bar a { color: var(--brand); font-weight: 700; font-size: 15px; text-decoration: none; padding: 10px 2px; }
+
+    main { padding-block: 10px 24px; }
+    .head { padding-inline: 20px; }
+    h1 { font-family: "Frank Ruhl Libre", Georgia, serif; font-weight: 900; font-size: 50px; line-height: 1.0; letter-spacing: -0.5px; }
+    h1 span { display: block; }
+    .last { position: relative; display: inline-block; }
+    .thread { position: absolute; inset-inline: -6px; inset-block-end: -14px; inline-size: calc(100% + 12px); block-size: 18px; overflow: visible; }
+    .thread path { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 11 7; }
+    /* הרגע המתוזמר האחד: התפר נתפר מימין לשמאל */
+    .thread { animation: sew 1100ms cubic-bezier(.6,0,.2,1) 350ms backwards; }
+    @keyframes sew { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+    .lead { margin-block-start: 26px; font-size: 17px; line-height: 1.55; color: rgba(243,239,232,.86); max-inline-size: 28ch; }
+
+    .shot { position: relative; margin-block-start: 22px; margin-inline-end: -1px; margin-inline-start: 56px; }
+    .shot img { inline-size: 100%; block-size: 262px; object-fit: cover; object-position: 50% 62%; border-start-start-radius: 18px; border-end-start-radius: 18px; display: block; }
+    .play {
+      position: absolute; inset-block-end: 12px; inset-inline-start: 12px;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(24,27,30,.78); color: var(--cream); border: 0; border-radius: 999px;
+      padding: 9px 14px 9px 12px; font: 500 14px "Heebo", Arial, sans-serif; cursor: pointer; min-block-size: 44px;
+    }
+    .play svg { inline-size: 16px; block-size: 16px; }
+
+    .cta { padding: 22px 20px 0; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      inline-size: 100%; min-block-size: 56px; border-radius: 999px;
+      background: var(--wa); color: var(--ink);
+      font: 700 17px/1.2 "Heebo", Arial, sans-serif; text-decoration: none;
+    }
+    .btn svg { inline-size: 22px; block-size: 22px; }
+    .note { margin-block-start: 10px; font-size: 14px; color: rgba(243,239,232,.72); text-align: center; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .thread { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <img src="../landing/assets/logo.png" alt="מדפסה" />
+    <a href="#">דברו איתנו</a>
+  </div>
+  <main>
+    <div class="head">
+      <h1>
+        <span>יש כובעים</span>
+        <span>שפשוט נולדו</span>
+        <span class="last">לרקמה<svg class="thread" viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 30 2, 55 16, 85 9 S 140 3, 198 10"/></svg></span>
+      </h1>
+      <p class="lead">רקמה עם נפח וטקסטורה, מותאמת לכל כובע - עם הדמיה לפני הזמנה.</p>
+    </div>
+    <div class="shot">
+      <img src="b-bench.jpg" alt="כובעי מצחייה, גרב ובאקט עם לוגו רקום על שולחן העבודה בסדנה, מכונת הרקמה ברקע" />
+      <button class="play" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+        צפו בסדנה - 15 שניות
+      </button>
+    </div>
+    <div class="cta">
+      <a class="btn" href="#">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.73-1.979z"/></svg>
+        רוצים הדמיה? דברו איתנו בוואטסאפ
+      </a>
+      <p class="note">נראה לכם איך הלוגו ייראה רקום על כובע - בלי התחייבות</p>
+    </div>
+  </main>
+</body>
+</html>
