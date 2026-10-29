@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>מדפסה - בקבוקי פרימיום בחריטת לייזר</title>
+  <meta name="description" content="מגוון בקבוקי פרימיום עם חריטת לייזר והדמיה לפני הזמנה. מתנה לעובדים, יום גיבוש או מארז לחג - בקשו הצעת מחיר בוואטסאפ." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#181B1E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="he_IL" />
+  <meta property="og:title" content="מתנה שיוצאים איתה כל בוקר - בקבוקי פרימיום בחריטת לייזר" />
+  <meta property="og:description" content="מגוון בקבוקי פרימיום עם חריטת לייזר והדמיה לפני הזמנה. לפרטים ולהצעת מחיר." />
+  <meta property="og:url" content="https://go.madpesa.co.il/premium-bottles/" />
+  <meta property="og:image" content="https://go.madpesa.co.il/premium-bottles/assets/og-kitchen.jpg" />
+  <link rel="icon" href="assets/favicon.ico" />
+  <!-- Meta Pixel - המזהה מוזרק מ-.env ע"י tools/publish-landing.py בעותק המפורסם בלבד -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '__META_PIXEL_ID__');
+    fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=__META_PIXEL_ID__&ev=PageView&noscript=1" /></noscript>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/kitchen.webp" />
+  <style>
+    /* ============================================================
+       premium-bottles - גרסה 2 "קולנוע". התוכנית: design-plan.md באותה תיקייה.
+       אותה משפחה כמו rikma-reel ו-hitech-tshirts.
+       מערכת העיצוב: clients/Madpesa/landing-shared/design-system.md
+       הקצב: חושך (פתיחה, 8:15, הציטוט) - האורות נדלקים (המדף, טורקיז) - חושך (לייזר) - לבן (איך זה עובד) - חושך (סיום, פוטר)
+       ============================================================ */
+    :root {
+      --ink: #181B1E;
+      --ink-soft: #3B4146;
+      --line: #DDE3E6;
+      --on-dark: #FFFFFF;
+      --on-dark-soft: rgba(255,255,255,.80);
+      --line-dark: rgba(255,255,255,.16);
+      --brand: #13ABBD;        /* משטח אחד בלבד - המדף */
+      --accent: #EA591B;       /* מספרי "איך זה עובד" ומסגרת הפוקוס - ושם בלבד */
+      --steel: #D3D9DC;        /* כותרת הלייזר - גוון המתכת שנחשף בחריטה */
+      --wa: #25D366;
+      --white: #FFFFFF;
+      --wrap: 1040px;
+      --gutter: 20px;
+      --sticky-h: 78px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: "Heebo", "Assistant", -apple-system, "Segoe UI", Arial, sans-serif;
+      font-size: 16px; line-height: 1.6;
+      color: var(--ink); background: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { display: block; max-inline-size: 100%; block-size: auto; }
+    ul, ol { list-style: none; }
+    .wrap { inline-size: 100%; max-inline-size: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); }
+
+    h1, h2, h3 { font-weight: 900; letter-spacing: -0.5px; text-wrap: balance; }
+    h2 { font-size: 34px; line-height: 1.05; max-inline-size: 12ch; }
+    h3 { font-size: 20px; line-height: 1.2; letter-spacing: -0.2px; }
+    .kicker { font-size: 17px; line-height: 1.55; max-inline-size: 32ch; margin-block-start: 14px; }
+
+    /* ---- דלג לתוכן + פוקוס ---- */
+    .skip-link {
+      position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: 100;
+      transform: translateY(-200%);
+      background: var(--white); color: var(--ink);
+      font-weight: 700; text-decoration: none; padding: 10px 16px; border-end-end-radius: 10px;
+    }
+    .skip-link:focus { transform: none; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    /* ---- כפתור וואטסאפ (טקסט כהה - לבן על ירוק נכשל בניגודיות) ---- */
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      inline-size: 100%; min-block-size: 56px; padding: 12px 16px; border-radius: 999px;
+      background: var(--wa); color: var(--ink);
+      font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.2;
+      text-decoration: none; border: 0; cursor: pointer; touch-action: manipulation;
+      transition: transform 150ms ease, background-color 150ms ease;
+    }
+    .btn:hover { background: #1FC75C; }
+    .btn:active { transform: scale(0.98); }
+    .btn svg { inline-size: 22px; block-size: 22px; flex-shrink: 0; }
+
+    /* =================== 1. פתיחה - המטבחון בגובה המסך =================== */
+    .hero { position: relative; block-size: 100svh; min-block-size: 620px; overflow: hidden; isolation: isolate; color: var(--on-dark); background: var(--ink); }
+    .hero-media { position: absolute; inset: 0; z-index: -2; }
+    .hero-media img { inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; object-position: 68% 50%; }
+    /* שיפוע עושה עבודה: קריאות הכותרת למעלה והכפתור למטה */
+    .hero::before, .hero::after { content: ""; position: absolute; inset-inline: 0; z-index: -1; pointer-events: none; }
+    .hero::before { inset-block-start: 0; block-size: 50%; background: linear-gradient(to bottom, rgba(24,27,30,.94) 0%, rgba(24,27,30,.80) 55%, rgba(24,27,30,0) 100%); }
+    .hero::after { inset-block-end: 0; block-size: 26%; background: linear-gradient(to top, rgba(24,27,30,.90) 0%, rgba(24,27,30,.55) 55%, rgba(24,27,30,0) 100%); }
+    .hero-bar { padding: 16px var(--gutter) 0; padding-block-start: max(16px, env(safe-area-inset-top)); }
+    .hero-bar img { block-size: 30px; inline-size: auto; filter: brightness(0) invert(1); }
+    .hero-top { padding: 18px var(--gutter) 0; }
+    .hero h1 { font-size: 48px; line-height: 1.0; letter-spacing: -1px; max-inline-size: 11ch; }
+    .hero-top p { margin-block-start: 14px; font-size: 17px; line-height: 1.5; color: rgba(255,255,255,.9); max-inline-size: 26ch; }
+    .hero-bottom { position: absolute; inset-block-end: 0; inset-inline: 0; padding: 0 var(--gutter) max(22px, env(safe-area-inset-bottom)); }
+
+    /* =================== 2. 8:15 - ממשיכים בחושך, בלי תפר =================== */
+    .story { background: var(--ink); color: var(--on-dark); padding-block: 56px 8px; }
+    .story h2 { font-size: 40px; max-inline-size: 9ch; }
+    .story .lead { margin-block-start: 18px; font-size: 21px; font-weight: 700; line-height: 1.4; max-inline-size: 24ch; }
+    .story .kicker { color: var(--on-dark-soft); }
+
+    /* =================== 3. הציטוט ענק בחושך, ואז האורות נדלקים =================== */
+    .quote { background: var(--ink); color: var(--on-dark); padding-block: 72px 64px; }
+    .quote blockquote p { font-size: 32px; line-height: 1.15; font-weight: 900; letter-spacing: -0.5px; color: var(--on-dark-soft); max-inline-size: 13ch; }
+    .quote h2 { margin-block-start: 22px; font-size: 52px; line-height: 1.0; letter-spacing: -1.5px; max-inline-size: 8ch; }
+
+    /* המדף: טורקיז מלא, הצילום מקצה לקצה נבלע ברקע, ותווית מתחת לכל בקבוק */
+    .lights { background: var(--brand); color: var(--ink); padding-block: 48px 64px; }
+    .lights-text .kicker { margin-block-start: 0; font-size: 19px; font-weight: 500; max-inline-size: 30ch; }
+    .shelf { margin-block-start: 28px; margin-inline: calc(-1 * var(--gutter)); container-type: inline-size; }   /* מקצה לקצה */
+    .shelf-photo img { inline-size: 100%; aspect-ratio: 820 / 1060; object-fit: cover; }
+    .shelf-labels {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding-inline: 6%;   /* מרכזי הטורים נופלים על מרכזי הבקבוקים: 21.6% / 51% / 79% */
+      text-align: center;
+    }
+    .shelf-labels li { position: relative; padding: 18px 6px 0; }
+    .shelf-labels li::before {
+      content: ""; position: absolute; inset-inline-start: calc(50% - 0.75px);
+      inset-block-end: calc(100% - 12px);
+      inline-size: 1.5px; block-size: calc(var(--reach, 24px) + 12px);
+      background: var(--ink);
+    }
+    .shelf-labels li::after {
+      content: ""; position: absolute; inset-inline-start: calc(50% - 3.5px);
+      inset-block-end: calc(100% - 12px + var(--reach, 24px));
+      inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--ink);
+    }
+    /* כמה הקו עולה לתוך הצילום, עד מתחת לבקבוק (באחוזים מרוחב התמונה) */
+    .shelf-labels .m-matte   { --reach: 18cqi; }
+    .shelf-labels .m-capsule { --reach: 17.5cqi; }
+    .shelf-labels .m-classic { --reach: 6.5cqi; }
+    .shelf-labels h3 { font-size: 16px; line-height: 1.25; letter-spacing: 0; }
+    .shelf-labels p { margin-block-start: 4px; font-size: 14px; line-height: 1.45; }
+    .lights-more { margin-block-start: 36px; font-size: 19px; font-weight: 700; line-height: 1.45; max-inline-size: 28ch; }
+
+    /* =================== 4. חריטת לייזר - כהה, כמו הבקבוק המט =================== */
+    .laser { background: var(--ink); color: var(--on-dark); padding-block: 64px; }
+    .laser-grid { display: grid; grid-template-columns: 1fr 128px; gap: 20px; align-items: start; }
+    .laser h2 {
+      color: var(--steel); max-inline-size: 9ch;
+      text-shadow: 0 -1px 0 #000, 0 1px 0 rgba(255,255,255,.14);   /* מראה חרוט: הכותרת שקועה במשטח */
+    }
+    .laser .kicker { color: var(--on-dark-soft); }
+    .laser .pull { margin-block-start: 26px; padding-block-start: 22px; border-block-start: 1px solid var(--line-dark); font-size: 22px; font-weight: 900; line-height: 1.3; letter-spacing: -0.3px; max-inline-size: 18ch; }
+    .laser figure img { inline-size: 100%; aspect-ratio: 392 / 480; object-fit: cover; }
+    .laser figcaption { margin-block-start: 8px; font-size: 14px; line-height: 1.4; color: var(--on-dark-soft); }
+
+    /* =================== 5. איך זה עובד - לבן, קומפקטי, מספרים מחוברים בקו =================== */
+    .how { background: var(--white); color: var(--ink); padding-block: 56px; }
+    .steps { counter-reset: step; margin-block-start: 30px; display: grid; gap: 26px; }
+    .steps li { counter-increment: step; position: relative; display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; }
+    .steps li::before {
+      content: counter(step);
+      font-size: 52px; font-weight: 900; line-height: .9; color: var(--accent);
+      text-align: center; font-variant-numeric: tabular-nums;
+    }
+    .steps li:not(:last-child)::after {
+      content: ""; position: absolute; inset-inline-start: 25px; inset-block-start: 58px; inset-block-end: -20px;
+      inline-size: 2px; background: var(--line);
+    }
+    .steps h3 { font-size: 19px; }
+    .steps p { color: var(--ink-soft); font-size: 15.5px; margin-block-start: 2px; max-inline-size: 34ch; }
+
+    /* =================== 6. סיום - חוזרים לחושך =================== */
+    .final { background: var(--ink); color: var(--on-dark); padding-block: 72px 64px; }
+    .final h2 { font-size: 38px; max-inline-size: 11ch; }
+    .final .kicker { color: var(--on-dark-soft); margin-block-end: 26px; }
+    .final-site { display: inline-block; margin-block-start: 18px; padding-block: 8px; color: var(--on-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+    /* ---- פוטר ---- */
+    .site-footer { background: var(--ink); color: var(--on-dark-soft); padding-block: 28px 40px; font-size: 14.5px; border-block-start: 1px solid var(--line-dark); }
+    .site-footer img { block-size: 28px; inline-size: auto; margin-block-end: 12px; filter: brightness(0) invert(1); opacity: .92; }
+    .site-footer a { color: var(--brand); text-decoration: none; font-weight: 700; }
+    .site-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .site-footer .contact { margin-block-start: 6px; line-height: 2; }
+
+    /* ---- כפתור דביק - רק כשלא רואים את הפתיחה ולא את הסיום ---- */
+    .sticky-cta {
+      position: fixed; inset-block-end: 0; inset-inline: 0; z-index: 60;
+      background: rgba(24,27,30,.94); backdrop-filter: blur(8px);
+      padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+      transform: translateY(110%); visibility: hidden;
+      transition: transform 250ms ease, visibility 0s linear 250ms;
+    }
+    .sticky-cta.show { transform: none; visibility: visible; transition: transform 250ms ease, visibility 0s; }
+    body.has-sticky { padding-block-end: var(--sticky-h); }
+
+    /* =================== טאבלט =================== */
+    @media (min-width: 600px) {
+      .laser-grid { grid-template-columns: 1fr 200px; gap: 32px; }
+      .hero-bottom .btn, .final .btn { max-inline-size: 420px; }
+    }
+
+    /* =================== דסקטופ =================== */
+    @media (min-width: 900px) {
+      body { font-size: 17px; }
+      h2 { font-size: 46px; }
+      .kicker { font-size: 18px; }
+      .sticky-cta { display: none; }
+      body.has-sticky { padding-block-end: 0; }
+
+      /* פתיחה: המטבחון בטור משמאל בגובה המסך, הטקסט מימין על כהה */
+      .hero { display: grid; grid-template-columns: 1fr 1fr; block-size: 100svh; min-block-size: 640px; }
+      .hero::before, .hero::after { display: none; }
+      .hero-media { position: relative; inset: auto; z-index: 0; grid-column: 2; grid-row: 1; }
+      .hero-media img { object-position: 60% 50%; }
+      .hero-copy { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: space-between; padding-block-end: 48px; }
+      .hero-bar, .hero-top { padding-inline: 56px 40px; }
+      .hero h1 { font-size: 76px; }
+      .hero-top p { font-size: 20px; }
+      .hero-bottom { position: static; padding-inline: 56px 40px; }
+
+      .story { padding-block: 96px 16px; }
+      .story-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; align-items: start; }
+      .story h2 { font-size: 60px; }
+      .story .lead { margin-block-start: 8px; font-size: 24px; }
+
+      .quote { padding-block: 120px 96px; }
+      .quote blockquote p { font-size: 44px; max-inline-size: 22ch; }
+      .quote h2 { font-size: 88px; letter-spacing: -2.5px; max-inline-size: none; }
+
+      /* המדף: הצילום צמוד לראש המשטח, כך שהרקע שלו ממשיך את הטורקיז */
+      .lights { padding-block: 0 96px; }
+      .lights-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; align-items: start; }
+      .lights-text { grid-column: 1; grid-row: 1; padding-block-start: 96px; }
+      .lights-text .kicker { font-size: 23px; line-height: 1.45; }
+      .lights-more { grid-column: 1; grid-row: 2; font-size: 23px; }
+      .shelf { grid-column: 2; grid-row: 1 / span 3; margin-block-start: 0; margin-inline: 0; }
+
+      .laser { padding-block: 96px; }
+      .laser-grid { grid-template-columns: 1.3fr 1fr; gap: 64px; align-items: center; }
+      .laser h2 { font-size: 60px; }
+      .laser .pull { font-size: 28px; }
+      .laser figure { inline-size: 100%; max-inline-size: 260px; justify-self: center; }   /* התקריב חתוך מהצילום - לא מגדילים מעבר לזה */
+
+      .how { padding-block: 88px; }
+      .steps { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+      .steps li { grid-template-columns: 1fr; gap: 10px; }
+      .steps li::before { text-align: start; font-size: 64px; }
+      .steps li:not(:last-child)::after { inset-block: 28px auto; inset-inline: 64px -28px; inline-size: auto; block-size: 2px; }
+
+      .final { padding-block: 120px 96px; }
+      .final h2 { font-size: 60px; max-inline-size: 17ch; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="ic-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.73-1.979zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></symbol>
+  </svg>
+
+  <!-- 1. פתיחה - ממשיכה את מודעה A: אותה תמונה, אותה כותרת -->
+  <header class="hero" id="hero">
+    <div class="hero-media">
+      <img src="assets/kitchen.webp" width="1024" height="1206" fetchpriority="high"
+           alt="במטבחון של המשרד: ממלאים מים בבקבוק תרמי תכלת עם לוגו חרוט, ולידו על השיש עוד שני בקבוקים ממותגים" />
+    </div>
+    <div class="hero-copy">
+      <div>
+        <div class="hero-bar">
+          <img src="assets/logo.png" alt="מדפסה" width="600" height="177" />
+        </div>
+        <div class="hero-top">
+          <h1>מתנה שיוצאים איתה כל בוקר</h1>
+          <p>מגוון בקבוקי פרימיום עם חריטת לייזר והדמיה לפני הזמנה.</p>
+        </div>
+      </div>
+      <div class="hero-bottom">
+        <a class="btn js-wa" target="_blank" rel="noopener" href="https://wa.me/972502327660?text=%D7%A9%D7%9C%D7%95%D7%9D%21%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%93%D7%A3%20%D7%A2%D7%9C%20%D7%91%D7%A7%D7%91%D7%95%D7%A7%D7%99%20%D7%A4%D7%A8%D7%99%D7%9E%D7%99%D7%95%D7%9D%20%D7%A2%D7%9D%20%D7%97%D7%A8%D7%99%D7%98%D7%AA%20%D7%9C%D7%99%D7%99%D7%96%D7%A8%2C%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%94%D7%A6%D7%A2%D7%94%20%D7%9C%D7%A6%D7%95%D7%95%D7%AA%20%D7%A9%D7%9C%D7%A0%D7%95.">
+          <svg aria-hidden="true" focusable="false"><use href="#ic-wa" /></svg>
+          בקשו הצעת מחיר בוואטסאפ
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 2. הסיפור של מודעה A -->
+    <section class="story" aria-labelledby="story-title">
+      <div class="wrap story-grid">
+        <h2 id="story-title">8:15 בבוקר, המטבחון במשרד.</h2>
+        <div>
+          <p class="lead">שלושה מהצוות ממלאים מים בבקבוקים שקיבלו מכם בחג.</p>
+          <p class="kicker">ככה נראית מתנה שבאמת עבדה. היא לא נשארה בקופסה ולא נשכחה במגירה&nbsp;- היא יוצאת איתם לעבודה, לחדר הכושר ולנסיעה.</p>
+          <p class="kicker">בגלל זה אנחנו אוהבים בקבוקים כמתנה לעובדים, בתנאי שנעים להשתמש בהם כל יום.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ההוק של מודעה B: הציטוט בחושך, ואז האורות נדלקים על המדף -->
+    <section aria-labelledby="models-title">
+      <div class="quote">
+        <div class="wrap">
+          <blockquote><p>"בקבוק לעובדים? זה כל כך צפוי."</p></blockquote>
+          <h2 id="models-title">תלוי איזה בקבוק.</h2>
+        </div>
+      </div>
+
+      <div class="lights">
+        <div class="wrap lights-grid">
+          <div class="lights-text">
+            <p class="kicker">מה שהופך בקבוק למתנה שמחכים לה זה לא הלוגו. זו הבחירה: הדגם, הצבע, איך הוא מרגיש ביד ואיך המיתוג יושב עליו.</p>
+          </div>
+          <figure class="shelf">
+            <div class="shelf-photo">
+              <img src="assets/trio.webp" width="820" height="1060" loading="lazy"
+                   alt="שלושה בקבוקי פרימיום עם לוגו חרוט, על שיש: בקבוק תרמי שחור עם ידית לולאה, בקבוק קפסולה צהוב ובקבוק מט ירוק עם ידית נשיאה במכסה" />
+            </div>
+            <figcaption>
+              <ul class="shelf-labels">
+                <li class="m-matte"><h3>בקבוק מט</h3><p>650 מ"ל, עם ידית נשיאה במכסה</p></li>
+                <li class="m-capsule"><h3>בקבוק קפסולה</h3><p>המכסה שלו משמש ככוס</p></li>
+                <li class="m-classic"><h3>בקבוק תרמי קלאסי</h3><p>500 מ"ל, ידית לולאה לנשיאה</p></li>
+              </ul>
+            </figcaption>
+          </figure>
+          <p class="lights-more">והם רק דוגמה. יש לנו עוד דגמים וצבעים לבחירה, ואנחנו עוזרים לבחור את זה שמתאים לצוות, לאירוע ולתקציב.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. חריטת לייזר -->
+    <section class="laser" aria-labelledby="laser-title">
+      <div class="wrap laser-grid">
+        <div>
+          <h2 id="laser-title">הלוגו נחרט ישר לתוך הבקבוק</h2>
+          <p class="kicker">על בקבוק מתכת אנחנו כמעט תמיד הולכים על חריטת לייזר. הלוגו לא מתקלף ונראה חד ונקי.</p>
+          <p class="pull">לוגו קטן במקום הנכון&nbsp;- וזה כבר מרגיש כמו מתנה פרימיום.</p>
+        </div>
+        <figure>
+          <img src="assets/engraving.webp" width="392" height="480" loading="lazy"
+               alt="תקריב של לוגו חרוט בלייזר על בקבוק שחור מט - הלוגו בגוון המתכת של הבקבוק" />
+          <figcaption>חריטת לייזר על בקבוק מט שחור, מקרוב</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 5. איך זה עובד -->
+    <section class="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">איך זה עובד</h2>
+        <ol class="steps">
+          <li><div><h3>שולחים לנו את הלוגו</h3><p>הודעה אחת בוואטסאפ: הלוגו, לאיזה אירוע ולכמה אנשים בערך. נעזור לבחור את הדגם שמתאים לכם.</p></div></li>
+          <li><div><h3>מקבלים הדמיה לפני הזמנה</h3><p>נראה לכם איך הלוגו ייראה חרוט על הבקבוק&nbsp;- גודל, מיקום וצבע. מאשרים רק כשאתם מרוצים.</p></div></li>
+          <li><div><h3>ייצור ואספקה</h3><p>אחרי אישור ההדמיה נכנסים לייצור ודואגים לכם למוצר המוגמר.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 6. סיום - חוזרים לחושך -->
+    <section class="final" aria-labelledby="final-title">
+      <div class="wrap">
+        <h2 id="final-title">מתכננים מתנה לעובדים, יום גיבוש או מארז לחג?</h2>
+        <p class="kicker">שלחו לנו את הלוגו ונראה לכם איך זה יכול להיראות.</p>
+        <a class="btn js-wa" target="_blank" rel="noopener" href="https://wa.me/972502327660?text=%D7%A9%D7%9C%D7%95%D7%9D%21%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%93%D7%A3%20%D7%A2%D7%9C%20%D7%91%D7%A7%D7%91%D7%95%D7%A7%D7%99%20%D7%A4%D7%A8%D7%99%D7%9E%D7%99%D7%95%D7%9D%20%D7%A2%D7%9D%20%D7%97%D7%A8%D7%99%D7%98%D7%AA%20%D7%9C%D7%99%D7%99%D7%96%D7%A8%2C%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%94%D7%A6%D7%A2%D7%94%20%D7%9C%D7%A6%D7%95%D7%95%D7%AA%20%D7%A9%D7%9C%D7%A0%D7%95.">
+          <svg aria-hidden="true" focusable="false"><use href="#ic-wa" /></svg>
+          בקשו הצעת מחיר בוואטסאפ
+        </a>
+        <a class="final-site" href="https://www.madpesa.co.il" target="_blank" rel="noopener">לאתר של מדפסה</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <img src="assets/logo.png" alt="מדפסה" width="600" height="177" loading="lazy" />
+      <div>מדפסה&nbsp;- סדנת מיתוג והפקת מוצרים לעסקים</div>
+      <div class="contact">
+        וואטסאפ / טלפון: <a href="tel:0502327660" dir="ltr">050-2327660</a><br />
+        <a href="https://www.madpesa.co.il" target="_blank" rel="noopener" dir="ltr">www.madpesa.co.il</a><br />
+        <a href="/accessibility/">הצהרת נגישות</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="sticky-cta" id="sticky-cta">
+    <a class="btn js-wa" target="_blank" rel="noopener" href="https://wa.me/972502327660?text=%D7%A9%D7%9C%D7%95%D7%9D%21%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%93%D7%A3%20%D7%A2%D7%9C%20%D7%91%D7%A7%D7%91%D7%95%D7%A7%D7%99%20%D7%A4%D7%A8%D7%99%D7%9E%D7%99%D7%95%D7%9D%20%D7%A2%D7%9D%20%D7%97%D7%A8%D7%99%D7%98%D7%AA%20%D7%9C%D7%99%D7%99%D7%96%D7%A8%2C%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%94%D7%A6%D7%A2%D7%94%20%D7%9C%D7%A6%D7%95%D7%95%D7%AA%20%D7%A9%D7%9C%D7%A0%D7%95.">
+      <svg aria-hidden="true" focusable="false"><use href="#ic-wa" /></svg>
+      בקשו הצעת מחיר בוואטסאפ
+    </a>
+  </div>
+
+  <script>
+    (function () {
+      // הקליק לוואטסאפ הוא הליד - האד-סט ממוטב לאירוע Lead. נשלח לפני הפתיחה; הדף נשאר פתוח.
+      var links = document.querySelectorAll(".js-wa");
+      for (var i = 0; i < links.length; i++) {
+        links[i].addEventListener("click", function (e) {
+          e.preventDefault();
+          if (window.fbq) { fbq("track", "Lead", { content_name: "premium-bottles" }); }
+          window.open(this.href, "_blank", "noopener");
+        });
+      }
+
+      // הכפתור הדביק מופיע רק כשלא רואים את מסך הפתיחה ולא את הסיום - בשניהם כבר יש כפתור,
+      // ושני כפתורים באותו מסך זה רעש
+      var sticky = document.getElementById("sticky-cta");
+      var watched = [document.getElementById("hero"), document.querySelector(".final")];
+      var visible = {};
+      document.body.classList.add("has-sticky");
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { visible[watched.indexOf(e.target)] = e.isIntersecting; });
+          sticky.classList.toggle("show", !visible[0] && !visible[1]);
+        }, { threshold: 0.05 });
+        watched.forEach(function (el) { io.observe(el); });
+      } else {
+        sticky.classList.add("show");
+      }
+    })();
+  </script>
+</body>
+</html>

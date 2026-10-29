@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-10-29T17:05:28.538111+00:00",
+  "client": "Madpesa",
+  "campaign": "premium-bottles",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Studio product photograph, quiet-studio style. Three different premium insulated bottles stand together in staggered depth and height on a pale marble surface against a seamless teal #13ABBD backdrop, showing range and choice. Left, closest and LARGE: the 500ml insulated stainless steel bottle from the attached product reference, keeping its exact silhouette: a slim cylindrical body with softly rounded shoulders, a light grey cylindrical screw cap with a thin contrasting band beneath it, and a small loop carry handle on a short cord on top, in its true matte black colour. Centre, slightly behind: the capsule-shaped insulated bottle from the attached product reference, keeping its exact silhouette: a smooth pill-shaped body with fully rounded dome top and bottom, in its true bright lemon-yellow matte powder-coated finish, and a dome cap that doubles as a cup, separated from the body by a fine seam. Right: the 650ml insulated bottle from the attached product reference, keeping its exact silhouette: a straight cylindrical body with rounded shoulders narrowing to a short neck, in its true matte sage bottle-green soft-touch coating, a slate-grey flat round lid with an integrated flat loop handle, and a thin bare-steel ring at the base. Each bottle carries the same a fictional company logo: a clean uppercase geometric sans-serif wordmark reading exactly 'KAVLIN', with a small symbol of three stacked horizontal bars decreasing in length to its left. KAVLIN is an invented company that does not exist. SMALL, the size of a chest pocket, never large or oversized, centred on the upper-middle of the bottle body, facing the viewer, laser engraved, the mark exposing bare silver stainless steel beneath the matte coating, crisp fine edges, flush with the surface, no ink, no raised print - bright silver against the black, the yellow and the green. Soft directional light from the upper left, long soft shadow, generous negative space, shot on 85mm, shallow depth of field, premium catalog aesthetic. Vertical story layout, stacked top to bottom: a wide band of completely empty plain teal backdrop across the top sixth of the frame with nothing in it; then, about one quarter of the way down, a Hebrew headline in a bold clean modern sans-serif, white, right-to-left, one line, reading exactly \"בקבוקים בסטייל פרימיום\"; then, directly beneath the headline and centred, the full Hebrew brand wordmark reading exactly \"מדפסה\" in a blocky geometric teal #13ABBD typeface, with a small burnt orange #EA591B handwritten script line reading exactly \"סדנת דפוס\" directly beneath it, matching the attached logo reference, placed on the teal backdrop; then the main scene in the middle of the frame; and the bottom quarter of the frame is an empty, calm, uncluttered pale marble surface with no text, no logo and nothing important in it. Omit any third-party printed brand marks, manufacturer logos, wordmarks, capacity text or any other text that appear on the reference products; the only mark on each bottle is the engraved KAVLIN logo. Products keep their true colours, not monochrome. no watermark, no extra text, no invented logos other than the KAVLIN mark described.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-bottle-premium-colors.png",
+    "reference-bottle-orb-yellow.jpg",
+    "reference-bottle-metro-green.jpg",
+    "logo.png"
+  ],
+  "output_tokens_total": 1372,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}

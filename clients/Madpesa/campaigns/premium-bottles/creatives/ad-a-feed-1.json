@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-10-29T16:53:25.358038+00:00",
+  "client": "Madpesa",
+  "campaign": "premium-bottles",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Quiet premium lifestyle photograph. A calm, uncluttered office kitchenette at 8:15 in the morning. A fictional young professional in a casual knit sweater, three-quarter view, relaxed half-smile, fills a bottle at a sleek water tap. The bottle is the 500ml insulated stainless steel bottle from the attached product reference, keeping its exact silhouette: a slim cylindrical body with softly rounded shoulders, a light grey cylindrical screw cap with a thin contrasting band beneath it, and a small loop carry handle on a short cord on top, in its true soft powder-blue matte colour, held LARGE and prominent in the foreground in sharp focus, body angled toward the viewer. On it, a fictional company logo: a clean uppercase geometric sans-serif wordmark reading exactly 'KAVLIN', with a small symbol of three stacked horizontal bars decreasing in length to its left. KAVLIN is an invented company that does not exist. SMALL, the size of a chest pocket, never large or oversized, centred on the upper-middle of the bottle body, facing the viewer, laser engraved, the mark exposing bare silver stainless steel beneath the matte coating, crisp fine edges, flush with the surface, no ink, no raised print. Two more of the same bottle model, one white and one warm light grey, stand on the light oak counter nearby - their colleagues' bottles - each with the same small engraved KAVLIN mark. Matte teal #13ABBD wall tiles behind, a single small burnt orange #EA591B ceramic mug far in the soft background as the only orange accent. Soft directional morning window light from the upper left, long soft shadows, generous negative space, 85mm, shallow depth of field. Not a real or recognisable person, generic unremarkable features, candid premium editorial feel. In the upper third, on the clean teal wall, a Hebrew headline in a bold clean modern sans-serif, white, right-to-left, one line, reading exactly \"מתנה שיוצאת איתם כל בוקר\". As a separate layout element in the lower left corner, a small clean white rounded panel carrying the full Hebrew brand wordmark reading exactly \"מדפסה\" in a blocky geometric teal #13ABBD typeface, with a small burnt orange #EA591B handwritten script line reading exactly \"סדנת דפוס\" directly beneath it, matching the attached logo reference. Omit any third-party printed brand marks, manufacturer logos, wordmarks, capacity text or any other text that appear on the reference products; the only mark on each bottle is the engraved KAVLIN logo. Products keep their true colours, not monochrome. no watermark, no extra text, no invented logos other than the KAVLIN mark described.",
+  "size": "1024x1024",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-bottle-premium-colors.png",
+    "logo.png"
+  ],
+  "output_tokens_total": 3512,
+  "run_cost_usd": 0.1054,
+  "images_in_run": 2
+}
