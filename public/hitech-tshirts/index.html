@@ -2,13 +2,15 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>מדפסה · חולצות ממותגות שהצוות באמת ילבש</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>מדפסה - חולצות ממותגות שהצוות באמת ילבש</title>
   <meta name="description" content="לא חולצת חברה. מותג. חולצות אוברסייז בהדפס DTF וכובעי קסקט ברקמה לצוותים ולחברות - מהרעיון עד ההדמיה. שלחו לנו את הלוגו בוואטסאפ." />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#181B1E" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="he_IL" />
-  <meta property="og:title" content="מדפסה · חולצות ממותגות שהצוות באמת ילבש" />
+  <meta property="og:title" content="מדפסה - חולצות ממותגות שהצוות באמת ילבש" />
   <meta property="og:description" content="לא חולצת חברה. מותג. חולצות אוברסייז בהדפס DTF לצוותים ולחברות - מהרעיון עד ההדמיה. שלחו לנו את הלוגו בוואטסאפ." />
   <meta property="og:url" content="https://madpesa-go-8mwnt.ondigitalocean.app/hitech-tshirts/" />
   <meta property="og:image" content="https://madpesa-go-8mwnt.ondigitalocean.app/hitech-tshirts/gallery-v1.og.jpg" />
@@ -19,682 +21,414 @@
     fbq('init', '981091384029996');
     fbq('track', 'PageView');
   </script>
-  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=981091384029996&ev=PageView&noscript=1" alt="" /></noscript>
+  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=981091384029996&ev=PageView&noscript=1" /></noscript>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="hero-team.webp" />
   <style>
+    /* ============================================================
+       hitech-tshirts - "דרופ". התוכנית: design-plan.md באותה תיקייה.
+       מערכת העיצוב: clients/Madpesa/landing-shared/design-system.md
+       הקצב: פתיחה על צילום - לבן (למה) - טורקיז (המדף) - לבן (הצוות) - כהה (ציטוט) - לבן (איך) - כהה (סיום)
+       ============================================================ */
     :root {
-      --teal: #13ABBD;
-      --teal-dark: #0E8694;
-      --teal-50: #E6F9FB;
-      --orange: #EA591B;
-      --orange-dark: #C44000;
       --ink: #181B1E;
       --ink-soft: #3B4146;
       --muted: #687077;
       --line: #DDE3E6;
-      --warm: #F5F7F8;
+      --on-dark: #FFFFFF;
+      --on-dark-soft: rgba(255,255,255,.80);
+      --line-dark: rgba(255,255,255,.16);
+      --brand: #13ABBD;              /* משטח בלבד */
+      --brand-700: #007D8C;          /* טקסט טורקיז על לבן */
+      --accent: #EA591B;             /* מספרי "איך זה עובד" ומסגרת הפוקוס */
+      --accent-700: #C44000;         /* כפתור כתום עם טקסט לבן רגיל (5.2:1) */
+      --wa: #25D366;
       --white: #FFFFFF;
-      --radius: 16px;
-      --shadow: 0 10px 30px rgba(24, 27, 30, 0.08);
-      --shadow-lg: 0 18px 50px rgba(19, 171, 189, 0.18);
+      --wrap: 1040px;
+      --gutter: 20px;
+      --sticky-h: 80px;
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: "Heebo", "Assistant", -apple-system, "Segoe UI", Arial, sans-serif;
-      color: var(--ink);
-      background: var(--white);
-      line-height: 1.6;
+      font-size: 16px; line-height: 1.6;
+      color: var(--ink); background: var(--ink);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
+    img { display: block; max-inline-size: 100%; block-size: auto; }
+    .wrap { inline-size: 100%; max-inline-size: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); }
 
-    img { max-width: 100%; display: block; }
+    h1, h2, h3 { font-weight: 900; letter-spacing: -0.5px; }
+    h2 { font-size: 34px; line-height: 1.05; max-inline-size: 13ch; }
+    h3 { font-size: 20px; line-height: 1.2; letter-spacing: -0.2px; }
+    .kicker { font-size: 17px; line-height: 1.5; max-inline-size: 32ch; margin-block-start: 12px; color: var(--ink-soft); }
 
-    .wrap { width: 100%; max-width: 560px; margin: 0 auto; padding: 0 20px; }
-
-    /* ---------- Skip link (נגישות: נראה רק בפוקוס מקלדת) ---------- */
     .skip-link {
-      position: absolute;
-      top: 0;
-      inset-inline-start: 0;
-      z-index: 100;
+      position: absolute; top: 0; inset-inline-start: 0; z-index: 100;
       transform: translateY(-200%);
-      background: var(--ink);
-      color: var(--white);
-      font-weight: 700;
-      font-size: 15px;
-      padding: 10px 16px;
-      border-radius: 0 0 12px 12px;
-      text-decoration: none;
+      background: var(--ink); color: var(--white);
+      font-weight: 700; text-decoration: none; padding: 10px 16px; border-end-end-radius: 10px;
     }
-    .skip-link:focus {
-      transform: translateY(0);
-      outline: 3px solid var(--orange);
-      outline-offset: 2px;
-    }
+    .skip-link:focus { transform: none; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-    /* ---------- Header ---------- */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-    }
-    .site-header .wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 12px;
-      padding-bottom: 12px;
-    }
-    .site-header img { height: 38px; width: auto; }
-    .header-cta {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--teal-dark);
-      text-decoration: none;
-      border: 1.5px solid var(--teal);
-      border-radius: 999px;
-      padding: 7px 16px;
-      white-space: nowrap;
-    }
-
-    /* ---------- Hero ---------- */
-    .hero {
-      background: linear-gradient(170deg, var(--teal-50) 0%, var(--white) 60%);
-      padding: 34px 0 10px;
-      text-align: center;
-    }
-    .eyebrow {
-      display: inline-block;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: var(--teal-dark);
-      background: var(--white);
-      border: 1px solid var(--teal);
-      border-radius: 999px;
-      padding: 6px 14px;
-      margin-bottom: 18px;
-    }
-    .hero h1 {
-      font-size: 34px;
-      line-height: 1.15;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      margin-bottom: 14px;
-    }
-    .hero h1 .accent { color: var(--teal); }
-    .hero p.sub {
-      font-size: 17px;
-      color: var(--ink-soft);
-      max-width: 440px;
-      margin: 0 auto 22px;
-    }
-    .hero-img {
-      border-radius: 20px;
-      box-shadow: var(--shadow-lg);
-      overflow: hidden;
-      margin-top: 24px;
-      border: 1px solid var(--line);
-    }
-    .hero-carousel { margin-top: 26px; text-align: start; }
-
-    /* ---------- Buttons ---------- */
+    /* ---- כפתורים ---- */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      font-family: inherit;
-      font-size: 17px;
-      font-weight: 800;
-      text-decoration: none;
-      border: none;
-      border-radius: 999px;
-      padding: 15px 26px;
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.2s ease;
-      width: 100%;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      inline-size: 100%; min-block-size: 56px; padding: 12px 16px; border-radius: 999px;
+      background: var(--wa); color: var(--ink);
+      font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.2;
+      text-decoration: none; border: 0; cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease;
     }
-    .btn-wa {
-      background: #25D366;
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(37, 211, 102, 0.32);
-    }
-    .btn-wa:active { transform: scale(0.98); }
-    .btn-orange {
-      background: var(--orange);
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(234, 89, 27, 0.3);
-    }
-    .btn-orange:active { transform: scale(0.98); }
-    .btn-ghost {
-      background: transparent;
-      color: var(--teal-dark);
-      border: 1.5px solid var(--teal);
-      box-shadow: none;
-    }
-    .btn-ghost:active { transform: scale(0.98); }
-    .form-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      margin-top: 4px;
-    }
-    .hero-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 16px;
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--teal-dark);
-      background: var(--teal-50);
-      border: 1.5px solid var(--teal);
-      border-radius: 999px;
-      padding: 10px 20px;
-      text-decoration: none;
-      transition: background 0.15s ease, transform 0.12s ease;
-    }
-    .hero-chip:active { transform: scale(0.98); }
-    .hero-chip .arrow { font-size: 17px; }
-    .btn svg { width: 22px; height: 22px; flex-shrink: 0; }
-    .btn-note {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 10px;
-    }
-    .hero .btn { margin-top: 26px; }
+    .btn:hover { background: #1FC75C; }
+    .btn:active { transform: scale(0.98); }
+    .btn svg { inline-size: 22px; block-size: 22px; flex-shrink: 0; }
+    .btn-form { background: var(--accent-700); color: var(--white); }
+    .btn-form:hover { background: #A93700; }
+    .btn-note { margin-block-start: 10px; font-size: 14px; text-align: center; }
 
-    /* ---------- Sections ---------- */
-    section { padding: 40px 0; }
-    .section-title {
-      font-size: 25px;
-      font-weight: 800;
-      text-align: center;
-      line-height: 1.25;
-      margin-bottom: 8px;
+    /* ---- שורה שגוללים הצידה (המדף, הגלריה) ---- */
+    .rail {
+      display: flex; gap: 12px;
+      overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+      padding-inline: var(--gutter); padding-block-end: 6px;
+      scrollbar-width: none;
     }
-    .section-lead {
-      text-align: center;
-      color: var(--ink-soft);
-      font-size: 16px;
-      max-width: 420px;
-      margin: 0 auto 26px;
-    }
+    .rail::-webkit-scrollbar { display: none; }
+    .rail > * { scroll-snap-align: start; flex-shrink: 0; }
 
-    /* ---------- Benefits ---------- */
-    .benefits { background: var(--warm); }
-    .benefit {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-    }
-    .benefit .ico {
-      flex-shrink: 0;
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: var(--teal-50);
-      color: var(--teal-dark);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 17px;
-      font-weight: 900;
-    }
-    .benefit h3 { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
-    .benefit p { font-size: 15px; color: var(--ink-soft); }
+    /* =================== 1. פתיחה =================== */
+    .hero { position: relative; block-size: 100svh; min-block-size: 640px; overflow: hidden; isolation: isolate; color: var(--on-dark); background: var(--ink); }
+    .hero-media { position: absolute; inset: 0; z-index: -2; }
+    .hero-media img { inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; object-position: 38% 20%; }
+    .hero::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 58%; z-index: -1; pointer-events: none;
+      background: linear-gradient(to top, rgba(24,27,30,.97) 0%, rgba(24,27,30,.88) 40%, rgba(24,27,30,.45) 72%, rgba(24,27,30,0) 100%); }
+    .hero-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px var(--gutter); padding-block-start: max(14px, env(safe-area-inset-top)); }
+    .hero-bar img { block-size: 30px; inline-size: auto; }
+    .hero-bar a { color: var(--ink); background: rgba(255,255,255,.92); font-weight: 700; font-size: 15px; text-decoration: none; padding: 9px 16px; border-radius: 999px; }
+    .hero-text { position: absolute; inset-inline: 0; inset-block-end: 0; padding: 0 var(--gutter) max(22px, env(safe-area-inset-bottom)); }
+    .hero h1 { line-height: .95; letter-spacing: -1px; }
+    .hero h1 span { display: block; font-size: 40px; }
+    .hero h1 span + span { font-size: 92px; letter-spacing: -2.5px; margin-block-start: 2px; }
+    .hero-text > p { margin-block-start: 14px; font-size: 16.5px; line-height: 1.5; color: rgba(255,255,255,.88); max-inline-size: 30ch; }
+    .hero .btn { margin-block-start: 18px; }
+    .hero .btn-note { color: rgba(255,255,255,.78); }
 
-    /* ---------- Range ---------- */
-    .range-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .range-card {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      background: var(--white);
-      box-shadow: var(--shadow);
-    }
-    .range-card .rc-tag {
-      display: inline-block;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--teal-dark);
-      background: var(--teal-50);
-      border-radius: 999px;
-      padding: 3px 11px;
-      margin-bottom: 8px;
-    }
-    .range-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 3px; }
-    .range-card p { font-size: 14.5px; color: var(--ink-soft); margin-bottom: 9px; }
-    .range-card .rc-sleeve { font-size: 12.5px; font-weight: 600; color: var(--muted); }
-    .range-card .rc-sleeve::before { content: "👕 "; }
+    /* =================== 2. למה זה נראה כמו מותג =================== */
+    .why { background: var(--white); padding-block-end: 56px; }
+    .why-shot img { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; }
+    .why .wrap { padding-block-start: 36px; }
+    .why-list { list-style: none; margin-block-start: 26px; }
+    .why-list li { padding-block: 16px; border-block-start: 1px solid var(--line); }
+    .why-list li:last-child { border-block-end: 1px solid var(--line); }
+    .why-list p { margin-block-start: 4px; color: var(--ink-soft); font-size: 15.5px; max-inline-size: 36ch; }
 
-    .colors {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px 12px;
-      flex-wrap: wrap;
-      margin-bottom: 24px;
-    }
-    .colors-label { font-weight: 800; font-size: 15px; }
-    .swatches { display: inline-flex; gap: 8px; flex-wrap: wrap; }
-    .dot {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(0, 0, 0, 0.12);
-    }
-    .more-colors { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+    /* =================== 3. המדף - טורקיז =================== */
+    .range { background: var(--brand); padding-block: 56px; }
+    .range .kicker { color: var(--ink); }
+    .range .rail { margin-block-start: 26px; }
+    .shirt { inline-size: 72%; background: var(--white); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .shirt img { inline-size: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 0; }
+    .shirt-body { padding: 14px 16px 18px; flex: 1; display: flex; flex-direction: column; }
+    .shirt-body p { font-size: 15px; color: var(--ink-soft); margin-block-start: 4px; flex: 1; }
+    .shirt-body small { display: block; margin-block-start: 10px; font-size: 13.5px; color: var(--muted); }
+    .range-meta { margin-block-start: 24px; display: grid; gap: 14px; }
+    .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .swatches .dot { inline-size: 26px; block-size: 26px; border-radius: 50%; border: 2px solid var(--white); box-shadow: 0 0 0 1px rgba(24,27,30,.25); }
+    .swatches .more { font-size: 14.5px; font-weight: 500; margin-inline-start: 4px; }
+    .range-facts { list-style: none; display: grid; gap: 4px; font-size: 15.5px; }
+    .range-facts strong { font-weight: 700; }
 
-    .range-features {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    .range-features .rf {
-      background: var(--warm);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px 16px;
-      text-align: center;
-    }
-    .range-features .rf strong { display: block; font-size: 15.5px; font-weight: 800; }
-    .range-features .rf span { font-size: 13px; color: var(--muted); }
+    /* =================== 4. הצוות - גלריה =================== */
+    .team { background: var(--white); padding-block: 56px; }
+    .team .rail { margin-block-start: 26px; }
+    .team figure { inline-size: 78%; }
+    .team figure img { inline-size: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 20%; border-radius: 14px; }
 
-    /* ---------- Gallery ---------- */
-    .gallery { background: var(--warm); }
-    .gallery-strip {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding-bottom: 10px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .gallery-strip::-webkit-scrollbar { height: 6px; }
-    .gallery-strip::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
-    .gallery-strip img {
-      flex: 0 0 80%;
-      scroll-snap-align: center;
-      border-radius: 16px;
-      border: 1px solid var(--line);
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      box-shadow: var(--shadow);
-    }
+    /* =================== 5. הציטוט - כהה =================== */
+    .quote { background: var(--ink); color: var(--on-dark); padding-block: 72px; }
+    .quote blockquote p { font-size: 30px; line-height: 1.22; font-weight: 900; letter-spacing: -0.5px; max-inline-size: 17ch; }
+    .quote cite { display: block; font-style: normal; margin-block-start: 16px; font-size: 15px; color: var(--on-dark-soft); }
 
-    /* ---------- Proof ---------- */
-    .proof { text-align: center; }
-    .proof-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 8px;
-    }
-    .proof-card {
-      background: linear-gradient(160deg, var(--teal) 0%, var(--teal-dark) 100%);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 20px 14px;
-    }
-    .proof-card .num { font-size: 26px; font-weight: 900; line-height: 1.1; }
-    .proof-card .lbl { font-size: 13.5px; opacity: 0.92; margin-top: 4px; }
-    .quote {
-      margin-top: 22px;
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-inline-start: 4px solid var(--orange);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      text-align: start;
-      box-shadow: var(--shadow);
-    }
-    .quote p { font-size: 16px; font-weight: 500; color: var(--ink); }
-    .quote span { display: block; font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+    /* =================== 6. איך זה עובד =================== */
+    .how { background: var(--white); padding-block: 56px; }
+    .steps { list-style: none; counter-reset: step; margin-block-start: 28px; display: grid; gap: 22px; }
+    .steps li { counter-increment: step; display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; }
+    .steps li::before { content: counter(step); font-size: 52px; font-weight: 900; line-height: .9; color: var(--accent); text-align: center; font-variant-numeric: tabular-nums; }
+    .steps h3 { font-size: 19px; }
+    .steps p { color: var(--ink-soft); font-size: 15.5px; margin-block-start: 2px; max-inline-size: 34ch; }
 
-    /* ---------- How ---------- */
-    .how { background: var(--warm); }
-    .step { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
-    .step .n {
-      flex-shrink: 0;
-      width: 34px; height: 34px;
-      border-radius: 999px;
-      background: var(--orange);
-      color: #fff;
-      font-weight: 900;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .step h3 { font-size: 16.5px; font-weight: 800; }
-    .step p { font-size: 15px; color: var(--ink-soft); }
-
-    /* ---------- Form ---------- */
-    .form-section { background: var(--warm); color: var(--ink); }
-    .form-section .section-title { color: var(--ink); }
-    .form-section .section-lead { color: var(--ink-soft); }
-    .lead-form {
-      background: var(--white);
-      border-radius: 20px;
-      padding: 22px 20px;
-      box-shadow: var(--shadow-lg);
-    }
-    .field { margin-bottom: 14px; text-align: start; }
-    /* dir="auto" מיישר שדה ריק ל-LTR - שומרים את ה-placeholder העברי מימין עד שמקלידים */
-    .field input[dir="auto"]:placeholder-shown { direction: rtl; }
-    .field label { display: block; font-size: 14px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+    /* =================== 7. סיום - כהה עם הטופס =================== */
+    .final { background: var(--ink); color: var(--on-dark); padding-block: 64px 72px; }
+    .final .kicker { color: var(--on-dark-soft); }
+    .lead-form { margin-block-start: 26px; display: grid; gap: 14px; max-inline-size: 460px; }
+    .field label { display: block; font-size: 15px; font-weight: 700; margin-block-end: 6px; }
     .field input {
-      width: 100%;
-      font-family: inherit;
-      font-size: 16px;
-      color: var(--ink);
-      border: 1.5px solid var(--line);
-      border-radius: 12px;
-      padding: 13px 14px;
-      background: var(--warm);
-      transition: border-color 0.15s ease, background 0.15s ease;
+      inline-size: 100%; min-block-size: 52px; padding: 12px 14px;
+      font: 400 16px/1.3 inherit; font-family: inherit; color: var(--ink);
+      background: var(--white); border: 2px solid transparent; border-radius: 10px;
     }
-    .field input:focus {
-      outline: none;
-      border-color: var(--teal);
-      background: #fff;
-    }
-    .form-divider {
-      display: flex; align-items: center; gap: 12px;
-      color: rgba(255,255,255,0.6);
-      font-size: 13px; font-weight: 600;
-      margin: 20px 0 14px;
-    }
-    .form-divider::before, .form-divider::after {
-      content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.2);
-    }
-    .form-ok {
-      display: none;
-      background: var(--teal-50);
-      border: 1px solid var(--teal);
-      color: var(--teal-dark);
-      border-radius: 12px;
-      padding: 14px;
-      font-weight: 700;
-      font-size: 15px;
-      text-align: center;
-      margin-bottom: 14px;
-    }
+    .field input::placeholder { color: var(--muted); }
+    .field input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .form-ok { display: none; background: var(--white); color: var(--ink); border-radius: 10px; padding: 12px 14px; font-weight: 700; }
+    .form-actions { display: grid; gap: 12px; margin-block-start: 6px; }
+    .site-link { display: inline-block; margin-block-start: 6px; color: var(--on-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; justify-self: start; }
 
-    /* ---------- Footer ---------- */
-    footer {
-      background: var(--ink);
-      color: rgba(255,255,255,0.7);
-      text-align: center;
-      padding: 26px 0 36px;
-      font-size: 14px;
-      border-top: 1px solid rgba(255,255,255,0.1);
-    }
-    footer img { height: 34px; margin: 0 auto 12px; filter: brightness(0) invert(1); opacity: 0.9; }
-    footer a { color: var(--teal); text-decoration: none; font-weight: 700; }
-    footer .contact { margin-top: 6px; }
+    /* ---- Footer ---- */
+    .site-footer { background: var(--ink); color: var(--on-dark-soft); padding-block: 28px 40px; font-size: 14.5px; border-block-start: 1px solid var(--line-dark); }
+    .site-footer img { block-size: 28px; inline-size: auto; margin-block-end: 12px; filter: brightness(0) invert(1); opacity: .92; }
+    .site-footer a { color: var(--brand); text-decoration: none; font-weight: 700; }
+    .site-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .site-footer .contact { margin-block-start: 6px; line-height: 2; }
 
-    /* ---------- Sticky mobile CTA ---------- */
+    /* ---- כפתור דביק - רק אחרי מסך הפתיחה ---- */
     .sticky-cta {
-      position: fixed;
-      bottom: 0; inset-inline: 0;
-      z-index: 60;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--line);
-      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-      box-shadow: 0 -6px 20px rgba(0,0,0,0.06);
+      position: fixed; inset-block-end: 0; inset-inline: 0; z-index: 60;
+      background: rgba(24,27,30,.94); backdrop-filter: blur(8px);
+      padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+      transform: translateY(110%); visibility: hidden;
+      transition: transform 250ms ease, visibility 0s linear 250ms;
     }
-    .sticky-cta .btn { font-size: 16px; padding: 13px; }
+    .sticky-cta.show { transform: none; visibility: visible; transition: transform 250ms ease, visibility 0s; }
+    body.has-sticky { padding-block-end: var(--sticky-h); }
 
-    body { padding-bottom: 76px; }
-
-    /* ---------- Desktop ---------- */
-    @media (min-width: 720px) {
-      .hero h1 { font-size: 44px; }
-      .hero .btn, .form-section .btn { max-width: 340px; }
-      .hero .btn { margin-inline: auto; }
-      .proof-grid { grid-template-columns: repeat(2, 1fr); }
-      .range-grid { grid-template-columns: repeat(3, 1fr); }
-      .range-features { grid-template-columns: repeat(3, 1fr); }
-      .gallery-strip img { flex-basis: 31%; }
+    /* =================== דסקטופ =================== */
+    @media (min-width: 900px) {
+      body { font-size: 17px; }
+      h2 { font-size: 44px; }
       .sticky-cta { display: none; }
-      body { padding-bottom: 0; }
+      body.has-sticky { padding-block-end: 0; }
+
+      .hero { display: grid; grid-template-columns: 1fr 1fr; }
+      .hero::after { display: none; }
+      .hero-media { position: relative; inset: auto; z-index: 0; grid-column: 2; grid-row: 1; }
+      .hero-copy { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: space-between; }
+      .hero-bar { padding-inline: 56px 40px; }
+      .hero-text { position: static; padding: 0 56px 56px 40px; max-inline-size: 560px; }
+      .hero h1 span { font-size: 48px; }
+      .hero h1 span + span { font-size: 128px; }
+
+      .why { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding-block-end: 0; }
+      .why-shot { grid-column: 2; grid-row: 1; block-size: 100%; }
+      .why-shot img { block-size: 100%; aspect-ratio: auto; }
+      .why .wrap { grid-column: 1; grid-row: 1; padding: 72px 56px; }
+
+      .range, .team, .how { padding-block: 80px; }
+      .range .rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow: visible; max-inline-size: var(--wrap); margin-inline: auto; }
+      .shirt { inline-size: auto; }
+      .team .rail { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; overflow: visible; max-inline-size: 1280px; margin-inline: auto; }
+      .team figure { inline-size: auto; }
+
+      .quote { padding-block: 112px; }
+      .quote blockquote p { font-size: 48px; }
+
+      .steps { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+      .steps li { grid-template-columns: 1fr; gap: 10px; }
+      .steps li::before { text-align: start; font-size: 64px; }
+
+      .final .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+      .lead-form { margin-block-start: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body>
   <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
 
-  <!-- Header -->
-  <header class="site-header">
-    <div class="wrap">
-      <img src="logo.png" alt="מדפסה" />
-      <a class="header-cta" href="#form">דברו איתנו</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="ic-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.73-1.979zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></symbol>
+  </svg>
+
+  <!-- 1. פתיחה -->
+  <header class="hero" id="hero">
+    <div class="hero-media">
+      <img src="hero-team.webp" alt="ארבעה חברי צוות צעירים נשענים על קיר בסטודיו, בחולצות אוברסייז שחורות ולבנות עם מיתוג קטן בחזה, אחת בכובע באקט ואחת בכובע מצחייה" width="1024" height="1336" />
+    </div>
+    <div class="hero-copy">
+      <div class="hero-bar">
+        <img src="logo.png" alt="מדפסה" />
+        <a href="#form">דברו איתנו</a>
+      </div>
+      <div class="hero-text">
+        <h1><span>לא חולצת חברה.</span><span>מותג.</span></h1>
+        <p>גזרה אוברסייז נקייה, הדפס DTF מדויק ומיתוג קטן במקום הנכון.</p>
+        <a class="btn" href="#wa" onclick="openWA('היי מדפסה, יש לנו לוגו ונשמח לראות הדמיה של חולצה לצוות שלנו'); return false;">
+          <svg aria-hidden="true" focusable="false"><use href="#ic-wa" /></svg>
+          שלחו לנו את הלוגו בוואטסאפ
+        </a>
+        <p class="btn-note">נראה לכם הדמיה איך זה ייראה על החולצה - בלי התחייבות</p>
+      </div>
     </div>
   </header>
 
   <main id="main">
-  <!-- Hero -->
-  <section class="hero">
-    <div class="wrap">
-      <span class="eyebrow">ביגוד ממותג לצוותים ולחברות</span>
-      <h1>לא חולצת חברה.<br /><span class="accent">מותג.</span></h1>
-      <p class="sub">דמיינו שהעובדים לובשים את חולצת החברה גם בסופ"ש - לא רק ביום גיבוש. טריקו, דרייפיט, פולו או אוברסייז - אותו מיתוג נקי, בכל סוג שתבחרו.</p>
-      <a class="btn btn-wa" href="#wa" onclick="openWA('היי מדפסה, יש לנו לוגו ונשמח לראות הדמיה של חולצה לצוות שלנו'); return false;">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.73-1.979zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-        שלחו לנו את הלוגו בוואטסאפ
-      </a>
-      <p class="btn-note">נראה לכם הדמיה איך זה ייראה על החולצה - בלי התחייבות</p>
-      <a class="hero-chip" href="https://madpesa.co.il/marketplace/shirts" target="_blank" rel="noopener">בקשת הצעת מחיר מהאתר <span class="arrow" aria-hidden="true">←</span></a>
-      <div class="gallery-strip hero-carousel">
-        <img src="gallery-caps-stack.webp" alt="ערימת כובעים ממותגים ברקמה" loading="eager" />
-        <img src="gallery-v1.webp" alt="ארבעה חברי צוות בסטודיו מואר, בחולצות אוברסייז שחורות ולבנות עם מיתוג קטן בחזה, שתיים מהן בכובע מצחייה ובכובע באקט" loading="lazy" />
-        <img src="gallery-v2b.webp" alt="צוות של ארבעה מתכנס סביב לפטופ על שולחן עבודה, בחולצות ממותגות שחורות ולבנות, שניים מהם בכובעים ממותגים" loading="lazy" />
-        <img src="gallery-v3.webp" alt="ארבעה חברי צוות על רקע קיר טורקיז, בחולצות אוברסייז ממותגות בשחור ולבן, חלקם יושבים על שולחן עץ" loading="lazy" />
-        <img src="gallery-v4.webp" alt="צוות מחייך סביב שולחן עבודה עם מחברת ולפטופ, בחולצות ממותגות שחורות ולבנות ובכובעי מצחייה ובאקט" loading="lazy" />
-        <img src="gallery-caps-bucket-brown.webp" alt="כובע באקט חום ממותג ברקמה" loading="lazy" />
+    <!-- 2. למה זה נראה כמו מותג -->
+    <section class="why" aria-labelledby="why-title">
+      <div class="why-shot">
+        <img src="chest.jpg" alt="תקריב של חולצת אוברסייז שחורה עם לוגו קטן ולבן בחזה, ולידה חולצה לבנה וכובע באקט ממותגים" width="440" height="560" loading="lazy" />
       </div>
-    </div>
-  </section>
+      <div class="wrap">
+        <h2 id="why-title">למה זה נראה כמו מותג, ולא כמו מרצ' של חברה</h2>
+        <p class="kicker">רוב הביגוד הממותג נגמר במגירה. אנחנו עובדים אחרת.</p>
+        <ul class="why-list">
+          <li><h3>גזרה אוברסייז נקייה</h3><p>לא גזרה ישנה של "חולצת חברה" - גזרה שאנשים באמת אוהבים ללבוש גם מחוץ למשרד.</p></li>
+          <li><h3>הדפס DTF מדויק</h3><p>צבע נקי ועמיד שיושב יפה על הבד ומרגיש כמו חלק מהחולצה.</p></li>
+          <li><h3>מיתוג קטן במקום הנכון</h3><p>לא לוגו ענק באמצע. מיתוג מינימלי שנותן לזה להרגיש כמו קולקציה.</p></li>
+          <li><h3>כובע קסקט ברקמה</h3><p>רוצים לסגור את הלוק? מוסיפים כובע ברקמה באותה שפה גרפית.</p></li>
+          <li><h3>מהרעיון עד ההדמיה</h3><p>לא רק מדפיסים לוגו - חושבים יחד איך המותג שלכם צריך להיראות על הבגד.</p></li>
+        </ul>
+      </div>
+    </section>
 
-  <!-- Benefits -->
-  <section class="benefits">
-    <div class="wrap">
-      <h2 class="section-title">למה זה נראה כמו מותג, ולא כמו מרצ' של חברה</h2>
-      <p class="section-lead">רוב הביגוד הממותג נגמר במגירה. אנחנו עובדים אחרת.</p>
+    <!-- 3. המדף -->
+    <section class="range" aria-labelledby="range-title">
+      <div class="wrap">
+        <h2 id="range-title">מבחר רחב - לא רק אוברסייז</h2>
+        <p class="kicker">3 סוגי בד, 6 גזרות, שרוול קצר או ארוך - כל אחת במגוון צבעים ובכל המידות. נעזור לכם לבחור את המתאימה לצוות.</p>
+      </div>
+      <div class="rail" tabindex="0" role="region" aria-label="סוגי החולצות - אפשר לגלול הצידה">
+        <article class="shirt">
+          <img src="shirt-triko.jpg" alt="חולצת טריקו שחורה עם הדפס קטן בחזה והדפס גדול בגב" width="720" height="720" loading="lazy" />
+          <div class="shirt-body"><h3>חולצת טריקו</h3><p>כותנה רכה ונושמת - קלאסיקה ייצוגית ליומיום, לימי גיבוש ולאירועי חברה.</p><small>שרוול קצר / ארוך</small></div>
+        </article>
+        <article class="shirt">
+          <img src="shirt-triko-polo.jpg" alt="חולצת פולו טריקו שחורה עם מיתוג קטן בחזה" width="720" height="720" loading="lazy" />
+          <div class="shirt-body"><h3>חולצת פולו טריקו</h3><p>צווארון עם כפתורים בכותנה איכותית - מראה ייצוגי-נינוח למשרד, לפגישות ולתערוכות.</p><small>שרוול קצר / ארוך</small></div>
+        </article>
+        <article class="shirt">
+          <img src="shirt-triko-women.jpg" alt="חולצת טריקו שחורה בגזרת נשים עם הדפס קטן בחזה והדפס גדול בגב" width="720" height="720" loading="lazy" />
+          <div class="shirt-body"><h3>חולצת טריקו לנשים</h3><p>גזרה נשית מחמיאה בכותנה רכה - נוחה ליומיום ולימי גיבוש.</p><small>שרוול קצר / ארוך</small></div>
+        </article>
+        <article class="shirt">
+          <img src="shirt-drifit.jpg" alt="חולצת דרייפיט שחורה עם הדפס קטן בחזה והדפס בגב" width="720" height="720" loading="lazy" />
+          <div class="shirt-body"><h3>חולצת דרייפיט</h3><p>בד מנדף, קל ועמיד - אידיאלי לסטארטאפים, לפעילות אקטיבית ולעבודה דינמית.</p><small>שרוול קצר / ארוך</small></div>
+        </article>
+        <article class="shirt">
+          <img src="shirt-drifit-polo.jpg" alt="חולצת פולו דרייפיט לבנה בשרוול ארוך עם מיתוג בחזה ובגב" width="720" height="720" loading="lazy" />
+          <div class="shirt-body"><h3>חולצת פולו דרייפיט</h3><p>פולו ספורט-עסקי בבד מנדף ויוקרתי - מתאים במיוחד לצוותי שטח, מכירות ושירות.</p><small>שרוול קצר / ארוך</small></div>
+        </article>
+        <article class="shirt">
+          <img src="shirt-oversize.jpg" alt="חולצת אוברסייז שחורה עם הדפס קטן בחזה והדפס גדול בגב" width="720" height="720" loading="lazy" />
+          <div class="shirt-body"><h3>חולצת אוברסייז</h3><p>כותנה כבדה 240 גרם, גזרה רחבה וסטריט - למרצ' צעיר, לסטארטאפים ולאירועי כיף.</p><small>שרוול קצר / ארוך</small></div>
+        </article>
+      </div>
+      <div class="wrap range-meta">
+        <div class="swatches" role="group" aria-label="מגוון צבעים">
+          <span class="dot" role="img" aria-label="שחור" style="background:#181B1E"></span>
+          <span class="dot" role="img" aria-label="לבן" style="background:#FFFFFF"></span>
+          <span class="dot" role="img" aria-label="נייבי" style="background:#1F2A44"></span>
+          <span class="dot" role="img" aria-label="טורקיז" style="background:#13ABBD"></span>
+          <span class="dot" role="img" aria-label="כתום" style="background:#EA591B"></span>
+          <span class="dot" role="img" aria-label="אפור" style="background:#9AA3A8"></span>
+          <span class="dot" role="img" aria-label="אדום" style="background:#C0392B"></span>
+          <span class="dot" role="img" aria-label="ירוק" style="background:#2E7D4F"></span>
+          <span class="dot" role="img" aria-label="כחול רויאל" style="background:#2563EB"></span>
+          <span class="dot" role="img" aria-label="בורדו" style="background:#7A1F2B"></span>
+          <span class="more">ועוד</span>
+        </div>
+        <ul class="range-facts">
+          <li><strong>כל המידות:</strong> מבוגרים XS עד 5XL</li>
+          <li><strong>מגוון צבעים</strong> בכל סוגי הבד</li>
+          <li><strong>הדפסה מקצועית:</strong> סובלימציה, DTF ורקמה</li>
+        </ul>
+      </div>
+    </section>
 
-      <div class="benefit">
-        <div class="ico" aria-hidden="true">✅</div>
-        <div><h3>גזרה אוברסייז נקייה</h3><p>לא גזרה ישנה של "חולצת חברה" - גזרה שאנשים באמת אוהבים ללבוש גם מחוץ למשרד.</p></div>
+    <!-- 4. הצוות -->
+    <section class="team" aria-labelledby="team-title">
+      <div class="wrap">
+        <h2 id="team-title">ככה זה נראה על הצוות</h2>
       </div>
-      <div class="benefit">
-        <div class="ico" aria-hidden="true">✅</div>
-        <div><h3>הדפס DTF מדויק</h3><p>צבע נקי ועמיד שיושב יפה על הבד - בלי ה"פלסטיק" של הדפסים זולים.</p></div>
+      <div class="rail" tabindex="0" role="region" aria-label="תמונות של צוותים בביגוד ממותג - אפשר לגלול הצידה">
+        <figure><img src="team-v1.jpg" alt="ארבעה חברי צוות בסטודיו מואר, בחולצות אוברסייז שחורות ולבנות עם מיתוג קטן בחזה, אחת בכובע מצחייה ואחת בכובע באקט" width="800" height="1032" loading="lazy" /></figure>
+        <figure><img src="team-v2b.jpg" alt="צוות של ארבעה מתכנס סביב לפטופ על שולחן עבודה, בחולצות ממותגות שחורות ולבנות, שניים מהם בכובעים ממותגים" width="800" height="1052" loading="lazy" /></figure>
+        <figure><img src="team-v4.jpg" alt="צוות מחייך סביב שולחן עבודה עם מחברת ולפטופ, בחולצות ממותגות שחורות ולבנות ובכובעי מצחייה ובאקט" width="800" height="1052" loading="lazy" /></figure>
+        <figure><img src="caps-stack.jpg" alt="ערימת כובעי מצחייה בצבעים שונים עם לוגו רקום" width="800" height="800" loading="lazy" /></figure>
+        <figure><img src="bucket-brown.jpg" alt="כובע באקט חום עם לוגו רקום" width="800" height="800" loading="lazy" /></figure>
       </div>
-      <div class="benefit">
-        <div class="ico" aria-hidden="true">✅</div>
-        <div><h3>מיתוג קטן במקום הנכון</h3><p>לא לוגו ענק באמצע. מיתוג מינימלי שנותן לזה להרגיש כמו קולקציה.</p></div>
-      </div>
-      <div class="benefit">
-        <div class="ico" aria-hidden="true">✅</div>
-        <div><h3>כובע קסקט ברקמה</h3><p>רוצים לסגור את הלוק? מוסיפים כובע ברקמה באותה שפה גרפית.</p></div>
-      </div>
-      <div class="benefit">
-        <div class="ico" aria-hidden="true">✅</div>
-        <div><h3>מהרעיון עד ההדמיה</h3><p>לא רק מדפיסים לוגו - חושבים יחד איך המותג שלכם צריך להיראות על הבגד.</p></div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Range -->
-  <section class="range">
-    <div class="wrap">
-      <h2 class="section-title">מבחר רחב - לא רק אוברסייז</h2>
-      <p class="section-lead">3 סוגי בד, 6 גזרות, שרוול קצר או ארוך - כל אחת במגוון צבעים ובכל המידות. נעזור לכם לבחור את המתאימה לצוות.</p>
-
-      <div class="range-grid">
-        <div class="range-card">
-          <span class="rc-tag">טריקו</span>
-          <h3>חולצת טריקו</h3>
-          <p>כותנה רכה ונושמת - קלאסיקה ייצוגית ליומיום, לימי גיבוש ולאירועי חברה.</p>
-          <div class="rc-sleeve">שרוול קצר / ארוך</div>
-        </div>
-        <div class="range-card">
-          <span class="rc-tag">פולו</span>
-          <h3>חולצת פולו טריקו</h3>
-          <p>צווארון עם כפתורים בכותנה איכותית - מראה ייצוגי-נינוח למשרד, לפגישות ולתערוכות.</p>
-          <div class="rc-sleeve">שרוול קצר / ארוך</div>
-        </div>
-        <div class="range-card">
-          <span class="rc-tag">גזרת נשים</span>
-          <h3>חולצת טריקו לנשים</h3>
-          <p>גזרה נשית מחמיאה בכותנה רכה - נוחה ליומיום ולימי גיבוש.</p>
-          <div class="rc-sleeve">שרוול קצר / ארוך</div>
-        </div>
-        <div class="range-card">
-          <span class="rc-tag">דרייפיט</span>
-          <h3>חולצת דרייפיט</h3>
-          <p>בד מנדף, קל ועמיד - אידיאלי לסטארטאפים, לפעילות אקטיבית ולעבודה דינמית.</p>
-          <div class="rc-sleeve">שרוול קצר / ארוך</div>
-        </div>
-        <div class="range-card">
-          <span class="rc-tag">פולו ספורט</span>
-          <h3>חולצת פולו דרייפיט</h3>
-          <p>פולו ספורט-עסקי בבד מנדף ויוקרתי - מושלם לצוותי שטח, מכירות ושירות.</p>
-          <div class="rc-sleeve">שרוול קצר / ארוך</div>
-        </div>
-        <div class="range-card">
-          <span class="rc-tag">אוברסייז</span>
-          <h3>חולצת אוברסייז</h3>
-          <p>כותנה כבדה 240 גרם, גזרה רחבה וסטריט - למרצ' צעיר, לסטארטאפים ולאירועי כיף.</p>
-          <div class="rc-sleeve">שרוול קצר / ארוך</div>
-        </div>
+    <!-- 5. הציטוט -->
+    <section class="quote" aria-label="מהסדנה">
+      <div class="wrap">
+        <blockquote>
+          <p>"מתי בפעם האחרונה מישהו שאל 'מאיפה החולצה הזאת?' על ביגוד של חברה? זה בדיוק ההבדל שאנחנו עובדים עליו."</p>
+          <cite>מהסדנה של מדפסה</cite>
+        </blockquote>
       </div>
+    </section>
 
-      <div class="colors">
-        <span class="colors-label">מגוון צבעים:</span>
-        <span class="swatches">
-          <span class="dot" role="img" aria-label="שחור" style="background:#181B1E" title="שחור"></span>
-          <span class="dot" role="img" aria-label="לבן" style="background:#FFFFFF" title="לבן"></span>
-          <span class="dot" role="img" aria-label="נייבי" style="background:#1F2A44" title="נייבי"></span>
-          <span class="dot" role="img" aria-label="טורקיז" style="background:#13ABBD" title="טורקיז"></span>
-          <span class="dot" role="img" aria-label="כתום" style="background:#EA591B" title="כתום"></span>
-          <span class="dot" role="img" aria-label="אפור" style="background:#9AA3A8" title="אפור"></span>
-          <span class="dot" role="img" aria-label="אדום" style="background:#C0392B" title="אדום"></span>
-          <span class="dot" role="img" aria-label="ירוק" style="background:#2E7D4F" title="ירוק"></span>
-          <span class="dot" role="img" aria-label="כחול רויאל" style="background:#2563EB" title="כחול רויאל"></span>
-          <span class="dot" role="img" aria-label="בורדו" style="background:#7A1F2B" title="בורדו"></span>
-        </span>
-        <span class="more-colors">ועוד</span>
+    <!-- 6. איך זה עובד -->
+    <section class="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">איך זה עובד</h2>
+        <p class="kicker">שלושה צעדים פשוטים - והשאר עלינו.</p>
+        <ol class="steps">
+          <li><div><h3>שולחים לנו את הלוגו</h3><p>הודעה אחת בוואטסאפ עם הלוגו וכמה מילים על הצוות שלכם.</p></div></li>
+          <li><div><h3>מקבלים הדמיה</h3><p>נראה לכם איך זה ייראה על החולצה - גזרה, מיקום מיתוג וצבע.</p></div></li>
+          <li><div><h3>מייצרים</h3><p>אחרי שאתם מרוצים מההדמיה - נכנסים לייצור.</p></div></li>
+        </ol>
       </div>
+    </section>
 
-      <div class="range-features">
-        <div class="rf"><strong>כל המידות</strong><span>מבוגרים XS עד 5XL</span></div>
-        <div class="rf"><strong>מגוון צבעים</strong><span>בכל סוגי הבד</span></div>
-        <div class="rf"><strong>הדפסה מקצועית</strong><span>סובלימציה · DTF · רקמה</span></div>
+    <!-- 7. סיום -->
+    <section class="final" id="form" aria-labelledby="final-title">
+      <div class="wrap">
+        <div>
+          <h2 id="final-title">רוצים לראות איך זה מתאים למותג שלכם?</h2>
+          <p class="kicker">השאירו פרטים ונחזור אליכם - או שלחו לנו ישר בוואטסאפ.</p>
+        </div>
+        <form class="lead-form" id="leadForm" onsubmit="submitLead(event)">
+          <div class="form-ok" id="formOk" role="status">תודה! נפתח עבורכם וואטסאפ עם הפרטים - רק לשלוח 👈</div>
+          <div class="field">
+            <label for="name">שם מלא / שם החברה</label>
+            <input type="text" id="name" name="name" dir="auto" autocomplete="name" placeholder="לדוגמה: דנה מחברת אקמה" required />
+          </div>
+          <div class="field">
+            <label for="phone">טלפון</label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="050-0000000" required />
+          </div>
+          <div class="field">
+            <label for="email">אימייל</label>
+            <input type="email" id="email" name="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="name@company.co.il" required />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-form">שלחו לנו וניצור קשר</button>
+            <a class="btn" href="#wa" onclick="openWA('היי מדפסה, יש לנו לוגו ונשמח לראות הדמיה של חולצה לצוות שלנו'); return false;">
+              <svg aria-hidden="true" focusable="false"><use href="#ic-wa" /></svg>
+              כתבו לנו בוואטסאפ
+            </a>
+            <a class="site-link" href="https://madpesa.co.il/marketplace/shirts" target="_blank" rel="noopener">בקשת הצעת מחיר ישירות מהאתר</a>
+          </div>
+        </form>
       </div>
-    </div>
-  </section>
-
-  <!-- Proof -->
-  <section class="proof">
-    <div class="wrap">
-      <h2 class="section-title">הכתובת של חברות וארגונים<br />למוצרים ממותגים</h2>
-      <div class="proof-grid">
-        <div class="proof-card"><div class="num">ליווי מלא</div><div class="lbl">מהרעיון עד המוצר ביד</div></div>
-        <div class="proof-card"><div class="num">DTF · רקמה</div><div class="lbl">שיטת מיתוג לפי המוצר</div></div>
-        <div class="proof-card"><div class="num">הדמיה</div><div class="lbl">רואים לפני שמייצרים</div></div>
-        <div class="proof-card"><div class="num">B2B</div><div class="lbl">מתמחים בצוותים וארגונים</div></div>
-      </div>
-      <div class="quote">
-        <p>"מתי בפעם האחרונה מישהו שאל 'מאיפה החולצה הזאת?' על ביגוד של חברה? זה בדיוק ההבדל שאנחנו עובדים עליו."</p>
-        <span>- מהסדנה של מדפסה</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- How -->
-  <section class="how">
-    <div class="wrap">
-      <h2 class="section-title">איך זה עובד</h2>
-      <p class="section-lead">שלושה צעדים פשוטים - והשאר עלינו.</p>
-      <div class="step"><div class="n">1</div><div><h3>שולחים לנו את הלוגו</h3><p>הודעה אחת בוואטסאפ עם הלוגו וכמה מילים על הצוות שלכם.</p></div></div>
-      <div class="step"><div class="n">2</div><div><h3>מקבלים הדמיה</h3><p>נראה לכם איך זה ייראה על החולצה - גזרה, מיקום מיתוג וצבע.</p></div></div>
-      <div class="step"><div class="n">3</div><div><h3>מייצרים</h3><p>אחרי שאתם מרוצים מההדמיה - נכנסים לייצור.</p></div></div>
-    </div>
-  </section>
-
-  <!-- Form -->
-  <section class="form-section" id="form">
-    <div class="wrap">
-      <h2 class="section-title">רוצים לראות איך זה מתאים למותג שלכם?</h2>
-      <p class="section-lead">השאירו פרטים ונחזור אליכם - או שלחו לנו ישר בוואטסאפ.</p>
-      <form class="lead-form" id="leadForm" onsubmit="submitLead(event)">
-        <div class="form-ok" id="formOk">תודה! נפתח עבורכם וואטסאפ עם הפרטים - רק לשלוח 👈</div>
-        <div class="field">
-          <label for="name">שם מלא / שם החברה</label>
-          <input type="text" id="name" name="name" dir="auto" autocomplete="name" placeholder="לדוגמה: דנה מחברת אקמה" required />
-        </div>
-        <div class="field">
-          <label for="phone">טלפון</label>
-          <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="050-0000000" required />
-        </div>
-        <div class="field">
-          <label for="email">אימייל</label>
-          <input type="email" id="email" name="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="name@company.co.il" required />
-        </div>
-        <div class="form-actions">
-        <button type="submit" class="btn btn-orange">שלחו לנו וניצור קשר</button>
-        <a class="btn btn-wa" href="#wa" onclick="openWA('היי מדפסה, יש לנו לוגו ונשמח לראות הדמיה של חולצה לצוות שלנו'); return false;">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.73-1.979zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-          כתבו לנו בוואטסאפ
-        </a>
-        <a class="btn btn-ghost" href="https://madpesa.co.il/marketplace/shirts" target="_blank" rel="noopener">בקשת הצעת מחיר ישירות מהאתר ←</a>
-        </div>
-      </form>
-    </div>
-  </section>
+    </section>
   </main>
 
-  <!-- Footer -->
-  <footer>
+  <footer class="site-footer">
     <div class="wrap">
       <img src="logo.png" alt="מדפסה" />
       <div>מדפסה - סדנת מיתוג והפקת מוצרים לעסקים</div>
       <div class="contact">
         וואטסאפ / טלפון: <a href="tel:0502327660" dir="ltr">050-2327660</a><br />
-        <a href="https://www.madpesa.co.il" target="_blank" rel="noopener">www.madpesa.co.il</a><br />
-      <a href="/accessibility/">הצהרת נגישות</a>
+        <a href="https://www.madpesa.co.il" target="_blank" rel="noopener" dir="ltr">www.madpesa.co.il</a><br />
+        <a href="/accessibility/">הצהרת נגישות</a>
       </div>
     </div>
   </footer>
 
-  <!-- Sticky mobile CTA -->
-  <div class="sticky-cta">
-    <a class="btn btn-wa" href="#wa" onclick="openWA('היי מדפסה, יש לנו לוגו ונשמח לראות הדמיה של חולצה לצוות שלנו'); return false;">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.73-1.979zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+  <div class="sticky-cta" id="sticky-cta">
+    <a class="btn" href="#wa" onclick="openWA('היי מדפסה, יש לנו לוגו ונשמח לראות הדמיה של חולצה לצוות שלנו'); return false;">
+      <svg aria-hidden="true" focusable="false"><use href="#ic-wa" /></svg>
       שלחו לנו את הלוגו בוואטסאפ
     </a>
   </div>
@@ -721,6 +455,23 @@
       document.getElementById("formOk").style.display = "block";
       openWA(msg);
     }
+
+    // הכפתור הדביק מופיע רק כשלא רואים כפתור וואטסאפ אחר: לא במסך הפתיחה ולא בסיום
+    (function () {
+      var sticky = document.getElementById("sticky-cta");
+      var targets = [document.getElementById("hero"), document.getElementById("form")];
+      var visible = {};
+      document.body.classList.add("has-sticky");
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+          sticky.classList.toggle("show", !visible.hero && !visible.form);
+        }, { threshold: 0.15 });
+        targets.forEach(function (t) { io.observe(t); });
+      } else {
+        sticky.classList.add("show");
+      }
+    })();
   </script>
 </body>
 </html>
