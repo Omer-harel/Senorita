@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>מכונת הקמפיינים - מדפסה (סקיצה ג׳ - ציר זמן)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* סקיצה ג׳ - "ציר זמן": הקמפיינים והפוסטים על ציר אחד, מהעתיד (למעלה) לעבר (למטה). קו "היום" בכתום מפריד בין מה שמתוכנן למה שכבר רץ. */
+    :root {
+      --brand: #13ABBD; --brand-700: #007D8C; --brand-50: #E6F9FB;
+      --accent: #EA591B; --accent-700: #C44000; --ink: #181B1E; --ink-soft: #3B4146; --muted: #687077;
+      --line: #DDE3E6; --surface: #F5F7F8; --white: #FFFFFF; --gutter: 20px; --axis: 62px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Heebo", Arial, sans-serif; font-size: 16px; line-height: 1.6; color: var(--ink); background: var(--white); -webkit-font-smoothing: antialiased; }
+    img { display: block; max-inline-size: 100%; }
+    a { color: var(--brand-700); font-weight: 700; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+    .skip-link { position: absolute; inset-inline-start: 0; inset-block-start: 0; transform: translateY(-200%); background: var(--ink); color: var(--white); padding: 8px 14px; }
+    .skip-link:focus { transform: none; }
+    .wrap { max-inline-size: 820px; margin-inline: auto; padding-inline: var(--gutter); }
+
+    .top { padding-block: 18px 14px; }
+    .top h1 { font-size: 24px; font-weight: 900; line-height: 1.15; letter-spacing: -0.4px; }
+    .top p { font-size: 14px; color: var(--muted); }
+
+    /* הציר */
+    .tl { list-style: none; position: relative; padding-block: 8px 24px; }
+    .tl > li { position: relative; display: grid; grid-template-columns: var(--axis) 1fr; gap: 14px; padding-block: 12px; }
+    /* הקו עצמו: טורקיז בעתיד, אפור בעבר */
+    .tl > li::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--axis) + 6px); inline-size: 2px; background: var(--line); }
+    .tl > li.future::before { background: var(--brand); }
+    .tl > li::after { content: ""; position: absolute; inset-block-start: 22px; inset-inline-start: calc(var(--axis) + 2px); inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--white); border: 2px solid var(--muted); }
+    .tl > li.future::after { border-color: var(--brand-700); background: var(--brand); }
+    .when { text-align: end; padding-inline-end: 12px; }
+    .when b { display: block; font-size: 21px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+    .when span { display: block; font-size: 13px; color: var(--muted); line-height: 1.3; }
+    .what { padding-inline-start: 12px; min-inline-size: 0; }
+
+    /* פוסט על הציר - שורה קצרה */
+    .post .what { font-size: 15.5px; padding-block-start: 4px; }
+    .post .what strong { font-weight: 700; }
+
+    /* קמפיין על הציר */
+    .camp h2 { font-size: 18px; font-weight: 900; line-height: 1.25; letter-spacing: -0.2px; }
+    .st { font-size: 14px; font-weight: 700; color: var(--muted); }
+    .st.on { color: var(--brand-700); }
+    .camp p { font-size: 14.5px; line-height: 1.45; color: var(--ink-soft); }
+    .camp .res { margin-block-start: 6px; color: var(--ink); font-weight: 500; }
+    .camp .nx { margin-block-start: 2px; }
+    .shot { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: start; }
+    .shot img { inline-size: 76px; block-size: 76px; object-fit: cover; border-radius: 8px; }
+    .big .shot { grid-template-columns: 1fr; }
+    .big .shot img { inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; object-position: 50% 40%; border-radius: 10px; }
+    .links { display: flex; flex-wrap: wrap; gap: 0 16px; margin-block-start: 4px; font-size: 14.5px; }
+    .links a, .links span { padding-block: 6px; }
+    .links span { color: var(--muted); }
+
+    /* היום */
+    .today { padding-block: 6px !important; }
+    .today .when b { color: var(--accent-700); font-size: 16px; }
+    .today .what { align-self: center; }
+    .today .what hr { border: 0; block-size: 2px; background: var(--accent); }
+    .tl > li.today::after { background: var(--accent); border-color: var(--accent); inset-block-start: 14px; }
+
+    @media (min-width: 900px) {
+      :root { --axis: 110px; }
+      .top { display: flex; align-items: baseline; justify-content: space-between; padding-block: 28px 18px; }
+      .top h1 { font-size: 32px; }
+      .when b { font-size: 26px; }
+      .camp h2 { font-size: 22px; }
+      .big .shot { grid-template-columns: 300px 1fr; gap: 20px; }
+      .big .shot img { aspect-ratio: 1 / 1; }
+      .shot { grid-template-columns: 96px 1fr; }
+      .shot img { inline-size: 96px; block-size: 96px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+  <header class="wrap top">
+    <h1>מכונת הקמפיינים - מדפסה</h1>
+    <p>עודכן: 30/10/2026</p>
+  </header>
+
+  <main id="main" class="wrap">
+    <ol class="tl" aria-label="הקמפיינים והפוסטים לפי תאריך, מהמאוחר למוקדם">
+      <li class="future post">
+        <div class="when"><b>5/11</b><span>חמישי 08:30</span></div>
+        <div class="what"><strong>פוסט:</strong> קרוסלה "הכירו את הדגמים"</div>
+      </li>
+      <li class="future post">
+        <div class="when"><b>3/11</b><span>שלישי 12:30</span></div>
+        <div class="what"><strong>פוסט:</strong> שלושת הדגמים</div>
+      </li>
+      <li class="future camp big">
+        <div class="when"><b>1/11</b><span>ראשון 08:30</span></div>
+        <div class="what">
+          <div class="shot">
+            <img src="../../campaigns/premium-bottles/creatives/ad-a-feed-v2-2-drawer.png" alt="קריאייטיב המטבחון: ממלאים מים בבקבוק תרמי עם לוגו חרוט" />
+            <div>
+              <h2>בקבוקי פרימיום בחריטת לייזר</h2>
+              <span class="st on">אורגני מתוזמן, עד 5/11. פוסט ראשון: המטבחון</span>
+              <p class="res">עוד אין - הפוסטים מתחילים ב-1/11.</p>
+              <p class="nx">הצעד הבא: תמונות לקרוסלה (ממתין לקרדיט OpenAI). plan.json כשהעסק מוכן לממומן.</p>
+              <p class="links"><a href="../../campaigns/premium-bottles/landing/index.html">דף נחיתה (טיוטה)</a><a href="../../campaigns/premium-bottles/copy.md">קופי</a><a href="../../campaigns/premium-bottles/creatives/">קריאייטיב</a></p>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="today">
+        <div class="when"><b>היום</b><span>30/10</span></div>
+        <div class="what"><hr /></div>
+      </li>
+      <li class="camp">
+        <div class="when"><b>28/10</b><span>עד 29/10</span></div>
+        <div class="what">
+          <div class="shot">
+            <img src="../../campaigns/rikma-reel/creatives/rikma-reel-b-reel.jpg" alt="" style="object-position: 50% 22%" />
+            <div>
+              <h2>ריל רקמה על כובעים</h2>
+              <span class="st">כובה, וואטסאפ</span>
+              <p class="res">השיחה הזולה ביותר בחשבון - כ-4.29 ₪ לשיחת וואטסאפ.</p>
+              <p class="nx">הצעד הבא: להדליק מחדש כשהעסק מוכן.</p>
+              <p class="links"><a href="https://go.madpesa.co.il/rikma-reel/">דף נחיתה</a><a href="../../campaigns/rikma-reel/copy.md">קופי</a><a href="../../campaigns/rikma-reel/creatives/rikma-reel-b-reel.mp4">ריל</a></p>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="camp">
+        <div class="when"><b>26/10</b><span>עד 31/10</span></div>
+        <div class="what">
+          <div class="shot">
+            <img src="../../campaigns/hitech-tshirts/creatives/hook-a-1x1-web.png" alt="" />
+            <div>
+              <h2>חולצות היי-טק</h2>
+              <span class="st">כובה, אתר מדפסה</span>
+              <p class="res">עוד אין דוח - מתוכנן דוח A מול B אחרי 31/10.</p>
+              <p class="nx">הצעד הבא: דוח A מול B.</p>
+              <p class="links"><a href="https://go.madpesa.co.il/hitech-tshirts/">דף נחיתה</a><a href="../../campaigns/hitech-tshirts/copy.md">קופי</a><a href="../../campaigns/hitech-tshirts/creatives/">קריאייטיב</a></p>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="camp">
+        <div class="when"><b>22/10</b><span>עד 29/10</span></div>
+        <div class="what">
+          <div class="shot">
+            <img src="../../campaigns/caps-embroidery/creatives/bucket-v2-1.png" alt="" />
+            <div>
+              <h2>כובעים ממותגים ברקמה</h2>
+              <span class="st">כובה, וואטסאפ</span>
+              <p class="res">כ-167 ₪ ← 21 שיחות וואטסאפ (כ-8 ₪ לשיחה). B ניצח: CTR 2.86% מול 0.81%.</p>
+              <p class="nx">הצעד הבא: להדליק מחדש ב-Ads Manager כשהעסק מוכן.</p>
+              <p class="links"><span>אין דף - יעד וואטסאפ</span><a href="../../campaigns/caps-embroidery/copy.md">קופי</a><a href="../../campaigns/caps-embroidery/creatives/">קריאייטיב</a></p>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </main>
+</body>
+</html>

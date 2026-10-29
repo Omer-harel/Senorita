@@ -1,0 +1,19 @@
+{
+  "name": "חולצות היי-טק",
+  "status": "off",
+  "status_label": "כובה",
+  "status_note": "הופעל 26/10 עם תאריך סיום 31/10; לפי עדכון 29/10 כל הקמפיינים כובו. לאמת ב-Ads Manager.",
+  "destination": "website",
+  "destination_label": "אתר מדפסה",
+  "dates": {"start": "2026-10-26", "end": "2026-10-31"},
+  "budget": "2 קמפיינים A/B, 10 ₪ ליום לכל אחד",
+  "landing_slug": "hitech-tshirts",
+  "final_creatives": [
+    {"label": "A - מותג, לא חולצת חברה", "path": "creatives/hook-a-1x1-web.png"},
+    {"label": "B - לא עוד חולצה למגירה", "path": "creatives/hook-b-1x1-web.png"}
+  ],
+  "copy": "copy.md",
+  "results": "עוד אין דוח - מתוכנן דוח A מול B אחרי 31/10.",
+  "next_step": "דוח A מול B (node tools/meta-report.js). בקמפיין הבא להפנות לדף הנחיתה במקום לאתר.",
+  "updated": "2026-10-30"
+}

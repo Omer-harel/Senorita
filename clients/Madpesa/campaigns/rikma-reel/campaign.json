@@ -1,0 +1,19 @@
+{
+  "name": "ריל רקמה על כובעים",
+  "status": "off",
+  "status_label": "כובה",
+  "status_note": "רץ וכובה ב-29/10 יחד עם שאר הקמפיינים.",
+  "destination": "whatsapp",
+  "destination_label": "וואטסאפ",
+  "dates": {"start": "2026-10-28", "end": "2026-10-29"},
+  "budget": "אד-סט אחד, 25 ₪ ליום",
+  "landing_slug": "rikma-reel",
+  "thumb_focus": "50% 22%",
+  "final_creatives": [
+    {"label": "ריל 15 שנ׳ - נולדו לרקמה", "path": "creatives/rikma-reel-b-reel.jpg", "video": "creatives/rikma-reel-b-reel.mp4"}
+  ],
+  "copy": "copy.md",
+  "results": "השיחה הזולה ביותר בחשבון - כ-4.29 ₪ לשיחת וואטסאפ.",
+  "next_step": "להדליק מחדש כשהעסק מוכן. דף הנחיתה מוכן לקמפיין יעד-אתר.",
+  "updated": "2026-10-30"
+}

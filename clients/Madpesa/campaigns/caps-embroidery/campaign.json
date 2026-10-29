@@ -1,0 +1,19 @@
+{
+  "name": "כובעים ממותגים ברקמה",
+  "status": "off",
+  "status_label": "כובה",
+  "status_note": "רץ שבוע וכובה ידנית - העסק עוד לא ערוך לקלוט פניות. שמור ואפשר להדליק מחדש.",
+  "destination": "whatsapp",
+  "destination_label": "וואטסאפ",
+  "dates": {"start": "2026-10-22", "end": "2026-10-29"},
+  "budget": "A/B, 24.64 ₪ ליום לכל אד-סט",
+  "landing_slug": null,
+  "final_creatives": [
+    {"label": "A - הרגע המוכר (בייסבול)", "path": "creatives/cap-v2-1.png"},
+    {"label": "B - רקמה מול הדפסה (באקט)", "path": "creatives/bucket-v2-1.png"}
+  ],
+  "copy": "copy.md",
+  "results": "כ-167 ₪ ← 21 שיחות וואטסאפ (כ-8 ₪ לשיחה). B ניצח: CTR 2.86% מול 0.81%.",
+  "next_step": "להדליק מחדש ב-Ads Manager כשהעסק מוכן. לא להריץ את meta-upload על התיקייה.",
+  "updated": "2026-10-30"
+}
