@@ -1,0 +1,61 @@
+{
+  "_הסבר": "תור הפוסטים לאינסטגרם. נכתב רק ע\"י tools/meta-organic.py.",
+  "items": [
+    {
+      "key": "campaigns/premium-bottles/organic#kitchen",
+      "week": "campaigns/premium-bottles/organic",
+      "post": "kitchen",
+      "name": "המטבחון",
+      "time": "2026-11-01T08:30",
+      "images": [
+        "clients/Madpesa/campaigns/premium-bottles/organic/post-kitchen.jpg"
+      ],
+      "caption": "יש מתנות לעובדים שנפתחות פעם אחת. ויש כאלה שנפתחות כל בוקר מחדש. 🎁\n\nבקבוק טוב הוא בדיוק כזה. מגיע איתם למשרד, מתמלא במטבחון וממשיך איתם לחדר הכושר.\n\nהלוגו בחריטת לייזר, קטן ונקי, אז נעים להוציא אותו מהתיק.\n\nמתכננים מתנה לצוות? שלחו לנו הודעה בדיירקט ונחשוב על זה יחד.\n\n#מתנותלעובדים #בקבוקיםממותגים #חריטתלייזר #CorporateGifts #BrandedMerch",
+      "alt_text": [
+        "ממלאים בקבוק תרמי תכלת בברז במטבחון של משרד, ולידו שני בקבוקים נוספים של הצוות."
+      ],
+      "status": "pending",
+      "confirmed_at": "2026-10-30T18:29:47+02:00"
+    },
+    {
+      "key": "campaigns/premium-bottles/organic#trio",
+      "week": "campaigns/premium-bottles/organic",
+      "post": "trio",
+      "name": "שלושת הדגמים",
+      "time": "2026-11-03T12:30",
+      "images": [
+        "clients/Madpesa/campaigns/premium-bottles/organic/post-trio.jpg"
+      ],
+      "caption": "שלושה בקבוקים, שלושה סגנונות. איזה מהם הייתם נותנים לצוות שלכם?\n\n⚫ השחור - קלאסי, עם ידית לולאה\n🟡 הצהוב - קפסולה קומפקטית, והמכסה שלה הופך לכוס\n🟢 הירוק - מט, עם ידית נשיאה\n\nעל שלושתם הלוגו בחריטת לייזר, קטן ונקי.\n\nספרו לנו בתגובות מה הייתם בוחרים ולמה. ואם כבר יש לכם צוות בראש, הדיירקט פתוח.\n\n#בקבוקיםממותגים #מתנותלעובדים #מיתוג #BrandedMerch #CorporateGifts",
+      "alt_text": [
+        "שלושה בקבוקים תרמיים על שיש מול רקע טורקיז: שחור עם ידית לולאה, קפסולה צהובה וירוק מט עם ידית נשיאה, ועל כולם לוגו חרוט."
+      ],
+      "status": "pending",
+      "confirmed_at": "2026-10-30T18:29:49+02:00"
+    },
+    {
+      "key": "campaigns/premium-bottles/organic#carousel",
+      "week": "campaigns/premium-bottles/organic",
+      "post": "carousel",
+      "name": "הכירו את הדגמים",
+      "time": "2026-11-05T08:30",
+      "images": [
+        "clients/Madpesa/campaigns/premium-bottles/organic/carousel-1.jpg",
+        "clients/Madpesa/campaigns/premium-bottles/organic/carousel-2.jpg",
+        "clients/Madpesa/campaigns/premium-bottles/organic/carousel-3.jpg",
+        "clients/Madpesa/campaigns/premium-bottles/organic/carousel-4.jpg",
+        "clients/Madpesa/campaigns/premium-bottles/organic/carousel-5.jpg"
+      ],
+      "caption": "שלושה דגמים, שלוש דרכים להגיד תודה לצוות. ✨\n\nהקלאסי - 500 מ\"ל עם ידית לולאה, למי שהבקבוק תלוי לו על התיק.\nהקפסולה - קומפקטית, והמכסה שלה הופך לכוס.\nהמט - 650 מ\"ל עם ידית נשיאה, ליום ארוך או ליום גיבוש בחוץ.\n\nעל כולם הלוגו בחריטת לייזר. החליקו כדי לראות את כולם.\n\nמתלבטים איזה מתאים לכם? שלחו לנו הודעה בדיירקט.\n\n#בקבוקיםממותגים #מתנותלעובדים #חריטתלייזר #LaserEngraving #CorporateGifts",
+      "alt_text": [
+        "שלושה בקבוקים תרמיים זה לצד זה על רקע טורקיז: שחור עם ידית לולאה, קפסולה צהובה וירוק מט עם ידית נשיאה, ועל כולם לוגו חרוט.",
+        "בקבוק תרמי שחור עם ידית לולאה ולוגו חרוט, ומאחוריו בפוקוס רך אותו בקבוק בתכלת, בבז' ובלבן.",
+        "בקבוק תרמי צהוב בצורת קפסולה עם לוגו חרוט, על משטח שיש מול רקע טורקיז.",
+        "בקבוק תרמי ירוק מט עם ידית נשיאה ולוגו חרוט, על משטח עץ ליד עציץ.",
+        "תקריב של לוגו חרוט בלייזר על בקבוק שחור מט - החריטה חושפת את המתכת הבהירה."
+      ],
+      "status": "pending",
+      "confirmed_at": "2026-10-30T18:30:01+02:00"
+    }
+  ]
+}

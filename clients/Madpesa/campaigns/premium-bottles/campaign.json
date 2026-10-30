@@ -1,23 +1,38 @@
 {
   "name": "בקבוקי פרימיום בחריטת לייזר",
   "status": "organic",
-  "status_label": "אורגני מתוזמן",
-  "status_note": "3 פוסטים אורגניים לשבוע 1-5/11. מודעות ממומנות עוד לא נוצרו (אין plan.json).",
+  "status_label": "אורגני - מתוזמן דרך המכונה",
+  "status_note": "3 פוסטים 1-5/11 תוזמנו 30/10 דרך tools/meta-organic.py: פייסבוק ב-Business Suite, אינסטגרם בתור של השעון בענן. מודעות ממומנות עוד לא נוצרו (אין plan.json).",
   "destination": "landing",
   "destination_label": "דף נחיתה",
-  "dates": {"start": "2026-11-01", "end": "2026-11-05"},
+  "dates": {
+    "start": "2026-11-01",
+    "end": "2026-11-05"
+  },
   "budget": "אורגני - ללא תקציב. ממומן: טרם נקבע",
   "landing_slug": "premium-bottles",
   "final_creatives": [
-    {"label": "המטבחון - פיד", "path": "creatives/ad-a-feed-v2-2-drawer.png"},
-    {"label": "שלושת הדגמים - פיד", "path": "creatives/ad-b-feed-v2-2-drawer.png"},
-    {"label": "המטבחון - סטורי", "path": "creatives/ad-a-story-v3-1-drawer.png"},
-    {"label": "שלושת הדגמים - סטורי", "path": "creatives/ad-b-story-v3-1-drawer-low.png"}
+    {
+      "label": "המטבחון - פיד",
+      "path": "creatives/ad-a-feed-v2-2-drawer.png"
+    },
+    {
+      "label": "שלושת הדגמים - פיד",
+      "path": "creatives/ad-b-feed-v2-2-drawer.png"
+    },
+    {
+      "label": "המטבחון - סטורי",
+      "path": "creatives/ad-a-story-v3-1-drawer.png"
+    },
+    {
+      "label": "שלושת הדגמים - סטורי",
+      "path": "creatives/ad-b-story-v3-1-drawer-low.png"
+    }
   ],
   "copy": "copy.md",
   "organic": "organic/posts.md",
   "organic_guide": "organic/publish-guide.md",
   "results": "עוד אין - הפוסטים מתחילים ב-1/11.",
-  "next_step": "קרוסלה 5/11 מוכנה (5 שקופיות) - לתזמן ב-Business Suite. plan.json כשהעסק מוכן לממומן.",
+  "next_step": "לבדוק בראשון 1/11 אחרי 08:30 שהפוסט עלה בשתי הרשתות. plan.json כשהעסק מוכן לממומן.",
   "updated": "2026-10-30"
 }

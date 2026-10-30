@@ -34,6 +34,13 @@ jobs:
           python3 tools/meta-organic.py run-due
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
+      - name: בדיקת חיבור ל-Meta (רק בהרצה ידנית, קריאה בלבד)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          META_ORGANIC_ACCESS_TOKEN: ${{ secrets.META_ORGANIC_ACCESS_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+        run: python3 tools/meta-organic.py status
+
       - name: שמירת התור
         run: |
           if git diff --quiet -- 'clients/*/organic/queue.json'; then exit 0; fi
