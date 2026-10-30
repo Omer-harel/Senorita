@@ -67,25 +67,39 @@ def collect_campaigns(client_dir):
     return sorted(out, key=lambda c: (order.get(c.get("status"), 9), -int((c.get("dates") or {}).get("end", "0").replace("-", "") or 0)))
 
 
+def parse_posts(md, slug):
+    """posts.md בפורמט של הסקיל social-post: טבלת 'לוח פרסום מוצע' + '**תמונה:**' בכל '## פוסט N'."""
+    text = md.read_text(encoding="utf-8")
+    images = {}
+    for m in re.finditer(r"^## פוסט (\d+).*?(?=^## |\Z)", text, re.S | re.M):
+        im = re.search(r"\*\*תמונה:\*\*\s*`([^`]+)`", m.group(0))
+        if im:
+            images[m.group(1)] = im.group(1)
+    sched = text.split("## לוח פרסום מוצע", 1)[-1]
+    out = []
+    for m in re.finditer(r"^\|\s*(\d+)\.\s*([^|]+?)\s*\|\s*\*\*([^*]+)\*\*", sched, re.M):
+        title, when = m.group(2).strip(), m.group(3).strip()
+        dm = re.search(r"(\d{1,2})/(\d{1,2})", when)
+        tm = re.search(r"\d{1,2}:\d{2}", when)
+        wd = when.split()[0] if when.split() else ""
+        day = dt.date(dt.date.today().year, int(dm.group(2)), int(dm.group(1))) if dm else None
+        img = images.get(m.group(1))
+        img_path = md.parent / img if img and (md.parent / img).exists() else None
+        if img_path is None and img and (md.parent.parent / img).exists():   # נתיב יחסי לתיקיית הקמפיין
+            img_path = md.parent.parent / img
+        out.append({"slug": slug, "title": title.split(' "')[0], "dm": dm.group(0) if dm else "",
+                    "weekday": wd, "time": tm.group(0) if tm else "", "date": day,
+                    "image": img_path, "dir": md.parent})
+    return out
+
+
 def collect_organic(client_dir, campaigns):
     posts = []
-    for c in campaigns:
-        md_rel = c.get("organic")
-        if not md_rel:
-            continue
-        md = client_dir / "campaigns" / c["slug"] / md_rel
-        if not md.exists():
-            continue
-        text = md.read_text(encoding="utf-8")
-        sched = text.split("## לוח פרסום מוצע", 1)[-1]
-        for m in re.finditer(r"^\|\s*(\d+)\.\s*([^|]+?)\s*\|\s*\*\*([^*]+)\*\*", sched, re.M):
-            title, when = m.group(2).strip(), m.group(3).strip()
-            dm = re.search(r"(\d{1,2})/(\d{1,2})", when)
-            tm = re.search(r"\d{1,2}:\d{2}", when)
-            wd = when.split()[0] if when.split() else ""
-            day = dt.date(dt.date.today().year, int(dm.group(2)), int(dm.group(1))) if dm else None
-            posts.append({"slug": c["slug"], "title": title.split(' "')[0], "dm": dm.group(0) if dm else "",
-                          "weekday": wd, "time": tm.group(0) if tm else "", "date": day})
+    for c in campaigns:   # שבוע של קמפיין: campaign.json -> "organic"
+        if c.get("organic") and (client_dir / "campaigns" / c["slug"] / c["organic"]).exists():
+            posts += parse_posts(client_dir / "campaigns" / c["slug"] / c["organic"], c["slug"])
+    for md in sorted(glob.glob(str(client_dir / "organic" / "*" / "posts.md"))):   # שבועות כלליים של מאיה
+        posts += parse_posts(Path(md), None)
     return sorted(posts, key=lambda p: p["date"] or dt.date.max)
 
 
@@ -350,7 +364,20 @@ def render(data, hub_dir):
         rows += (f'<li>{pic}'
                  f'<div><h3>{esc(c.get("name"))}</h3><p>{esc(c.get("results"))}</p>'
                  f'<p class="links">{campaign_links(c, hub_dir, compact=True)}</p></div></li>')
-    last_off = max((fmt_dm((c.get("dates") or {}).get("end")) for c in off), default="")
+    # שבועות אורגניים כלליים (של מאיה, לא שייכים לקמפיין) - מה שעוד לא עבר
+    week_rows = ""
+    today = dt.date.today()
+    for i, p in enumerate(x for x in data["organic"] if x["slug"] is None and (x["date"] or today) >= today):
+        img = make_thumb(p["image"], hub_dir, f"organic-{p['date']}-{i}", 240) if p.get("image") else None
+        pic = f'<img src="{esc(img)}" alt="">' if img else "<span></span>"
+        rel = os.path.relpath(p["dir"], hub_dir)
+        week_rows += (f'<li>{pic}<div><h3>{esc(p["weekday"])} {esc(p["dm"])}, {esc(p["time"])}</h3>'
+                      f'<p>{esc(p["title"])}</p><p class="links"><a href="{esc(rel)}/publish-guide.md">מדריך פרסום</a>'
+                      f'<a href="{esc(rel)}/posts.md">פוסטים</a></p></div></li>')
+    week_html = (f'<section class="wrap block" aria-labelledby="org-title"><h2 id="org-title">פוסטים אורגניים</h2>'
+                 f'<p>חבילות השבוע של מאיה. מתן מתזמן ב-Business Suite לפי המדריך.</p>'
+                 f'<ul class="rows">{week_rows}</ul></section>') if week_rows else ""
+
     off_html = (f'<section class="off" aria-labelledby="off-title"><div class="wrap">'
                 f'<h2 id="off-title">כבויים - מוכנים להדלקה</h2>'
                 f'<p>ההדלקה ידנית ב-Ads Manager. הפרטים והצעד הבא - בקובץ campaign.json של כל קמפיין.</p>'
@@ -402,6 +429,7 @@ def render(data, hub_dir):
 <header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M}</p></header>
 <main id="main">
 {now_html}
+{week_html}
 {off_html}
 <div class="wrap cols">
 <section class="block" aria-labelledby="rep-title"><h2 id="rep-title">דוחות</h2>
