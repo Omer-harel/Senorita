@@ -715,6 +715,23 @@ def audio_summary(spec, durs, trans, total, resolve):
     return lines, warnings
 
 
+def clip_filter(scene, W, H, fps):
+    """מסנן ffmpeg שמתאים קליפ לפריים - אותם fit / focus כמו בסצנת image.
+    בקליפ auto = cover (כמו שהיה תמיד), כדי שסרטונים קיימים לא ישתנו.
+    contain = הקליפ המלא במרכז, ומאחוריו אותו קליפ מטושטש וכהה מעט - למשל סרטון לרוחב בתוך ריל."""
+    tail = f"fps={fps},format=rgb24"
+    if scene.get("fit", "auto") == "contain":
+        blur = round(max(W, H) * 0.03)
+        return (f"split[a][b];"
+                f"[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                f"gblur=sigma={blur},colorchannelmixer=rr=0.75:gg=0.75:bb=0.75[bg];"
+                f"[b]scale={W}:{H}:force_original_aspect_ratio=decrease[fg];"
+                f"[bg][fg]overlay=(W-w)/2:(H-h)/2,{tail}")
+    fx, fy = scene.get("focus", (0.5, 0.5))
+    return (f"scale={W}:{H}:force_original_aspect_ratio=increase,"
+            f"crop={W}:{H}:(iw-ow)*{fx}:(ih-oh)*{fy},{tail}")
+
+
 def render_scene(scene, ctx, frames, out, ffmpeg):
     W, H, fps = ctx.W, ctx.H, ctx.fps
     overlays = [Overlay(o, ctx) for o in scene.get("overlays", [])]
@@ -729,7 +746,7 @@ def render_scene(scene, ctx, frames, out, ffmpeg):
         reader = subprocess.Popen(
             [ffmpeg, "-v", "error", "-ss", str(scene.get("clip_start", 0)), "-t", f"{frames / fps:.3f}",
              "-i", str(ctx.resolve(scene["source"])),
-             "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=rgb24",
+             "-vf", clip_filter(scene, W, H, fps),
              "-f", "rawvideo", "-"],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         )

@@ -24,3 +24,7 @@ clients/*/campaigns/**/creatives/*.jpg
 # HyperFrames - תוצרי ביניים (צילומי בדיקה, רינדורים זמניים, השוואות)
 **/.hyperframes/
 clients/*/campaigns/**/video/hf-*/renders/
+
+# תיבת החומרים של מתן - צילומים גולמיים מהסדנה, נשארים רק במק
+clients/*/inbox/*
+!clients/*/inbox/README.md

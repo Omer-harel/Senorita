@@ -415,14 +415,11 @@ def cmd_schedule(args, env):
 
 
 def schedule_facebook(env, token, week_dir, p, ts):
+    """תמונה אחת וקרוסלה באותה דרך: תמונות זמניות ואז פוסט מתוזמן ב-feed. פוסט שמתוזמן ישירות
+    דרך /photos לא מופיע בלוח של Business Suite (התגלה 31/10/2026), ופוסט דרך feed כן."""
     page = env["META_PAGE_ID"]
     msg = p["caption_facebook"]
     imgs = p["_images"]
-    if len(imgs) == 1:
-        fields = {"message": msg, "published": "false", "scheduled_publish_time": ts}
-        if alt_for(p, 0):
-            fields["alt_text_custom"] = alt_for(p, 0)
-        return graph_post(env, f"{page}/photos", token, fields, file_path=imgs[0]).get("id")
     media = []
     for i, img in enumerate(imgs):
         fields = {"published": "false", "temporary": "true"}

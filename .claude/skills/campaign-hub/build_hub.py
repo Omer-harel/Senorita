@@ -141,6 +141,24 @@ def collect_organic(client_dir, campaigns):
     return sorted(posts, key=lambda p: p["date"] or dt.date.max)
 
 
+def collect_organic_desk(client_dir):
+    """שולחן העבודה של מאיה: התוכניות החודשיות (החודש והבא) ומה מחכה בתיבת החומרים."""
+    today = dt.date.today()
+    nxt = (today.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
+    plans = []
+    for d in (today, nxt):
+        f = client_dir / "organic" / f"plan-{d:%Y-%m}.md"
+        if f.exists():
+            approved = "✅ אושר" in f.read_text(encoding="utf-8")[:400]
+            plans.append({"path": f, "month": f"{d.month}/{d.year}", "approved": approved})
+    inbox = client_dir / "inbox"
+    files = [x for x in inbox.rglob("*") if x.is_file() and not x.name.startswith(".")
+             and x.name not in ("README.md", "מה-צריך.txt")
+             and "used" not in x.relative_to(inbox).parts] if inbox.exists() else []
+    refs = [x for x in files if "references" in x.relative_to(inbox).parts or x.name.lower().startswith("reference")]
+    return {"plans": plans, "inbox": len(files) - len(refs), "refs": len(refs), "inbox_dir": inbox}
+
+
 def collect_reports(client_dir):
     out = []
     for f in sorted(glob.glob(str(client_dir / "reports" / "*.html")), reverse=True):
@@ -233,6 +251,7 @@ def collect(client):
         "updated": dt.datetime.now(),
         "campaigns": campaigns,
         "organic": collect_organic(client_dir, campaigns),
+        "desk": collect_organic_desk(client_dir),
         "reports": collect_reports(client_dir),
         "costs": collect_costs(client_dir),
         "credits": collect_credits(),
@@ -424,9 +443,19 @@ def render(data, hub_dir):
         week_rows += (f'<li>{pic}<div><h3>{esc(p["weekday"])} {esc(p["dm"])}, {esc(p["time"])}</h3>'
                       f'<p>{esc(p["title"])}</p>{state_html(p)}<p class="links"><a href="{esc(rel)}/publish-guide.md">מדריך פרסום</a>'
                       f'<a href="{esc(rel)}/posts.md">פוסטים</a></p></div></li>')
+    desk = data["desk"]
+    desk_items = "".join(
+        f'<a href="{esc(os.path.relpath(pl["path"], hub_dir))}">תוכנית {esc(pl["month"])} - '
+        f'{"אושרה" if pl["approved"] else "ממתינה לאישור שלך"}</a>' for pl in desk["plans"])
+    refs_txt = f" · {desk['refs']} רפרנסים" if desk["refs"] else ""
+    if desk["inbox"] or desk["inbox_dir"].exists():
+        desk_items += (f'<a href="{esc(os.path.relpath(desk["inbox_dir"], hub_dir))}">תיבת חומרים - '
+                       f'{desk["inbox"]} {"חומר מחכה" if desk["inbox"] == 1 else "חומרים מחכים"}{refs_txt}</a>')
+    desk_html = f'<p class="links">{desk_items}</p>' if desk_items else ""
     week_html = (f'<section class="wrap block" aria-labelledby="org-title"><h2 id="org-title">פוסטים אורגניים</h2>'
-                 f'<p>חבילות השבוע של מאיה. המכונה מתזמנת אחרי "כן" של מתן (tools/meta-organic.py); המדריך נשאר כגיבוי.</p>'
-                 f'<ul class="rows">{week_rows}</ul></section>') if week_rows else ""
+                 f'<p>מאיה מציעה תוכנית חודשית, מתן מאשר נושאים ומוצרים ושולח חומרים מהסדנה. '
+                 f'המכונה מתזמנת אחרי "כן" של מתן; המדריך נשאר כגיבוי.</p>{desk_html}'
+                 f'<ul class="rows">{week_rows}</ul></section>') if (week_rows or desk_items) else ""
 
     off_html = (f'<section class="off" aria-labelledby="off-title"><div class="wrap">'
                 f'<h2 id="off-title">כבויים - מוכנים להדלקה</h2>'

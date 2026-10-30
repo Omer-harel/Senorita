@@ -1,0 +1,16 @@
+{
+  "saved_at": "2026-10-30T15:46:21.655560+00:00",
+  "client": "Madpesa",
+  "campaign": "workshop-character",
+  "kind": "music",
+  "source": "/Users/matannavon/Downloads/Thread_and_Tiny_Bells_2026-10-30T154454.mp3",
+  "bytes": 378053,
+  "duration_sec": 15.05,
+  "tool": "elevenlabs-web",
+  "model": "eleven music (elevenlabs.io, generated manually by Matan)",
+  "seconds": 15,
+  "instrumental": true,
+  "original_filename": "Thread_and_Tiny_Bells_2026-10-30T154454.mp3",
+  "prompt": "Playful, cheerful instrumental for a 15-second animated short set in a cozy print and embroidery workshop. Bouncy ukulele, pizzicato strings, glockenspiel, light hand claps and soft percussion, around 110 BPM, warm and whimsical like a family animated film. Builds gently and ends with a clean, satisfying button right at 15 seconds. No vocals.",
+  "credits_estimate": 225
+}

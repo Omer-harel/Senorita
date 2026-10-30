@@ -1,0 +1,34 @@
+{
+  "name": "סרטון הדמות בסדנה",
+  "status": "off",
+  "status_label": "נגנז",
+  "status_note": "הוחלט ב-30/10 לא להמשיך עם הסרטון, כדי לא להוציא עליו עוד קרדיטים. הקבצים נשמרו.",
+  "destination": "",
+  "destination_label": "עוד לא נקבע",
+  "dates": {
+    "start": "2026-10-30",
+    "end": ""
+  },
+  "budget": "",
+  "thumb_focus": "50% 30%",
+  "final_creatives": [
+    {
+      "label": "ריל 15 שנ׳ - תקריב על הדמות (חיתוך לאורך)",
+      "path": "creatives/workshop-reel-crop-reel.jpg",
+      "video": "creatives/workshop-reel-crop-reel.mp4"
+    },
+    {
+      "label": "ריל 15 שנ׳ - הסצנה המלאה על רקע מטושטש",
+      "path": "creatives/workshop-reel-fit-reel.jpg",
+      "video": "creatives/workshop-reel-fit-reel.mp4"
+    },
+    {
+      "label": "סרטון 15 שנ׳ לרוחב - הדמות בסדנה, עם מוזיקה",
+      "path": "creatives/workshop-music-landscape.jpg",
+      "video": "creatives/workshop-music-landscape.mp4"
+    }
+  ],
+  "results": "",
+  "next_step": "אין. אפשר לחזור לסרטונים המוכנים בלי עלות, אם יהיה בהם צורך.",
+  "updated": "2026-10-30"
+}

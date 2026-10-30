@@ -1,0 +1,18 @@
+{
+  "name": "workshop-reel-crop",
+  "format": "reel",
+  "style": "clean",
+  "transitions": "cut",
+  "fps": 24,
+  "poster": 6.5,
+  "palette": { "brand": "#13ABBD", "accent": "#EA591B", "ink": "#0A0A0A", "light": "#FFFFFF" },
+  "audio": {
+    "music": { "source": "footage/audio/workshop-music.mp3", "volume": 0.9, "duck": false, "fade_out": 1.0 },
+    "loudness": -14
+  },
+  "scenes": [
+    { "type": "clip", "source": "footage/ai/workshop-cut.mp4", "clip_start": 0, "duration": 5, "fit": "cover", "focus": [0.54, 0.5] },
+    { "type": "clip", "source": "footage/ai/workshop-cut.mp4", "clip_start": 5, "duration": 5.042, "fit": "cover", "focus": [0.59, 0.5] },
+    { "type": "clip", "source": "footage/ai/workshop-cut.mp4", "clip_start": 10.042, "duration": 4.958, "fit": "cover", "focus": [0.47, 0.5] }
+  ]
+}

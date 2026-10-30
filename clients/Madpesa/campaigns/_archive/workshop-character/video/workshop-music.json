@@ -1,0 +1,15 @@
+{
+  "name": "workshop-music",
+  "format": "landscape",
+  "style": "clean",
+  "transitions": "cut",
+  "fps": 24,
+  "palette": { "brand": "#13ABBD", "accent": "#EA591B", "ink": "#0A0A0A", "light": "#FFFFFF" },
+  "audio": {
+    "music": { "source": "footage/audio/workshop-music.mp3", "volume": 0.9, "duck": false, "fade_out": 1.0 },
+    "loudness": -14
+  },
+  "scenes": [
+    { "type": "clip", "source": "footage/ai/workshop-cut.mp4", "duration": 15 }
+  ]
+}
