@@ -93,6 +93,43 @@ def parse_posts(md, slug):
     return out
 
 
+IG_LABELS = {"pending": "אינסטגרם בתור", "published": "אינסטגרם פורסם", "missed": "אינסטגרם פוספס",
+             "cancelled": "אינסטגרם בוטל", "blocked": "אינסטגרם נחסם"}
+
+
+def schedule_states(client_dir):
+    """מצב התזמון לפי מפתח פוסט (<שבוע>#<id>): פייסבוק מהיומן של tools/meta-organic.py, אינסטגרם מהתור."""
+    states = {}
+    ledger = ROOT / "logs" / "organic-ledger.jsonl"
+    if ledger.exists():
+        for line in ledger.read_text(encoding="utf-8").splitlines():
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if d.get("action") == "fb_scheduled":
+                states.setdefault(d["key"], {})["fb"] = True
+    for it in (read_json(client_dir / "organic" / "queue.json") or {}).get("items", []):
+        states.setdefault(it["key"], {}).update(ig=it.get("status"), link=it.get("permalink"))
+    return states
+
+
+def attach_states(posts, client_dir):
+    """מצמיד לכל פוסט את מצב התזמון שלו, לפי השעה ב-schedule.json שבתיקיית השבוע."""
+    states = schedule_states(client_dir)
+    for p in posts:
+        sched = read_json(p["dir"] / "schedule.json") or {}
+        week = p["dir"].relative_to(client_dir).as_posix()
+        when = f"{p['date']:%Y-%m-%d}T{int(p['time'].split(':')[0]):02d}:{p['time'].split(':')[1]}" \
+            if p["date"] and p["time"] else None
+        sp = next((s for s in sched.get("posts", []) if s.get("time") == when), None)
+        st = states.get(f"{week}#{sp['id']}", {}) if sp else {}
+        parts = (["פייסבוק מתוזמן"] if st.get("fb") else []) + ([IG_LABELS.get(st["ig"], st["ig"])] if st.get("ig") else [])
+        p["state"] = " · ".join(parts) if parts else ("מוכן לתזמון" if sp else "")
+        p["state_warn"] = st.get("ig") in ("missed", "blocked")
+        p["link"] = st.get("link")
+
+
 def collect_organic(client_dir, campaigns):
     posts = []
     for c in campaigns:   # שבוע של קמפיין: campaign.json -> "organic"
@@ -100,6 +137,7 @@ def collect_organic(client_dir, campaigns):
             posts += parse_posts(client_dir / "campaigns" / c["slug"] / c["organic"], c["slug"])
     for md in sorted(glob.glob(str(client_dir / "organic" / "*" / "posts.md"))):   # שבועות כלליים של מאיה
         posts += parse_posts(Path(md), None)
+    attach_states(posts, client_dir)
     return sorted(posts, key=lambda p: p["date"] or dt.date.max)
 
 
@@ -252,6 +290,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-of
 .posts li+li{border-inline-start:1px solid var(--line);padding-inline-start:10px}
 .posts b{display:block;font-size:22px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
 .posts span{display:block;font-size:13.5px;color:var(--ink-soft);line-height:1.35}
+.state,.posts .state{display:block;font-size:12.5px;font-weight:700;color:var(--brand-700);margin-block-start:4px}
+.state.warn,.posts .state.warn{color:var(--accent)}
 .next{margin-block-start:14px;font-size:15.5px}.next strong{font-weight:700}
 .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-block-start:10px;font-size:15px}
 .links a,.links span{padding-block:6px}.links span{color:var(--muted)}
@@ -303,6 +343,16 @@ def fmt_dm(iso):
         return ""
 
 
+def state_html(p):
+    """שורת מצב התזמון של פוסט: מתוזמן / בתור / פורסם (עם קישור) / פוספס."""
+    if not p.get("state"):
+        return ""
+    cls = "state warn" if p.get("state_warn") else "state"
+    if p.get("link"):
+        return f'<a class="{cls}" href="{esc(p["link"])}">{esc(p["state"])}</a>'
+    return f'<span class="{cls}">{esc(p["state"])}</span>'
+
+
 def campaign_links(c, hub_dir, compact=False):
     rel = os.path.relpath(c["dir"], hub_dir)
     out = []
@@ -338,8 +388,8 @@ def render(data, hub_dir):
         posts = [p for p in data["organic"] if p["slug"] == c["slug"]]
         posts_html = ""
         if posts:
-            items = "".join(f'<li><b>{esc(p["dm"])}</b><span>{esc(p["weekday"])} {esc(p["time"])}<br>{esc(p["title"])}</span></li>'
-                            for p in posts)
+            items = "".join(f'<li><b>{esc(p["dm"])}</b><span>{esc(p["weekday"])} {esc(p["time"])}<br>{esc(p["title"])}</span>'
+                            f'{state_html(p)}</li>' for p in posts)
             posts_html = f'<ol class="posts" aria-label="לוח הפוסטים">{items}</ol>'
         hid = f"now-{i}"
         shot = f'<div class="now-shot"><img src="{esc(img)}" alt="{esc(alt)}"></div>' if img else ""
@@ -372,10 +422,10 @@ def render(data, hub_dir):
         pic = f'<img src="{esc(img)}" alt="">' if img else "<span></span>"
         rel = os.path.relpath(p["dir"], hub_dir)
         week_rows += (f'<li>{pic}<div><h3>{esc(p["weekday"])} {esc(p["dm"])}, {esc(p["time"])}</h3>'
-                      f'<p>{esc(p["title"])}</p><p class="links"><a href="{esc(rel)}/publish-guide.md">מדריך פרסום</a>'
+                      f'<p>{esc(p["title"])}</p>{state_html(p)}<p class="links"><a href="{esc(rel)}/publish-guide.md">מדריך פרסום</a>'
                       f'<a href="{esc(rel)}/posts.md">פוסטים</a></p></div></li>')
     week_html = (f'<section class="wrap block" aria-labelledby="org-title"><h2 id="org-title">פוסטים אורגניים</h2>'
-                 f'<p>חבילות השבוע של מאיה. מתן מתזמן ב-Business Suite לפי המדריך.</p>'
+                 f'<p>חבילות השבוע של מאיה. המכונה מתזמנת אחרי "כן" של מתן (tools/meta-organic.py); המדריך נשאר כגיבוי.</p>'
                  f'<ul class="rows">{week_rows}</ul></section>') if week_rows else ""
 
     off_html = (f'<section class="off" aria-labelledby="off-title"><div class="wrap">'
