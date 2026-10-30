@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>התוכנית האורגנית בדף הבית - שלוש סקיצות</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* דף עבודה פנימי להשוואה - לא מתפרסם. כל סקיצה בגודל טלפון אמיתי (375×812), מוקטנת שתיכנס למסך. */
+    :root { --ink: #181B1E; --muted: #687077; --line: #DDE3E6; --bg: #ECEFF1; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Heebo", Arial, sans-serif; background: var(--bg); color: var(--ink); padding: 16px; }
+    .row { display: flex; gap: 16px; justify-content: center; align-items: flex-start; }
+    figure { flex: 0 0 auto; }
+    .phone { inline-size: calc(375px * var(--s)); block-size: calc(812px * var(--s)); overflow: hidden; border-radius: calc(28px * var(--s)); background: #fff; box-shadow: 0 0 0 1px var(--line); }
+    .phone iframe { inline-size: 375px; block-size: 812px; border: 0; transform: scale(var(--s)); transform-origin: top right; display: block; }
+    figcaption { margin-block-start: 10px; inline-size: calc(375px * var(--s)); font-size: 14px; line-height: 1.45; }
+    figcaption b { display: block; font-size: 16px; }
+    figcaption span { color: var(--muted); }
+    figcaption a { color: #007D8C; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <figure>
+      <div class="phone"><iframe src="plan-a.html" title="סקיצה א׳ - לוח חודשי"></iframe></div>
+      <figcaption><b>א׳ - לוח חודשי</b><span>החודש כלוח קיר של ימי עבודה: מילה אחת לכל פוסט, צורה לכל קהל, ומצלמה כתומה איפה שחסר צילום ממך.</span> <a href="plan-a.html" target="_blank">פתיחה לבד</a></figcaption>
+    </figure>
+    <figure>
+      <div class="phone"><iframe src="plan-b.html" title="סקיצה ב׳ - הפיד של החודש"></iframe></div>
+      <figcaption><b>ב׳ - הפיד של החודש</b><span>כל שבוע הוא שורה של שלושה ריבועי פוסט. ריבוע ריק עם מסגרת כתומה = הצילום שחסר ממך. הסטטוס הוא הכותרת.</span> <a href="plan-b.html" target="_blank">פתיחה לבד</a></figcaption>
+    </figure>
+    <figure>
+      <div class="phone"><iframe src="plan-c.html" title="סקיצה ג׳ - מפת קהלים"></iframe></div>
+      <figcaption><b>ג׳ - מפת קהלים</b><span>ארבע שורות מצב, ואז מפה של שמונה קהלים מול תשעה פוסטים. מתחת - רשימה צפופה של הפוסטים והשאלות.</span> <a href="plan-c.html" target="_blank">פתיחה לבד</a></figcaption>
+    </figure>
+  </div>
+  <script>
+    function fit() {
+      var avail = Math.min(innerWidth - 32 - 32, 3 * 375);
+      var s = Math.max(0.4, Math.min(1, avail / (3 * 375)));
+      document.documentElement.style.setProperty("--s", s.toFixed(3));
+    }
+    fit(); addEventListener("resize", fit);
+  </script>
+</body>
+</html>

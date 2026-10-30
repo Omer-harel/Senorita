@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>התוכנית האורגנית - סקיצה ב׳ הפיד של החודש</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* סקיצה ב׳ - "הפיד של החודש": כל שבוע הוא שורה של שלושה ריבועי פוסט, כמו הפיד עצמו.
+       איפה שיש תמונה - רואים אותה. איפה שיעל תכין - משטח טורקיז בהיר. איפה שחסר צילום ממתן - ריבוע ריק עם מסגרת כתומה ותאריך יעד.
+       הסטטוס של התוכנית הוא הכותרת עצמה, על פס טורקיז. */
+    :root {
+      --brand: #13ABBD; --brand-700: #007D8C; --brand-800: #066573; --brand-50: #E6F9FB; --brand-100: #C2F0F4;
+      --accent: #EA591B; --accent-700: #C44000; --accent-50: #FFF3EB;
+      --ink: #181B1E; --ink-soft: #3B4146; --muted: #687077; --line: #DDE3E6; --surface: #F5F7F8; --white: #FFFFFF; --gutter: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: light; }
+    body { font-family: "Heebo", Arial, sans-serif; font-size: 16px; line-height: 1.6; color: var(--ink); background: var(--white); -webkit-font-smoothing: antialiased; }
+    img { display: block; max-inline-size: 100%; }
+    a { color: var(--brand-700); font-weight: 700; text-underline-offset: 3px; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+    .skip-link { position: absolute; inset-inline-start: 0; inset-block-start: 0; transform: translateY(-200%); background: var(--ink); color: var(--white); padding: 8px 14px; }
+    .skip-link:focus { transform: none; }
+    .sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { max-inline-size: 1120px; margin-inline: auto; padding-inline: var(--gutter); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; border-block-end: 1px solid var(--line); }
+    .top h1 { font-size: 17px; font-weight: 900; letter-spacing: -0.2px; }
+    .top p { font-size: 14px; color: var(--muted); white-space: nowrap; }
+    svg.i { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    svg.g { inline-size: 11px; block-size: 11px; flex: none; }
+
+    /* הפס העליון - הסטטוס הוא הכותרת */
+    .band { background: var(--brand); color: var(--ink); padding-block: 20px 18px; }
+    .band h2 { font-size: 30px; line-height: 1.1; font-weight: 900; letter-spacing: -0.6px; max-inline-size: 13ch; }
+    .band p { margin-block-start: 8px; font-size: 16px; max-inline-size: 34ch; }
+    .band a { color: var(--ink); }
+    .band .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-block-start: 8px; font-size: 15px; }
+
+    .feed { padding-block: 6px 8px; }
+    .week { margin-block-start: 18px; }
+    .week h3 { display: flex; align-items: baseline; gap: 10px; font-size: 17px; font-weight: 900; line-height: 1.2; }
+    .week h3 span { font-size: 14.5px; font-weight: 500; color: var(--ink-soft); }
+    .tiles { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-block-start: 8px; }
+    .tile { position: relative; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; background: var(--brand-50); }
+    .tile .when { font-size: 13px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .tile .what { font-size: 15px; font-weight: 900; line-height: 1.12; letter-spacing: -0.2px; }
+    .tile .aud { display: flex; align-items: center; gap: 5px; margin-block-start: 4px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
+    .tile .src { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--brand-800); line-height: 1.2; }
+    .tile .src svg { inline-size: 18px; block-size: 18px; }
+    /* חסר צילום ממתן */
+    .tile.need { background: var(--white); border: 2px dashed var(--accent-700); }
+    .tile.need .src { color: var(--accent-700); }
+    .tile.need .due { display: block; font-size: 12.5px; font-weight: 700; color: var(--accent-700); }
+    /* תמונה קיימת */
+    .tile.img { padding: 0; background: var(--ink); color: var(--white); }
+    .tile.img img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 85%; }
+    .tile.img .over { position: relative; display: flex; flex-direction: column; justify-content: space-between; block-size: 100%; padding: 8px;
+      background: linear-gradient(to bottom, rgba(24,27,30,.55), rgba(24,27,30,0) 30%, rgba(24,27,30,0) 50%, rgba(24,27,30,.82)); }
+    .tile.img .aud { color: var(--white); }
+
+    /* כבר בתור */
+    .queued { margin-block-start: 22px; padding-block: 14px; border-block: 1px solid var(--line); }
+    .queued h3 { font-size: 16px; font-weight: 900; }
+    .queued h3 span { font-size: 14px; font-weight: 400; color: var(--muted); }
+    .mini { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-block-start: 8px; }
+    .mini img { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
+    .mini span { display: block; margin-block-start: 2px; font-size: 12.5px; color: var(--ink-soft); text-align: center; font-variant-numeric: tabular-nums; }
+
+    .split { margin-block-start: 18px; font-size: 15px; color: var(--ink-soft); }
+    .split b { color: var(--ink); }
+    .key { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-block-start: 4px; font-size: 14px; color: var(--ink-soft); }
+    .key li { display: flex; align-items: center; gap: 6px; }
+    details { margin-block: 20px 40px; border-block: 1px solid var(--line); padding-block: 12px; }
+    summary { cursor: pointer; font-size: 18px; font-weight: 900; }
+    summary span { font-size: 14px; font-weight: 400; color: var(--muted); }
+    details ol { margin-block-start: 8px; padding-inline-start: 22px; font-size: 15px; color: var(--ink-soft); }
+    details li { padding-block: 4px; }
+    details li b { color: var(--ink); }
+
+    @media (min-width: 900px) {
+      .top h1 { font-size: 20px; }
+      .band { padding-block: 28px; }
+      .band .wrap { display: flex; align-items: end; justify-content: space-between; gap: 40px; }
+      .band h2 { font-size: 42px; max-inline-size: none; }
+      .body { display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px; }
+      .feed { max-inline-size: 600px; }
+      .tiles { gap: 10px; }
+      .tile { padding: 12px; border-radius: 12px; }
+      .tile.img .over { padding: 12px; }
+      .tile .when { font-size: 14px; }
+      .tile .what { font-size: 19px; }
+      .tile .aud, .tile .src { font-size: 13.5px; }
+      aside details { margin-block-start: 24px; }
+      aside details[open] summary { margin-block-end: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="aud-gen" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="aud-big" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" fill="currentColor"/></symbol>
+    <symbol id="aud-small" viewBox="0 0 12 12"><path d="M6 0.5 11.5 6 6 11.5 0.5 6z" fill="currentColor"/></symbol>
+    <symbol id="aud-tech" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="currentColor"/></symbol>
+    <symbol id="ic-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="ic-brush" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L11 18l-5-5z"/><path d="M6 13c-2 0-3 1.5-3 3.5V20h3.5C8.5 20 10 19 10 17"/></symbol>
+    <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+  <header class="wrap top">
+    <h1>מכונת הקמפיינים - מדפסה</h1>
+    <p>עודכן: 31/10/2026</p>
+  </header>
+
+  <main id="main">
+    <section aria-labelledby="plan-title">
+      <div class="band">
+        <div class="wrap">
+          <div>
+            <h2 id="plan-title">נובמבר מחכה ל"כן" שלך</h2>
+            <p>9 פוסטים מ-15/11 עד 3/12. שלושה מהם מחכים לצילום ממך, ולמאיה יש 8 שאלות.</p>
+          </div>
+          <p class="links"><a href="../../organic/plan-2026-11.md">התוכנית המלאה</a><a href="../../organic/plan-2026-12.md">דצמבר</a><a href="../../inbox">תיבת החומרים</a></p>
+        </div>
+      </div>
+
+      <div class="wrap body">
+        <div class="feed">
+          <div class="week">
+            <h3>15-19/11 <span>חנוכה מתקרבת</span></h3>
+            <ol class="tiles">
+              <li class="tile"><span class="when">ראשון 15/11</span>
+                <div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-brush"/></svg>יעל, או צילום שלך</span><p class="what">חנוכה לעובדים</p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-big"/></svg>חברות גדולות</span></div></li>
+              <li class="tile need"><span class="when">שלישי 17/11</span>
+                <div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום ממך</span><span class="due">עד 11/11</span><p class="what">DTF מהמכבש</p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי</span></div></li>
+              <li class="tile img"><img src="plan-thumbs/h-range.jpg" alt="צוות הייטק בחולצות ממותגות, מתוך קריאייטיב החולצות" />
+                <div class="over"><span class="when">חמישי 19/11</span><div><p class="what">חולצה לאירוע</p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-tech"/></svg>הייטק</span></div></div></li>
+            </ol>
+          </div>
+          <div class="week">
+            <h3>22-26/11 <span>לפני החג</span></h3>
+            <ol class="tiles">
+              <li class="tile"><span class="when">ראשון 22/11</span>
+                <div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-brush"/></svg>יעל, או צילום שלך</span><p class="what">מתנה ללקוחות</p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-small"/></svg>עסקים קטנים</span></div></li>
+              <li class="tile"><span class="when">שלישי 24/11</span>
+                <div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-brush"/></svg>יעל</span><p class="what">תיק כנס</p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-big"/></svg>חברות גדולות</span></div></li>
+              <li class="tile need"><span class="when">חמישי 26/11</span>
+                <div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום ממך</span><span class="due">עד 18/11</span><p class="what">איפה הלוגו</p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי</span></div></li>
+            </ol>
+          </div>
+          <div class="week">
+            <h3>29/11-3/12 <span>ערב חנוכה</span></h3>
+            <ol class="tiles">
+              <li class="tile"><span class="when">ראשון 29/11</span>
+                <div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-brush"/></svg>יעל, או צילום שלך</span><p class="what">גאדג'ט לאירוע</p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-tech"/></svg>הייטק</span></div></li>
+              <li class="tile"><span class="when">שלישי 1/12</span>
+                <div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-brush"/></svg>יעל, או צילום שלך</span><p class="what">פולו לצוות</p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-small"/></svg>עסקים קטנים</span></div></li>
+              <li class="tile need"><span class="when">חמישי 3/12</span>
+                <div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום ממך</span><span class="due">עד 25/11</span><p class="what">הארגזים האחרונים</p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי</span></div></li>
+            </ol>
+          </div>
+        </div>
+
+        <aside>
+          <div class="queued">
+            <h3>כבר בתור <span>1-12/11, פייסבוק מתוזמן</span></h3>
+            <ul class="mini">
+              <li><img src="plan-thumbs/b-kitchen.jpg" alt="המטבחון" loading="lazy" /><span>1/11</span></li>
+              <li><img src="plan-thumbs/b-trio.jpg" alt="שלושת הדגמים" loading="lazy" /><span>3/11</span></li>
+              <li><img src="plan-thumbs/b-carousel.jpg" alt="קרוסלת הדגמים" loading="lazy" /><span>5/11</span></li>
+              <li><img src="plan-thumbs/c-beanie.jpg" alt="כובע גרב לחורף" loading="lazy" /><span>8/11</span></li>
+              <li><img src="plan-thumbs/c-workshop.jpg" alt="מכונת הרקמה" loading="lazy" /><span>10/11</span></li>
+              <li><img src="plan-thumbs/c-colors.jpg" alt="חמישה צבעים" loading="lazy" /><span>12/11</span></li>
+            </ul>
+          </div>
+          <p class="split"><b>למי מדברים:</b> שלושה קהלים במוקד, ושליש מהפוסטים כלליים.</p>
+          <ul class="key">
+            <li><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי 3</li>
+            <li><svg class="g" aria-hidden="true"><use href="#aud-big"/></svg>חברות גדולות 2</li>
+            <li><svg class="g" aria-hidden="true"><use href="#aud-small"/></svg>עסקים קטנים 2</li>
+            <li><svg class="g" aria-hidden="true"><use href="#aud-tech"/></svg>הייטק 2</li>
+          </ul>
+          <details>
+            <summary>השאלות של מאיה <span>8 פתוחות</span></summary>
+            <ol>
+              <li><b>עד מתי אפשר להזמין לחנוכה?</b> קובע את 15/11 ו-22/11</li>
+              <li><b>איזה מוצר לחנוכה לחברות גדולות?</b></li>
+              <li><b>סרטון DTF:</b> אפשר לצלם, ועם איזה לוגו?</li>
+              <li><b>עסק קטן</b> שמסכים שנראה את העבודה?</li>
+              <li><b>גאדג'טים:</b> מה אתם אוהבים למתג?</li>
+              <li><b>בלאק פריידיי:</b> לא להזכיר בכלל?</li>
+              <li><b>מיקום הלוגו:</b> מי ממקם, ואפשר לצלם?</li>
+              <li><b>פניות בנובמבר:</b> אתם ערוכים לעוד?</li>
+            </ol>
+          </details>
+        </aside>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>התוכנית האורגנית - סקיצה ג׳ מפת קהלים</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* סקיצה ג׳ - "מפת קהלים": למעלה ארבע שורות מצב (כמו "הוצאות ותקרות" בדף הבית). אחריהן מטריצה - שמונה קהלים מול תשעת הפוסטים,
+       ככה רואים מיד ששלושה קהלים במוקד וארבעה מחכים. השורה האחרונה במטריצה היא "צילום ממך". מתחת - רשימה צפופה של הפוסטים. */
+    :root {
+      --brand: #13ABBD; --brand-700: #007D8C; --brand-800: #066573; --brand-50: #E6F9FB; --brand-100: #C2F0F4;
+      --accent: #EA591B; --accent-700: #C44000; --accent-50: #FFF3EB;
+      --ink: #181B1E; --ink-soft: #3B4146; --muted: #687077; --line: #DDE3E6; --surface: #F5F7F8; --white: #FFFFFF; --gutter: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: light; }
+    body { font-family: "Heebo", Arial, sans-serif; font-size: 16px; line-height: 1.6; color: var(--ink); background: var(--white); -webkit-font-smoothing: antialiased; }
+    a { color: var(--brand-700); font-weight: 700; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+    .skip-link { position: absolute; inset-inline-start: 0; inset-block-start: 0; transform: translateY(-200%); background: var(--ink); color: var(--white); padding: 8px 14px; }
+    .skip-link:focus { transform: none; }
+    .sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { max-inline-size: 1120px; margin-inline: auto; padding-inline: var(--gutter); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; border-block-end: 1px solid var(--line); }
+    .top h1 { font-size: 17px; font-weight: 900; letter-spacing: -0.2px; }
+    .top p { font-size: 14px; color: var(--muted); white-space: nowrap; }
+    svg.i { inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -3px; }
+
+    .plan { padding-block: 22px 8px; }
+    .plan h2 { font-size: 20px; font-weight: 900; }
+    .plan h2 + p { font-size: 14.5px; color: var(--muted); }
+    .ledger { list-style: none; margin-block-start: 10px; }
+    .ledger li { display: flex; justify-content: space-between; gap: 16px; padding-block: 9px; border-block-start: 1px solid var(--line); font-size: 15px; }
+    .ledger li span:last-child { font-weight: 700; text-align: end; font-variant-numeric: tabular-nums; }
+    .ledger .warn { color: var(--accent-700); }
+
+    /* המטריצה */
+    .map h3, .list h3 { font-size: 18px; font-weight: 900; margin-block-start: 24px; }
+    .map h3 + p { font-size: 14.5px; color: var(--ink-soft); }
+    .mx { inline-size: 100%; border-collapse: collapse; table-layout: fixed; margin-block-start: 10px; font-variant-numeric: tabular-nums; }
+    .mx th, .mx td { padding: 0; text-align: center; }
+    .mx thead th { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); padding-block-end: 6px; }
+    .mx thead tr:first-child th { font-size: 12.5px; font-weight: 500; color: var(--muted); padding-block-end: 0; }
+    .mx th[scope="row"] { inline-size: 112px; text-align: start; font-size: 14px; font-weight: 700; white-space: nowrap; padding-inline-end: 6px; }
+    .mx th[scope="row"] b { font-weight: 900; color: var(--brand-700); margin-inline-start: 4px; }
+    .mx tbody tr { block-size: 30px; border-block-start: 1px solid var(--line); }
+    .mx tbody tr.off th { color: var(--muted); font-weight: 500; }
+    .mx td.gap, .mx th.gap { inline-size: 8px; }
+    .mx td.wk { border-inline-start: 1px solid var(--line); }
+    .dot { display: inline-block; inline-size: 16px; block-size: 16px; border-radius: 4px; background: var(--brand-700); vertical-align: middle; }
+    .dot.gen { background: var(--white); border: 2.5px solid var(--ink-soft); border-radius: 50%; }
+    .mx tr.need { border-block-start: 2px solid var(--ink); }
+    .mx tr.need th { color: var(--accent-700); }
+    .mx tr.need td svg { color: var(--accent-700); }
+    .mx tr.need td.maybe svg { color: var(--muted); inline-size: 15px; block-size: 15px; }
+
+    /* הרשימה */
+    .posts { list-style: none; margin-block-start: 8px; }
+    .posts li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding-block: 11px; border-block-start: 1px solid var(--line); }
+    .posts .dt b { display: block; font-size: 20px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .posts .dt span { display: block; font-size: 13px; color: var(--muted); }
+    .posts h4 { font-size: 15.5px; font-weight: 700; line-height: 1.35; }
+    .posts .m { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-block-start: 3px; font-size: 13.5px; color: var(--ink-soft); }
+    .posts .m .warn { color: var(--accent-700); font-weight: 700; }
+    .posts .m svg { inline-size: 15px; block-size: 15px; vertical-align: -2px; margin-inline-end: 3px; }
+    .posts li.wk { border-block-start: 2px solid var(--ink); }
+    .qs { margin-block: 8px 40px; padding-inline-start: 22px; font-size: 15px; color: var(--ink-soft); }
+    .qs li { padding-block: 5px; border-block-end: 1px solid var(--line); }
+    .qs b { color: var(--ink); }
+    .more { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-block-start: 10px; font-size: 15px; }
+
+    @media (min-width: 900px) {
+      .top h1 { font-size: 20px; }
+      .plan { display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px 56px; padding-block: 32px; }
+      .plan > .head { grid-column: 1; }
+      .map { grid-column: 2; grid-row: 1 / span 2; }
+      .map h3 { margin-block-start: 0; }
+      .mx th[scope="row"] { inline-size: 150px; font-size: 15px; }
+      .mx tbody tr { block-size: 36px; }
+      .mx thead th { font-size: 13.5px; }
+      .cols { grid-column: 1 / -1; }
+      .posts li { grid-template-columns: 90px 1fr; align-items: baseline; }
+      .posts .m { margin-block-start: 0; }
+      .cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ic-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="ic-brush" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L11 18l-5-5z"/><path d="M6 13c-2 0-3 1.5-3 3.5V20h3.5C8.5 20 10 19 10 17"/></symbol>
+    <symbol id="ic-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+  <header class="wrap top">
+    <h1>מכונת הקמפיינים - מדפסה</h1>
+    <p>עודכן: 31/10/2026</p>
+  </header>
+
+  <main id="main">
+    <section class="wrap plan" aria-labelledby="plan-title">
+      <div class="head">
+        <h2 id="plan-title">תוכנית אורגנית - נובמבר</h2>
+        <p>מאיה, 31/10. 15/11 עד 3/12, שלושה פוסטים בשבוע.</p>
+        <ul class="ledger">
+          <li><span>אישור התוכנית</span><span class="warn">ממתין לך</span></li>
+          <li><span>שאלות של מאיה</span><span>8 פתוחות</span></li>
+          <li><span>צילומים ממך</span><span class="warn">0 מתוך 3 הגיעו</span></li>
+          <li><span>תמונות אצל יעל</span><span>עד 6, לפי מה שיגיע</span></li>
+        </ul>
+        <p class="more"><a href="../../organic/plan-2026-11.md">התוכנית המלאה</a><a href="../../organic/plan-2026-12.md">דצמבר</a><a href="../../inbox">תיבת החומרים</a></p>
+      </div>
+
+      <div class="map">
+        <h3>למי מדברים החודש</h3>
+        <p>שלושה קהלים במוקד ושליש כללי. ארבעה מחכים לתורם.</p>
+        <table class="mx">
+          <caption class="sr">קהלים מול פוסטים: איזה קהל מקבל פוסט באיזה תאריך, ואיפה חסר צילום ממך.</caption>
+          <colgroup><col style="inline-size:112px" /><col /><col /><col /><col /><col /><col /><col /><col /><col /></colgroup>
+          <thead>
+            <tr><td></td><th scope="colgroup" colspan="3">שבוע 1</th><th scope="colgroup" colspan="3">שבוע 2</th><th scope="colgroup" colspan="3">שבוע 3</th></tr>
+            <tr><td></td><th scope="col">15</th><th scope="col">17</th><th scope="col">19</th><th scope="col">22</th><th scope="col">24</th><th scope="col">26</th><th scope="col">29</th><th scope="col"><span aria-hidden="true">1</span><span class="sr">1/12</span></th><th scope="col"><span aria-hidden="true">3</span><span class="sr">3/12</span></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">כללי <b>3</b></th><td></td><td><span class="dot gen"></span><span class="sr">פוסט</span></td><td></td><td class="wk"></td><td></td><td><span class="dot gen"></span><span class="sr">פוסט</span></td><td class="wk"></td><td></td><td><span class="dot gen"></span><span class="sr">פוסט</span></td></tr>
+            <tr><th scope="row">חברות גדולות <b>2</b></th><td><span class="dot"></span><span class="sr">פוסט</span></td><td></td><td></td><td class="wk"></td><td><span class="dot"></span><span class="sr">פוסט</span></td><td></td><td class="wk"></td><td></td><td></td></tr>
+            <tr><th scope="row">עסקים קטנים <b>2</b></th><td></td><td></td><td></td><td class="wk"><span class="dot"></span><span class="sr">פוסט</span></td><td></td><td></td><td class="wk"></td><td><span class="dot"></span><span class="sr">פוסט</span></td><td></td></tr>
+            <tr><th scope="row">הייטק <b>2</b></th><td></td><td></td><td><span class="dot"></span><span class="sr">פוסט</span></td><td class="wk"></td><td></td><td></td><td class="wk"><span class="dot"></span><span class="sr">פוסט</span></td><td></td><td></td></tr>
+            <tr class="off"><th scope="row">מכללות</th><td></td><td></td><td></td><td class="wk"></td><td></td><td></td><td class="wk"></td><td></td><td></td></tr>
+            <tr class="off"><th scope="row">רשויות</th><td></td><td></td><td></td><td class="wk"></td><td></td><td></td><td class="wk"></td><td></td><td></td></tr>
+            <tr class="off"><th scope="row">מילואימניקים</th><td></td><td></td><td></td><td class="wk"></td><td></td><td></td><td class="wk"></td><td></td><td></td></tr>
+            <tr class="off"><th scope="row">גופי ביטחון</th><td></td><td></td><td></td><td class="wk"></td><td></td><td></td><td class="wk"></td><td></td><td></td></tr>
+            <tr class="need"><th scope="row">צילום ממך</th>
+              <td class="maybe"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span class="sr">אם יש</span></td>
+              <td><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span class="sr">חובה</span></td>
+              <td></td>
+              <td class="wk maybe"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span class="sr">אם יש</span></td>
+              <td></td>
+              <td><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span class="sr">חובה</span></td>
+              <td class="wk maybe"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span class="sr">אם יש</span></td>
+              <td class="maybe"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span class="sr">אם יש</span></td>
+              <td><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span class="sr">חובה</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cols">
+        <div class="list">
+          <h3>הפוסטים</h3>
+          <ol class="posts">
+            <li class="wk"><div class="dt"><b>15/11</b><span>ראשון 08:30</span></div><div><h4>חנוכה בעוד שלושה שבועות: מה שווה לסגור כבר עכשיו</h4><p class="m"><span>חג</span><span>חברות גדולות</span><span><svg class="i" aria-hidden="true"><use href="#ic-brush"/></svg>יעל, או מארז אמיתי</span></p></div></li>
+            <li><div class="dt"><b>17/11</b><span>שלישי 12:30</span></div><div><h4>החולצה יוצאת מהמכבש: DTF מקרוב</h4><p class="m"><span>מאחורי הקלעים</span><span>כללי</span><span class="warn"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>סרטון ממך עד 11/11</span></p></div></li>
+            <li><div class="dt"><b>19/11</b><span>חמישי 12:30</span></div><div><h4>אירוע סוף השנה: חולצה שלובשים גם בשבוע שאחרי</h4><p class="m"><span>עונה</span><span>הייטק</span><span><svg class="i" aria-hidden="true"><use href="#ic-img"/></svg>תמונה קיימת</span></p></div></li>
+            <li class="wk"><div class="dt"><b>22/11</b><span>ראשון 08:30</span></div><div><h4>מתנה קטנה ללקוחות הקבועים לחנוכה</h4><p class="m"><span>חג</span><span>עסקים קטנים</span><span><svg class="i" aria-hidden="true"><use href="#ic-brush"/></svg>יעל, או צילום שלך</span></p></div></li>
+            <li><div class="dt"><b>24/11</b><span>שלישי 12:30</span></div><div><h4>כנס סוף השנה: מה המשתתפים באמת לוקחים הביתה</h4><p class="m"><span>טיפ</span><span>חברות גדולות</span><span><svg class="i" aria-hidden="true"><use href="#ic-brush"/></svg>יעל</span></p></div></li>
+            <li><div class="dt"><b>26/11</b><span>חמישי 12:30</span></div><div><h4>איפה שמים את הלוגו, ולמה זה משנה</h4><p class="m"><span>מאחורי הקלעים</span><span>כללי</span><span class="warn"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום ממך עד 18/11</span></p></div></li>
+            <li class="wk"><div class="dt"><b>29/11</b><span>ראשון 08:30</span></div><div><h4>גאדג'ט שלא נשאר במגירה</h4><p class="m"><span>טיפ</span><span>הייטק</span><span><svg class="i" aria-hidden="true"><use href="#ic-brush"/></svg>יעל, או צילום שלך</span></p></div></li>
+            <li><div class="dt"><b>1/12</b><span>שלישי 12:30</span></div><div><h4>מה הלקוחות רואים ראשון כשהם נכנסים לעסק?</h4><p class="m"><span>שאלה</span><span>עסקים קטנים</span><span><svg class="i" aria-hidden="true"><use href="#ic-brush"/></svg>יעל, או צילום שלך</span></p></div></li>
+            <li><div class="dt"><b>3/12</b><span>חמישי 08:30</span></div><div><h4>יום העבודה האחרון לפני חנוכה: הארגזים נסגרים</h4><p class="m"><span>מאחורי הקלעים</span><span>כללי</span><span class="warn"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום ממך עד 25/11</span></p></div></li>
+          </ol>
+        </div>
+        <div class="questions">
+          <h3>השאלות של מאיה</h3>
+          <ol class="qs">
+            <li><b>עד מתי אפשר להזמין לחנוכה?</b> קובע את 15/11 ו-22/11</li>
+            <li><b>איזה מוצר לחנוכה לחברות גדולות?</b></li>
+            <li><b>סרטון DTF:</b> אפשר לצלם, ועם איזה לוגו?</li>
+            <li><b>עסק קטן</b> שמסכים שנראה את העבודה?</li>
+            <li><b>גאדג'טים:</b> מה אתם אוהבים למתג?</li>
+            <li><b>בלאק פריידיי:</b> לא להזכיר בכלל?</li>
+            <li><b>מיקום הלוגו:</b> מי ממקם, ואפשר לצלם?</li>
+            <li><b>פניות בנובמבר:</b> אתם ערוכים לעוד?</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

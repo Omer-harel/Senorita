@@ -29,17 +29,24 @@ def short_topic(topic, words=5):
 
 
 def parse_plan(text):
-    """שורות הטבלה תחת '## לוח החודש': מחזיר (יום, חודש, נושא, מה-צריך-לתמונה)."""
+    """שורות הטבלה תחת '## לוח החודש', לפי שמות העמודות בשורת הכותרת.
+    מחזיר (יום, חודש, נושא, מה-צריך-לתמונה, שם קצר או None)."""
     body = text.split("## לוח החודש", 1)[-1].split("\n## ", 1)[0]
-    rows = []
+    rows, cols = [], None
     for line in body.splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 7:
+        if not line.strip().startswith("|"):
             continue
-        m = re.search(r"(\d{1,2})/(\d{1,2})", cells[1])
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cols is None:
+            cols = {name: i for i, name in enumerate(cells)}
+            continue
+        when = cells[cols.get("יום ושעה", 1)] if len(cells) > 1 else ""
+        m = re.search(r"(\d{1,2})/(\d{1,2})", when)
         if not m:
             continue
-        rows.append((int(m.group(1)), int(m.group(2)), cells[2], cells[6]))
+        get = lambda name, default: cells[cols[name]] if name in cols and cols[name] < len(cells) else default
+        rows.append((int(m.group(1)), int(m.group(2)), get("נושא", ""), get("תמונה", ""),
+                     get("שם קצר", None) or None))
     return rows
 
 
@@ -63,8 +70,9 @@ def main():
         if not folder.exists():
             folder.mkdir(parents=True)
             made.append(folder)
-    for day, mon, topic, need in parse_plan(text):
-        folder = month / f"{day:02d}-{mon:02d} {short_topic(topic)}"
+    for day, mon, topic, need, short in parse_plan(text):
+        name = BAD_CHARS.sub("", short).strip() if short else short_topic(topic)
+        folder = month / f"{day:02d}-{mon:02d} {name}"
         if not folder.exists():
             folder.mkdir(parents=True)
             made.append(folder)

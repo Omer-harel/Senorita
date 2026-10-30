@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # בונה את דף הבית של מכונת הקמפיינים: clients/<לקוח>/hub/index.html - מקומי בלבד, לעולם לא ב-public/.
-# עיצוב: סקיצה א׳ "עכשיו" (hub/sketches/a-now.html), שמתן בחר ב-30/10/2026.
+# עיצוב: סקיצה א׳ "עכשיו" (hub/sketches/a-now.html), שמתן בחר ב-30/10/2026; התוכנית האורגנית -
+# סקיצה ב׳ "הפיד של החודש" (hub/sketches/plan-b.html), 31/10/2026.
 #
 # קורא: campaigns/*/campaign.json (רק קמפיין עם הקובץ הזה מוצג), public/<slug>/ (מה חי),
-# reports/*.html, organic/posts.md, קבצי ה-JSON שליד הקריאייטיבים (עלויות), logs/media-ledger.jsonl
+# reports/*.html, organic/posts.md, organic/plan-YYYY-MM.md (תוכניות מאיה), inbox/ (תיבת החומרים), קבצי ה-JSON שליד הקריאייטיבים (עלויות), logs/media-ledger.jsonl
 # (קרדיטים), config/safety.json (תקרות), .claude/agents/*.md (הצוות).
 # לא קורא את .env ולא מציג מזהי חשבון, טוקנים או App ID.
 #
@@ -128,6 +129,8 @@ def attach_states(posts, client_dir):
         p["state"] = " · ".join(parts) if parts else ("מוכן לתזמון" if sp else "")
         p["state_warn"] = st.get("ig") in ("missed", "blocked")
         p["link"] = st.get("link")
+        alt = sp.get("alt_text") if sp else None
+        p["alt"] = (alt[0] if alt else "") if isinstance(alt, list) else (alt or "")
 
 
 def collect_organic(client_dir, campaigns):
@@ -141,22 +144,229 @@ def collect_organic(client_dir, campaigns):
     return sorted(posts, key=lambda p: p["date"] or dt.date.max)
 
 
-def collect_organic_desk(client_dir):
-    """שולחן העבודה של מאיה: התוכניות החודשיות (החודש והבא) ומה מחכה בתיבת החומרים."""
+HEB_MONTHS = ("ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר")
+WHAT_NEEDED = "מה-צריך.txt"
+
+
+def real_file(x):
+    """קובץ אמיתי בתיבה. קובץ iCloud שעוד לא ירד למק נראה כמו '.שם.icloud' - גם הוא נספר."""
+    if not x.is_file():
+        return False
+    return not x.name.startswith(".") or x.name.endswith(".icloud")
+
+
+def md_section(text, title):
+    """התוכן שמתחת ל-'## <title>' עד ה-'## ' הבא (כותרות ### נשארות בפנים)."""
+    m = re.search(r"^##\s+" + re.escape(title) + r"[^\n]*\n(.*?)(?=^##\s|\Z)", text, re.S | re.M)
+    return m.group(1) if m else None
+
+
+def md_clean(s):
+    return re.sub(r"\*\*|`", "", s or "").strip()
+
+
+def md_table(block):
+    """הטבלה הראשונה בבלוק -> רשימת שורות כמילון לפי שמות העמודות בשורת הכותרת (לא לפי מיקום)."""
+    lines = []
+    for line in (block or "").splitlines():
+        if line.strip().startswith("|"):
+            lines.append(line.strip())
+        elif lines:
+            break
+
+    def cells(line):
+        parts = line.replace("\\|", "\x00").strip().strip("|").split("|")
+        return [p.replace("\x00", "|").strip() for p in parts]
+
+    if len(lines) < 2:
+        return []
+    head = [md_clean(h) for h in cells(lines[0])]
+    rows = []
+    for line in lines[1:]:
+        if re.fullmatch(r"[\s|:\-]+", line):
+            continue
+        c = cells(line)
+        rows.append(dict(zip(head, c + [""] * (len(head) - len(c)))))
+    return rows
+
+
+def pick(row, name):
+    """ערך העמודה לפי השם: קודם שם מדויק, אחר כך עמודה ששמה מכיל את השם. עמודה חסרה -> ''."""
+    if name in row:
+        return row[name]
+    return next((v for k, v in row.items() if name in k), "")
+
+
+def md_inline(s):
+    out = esc(s)
+    out = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", out)
+    return re.sub(r"`([^`]+)`", r'<code dir="ltr">\1</code>', out)
+
+
+def dm_txt(d):
+    return f"{d.day}/{d.month}" if d else ""
+
+
+def span_txt(a, b):
+    if not a or not b:
+        return dm_txt(a or b)
+    if a == b:
+        return dm_txt(a)
+    if a.month == b.month:
+        return f"{a.day}-{b.day}/{b.month}"
+    return f"{a.day}/{a.month}-{b.day}/{b.month}"
+
+
+def image_source(cell):
+    """מקור התמונה לפי האימוג'י בעמודת 'תמונה'.
+    need  - 📥 בלי חלופה: חייבים צילום ממתן (כתום).
+    maybe - 📥 עם 🎨 או עם 'ואם לא/ואם אין': צילום אם יש, ואם לא - יעל (אפור).
+    art / old / reel - 🎨 יעל תכין / 🖼️ תמונה קיימת / 🎬 ריל - לפי האימוג'י הראשון בתא."""
+    has_in, has_art = "📥" in cell, "🎨" in cell
+    fallback = re.search(r"ואם (לא|אין)|אם אין|אחרת", cell)
+    path = re.search(r"`([^`]+)`", cell)
+    if has_in and not has_art and not fallback:
+        return {"kind": "need", "label": "צילום ממך"}
+    if has_in:
+        if has_art and cell.index("🎨") < cell.index("📥"):
+            return {"kind": "maybe", "label": "יעל, או צילום שלך", "icon": "brush"}
+        return {"kind": "maybe", "label": "צילום שלך, או יעל" if has_art else "צילום שלך, אם יש", "icon": "cam"}
+    found = sorted((cell.index(e), k) for e, k in (("🖼", "old"), ("🎨", "art"), ("🎬", "reel")) if e in cell)
+    kind = found[0][1] if found else ""
+    label = {"old": "תמונה קיימת", "art": "יעל תכין", "reel": "ריל, עומר"}.get(kind, "")
+    return {"kind": kind, "label": label, "path": path.group(1) if (kind == "old" and path) else None}
+
+
+def inbox_index(inbox):
+    """תיקיות הפוסטים בתיבה: <YYYY-MM>/<dd-mm> <שם>/ -> {(יום, חודש): {dir, files}}.
+    'הגיע חומר' = יש בתיקייה קובץ שהוא לא מה-צריך.txt."""
+    out = {}
+    if not inbox.is_dir():
+        return out
+    for month in inbox.iterdir():
+        if not (month.is_dir() and re.fullmatch(r"\d{4}-\d{2}", month.name)):
+            continue
+        for d in month.iterdir():
+            m = re.match(r"\s*(\d{1,2})[-./](\d{1,2})", d.name)
+            if not (d.is_dir() and m):
+                continue
+            files = [x for x in d.rglob("*") if real_file(x) and x.name != WHAT_NEEDED]
+            out[(int(m.group(1)), int(m.group(2)))] = {"dir": d, "files": len(files)}
+    return out
+
+
+def parse_plan(path, year, month, client_dir, posts_by_date, inbox_dirs):
+    text = path.read_text(encoding="utf-8")
+    head = text[:400]
+    status = "approved" if "✅ אושר" in head else ("pending" if "⏳" in head else "draft")
+
+    # חומרים לבקש: שבוע -> תאריך היעד ומה מבקשים
+    materials, due_by_week = [], {}
+    for r in md_table(md_section(text, "חומרים לבקש")):
+        wk = re.match(r"\s*(\d+)", md_clean(pick(r, "שבוע")))
+        due = md_clean(pick(r, "עד מתי"))
+        dm = re.search(r"(\d{1,2})/(\d{1,2})", due)
+        if wk and dm:
+            due_by_week[wk.group(1)] = f"{int(dm.group(1))}/{int(dm.group(2))}"
+        materials.append({"week": md_clean(pick(r, "שבוע")), "what": pick(r, "מה לבקש") or pick(r, "מה"),
+                          "due": re.sub(r"\s*\(.*?\)", "", due)})
+
+    questions = []
+    for line in (md_section(text, "שאלות למתן") or "").splitlines():
+        m = re.match(r"\s*\d+\.\s+(.+)$", line)
+        if m:
+            questions.append(m.group(1).strip())
+        elif questions and line.strip() and not line.lstrip().startswith((">", "#", "|", "-")):
+            questions[-1] += " " + line.strip()
+
+    weeks, order, cur = {}, [], None
+    table = md_table(md_section(text, "לוח החודש"))
+    for r in table:
+        wk = re.match(r"\s*(\d+)\s*(?:\(([^)]*)\))?\s*(.*)$", md_clean(pick(r, "שבוע")))
+        when = md_clean(pick(r, "יום ושעה") or pick(r, "יום"))
+        dm = re.search(r"(\d{1,2})/(\d{1,2})", when)
+        tm = re.search(r"\d{1,2}:\d{2}", when)
+        day = None
+        if dm:
+            mo = int(dm.group(2))
+            yr = year + 1 if mo < month - 6 else (year - 1 if mo > month + 6 else year)
+            try:
+                day = dt.date(yr, mo, int(dm.group(1)))
+            except ValueError:
+                day = None
+        wd = when.split()[0] if when and not when[0].isdigit() else ""
+        if wk and wk.group(1):
+            cur = wk.group(1)
+        key = cur or (str(day - dt.timedelta(days=(day.weekday() + 1) % 7)) if day else "?")
+        if key not in weeks:
+            weeks[key] = {"range": "", "label": "", "tiles": []}
+            order.append(key)
+        if wk and wk.group(2):
+            weeks[key]["range"] = wk.group(2).strip()
+        if wk and wk.group(3) and not weeks[key]["label"]:
+            weeks[key]["label"] = wk.group(3).strip()
+
+        topic = md_clean(pick(r, "נושא"))
+        short = md_clean(pick(r, "שם קצר"))
+        if not short:   # עמודה חסרה או ריקה: הנושא עד הנקודתיים, עד 3 מילים
+            short = " ".join(re.sub(r"\(.*?\)", "", topic.split(":")[0]).split()[:3])
+        src = image_source(pick(r, "תמונה"))
+        if src.get("path") and (client_dir / src["path"]).exists():
+            src["image"] = client_dir / src["path"]
+        due = due_by_week.get(cur) if cur else None
+        if not due and day:   # ברירת מחדל: יום רביעי שלפני השבוע של הפוסט
+            due = dm_txt(day - dt.timedelta(days=(day.weekday() + 1) % 7 + 4))
+        weeks[key]["tiles"].append({
+            "date": day, "dm": dm_txt(day), "weekday": wd, "time": tm.group(0) if tm else "",
+            "topic": topic, "short": short or topic[:24], "aud": md_clean(pick(r, "קהל")),
+            "src": src, "due": due, "post": posts_by_date.get(day) if day else None,
+            "inbox": inbox_dirs.get((day.day, day.month)) if day else None})
+
+    tiles = [t for k in order for t in weeks[k]["tiles"]]
+    for k in order:
+        w = weeks[k]
+        ds = [t["date"] for t in w["tiles"] if t["date"]]
+        if not w["range"] and ds:
+            w["range"] = span_txt(min(ds), max(ds))
+    ds = [t["date"] for t in tiles if t["date"]]
+    return {"path": path, "ym": f"{year}-{month:02d}", "month_name": HEB_MONTHS[month - 1], "status": status,
+            "weeks": [weeks[k] for k in order], "tiles": tiles, "questions": questions, "materials": materials,
+            "first": min(ds) if ds else None, "last": max(ds) if ds else None, "has_table": bool(table)}
+
+
+def collect_organic_desk(client_dir, posts):
+    """התוכניות החודשיות של מאיה: שתי התוכניות הקרובות מהחודש הנוכחי והלאה (ב-31/10 - נובמבר ודצמבר),
+    מחוברות לשבועות שכבר נבנו (תמונה + מצב תזמון) ולתיבת החומרים (הגיע חומר)."""
     today = dt.date.today()
-    nxt = (today.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
-    plans = []
-    for d in (today, nxt):
-        f = client_dir / "organic" / f"plan-{d:%Y-%m}.md"
-        if f.exists():
-            approved = "✅ אושר" in f.read_text(encoding="utf-8")[:400]
-            plans.append({"path": f, "month": f"{d.month}/{d.year}", "approved": approved})
     inbox = client_dir / "inbox"
-    files = [x for x in inbox.rglob("*") if x.is_file() and not x.name.startswith(".")
-             and x.name not in ("README.md", "מה-צריך.txt")
+    inbox_dirs = inbox_index(inbox)
+    posts_by_date = {}
+    for p in posts:
+        if p["date"] and p["date"] not in posts_by_date:
+            posts_by_date[p["date"]] = p
+    found = []
+    for f in sorted(glob.glob(str(client_dir / "organic" / "plan-*.md"))):
+        m = re.search(r"plan-(\d{4})-(\d{2})\.md$", f)
+        if m and (int(m.group(1)), int(m.group(2))) >= (today.year, today.month):
+            found.append((int(m.group(1)), int(m.group(2)), Path(f)))
+    plans = [parse_plan(p, y, mo, client_dir, posts_by_date, inbox_dirs) for y, mo, p in found[:2]]
+    # החודש שאחרי התוכנית האחרונה - אם חסרה לו תוכנית, הדף אומר את זה
+    if found:
+        y, mo = found[min(len(found), 2) - 1][:2]
+        y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
+    else:   # אין שום תוכנית: בסוף החודש כבר מבקשים את החודש הבא
+        y, mo = today.year, today.month
+        if today.day > 20:
+            y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
+    missing = HEB_MONTHS[mo - 1] if len(plans) < 2 else None
+    files = [x for x in inbox.rglob("*") if real_file(x)
+             and x.name not in ("README.md", WHAT_NEEDED)
              and "used" not in x.relative_to(inbox).parts] if inbox.exists() else []
-    refs = [x for x in files if "references" in x.relative_to(inbox).parts or x.name.lower().startswith("reference")]
-    return {"plans": plans, "inbox": len(files) - len(refs), "refs": len(refs), "inbox_dir": inbox}
+    refs = [x for x in files if "references" in x.relative_to(inbox).parts or x.name.lower().lstrip(".").startswith("reference")]
+    shown = {t["date"] for pl in plans for t in pl["tiles"] if t["date"]}
+    queued = [p for p in posts if p["date"] and p["date"] >= today and p["date"] not in shown]
+    return {"plans": plans, "missing": missing, "queued": queued,
+            "inbox": len(files) - len(refs), "refs": len(refs), "inbox_dir": inbox}
 
 
 def collect_reports(client_dir):
@@ -246,12 +456,13 @@ def collect_archive(client_dir):
 def collect(client):
     client_dir = CLIENTS / client
     campaigns = collect_campaigns(client_dir)
+    organic = collect_organic(client_dir, campaigns)
     return {
         "client": client,
         "updated": dt.datetime.now(),
         "campaigns": campaigns,
-        "organic": collect_organic(client_dir, campaigns),
-        "desk": collect_organic_desk(client_dir),
+        "organic": organic,
+        "desk": collect_organic_desk(client_dir, organic),
         "reports": collect_reports(client_dir),
         "costs": collect_costs(client_dir),
         "credits": collect_credits(),
@@ -394,6 +605,324 @@ def campaign_links(c, hub_dir, compact=False):
     return "".join(out)
 
 
+# ---------- התוכנית האורגנית (סקיצה ב׳ - "הפיד של החודש", בחירה של מתן 31/10/2026) ----------
+
+ICONS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="ic-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="ic-brush" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L11 18l-5-5z"/><path d="M6 13c-2 0-3 1.5-3 3.5V20h3.5C8.5 20 10 19 10 17"/></symbol>
+<symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+<symbol id="ic-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></symbol>
+<symbol id="ic-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" style="fill:var(--brand)"/><path d="M6.5 12.5l3.8 3.8L17.5 8.8" style="fill:none;stroke:var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="aud-gen" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="aud-big" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" fill="currentColor"/></symbol>
+<symbol id="aud-small" viewBox="0 0 12 12"><path d="M6 .5 11.5 6 6 11.5.5 6z" fill="currentColor"/></symbol>
+<symbol id="aud-tech" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="currentColor"/></symbol>
+<symbol id="aud-gov" viewBox="0 0 12 12"><path d="M6 .8 11.5 11H.5z" fill="currentColor"/></symbol>
+<symbol id="aud-res" viewBox="0 0 12 12"><rect x=".5" y="3" width="11" height="6" fill="currentColor"/></symbol>
+<symbol id="aud-edu" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="aud-sec" viewBox="0 0 12 12"><path d="M6 11.2.5 1h11z" fill="currentColor"/></symbol>
+</svg>"""
+
+# קהל -> צורה (קבוע בין החודשים, כדי שאותו קהל ייראה אותו דבר בנובמבר ובדצמבר)
+AUD_GLYPHS = (("כללי", "aud-gen"), ("גדולות", "aud-big"), ("קטנים", "aud-small"), ("הייטק", "aud-tech"),
+              ("רשויות", "aud-gov"), ("ציבור", "aud-gov"), ("מילואי", "aud-res"), ("מכללות", "aud-edu"),
+              ("אוניברסיט", "aud-edu"), ("ביטחון", "aud-sec"))
+PLAN_CSS = """
+:root{--brand-800:#066573;--accent-700:#C44000}
+.sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{inline-size:20px;block-size:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.g{inline-size:11px;block-size:11px;flex:none}
+.plan{scroll-margin-block-start:12px}
+.band{padding-block:20px 18px;border-block-end:1px solid var(--line)}
+.band.hot{background:var(--brand);border:0}
+.band h2{display:flex;align-items:center;gap:10px;font-size:26px;line-height:1.12;font-weight:900;letter-spacing:-.5px}
+.band.hot h2{display:block;font-size:30px;max-inline-size:13ch}
+.band h2 svg{inline-size:28px;block-size:28px;flex:none}
+.band p{margin-block-start:8px;font-size:16px;max-inline-size:40ch;color:var(--ink-soft)}
+.band.hot p,.band.hot a{color:var(--ink)}
+.band .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-block-start:8px;font-size:15px;max-inline-size:none}
+.feed{padding-block:6px 8px}
+.week{margin-block-start:18px}
+.week h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:17px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.week h3 span{font-size:14.5px;font-weight:500;color:var(--ink-soft)}
+.tiles{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-block-start:8px}
+.tile{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px;background:var(--brand-50)}
+.tile .when{font-size:13px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile .what{display:block;font-size:15px;font-weight:900;line-height:1.12;letter-spacing:-.2px;color:inherit;text-decoration:none}
+.tile .aud{display:flex;align-items:center;gap:5px;margin-block-start:4px;font-size:13px;color:var(--ink-soft);line-height:1.2}
+.tile .src{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--brand-800);line-height:1.2}
+.tile .due{display:block;font-size:13px;font-weight:700;color:var(--accent-700);font-variant-numeric:tabular-nums}
+.tile.need{background:var(--white);border:2px dashed var(--accent-700)}
+.tile.need .src{color:var(--accent-700)}
+.tile.maybe{background:var(--surface)}
+.tile.maybe .src{color:var(--ink-soft)}
+.tile.got{background:var(--white);border:2px solid var(--brand-700)}
+.tile.img{padding:0;background:var(--ink);color:var(--white)}
+.tile.img img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 85%}
+.tile.img .over{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px;
+background:linear-gradient(to bottom,rgba(24,27,30,.6),rgba(24,27,30,0) 32%,rgba(24,27,30,0) 46%,rgba(24,27,30,.86))}
+.tile.img .aud,.tile.img .src{color:var(--white)}
+@media(max-width:899px){.tile.img .src{display:none}}
+.tile .st{align-self:flex-start;margin-block-start:6px;padding:2px 8px;border-radius:999px;background:var(--white);color:var(--brand-800);font-size:13px;font-weight:700;line-height:1.35}
+.tile .st.warn{color:var(--accent-700)}
+.tile a.what::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.tile a.what:focus-visible{outline:none}
+.tile a.what:focus-visible::after{outline:3px solid var(--accent);outline-offset:-3px}
+.tile a.what:hover{text-decoration:underline}
+.queued{margin-block-start:22px;padding-block:14px;border-block:1px solid var(--line)}
+.queued h3{font-size:16px;font-weight:900}
+.queued h3 span{font-size:14px;font-weight:400;color:var(--ink-soft)}
+.mini{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-block-start:8px}
+.mini a{display:block;color:var(--ink-soft);font-weight:400;text-decoration:none}
+.mini img{inline-size:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:var(--surface)}
+.mini span{display:block;margin-block-start:2px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+.mini span.warn{color:var(--accent-700);font-weight:700}
+.split{margin-block-start:18px;font-size:15px;color:var(--ink-soft)}
+.split b{color:var(--ink)}
+.key{list-style:none;display:flex;flex-wrap:wrap;gap:2px 14px;margin-block-start:4px;font-size:14px;color:var(--ink-soft)}
+.key li{display:flex;align-items:center;gap:6px}
+.plan details{margin-block:18px 0;border-block:1px solid var(--line);padding-block:12px}
+.plan details+details{margin-block-start:0;border-block-start:0}
+.plan summary{font-size:17px;font-weight:900}
+.plan summary span{font-size:14px;font-weight:400;color:var(--muted)}
+.plan details ol,.plan details ul{margin-block-start:8px;padding-inline-start:22px;font-size:15px;color:var(--ink-soft)}
+.plan details ul{list-style:none;padding-inline-start:0}
+.plan details li{padding-block:5px}
+.plan details li b{color:var(--ink)}
+.note{margin-block-start:16px;font-size:15px;color:var(--ink-soft)}
+@media(min-width:900px){
+.band{padding-block:26px}
+.band .wrap{display:flex;align-items:end;justify-content:space-between;gap:40px}
+.band.hot h2{font-size:42px;max-inline-size:none}
+.band h2{font-size:30px}
+.band .links{flex:none;max-inline-size:44%;justify-content:end}
+.body{display:grid;grid-template-columns:1.6fr 1fr;gap:48px;align-items:start}
+.feed{max-inline-size:600px}
+.tiles{gap:10px}
+.tile{padding:12px;border-radius:12px}
+.tile.img{padding:0}.tile.img .over{padding:12px}
+.tile .when{font-size:14px}
+.tile .what{font-size:19px}
+.tile .aud,.tile .src,.tile .due,.tile .st{font-size:14px}
+.plan details{margin-block-start:24px}
+}
+"""
+
+
+def aud_glyph(aud):
+    return next((g for k, g in AUD_GLYPHS if k in (aud or "")), "aud-gen")
+
+
+def heb_count(n, one, many):
+    return one if n == 1 else f"{n} {many}"
+
+
+def tile_html(t, hub_dir, ym):
+    """ריבוע של פוסט. סדר העדיפות: פוסט שכבר נבנה (תמונה + תזמון) > חומר שהגיע לתיבה > מקור התמונה בתוכנית."""
+    src, post, box = t["src"], t["post"], t["inbox"]
+    when = f'<span class="when">{esc(t["weekday"])} {esc(t["dm"])}</span>'
+    aud = (f'<span class="aud"><svg class="g" aria-hidden="true"><use href="#{aud_glyph(t["aud"])}"/></svg>'
+           f'{esc(t["aud"])}</span>') if t["aud"] else ""
+    sr = f'<span class="sr">. {esc(t["topic"])}</span>' if t["topic"] and t["topic"] != t["short"] else ""
+
+    def what(href=None):
+        if href:
+            return f'<a class="what" href="{esc(href)}">{esc(t["short"])}{sr}</a>'
+        return f'<p class="what">{esc(t["short"])}{sr}</p>'
+
+    def label(icon, text, extra=""):
+        return f'<span class="src"><svg class="i" aria-hidden="true"><use href="#ic-{icon}"/></svg>{esc(text)}</span>{extra}'
+
+    name = f"plan-{ym}-{t['dm'].replace('/', '-')}"
+    if post:
+        img = make_thumb(post["image"], hub_dir, name, 480) if post.get("image") else None
+        href = post.get("link") or os.path.relpath(post["dir"] / "posts.md", hub_dir)
+        st = post.get("state") or "הפוסט מוכן"
+        st_html = f'<span class="st{" warn" if post.get("state_warn") else ""}">{esc(st)}</span>'
+        if img:
+            return (f'<li class="tile img"><img src="{esc(img)}" alt="{esc(post.get("alt") or "")}" loading="lazy">'
+                    f'<div class="over">{when}<div>{what(href)}{aud}{st_html}</div></div></li>')
+        return f'<li class="tile got">{when}<div>{what(href)}{aud}{st_html}</div></li>'
+    if box and box["files"]:
+        n = heb_count(box["files"], "קובץ אחד", "קבצים")
+        return (f'<li class="tile got">{when}<div>{label("check", "הגיע חומר")}<span class="aud">{esc(n)}</span>'
+                f'{what(os.path.relpath(box["dir"], hub_dir))}{aud}</div></li>')
+    kind = src.get("kind")
+    if kind == "need":
+        late = t["date"] and t["due"] and _due_passed(t)
+        due = f'<span class="due">{"עבר היעד, " if late else ""}עד {esc(t["due"])}</span>' if t["due"] else ""
+        href = os.path.relpath(box["dir"], hub_dir) if box else None
+        return f'<li class="tile need">{when}<div>{label("cam", src["label"], due)}{what(href)}{aud}</div></li>'
+    if kind == "old" and src.get("image"):
+        img = make_thumb(src["image"], hub_dir, name, 480)
+        return (f'<li class="tile img"><img src="{esc(img)}" alt="" loading="lazy"><div class="over">{when}'
+                f'<div>{label("image", src["label"])}{what()}{aud}</div></div></li>')
+    icon = {"maybe": src.get("icon", "cam"), "art": "brush", "old": "image", "reel": "play"}.get(kind)
+    cls = " maybe" if kind == "maybe" else ""
+    lab = label(icon, src["label"]) if icon else ""
+    return f'<li class="tile{cls}">{when}<div>{lab}{what()}{aud}</div></li>'
+
+
+def _due_passed(t):
+    m = re.match(r"(\d{1,2})/(\d{1,2})", t["due"] or "")
+    if not m:
+        return False
+    try:
+        d = t["date"].replace(month=int(m.group(2)), day=int(m.group(1)))
+    except ValueError:
+        return False
+    if d > t["date"]:
+        d = d.replace(year=d.year - 1)
+    return dt.date.today() > d
+
+
+HE_M = ("", "אחד", "שניים", "שלושה", "ארבעה", "חמישה", "שישה", "שבעה", "שמונה", "תשעה", "עשרה")
+HE_F = ("", "אחת", "שתי", "שלוש", "ארבע", "חמש", "שש", "שבע", "שמונה", "תשע", "עשר")
+
+
+def he_m(n):
+    return HE_M[n] if 0 < n < len(HE_M) else str(n)
+
+
+def plan_summary(pl):
+    """משפט מתחת לכותרת: כמה פוסטים ומתי, ומה מחכה למתן."""
+    tiles = pl["tiles"]
+    if not pl["has_table"]:
+        return ""
+    n = len(tiles)
+    head = heb_count(n, "פוסט אחד", "פוסטים")
+    if pl["first"]:
+        head += f" מ-{dm_txt(pl['first'])} עד {dm_txt(pl['last'])}"
+    built = sum(1 for t in tiles if t["post"])
+    got = sum(1 for t in tiles if t["inbox"] and t["inbox"]["files"] and not t["post"])
+    need = sum(1 for t in tiles if t["src"].get("kind") == "need" and not t["post"]
+               and not (t["inbox"] and t["inbox"]["files"]))
+    rest = []
+    if built:
+        rest.append("אחד מהם כבר נבנה" if built == 1 else f"{he_m(built)} מהם כבר נבנו")
+    if got:
+        rest.append(f"ל{he_m(got)} מהם הגיע חומר")
+    if need:
+        rest.append("אחד מהם מחכה לצילום ממך" if need == 1 else f"{he_m(need)} מהם מחכים לצילום ממך")
+    q = len(pl["questions"])
+    if q and pl["status"] != "approved":
+        rest.append("למאיה יש שאלה אחת" if q == 1 else
+                    f"למאיה יש {HE_F[q] if q < len(HE_F) else q} שאלות")
+    text = head + "."
+    if rest:
+        body = rest[0] if len(rest) == 1 else ", ".join(rest[:-1]) + " ו" + rest[-1]
+        text += " " + body + "."
+    return text
+
+
+def render_organic(data, hub_dir):
+    desk = data["desk"]
+    plans = desk["plans"]
+    inbox_rel = os.path.relpath(desk["inbox_dir"], hub_dir)
+    inbox_txt = f'{desk["inbox"]} {"חומר מחכה" if desk["inbox"] == 1 else "חומרים מחכים"}' if desk["inbox"] else "ריקה"
+    if desk["refs"]:
+        inbox_txt += ", " + heb_count(desk["refs"], "רפרנס אחד", "רפרנסים")
+    inbox_link = (f'<a href="{esc(inbox_rel)}">תיבת החומרים: {esc(inbox_txt)}</a>'
+                  if desk["inbox_dir"].exists() else "")
+
+    today = dt.date.today()
+    queued_html = ""
+    if desk["queued"]:
+        q = desk["queued"]
+        items = ""
+        for i, p in enumerate(q):
+            img = make_thumb(p["image"], hub_dir, f"queued-{p['date']}-{i}", 200) if p.get("image") else None
+            pic = f'<img src="{esc(img)}" alt="{esc(p.get("alt") or p["title"])}" loading="lazy">' if img else ""
+            href = p.get("link") or os.path.relpath(p["dir"] / "posts.md", hub_dir)
+            warn = ' class="warn"' if p.get("state_warn") else ""
+            items += (f'<li><a href="{esc(href)}">{pic}<span{warn}>{esc(p["dm"])}</span>'
+                      f'{"" if img else "<span>" + esc(p["title"]) + "</span>"}</a></li>')
+        fb = sum(1 for p in q if "פייסבוק מתוזמן" in (p.get("state") or ""))
+        ig = sum(1 for p in q if "אינסטגרם בתור" in (p.get("state") or ""))
+        bits = [span_txt(q[0]["date"], q[-1]["date"])]
+        if fb:
+            bits.append(f"פייסבוק מתוזמן ל-{fb}" if fb < len(q) else "פייסבוק מתוזמן")
+        if ig:
+            bits.append(f"אינסטגרם בתור ל-{ig}" if ig < len(q) else "אינסטגרם בתור")
+        queued_html = (f'<div class="queued"><h3>כבר בתור <span>{esc(", ".join(bits))}</span></h3>'
+                       f'<ul class="mini">{items}</ul></div>')
+
+    missing_html = ""
+    if desk["missing"]:
+        m = desk["missing"]
+        missing_html = (f'<p class="note">התוכנית ל{esc(m)} עוד לא מוכנה. '
+                        f'מבקשים ממאיה: "תכיני תוכנית ל{esc(m)}".</p>')
+
+    if not plans:
+        links = f'<p class="links">{inbox_link}</p>' if inbox_link else ""
+        return (f'<section class="plan" aria-labelledby="plan-none"><div class="band"><div class="wrap"><div>'
+                f'<h2 id="plan-none">התוכנית האורגנית</h2>{missing_html}</div>{links}</div></div>'
+                f'<div class="wrap">{queued_html}</div></section>')
+
+    out = ""
+    hot_used = False
+    for i, pl in enumerate(plans):
+        pid = f"plan-{pl['ym']}"
+        mname = pl["month_name"]
+        hot = pl["status"] == "pending" and not hot_used
+        hot_used = hot_used or hot
+        if pl["status"] == "approved":
+            title = f'<svg aria-hidden="true"><use href="#ok"/></svg>{esc(mname)} אושר'
+        elif pl["status"] == "pending":
+            title = f'{esc(mname)} מחכה ל"כן" שלך'
+        else:
+            title = f"התוכנית ל{esc(mname)}, טיוטה"
+        links = [f'<a href="{esc(os.path.relpath(pl["path"], hub_dir))}">התוכנית המלאה</a>']
+        links += [f'<a href="#plan-{o["ym"]}">{esc(o["month_name"])}</a>' for o in plans if o is not pl]
+        if i == 0 and inbox_link:
+            links.append(inbox_link)
+        summary = plan_summary(pl)
+        summary = f"<p>{esc(summary)}</p>" if summary else ""
+        band = (f'<div class="band{" hot" if hot else ""}"><div class="wrap"><div>'
+                f'<h2 id="{pid}-t">{title}</h2>{summary}</div>'
+                f'<p class="links">{"".join(links)}</p></div></div>')
+
+        if pl["has_table"]:
+            feed = ""
+            for w in pl["weeks"]:
+                lab = f' <span>{esc(w["label"])}</span>' if w["label"] else ""
+                feed += (f'<div class="week"><h3>{esc(w["range"])}{lab}</h3><ol class="tiles">'
+                         + "".join(tile_html(t, hub_dir, pl["ym"]) for t in w["tiles"]) + "</ol></div>")
+        else:
+            feed = ('<p class="note">לא מצאתי בתוכנית טבלה בשם "לוח החודש". '
+                    'הפוסטים יופיעו כאן כשמאיה תוסיף אותה.</p>')
+
+        counts = {}
+        for t in pl["tiles"]:
+            if t["aud"]:
+                counts[t["aud"]] = counts.get(t["aud"], 0) + 1
+        key = ""
+        if counts:
+            key = ('<p class="split"><b>למי מדברים:</b></p><ul class="key">' + "".join(
+                f'<li><svg class="g" aria-hidden="true"><use href="#{aud_glyph(a)}"/></svg>{esc(a)} {c}</li>'
+                for a, c in counts.items()) + "</ul>")
+        qs = ""
+        if pl["questions"]:
+            n = len(pl["questions"])
+            qs = (f'<details><summary>השאלות של מאיה <span>{esc(heb_count(n, "שאלה אחת", "שאלות"))}</span></summary><ol>'
+                  + "".join(f"<li>{md_inline(x)}</li>" for x in pl["questions"]) + "</ol></details>")
+        mats = ""
+        if pl["materials"]:
+            lis = ""
+            for m in pl["materials"]:
+                wk = re.sub(r"^\s*\d+\s*", "", m["week"]).strip("() ") or m["week"]
+                due = (", עד " + esc(m["due"])) if m["due"] else ""
+                lis += f'<li><b>{esc(wk)}{due}:</b> {md_inline(m["what"])}</li>'
+            mats = f'<details><summary>חומרים לבקש מהסדנה <span>לפי שבוע</span></summary><ul>{lis}</ul></details>'
+
+        aside = (queued_html if i == 0 else "") + key + qs + mats + (missing_html if i == len(plans) - 1 else "")
+        out += (f'<section class="plan" id="{pid}" aria-labelledby="{pid}-t">{band}'
+                f'<div class="wrap body"><div class="feed">{feed}</div>'
+                f'<aside aria-label="פרטי התוכנית ל{esc(mname)}">{aside}</aside></div></section>')
+    return out
+
+
 def render(data, hub_dir):
     active = [c for c in data["campaigns"] if c.get("status") in ACTIVE]
     off = [c for c in data["campaigns"] if c.get("status") not in ACTIVE]
@@ -433,29 +962,7 @@ def render(data, hub_dir):
         rows += (f'<li>{pic}'
                  f'<div><h3>{esc(c.get("name"))}</h3><p>{esc(c.get("results"))}</p>'
                  f'<p class="links">{campaign_links(c, hub_dir, compact=True)}</p></div></li>')
-    # שבועות אורגניים כלליים (של מאיה, לא שייכים לקמפיין) - מה שעוד לא עבר
-    week_rows = ""
-    today = dt.date.today()
-    for i, p in enumerate(x for x in data["organic"] if x["slug"] is None and (x["date"] or today) >= today):
-        img = make_thumb(p["image"], hub_dir, f"organic-{p['date']}-{i}", 240) if p.get("image") else None
-        pic = f'<img src="{esc(img)}" alt="">' if img else "<span></span>"
-        rel = os.path.relpath(p["dir"], hub_dir)
-        week_rows += (f'<li>{pic}<div><h3>{esc(p["weekday"])} {esc(p["dm"])}, {esc(p["time"])}</h3>'
-                      f'<p>{esc(p["title"])}</p>{state_html(p)}<p class="links"><a href="{esc(rel)}/publish-guide.md">מדריך פרסום</a>'
-                      f'<a href="{esc(rel)}/posts.md">פוסטים</a></p></div></li>')
-    desk = data["desk"]
-    desk_items = "".join(
-        f'<a href="{esc(os.path.relpath(pl["path"], hub_dir))}">תוכנית {esc(pl["month"])} - '
-        f'{"אושרה" if pl["approved"] else "ממתינה לאישור שלך"}</a>' for pl in desk["plans"])
-    refs_txt = f" · {desk['refs']} רפרנסים" if desk["refs"] else ""
-    if desk["inbox"] or desk["inbox_dir"].exists():
-        desk_items += (f'<a href="{esc(os.path.relpath(desk["inbox_dir"], hub_dir))}">תיבת חומרים - '
-                       f'{desk["inbox"]} {"חומר מחכה" if desk["inbox"] == 1 else "חומרים מחכים"}{refs_txt}</a>')
-    desk_html = f'<p class="links">{desk_items}</p>' if desk_items else ""
-    week_html = (f'<section class="wrap block" aria-labelledby="org-title"><h2 id="org-title">פוסטים אורגניים</h2>'
-                 f'<p>מאיה מציעה תוכנית חודשית, מתן מאשר נושאים ומוצרים ושולח חומרים מהסדנה. '
-                 f'המכונה מתזמנת אחרי "כן" של מתן; המדריך נשאר כגיבוי.</p>{desk_html}'
-                 f'<ul class="rows">{week_rows}</ul></section>') if (week_rows or desk_items) else ""
+    week_html = render_organic(data, hub_dir)
 
     off_html = (f'<section class="off" aria-labelledby="off-title"><div class="wrap">'
                 f'<h2 id="off-title">כבויים - מוכנים להדלקה</h2>'
@@ -501,9 +1008,10 @@ def render(data, hub_dir):
 <meta name="robots" content="noindex, nofollow">
 <title>מכונת הקמפיינים - מדפסה</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>{CSS}</style>
+<style>{CSS}{PLAN_CSS}</style>
 </head>
 <body>
+{ICONS}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
 <header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M}</p></header>
 <main id="main">

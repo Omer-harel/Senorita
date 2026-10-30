@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>התוכנית האורגנית - סקיצה א׳ לוח חודשי</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* סקיצה א׳ - "לוח חודשי": החודש כלוח קיר של ימי עבודה. ראשון-חמישי בעמודות, סוף השבוע עמודה צרה ומקווקוות (לא מפרסמים).
+       כל פוסט הוא מילה אחת בתא, צורה לקהל, ומצלמה כתומה איפה שחסר צילום ממתן. הפרטים - מתחת ללוח. */
+    :root {
+      --brand: #13ABBD; --brand-700: #007D8C; --brand-800: #066573; --brand-50: #E6F9FB; --brand-100: #C2F0F4;
+      --accent: #EA591B; --accent-700: #C44000; --accent-50: #FFF3EB;
+      --ink: #181B1E; --ink-soft: #3B4146; --muted: #687077; --line: #DDE3E6; --surface: #F5F7F8; --white: #FFFFFF; --gutter: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: light; }
+    body { font-family: "Heebo", Arial, sans-serif; font-size: 16px; line-height: 1.6; color: var(--ink); background: var(--white); -webkit-font-smoothing: antialiased; }
+    a { color: var(--brand-700); font-weight: 700; text-underline-offset: 3px; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+    .skip-link { position: absolute; inset-inline-start: 0; inset-block-start: 0; transform: translateY(-200%); background: var(--ink); color: var(--white); padding: 8px 14px; }
+    .skip-link:focus { transform: none; }
+    .sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { max-inline-size: 1120px; margin-inline: auto; padding-inline: var(--gutter); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; border-block-end: 1px solid var(--line); }
+    .top h1 { font-size: 17px; font-weight: 900; letter-spacing: -0.2px; }
+    .top p { font-size: 14px; color: var(--muted); white-space: nowrap; }
+    svg.i { inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    svg.g { inline-size: 12px; block-size: 12px; flex: none; }
+
+    .plan { padding-block: 22px 8px; }
+    .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .head h2 { font-size: 26px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.15; }
+    .head a { font-size: 14.5px; }
+    .status { display: flex; align-items: center; gap: 8px; margin-block-start: 6px; font-size: 15.5px; font-weight: 700; color: var(--accent-700); }
+    .status + .sub { font-size: 15px; color: var(--ink-soft); }
+
+    /* הלוח */
+    .cal { inline-size: 100%; border-collapse: collapse; table-layout: fixed; margin-block-start: 14px; }
+    .cal caption { text-align: start; }
+    .cal th { font-size: 13px; font-weight: 700; color: var(--muted); padding-block: 4px; text-align: start; padding-inline-start: 6px; }
+    .cal th.we, .cal td.we { inline-size: 40px; }
+    .cal td { vertical-align: top; block-size: 78px; padding: 5px 6px 6px; border: 1px solid var(--line); position: relative; }
+    .cal .d { display: block; font-size: 14px; font-weight: 700; line-height: 1.1; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .cal .w { display: block; margin-block-start: 6px; font-size: 14px; font-weight: 900; line-height: 1.15; letter-spacing: -0.2px; }
+    .cal .aud { display: flex; align-items: center; gap: 4px; margin-block-start: 4px; font-size: 12.5px; color: var(--ink-soft); }
+    .cal .an { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    /* פוסט בתוכנית - ממתין לאישור */
+    .cal td.p { background: var(--brand-50); }
+    .cal td.p .d { color: var(--ink); }
+    /* כבר מתוזמן */
+    .cal td.done { background: var(--surface); }
+    .cal td.done .w { color: var(--ink-soft); font-weight: 700; }
+    .cal td.done .ok { color: var(--brand-700); }
+    /* חסר צילום ממתן */
+    .cal td.need { box-shadow: inset 0 -4px 0 var(--accent); }
+    .cam { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; color: var(--accent-700); }
+    .cam.maybe { color: var(--muted); }
+    .cam svg { inline-size: 16px; block-size: 16px; }
+    /* סוף שבוע - לא מפרסמים */
+    .cal td.we { background: repeating-linear-gradient(135deg, var(--surface) 0 6px, var(--white) 6px 10px); padding-inline: 2px; text-align: center; }
+    .cal td.we .d { font-size: 11.5px; font-weight: 500; white-space: nowrap; letter-spacing: -0.3px; }
+    .cal td.we .hn { display: block; margin-block-start: 8px; color: var(--accent-700); }
+    .cal td.we .hn svg { inline-size: 20px; block-size: 20px; margin-inline: auto; }
+    .cal td.out .d { color: var(--line); }
+
+    .key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-block-start: 10px; font-size: 14px; color: var(--ink-soft); list-style: none; }
+    .key li { display: flex; align-items: center; gap: 6px; }
+    .key b { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .quiet { margin-block-start: 4px; font-size: 14px; color: var(--muted); }
+
+    .side h3 { font-size: 18px; font-weight: 900; margin-block-start: 26px; }
+    .side h3 + p { font-size: 14px; color: var(--muted); }
+    .owe { list-style: none; margin-block-start: 8px; }
+    .owe li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: start; padding-block: 10px; border-block-start: 1px solid var(--line); font-size: 15px; line-height: 1.4; }
+    .owe li svg { margin-block-start: 1px; color: var(--accent-700); }
+    .owe li.maybe svg { color: var(--muted); }
+    .owe small { display: block; font-size: 13.5px; color: var(--muted); }
+    .owe .due { font-size: 14px; font-weight: 700; color: var(--accent-700); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .owe li.maybe .due { color: var(--muted); font-weight: 500; }
+    details { margin-block-start: 22px; border-block: 1px solid var(--line); padding-block: 12px; }
+    summary { cursor: pointer; font-size: 18px; font-weight: 900; }
+    summary span { font-size: 14px; font-weight: 400; color: var(--muted); }
+    details ol { margin-block-start: 8px; padding-inline-start: 22px; font-size: 15px; color: var(--ink-soft); }
+    details li { padding-block: 4px; }
+    details li b { color: var(--ink); }
+    .more { margin-block: 14px 40px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+    @media (min-width: 900px) {
+      .top h1 { font-size: 20px; }
+      .plan { display: grid; grid-template-columns: 1.7fr 1fr; gap: 48px; padding-block: 32px; }
+      .head h2 { font-size: 32px; }
+      .cal th.we, .cal td.we { inline-size: 56px; }
+      .cal td { block-size: 104px; padding: 8px 10px; }
+      .cal .w { font-size: 16px; }
+      .cal .an { position: static; inline-size: auto; block-size: auto; clip: auto; }
+      .cal td.we .d { font-size: 13px; }
+      .side h3:first-child { margin-block-start: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <!-- צורות הקהלים: לא רק צבע, גם צורה וגם שם -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="aud-gen" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#3B4146" stroke-width="2"/></symbol>
+    <symbol id="aud-big" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" fill="#181B1E"/></symbol>
+    <symbol id="aud-small" viewBox="0 0 12 12"><path d="M6 0.5 11.5 6 6 11.5 0.5 6z" fill="#066573"/></symbol>
+    <symbol id="aud-tech" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="#007D8C"/></symbol>
+    <symbol id="ic-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="ic-candle" viewBox="0 0 24 24"><path d="M12 2.5c1.6 1.7 1.6 3.3 0 4.5-1.6-1.2-1.6-2.8 0-4.5z"/><rect x="9.5" y="9" width="5" height="12" rx="1"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+  <header class="wrap top">
+    <h1>מכונת הקמפיינים - מדפסה</h1>
+    <p>עודכן: 31/10/2026</p>
+  </header>
+
+  <main id="main">
+    <section class="wrap plan" aria-labelledby="plan-title">
+      <div>
+        <div class="head">
+          <h2 id="plan-title">נובמבר באורגני</h2>
+          <a href="../../organic/plan-2026-12.md">דצמבר - גם ממתין</a>
+        </div>
+        <p class="status"><svg class="i" aria-hidden="true"><use href="#ic-clock"/></svg>ממתין לאישור שלך</p>
+        <p class="sub">9 פוסטים חדשים, מ-15/11 עד 3/12. שני השבועות הראשונים כבר מתוזמנים.</p>
+
+        <table class="cal">
+          <caption class="sr">לוח הפוסטים האורגניים, 1 בנובמבר עד 5 בדצמבר. ראשון עד חמישי, וסוף השבוע בעמודה האחרונה.</caption>
+          <thead>
+            <tr><th scope="col">א׳</th><th scope="col">ב׳</th><th scope="col">ג׳</th><th scope="col">ד׳</th><th scope="col">ה׳</th><th scope="col" class="we"><abbr title="שישי ושבת - לא מפרסמים">ו-ש</abbr></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="done"><span class="d">1</span><span class="w">מטבחון</span><span class="aud ok"><svg class="i" style="inline-size:14px;block-size:14px" aria-hidden="true"><use href="#ic-check"/></svg><span class="an">מתוזמן</span></span></td>
+              <td><span class="d">2</span></td>
+              <td class="done"><span class="d">3</span><span class="w">דגמים</span><span class="aud ok"><svg class="i" style="inline-size:14px;block-size:14px" aria-hidden="true"><use href="#ic-check"/></svg><span class="an">מתוזמן</span></span></td>
+              <td><span class="d">4</span></td>
+              <td class="done"><span class="d">5</span><span class="w">קרוסלה</span><span class="aud ok"><svg class="i" style="inline-size:14px;block-size:14px" aria-hidden="true"><use href="#ic-check"/></svg><span class="an">מתוזמן</span></span></td>
+              <td class="we"><span class="d">6-7</span></td>
+            </tr>
+            <tr>
+              <td class="done"><span class="d">8</span><span class="w">כובע גרב</span><span class="aud ok"><svg class="i" style="inline-size:14px;block-size:14px" aria-hidden="true"><use href="#ic-check"/></svg><span class="an">מתוזמן</span></span></td>
+              <td><span class="d">9</span></td>
+              <td class="done"><span class="d">10</span><span class="w">רקמה</span><span class="aud ok"><svg class="i" style="inline-size:14px;block-size:14px" aria-hidden="true"><use href="#ic-check"/></svg><span class="an">מתוזמן</span></span></td>
+              <td><span class="d">11</span></td>
+              <td class="done"><span class="d">12</span><span class="w">צבעים</span><span class="aud ok"><svg class="i" style="inline-size:14px;block-size:14px" aria-hidden="true"><use href="#ic-check"/></svg><span class="an">מתוזמן</span></span></td>
+              <td class="we"><span class="d">13-14</span></td>
+            </tr>
+            <tr>
+              <td class="p"><span class="cam maybe" title="אם יש צילום שלך"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg></span><span class="d">15</span><span class="w">חנוכה</span><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-big"/></svg><span class="an">חברות גדולות</span></span></td>
+              <td><span class="d">16</span></td>
+              <td class="p need"><span class="cam" title="חסר צילום ממך"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span class="sr">חסר צילום ממך</span></span><span class="d">17</span><span class="w">DTF</span><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg><span class="an">כללי</span></span></td>
+              <td><span class="d">18</span></td>
+              <td class="p"><span class="d">19</span><span class="w">חולצת אירוע</span><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-tech"/></svg><span class="an">הייטק</span></span></td>
+              <td class="we"><span class="d">20-21</span></td>
+            </tr>
+            <tr>
+              <td class="p"><span class="cam maybe" title="אם יש צילום שלך"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg></span><span class="d">22</span><span class="w">מתנה</span><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-small"/></svg><span class="an">עסקים קטנים</span></span></td>
+              <td><span class="d">23</span></td>
+              <td class="p"><span class="d">24</span><span class="w">תיק כנס</span><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-big"/></svg><span class="an">חברות גדולות</span></span></td>
+              <td><span class="d">25</span></td>
+              <td class="p need"><span class="cam" title="חסר צילום ממך"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span class="sr">חסר צילום ממך</span></span><span class="d">26</span><span class="w">לוגו</span><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg><span class="an">כללי</span></span></td>
+              <td class="we"><span class="d">27-28</span></td>
+            </tr>
+            <tr>
+              <td class="p"><span class="cam maybe" title="אם יש צילום שלך"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg></span><span class="d">29</span><span class="w">גאדג'ט</span><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-tech"/></svg><span class="an">הייטק</span></span></td>
+              <td><span class="d">30</span></td>
+              <td class="p"><span class="cam maybe" title="אם יש צילום שלך"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg></span><span class="d">1/12</span><span class="w">פולו</span><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-small"/></svg><span class="an">עסקים קטנים</span></span></td>
+              <td><span class="d">2</span></td>
+              <td class="p need"><span class="cam" title="חסר צילום ממך"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span class="sr">חסר צילום ממך</span></span><span class="d">3</span><span class="w">ארגזים</span><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg><span class="an">כללי</span></span></td>
+              <td class="we"><span class="d">4-5</span><span class="hn" title="נר ראשון של חנוכה, שישי 4/12"><svg class="i" aria-hidden="true"><use href="#ic-candle"/></svg><span class="sr">נר ראשון של חנוכה</span></span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ul class="key" aria-label="החלוקה לפי קהל">
+          <li><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי <b>3</b></li>
+          <li><svg class="g" aria-hidden="true"><use href="#aud-big"/></svg>חברות גדולות <b>2</b></li>
+          <li><svg class="g" aria-hidden="true"><use href="#aud-small"/></svg>עסקים קטנים <b>2</b></li>
+          <li><svg class="g" aria-hidden="true"><use href="#aud-tech"/></svg>הייטק <b>2</b></li>
+        </ul>
+        <p class="quiet">מחכים לתורם: מכללות, רשויות, מילואימניקים, גופי ביטחון.</p>
+      </div>
+
+      <div class="side">
+        <h3>מה צריך ממך</h3>
+        <p>לתיבת החומרים, עד יום רביעי שלפני השבוע. התיבה ריקה כרגע.</p>
+        <ul class="owe">
+          <li><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span>סרטון או צילומים של DTF יוצא מהמכבש<small>לפוסט של 17/11. אם יש סרטון - גם ריל</small></span><span class="due">עד 11/11</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span>מיקום לוגו על חולצה, עם סרגל או תבנית<small>לפוסט של 26/11</small></span><span class="due">עד 18/11</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span>ארגזים סגורים לפני משלוח, בלי פרטי לקוח<small>לפוסט של 3/12</small></span><span class="due">עד 25/11</span></li>
+          <li class="maybe"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg><span>אם יש: מארז חג, מתנה לעסק קטן, גאדג'ט, פולו<small>חוסך תמונה אצל יעל</small></span><span class="due">לא חובה</span></li>
+        </ul>
+
+        <details>
+          <summary>השאלות של מאיה <span>8 פתוחות</span></summary>
+          <ol>
+            <li><b>עד מתי אפשר להזמין לחנוכה?</b> קובע את 15/11 ו-22/11</li>
+            <li><b>איזה מוצר לחנוכה לחברות גדולות?</b></li>
+            <li><b>סרטון DTF:</b> אפשר לצלם, ועם איזה לוגו?</li>
+            <li><b>עסק קטן</b> שמסכים שנראה את העבודה?</li>
+            <li><b>גאדג'טים:</b> מה אתם אוהבים למתג?</li>
+            <li><b>בלאק פריידיי:</b> לא להזכיר בכלל?</li>
+            <li><b>מיקום הלוגו:</b> מי ממקם, ואפשר לצלם?</li>
+            <li><b>פניות בנובמבר:</b> אתם ערוכים לעוד?</li>
+          </ol>
+        </details>
+        <p class="more"><a href="../../organic/plan-2026-11.md">התוכנית המלאה</a><a href="../../inbox">תיבת החומרים</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
