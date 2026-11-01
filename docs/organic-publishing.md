@@ -42,8 +42,36 @@
   - למשתמש המערכת CampaignMachine יש הרשאת "תוכן" גם על הדף וגם על האינסטגרם.
 - **ב-GitHub:** Settings ← Secrets and variables ← Actions ← New repository secret. שני סודות: `META_ORGANIC_ACCESS_TOKEN` ו-`META_PAGE_ID`, אותם ערכים כמו ב-`.env`. מתן מדביק אותם בעצמו.
 
+## השעון המעורר של אינסטגרם (cron-job.org)
+**למה צריך אותו:** ה-API של אינסטגרם לא יודע לתזמן. יש בו רק "פרסם עכשיו", ולכן מישהו צריך להריץ את `run-due` בדקה הנכונה. התזמון ב-Business Suite הוא כלי פנימי של Meta, ואפליקציות לא יכולות להשתמש בו.
+
+ה-cron של GitHub לא מדויק ומדלג על רוב ההשכמות. ב-1/11/2026 המטבחון פוספס בגלל זה: הריצה הראשונה הגיעה ב-11:57 במקום ב-08:30. לכן שירות חיצוני מעיר את ה-workflow, וה-cron של GitHub נשאר כגיבוי פעם בשעה.
+
+**המפתח:** fine-grained token ב-GitHub בשם "שעון אינסטגרם".
+- גישה רק לריפו הזה, עם הרשאת Actions ← Read and write בלבד.
+- בתוקף לשנה. מתן מחדש אותו כשמגיע מייל מ-GitHub ומדביק את החדש ב-cron-job.org.
+- המפתח רק מפעיל את השעון. הוא לא רואה קוד, לא נוגע בסודות, ולא יכול לפרסם משהו שלא אושר.
+
+**המשימה ב-cron-job.org:**
+- **URL:** `https://api.github.com/repos/MatanNavon2024/Marketing-For-Madpesa/actions/workflows/organic-instagram.yml/dispatches`
+- **שיטה:** POST, עם הגוף `{"ref":"main"}`.
+- **כותרות:**
+  - `Authorization: Bearer <המפתח>`
+  - `Accept: application/vnd.github+json`
+  - `X-GitHub-Api-Version: 2022-11-28`
+- **לוח זמנים:** דקות 1 ו-31, שעות 7-21, אזור זמן Asia/Jerusalem.
+- **תשובה תקינה:** `204 No Content`. נבדק 1/11/2026, והריצה ב-GitHub הצליחה.
+- **גרסת ה-API:** GitHub מודיע שגרסה `2022-11-28` תפסיק לעבוד ב-10/3/2028. עד אז מעדכנים את הכותרת `X-GitHub-Api-Version` לגרסה עדכנית.
+
+**איך בודקים שהוא עובד:** מריצים `gh run list --workflow organic-instagram.yml`. ריצות עם `workflow_dispatch` בדקות 01 ו-31 הן של השעון המעורר, וריצות עם `schedule` הן הגיבוי.
+
+**בדיקת חיבור ל-Meta:** ב-Actions ← organic-instagram ← Run workflow מסמנים "להריץ גם בדיקת חיבור".
+
 ## כשמשהו לא עובד
+- **השעון המעורר נכשל:** ב-cron-job.org, בהיסטוריה של המשימה, רואים תשובה שהיא לא 204.
+  - 401 או 403: המפתח פג או בוטל. מתן יוצר מפתח חדש ומדביק אותו.
+  - 404: שם הריפו או שם הקובץ השתנו.
 - **פוסט "פוספס":** שואלים את מתן אם לתזמן אותו מחדש. מוסיפים ל-`schedule.json` שעה חדשה עם `id` חדש, ומריצים dry-run.
 - **הריצה בענן נכשלה:** GitHub שולח למתן מייל, והפרטים בלוג של ה-Action. שגיאה נפוצה: המפתח בוטל או שהרשאה הוסרה. בודקים במשתמש המערכת ב-business.facebook.com.
-- **GitHub משבית שעון מתוזמן** בריפו שלא היה בו שום commit במשך 60 יום. אם זה קרה: Actions ← organic-instagram ← Enable workflow.
+- **GitHub משבית שעון מתוזמן** בריפו שלא היה בו שום commit במשך 60 יום. אם זה קרה: Actions ← organic-instagram ← Enable workflow. גם השעון המעורר לא יעבוד כשה-workflow מושבת.
 - **ידני תמיד אפשרי:** `publish-guide.md` של כל שבוע נשאר כגיבוי ל-Business Suite.

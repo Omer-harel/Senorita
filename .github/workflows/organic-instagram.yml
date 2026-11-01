@@ -1,14 +1,22 @@
-# השעון של אינסטגרם: לאינסטגרם אין תזמון ב-API, אז כל חצי שעה הענן של GitHub מריץ את הכלי הנעול
+# השעון של אינסטגרם: לאינסטגרם אין תזמון ב-API, אז הענן של GitHub מריץ כל חצי שעה את הכלי הנעול
 # tools/meta-organic.py run-due. הוא מפרסם רק פוסטים שמתן אישר (schedule --confirm) ושהגיע זמנם,
 # ומעדכן את clients/<לקוח>/organic/queue.json. פייסבוק לא עובר כאן - הוא מתוזמן ישירות ב-Meta.
 # הסודות (Settings ← Secrets and variables ← Actions): META_ORGANIC_ACCESS_TOKEN, META_PAGE_ID.
+# מי מעיר אותו: "שעון מעורר" חיצוני (cron-job.org) שולח workflow_dispatch בדקות 01 ו-31, בין 07:00 ל-21:00
+# שעון ישראל, כי ה-cron של GitHub מדלג על רוב ההשכמות (1/11/2026: הריצה הראשונה ב-11:57 במקום 08:30).
+# ה-cron כאן הוא רק גיבוי שעתי.
 # פרטים: docs/organic-publishing.md
 name: organic-instagram
 
 on:
   schedule:
-    - cron: "*/30 3-19 * * *"   # 05:00-21:30 שעון ישראל בחורף (06:00-22:30 בקיץ)
+    - cron: "17 3-19 * * *"     # גיבוי שעתי: 05:17-21:17 שעון ישראל בחורף (06:17-22:17 בקיץ)
   workflow_dispatch:
+    inputs:
+      status:
+        description: "להריץ גם בדיקת חיבור ל-Meta (קריאה בלבד)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,8 +42,8 @@ jobs:
           python3 tools/meta-organic.py run-due
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
-      - name: בדיקת חיבור ל-Meta (רק בהרצה ידנית, קריאה בלבד)
-        if: github.event_name == 'workflow_dispatch'
+      - name: בדיקת חיבור ל-Meta (רק כשמבקשים, קריאה בלבד)
+        if: inputs.status
         env:
           META_ORGANIC_ACCESS_TOKEN: ${{ secrets.META_ORGANIC_ACCESS_TOKEN }}
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
