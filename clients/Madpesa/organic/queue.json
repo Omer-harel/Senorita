@@ -14,8 +14,9 @@
       "alt_text": [
         "ממלאים בקבוק תרמי תכלת בברז במטבחון של משרד, ולידו שני בקבוקים נוספים של הצוות."
       ],
-      "status": "pending",
-      "confirmed_at": "2026-10-30T18:29:47+02:00"
+      "status": "missed",
+      "confirmed_at": "2026-10-30T18:29:47+02:00",
+      "error": "השעון לא הגיע בזמן (איחור של יותר מ-3 שעות)"
     },
     {
       "key": "campaigns/premium-bottles/organic#trio",
