@@ -203,6 +203,67 @@ def page(title, body):
     return PAGE.format(title=html.escape(title), body=body).encode("utf-8")
 
 
+# ---------- דף הכניסה: סקיצה ג׳ "הצוות מחכה" (מתן בחר 03/11/2026, hub/sketches/login-c.html) ----------
+# הלוגו מוטבע (17KB) והדמויות מ-team_art.py - הדף לא טוען שום קובץ לפני הכניסה, כך שלא נחשף כלום מהתיקייה.
+
+def _build_login_page():
+    repo = Path(__file__).resolve().parent.parent
+    try:
+        logo = "data:image/png;base64," + base64.b64encode((ROOT / "assets" / "logo.png").read_bytes()).decode("ascii")
+        logo_html = f'<img class="logo" src="{logo}" alt="מדפסה - סדנת דפוס" width="1461" height="430">'
+    except OSError:
+        logo_html = '<p class="logo-text">מדפסה</p>'
+    team = sprite = ""
+    try:
+        sys.path.insert(0, str(repo / ".claude" / "skills" / "campaign-hub"))
+        import team_art
+        agents = ["manager", "social", "copywriter", "creative", "video", "landing-builder", "campaigner", "analyst"]
+        sprite = team_art.sprite(agents)
+        team = '<div class="team" aria-hidden="true">' + "".join(f'<svg><use href="#av-{a}"/></svg>' for a in agents) + "</div>"
+    except Exception:   # בלי הדמויות הדף עדיין עובד
+        pass
+    css = """*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:light}
+body{font-family:"Heebo",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;color:#181B1E;background:#F5F7F8;
+-webkit-font-smoothing:antialiased;min-height:100dvh;display:grid;place-items:center;padding:28px 16px}
+main{inline-size:100%;max-inline-size:420px}
+.logo{display:block;inline-size:44%;block-size:auto;margin:0 auto 26px}.logo-text{text-align:center;font-weight:900;font-size:28px;color:#007D8C;margin-bottom:26px}
+.team{display:flex;justify-content:center;margin-block-end:-23px;position:relative;z-index:1}
+.team svg{inline-size:46px;block-size:46px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #F5F7F8;margin-inline-start:-9px;flex:none}
+.team svg:first-child{margin-inline-start:0}
+.card{background:#fff;border-radius:20px;padding:44px 24px 26px;box-shadow:0 0 0 1px #DDE3E6}
+h1{font-size:24px;font-weight:900;text-align:center;letter-spacing:-.01em}
+.sub{text-align:center;color:#3B4146;font-size:15px;margin-block-start:4px}
+label{display:block;font-size:15px;font-weight:700;margin:16px 0 6px}
+input{inline-size:100%;min-block-size:48px;padding:0 14px;font:inherit;font-size:17px;border-radius:12px;background:#fff;border:1.5px solid #AEB7BD;color:#181B1E}
+input:focus{outline:3px solid #13ABBD;outline-offset:1px;border-color:#007D8C}
+.go{margin-block-start:20px;inline-size:100%;min-block-size:52px;border:0;border-radius:12px;font:inherit;font-size:17px;font-weight:800;
+cursor:pointer;background:#007D8C;color:#fff;transition:background .15s}.go:hover{background:#066573}
+.or{display:flex;align-items:center;gap:12px;margin:22px 0 14px;font-size:14px;color:#687077}
+.or::before,.or::after{content:"";flex:1;border-block-start:1px solid #DDE3E6}
+.google{display:flex;align-items:center;justify-content:center;gap:10px;min-block-size:50px;border-radius:12px;font-weight:700;
+text-decoration:none;font-size:15px;border:1.5px solid #DDE3E6;color:#181B1E;background:#fff;transition:background .15s}.google:hover{background:#F5F7F8}
+.google svg{inline-size:20px;block-size:20px}
+.err{margin-block-start:18px;padding:10px 14px;border-radius:10px;background:#FFF3EB;color:#C44000;font-weight:700;font-size:15px;border-inline-start:3px solid #EA591B}
+.note{margin-block-start:18px;color:#3B4146;font-size:15px}
+.foot{text-align:center;color:#687077;font-size:13px;margin-block-start:16px}
+:focus-visible{outline:3px solid #13ABBD;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}"""
+    return f"""<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow"><title>כניסה - חדר הצוות של מדפסה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>{css}</style></head><body>{sprite}
+<main>{logo_html}{team}<div class="card"><h1>הצוות מחכה לך</h1><p class="sub">כניסה לחדר הצוות של מכונת הקמפיינים</p>
+__FORM__</div><p class="foot">למורשים בלבד</p></main></body></html>"""
+
+
+GOOGLE_G = ('<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>'
+            '<path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>'
+            '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>'
+            '<path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>')
+LOGIN_PAGE = _build_login_page()
+
+
 # ---------- השרת ----------
 
 class Hub(BaseHTTPRequestHandler):
@@ -245,28 +306,24 @@ class Hub(BaseHTTPRequestHandler):
     def is_https(self):
         return self.headers.get("X-Forwarded-Proto", "").lower() == "https" or self.host() not in ("127.0.0.1", "localhost")
 
-    def login_page(self, nxt, error="", code=200):
+    def login_page(self, nxt, error="", code=200, user=""):
         google = ""
         if self.on_madpesa_domain():
             back = urllib.parse.quote(PUBLIC_URL + nxt, safe="")
-            google = (f'<p class="or">או</p><p><a class="ghost" href="{APP_URL}/auth/signin?callbackUrl={back}">'
-                      f'כניסה עם Google של מערכת מדפסה</a></p>')
+            google = (f'<p class="or"><span>או</span></p><a class="google" href="{APP_URL}/auth/signin?callbackUrl={back}">'
+                      f'{GOOGLE_G}כניסה עם Google של מערכת מדפסה</a>')
         if not (LOGIN_USER and LOGIN_PASS):
-            form = "<p>הכניסה עם סיסמה עוד לא הוגדרה (HUB_USER ו-HUB_PASSWORD בדשבורד של DigitalOcean).</p>"
+            form = ('<p class="note">הכניסה עם סיסמה עוד לא הוגדרה. צריך להזין <b dir="ltr">HUB_USER</b> ו-'
+                    '<b dir="ltr">HUB_PASSWORD</b> בדשבורד של DigitalOcean.</p>')
         else:
             err = f'<p class="err" role="alert">{html.escape(error)}</p>' if error else ""
             form = (f'{err}<form method="post" action="/login"><input type="hidden" name="next" value="{html.escape(nxt)}">'
-                    f'<label for="u">שם משתמש</label><input id="u" name="user" autocomplete="username" required dir="ltr">'
-                    f'<label for="p">סיסמה</label><input id="p" name="password" type="password" autocomplete="current-password" required dir="ltr">'
-                    f'<button type="submit">כניסה</button></form>')
-        body = ('<p>דף הבית וחדר הצוות של מכונת הקמפיינים - מדפסה. כניסה למורשים בלבד.</p>' + form + google +
-                '<style>label{display:block;font-weight:700;margin:14px 0 6px}input{width:100%;box-sizing:border-box;'
-                'font:inherit;padding:12px;border:1px solid #AEB7BD;border-radius:10px;min-height:44px}'
-                'input:focus{outline:3px solid #007D8C;outline-offset:1px}button{margin-top:18px;width:100%;min-height:48px;'
-                'border:0;border-radius:10px;background:#007D8C;color:#fff;font:inherit;font-weight:700;cursor:pointer}'
-                '.err{color:#C44000;font-weight:700}.or{text-align:center;color:#687077;margin:18px 0 6px}'
-                'a.ghost{display:block;text-align:center;border:1px solid #DDE3E6;border-radius:10px;padding:12px}</style>')
-        self.send(code, page("כניסה", body))
+                    f'<label for="u">שם משתמש</label><input id="u" name="user" value="{html.escape(user[:80])}" autocomplete="username" autocapitalize="none" '
+                    f'spellcheck="false" required dir="ltr"{" autofocus" if not error else ""}>'
+                    f'<label for="p">סיסמה</label><input id="p" name="password" type="password" autocomplete="current-password" '
+                    f'required dir="ltr"{" autofocus" if error else ""}>'
+                    f'<button type="submit" class="go">כניסה</button></form>')
+        self.send(code, LOGIN_PAGE.replace("__FORM__", form + google).encode("utf-8"))
 
     def safe_next(self, nxt):
         nxt = nxt or "/hub/"
@@ -412,7 +469,7 @@ def _do_login(self):
     if not password_ok((form.get("user") or [""])[0], (form.get("password") or [""])[0]):
         note_fail(ip)
         time.sleep(0.6)   # מאט ניחושים
-        return self.login_page(nxt, "שם המשתמש או הסיסמה לא נכונים.", 401)
+        return self.login_page(nxt, "שם המשתמש או הסיסמה לא נכונים.", 401, (form.get("user") or [""])[0])
     with _fails_lock:
         _fails.pop(ip, None)
     cookie = (f"{HUB_COOKIE}={make_session(LOGIN_USER)}; Path=/; Max-Age={HUB_DAYS * 86400}; HttpOnly; SameSite=Lax"
