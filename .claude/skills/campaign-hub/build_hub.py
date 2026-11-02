@@ -1013,7 +1013,7 @@ def render(data, hub_dir):
 <body>
 {ICONS}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="team.html">חדר הצוות</a></p></header>
+<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="team.html">חדר הצוות</a> · <a href="control.html">מרכז הבקרה</a></p></header>
 <main id="main">
 {now_html}
 {week_html}
@@ -1057,6 +1057,11 @@ def main():
     opened = sum(1 for t in td["tasks"] if t.get("status") != "done")
     print(f"✅ {tout.relative_to(ROOT)} · {len(td['agents'])} סוכנים · {len(td['waiting'])} מחכים למתן · "
           f"{opened} משימות פתוחות בתיבה" + (f" (הועברו {td['moved']} מההורדות)" if td["moved"] else ""))
+    # מרכז הבקרה (control_page.py) - עלויות ותקלות. כולל בדיקות חיים לאתרים (בלי רשת: "לא עונה").
+    import control_page
+    cout, cd = control_page.build(CLIENTS / client, hub_dir)
+    probs = sum(1 for i in cd["incidents"] if i["severity"] == "problem")
+    print(f"✅ {cout.relative_to(ROOT)} · AI החודש ${cd['month']['total']:.2f} · {probs} תקלות פתוחות")
 
 
 if __name__ == "__main__":
