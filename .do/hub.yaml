@@ -1,0 +1,31 @@
+# דף הבית וחדר הצוות של מכונת הקמפיינים: https://hub.madpesa.co.il - פנימי, מאחורי הכניסה של מערכת מדפסה.
+# אפליקציה נפרדת מ-madpesa-go (דפי הנחיתה, ציבורי) ומ-oyster-app (מערכת מדפסה). לא נוגעת באף אחת מהן.
+# השרת (hub_server/server.py) מגיש רק את clients/Madpesa/, ורק למייל שב-HUB_ALLOWED_EMAILS.
+# ההקמה והתחזוקה: docs/hub-hosting.md. עריכת הקובץ לא משנה כלום ב-DO עד doctl apps update.
+#
+# משתני הסביבה הסודיים לא כתובים כאן: מתן מזין בדשבורד של DO (App → Settings → hub → Environment Variables):
+#   HUB_ALLOWED_EMAILS  (המייל של מתן)      GITHUB_TOKEN  (Encrypt; fine-grained, Issues של הריפו הזה בלבד)
+name: madpesa-hub
+region: fra
+services:
+  - name: hub
+    environment_slug: python          # מפורש: בשורש יש גם package.json (כלי ה-Node), שלא יזוהה כ-Node
+    github:
+      repo: MatanNavon2024/Marketing-For-Madpesa
+      branch: main
+      deploy_on_push: true            # כל push ל-main = פריסה (גם עדכון אוטומטי של דף הבית מ-publish_hub.py)
+    source_dir: /
+    run_command: python3 hub_server/server.py
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb   # הקטן ביותר, כ-5$ לחודש
+    health_check:
+      http_path: /healthz
+    routes:
+      - path: /
+# נוסף רק אחרי שהאפליקציה עובדת בכתובת הזמנית (docs/hub-hosting.md, שלב ג׳).
+# ה-DNS של madpesa.co.il ב-Box: רשומת CNAME בשם hub → <DefaultIngress של האפליקציה>.
+# domains:
+#   - domain: hub.madpesa.co.il
+#     type: PRIMARY
+#     wildcard: false

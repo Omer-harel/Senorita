@@ -483,10 +483,22 @@ var st=document.getElementById('task-status'),tx=document.getElementById('task-t
 function payload(){var t=tx.value.trim();if(!t){st.textContent='כתבו קודם מה צריך.';tx.focus();return null;}
 var d=new Date(),id=d.toISOString().replace(/[-:T.Z]/g,'').slice(0,14);
 return {id:id,created:d.toISOString(),kind:document.querySelector('input[name=kind]:checked').value,to:document.getElementById('task-to').value,text:t,status:'open'};}
-document.getElementById('composer').addEventListener('submit',function(e){e.preventDefault();var p=payload();if(!p)return;
-var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));
+var online=location.protocol==='https:'&&/(^|\\.)madpesa\\.co\\.il$/.test(location.hostname);
+if(online)st.textContent='נשלח ישר לתיבה של איתן, והוא יציג את זה בתחילת הסשן הבא. משימה היא בקשה - כל הוצאה עדיין באישור שלך.';
+var send=document.querySelector('#composer button[type=submit]');
+function download(p){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));
 a.download='madpesa-task-'+p.id+'.json';document.body.appendChild(a);a.click();a.remove();
-st.textContent='נשלח לתיבה. איתן יציג את זה בתחילת הסשן הבא.';tx.value='';});
+st.textContent='נשלח לתיבה. איתן יציג את זה בתחילת הסשן הבא.';tx.value='';}
+document.getElementById('composer').addEventListener('submit',function(e){e.preventDefault();var p=payload();if(!p)return;
+if(!online)return download(p);
+send.disabled=true;st.textContent='שולח...';
+fetch('/api/tasks',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
+.then(function(res){send.disabled=false;
+if(res.ok){st.textContent='נשלח לאיתן (מספר '+res.j.number+'). הוא יציג את זה בתחילת הסשן הבא.';tx.value='';}
+else if(res.status===401){st.textContent='צריך להתחבר מחדש - רעננו את הדף.';}
+else{st.textContent='לא נשלח: '+(res.j.error||('שגיאה '+res.status))+'. אפשר ללחוץ "העתקה" ולהדביק בשיחה.';}})
+.catch(function(){send.disabled=false;st.textContent='אין חיבור. אפשר ללחוץ "העתקה" ולהדביק בשיחה.';});});
 function fallback(t){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');}catch(e){}x.remove();}
 document.getElementById('task-copy').addEventListener('click',function(){var p=payload();if(!p)return;
 var txt=(p.kind==='question'?'שאלה':'משימה')+' לאיתן: '+p.text,done=function(){st.textContent='הועתק. אפשר להדביק ישר בשיחה עם קלוד.';};

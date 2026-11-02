@@ -330,6 +330,44 @@ def sweep_downloads(client_dir):
     return moved
 
 
+GH_REPO = "MatanNavon2024/Marketing-For-Madpesa"
+GH_LABEL = "משימה-מהדף"   # השרת של hub.madpesa.co.il פותח issue עם התווית הזו לכל משימה מהדף אונליין
+
+
+def gh(*args, timeout=30):
+    try:
+        r = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=timeout, check=False)
+    except (OSError, subprocess.SubprocessError) as e:
+        return None, str(e)
+    return (r.stdout if r.returncode == 0 else None), r.stderr.strip()
+
+
+def pull_issues(client_dir):
+    """issues פתוחים מהדף אונליין ← hub/tasks/inbox/gh-<מספר>.json. מחזיר (כמה חדשים, שגיאה או None)."""
+    out, err = gh("issue", "list", "--repo", GH_REPO, "--label", GH_LABEL, "--state", "open",
+                  "--json", "number,title,body,createdAt", "--limit", "50")
+    if out is None:
+        return 0, err or "gh לא זמין"
+    box = inbox_dir(client_dir)
+    new = 0
+    for it in json.loads(out or "[]"):
+        f = box / f"gh-{it['number']}.json"
+        if f.exists():
+            continue
+        m = re.search(r"```json\s*(\{.*?\})\s*```", it.get("body") or "", re.S)
+        try:
+            d = json.loads(m.group(1)) if m else {}
+        except ValueError:
+            d = {}
+        d = {"id": f"gh-{it['number']}", "created": d.get("created") or it.get("createdAt"), "kind": d.get("kind", "task"),
+             "to": d.get("to", "manager"), "text": d.get("text") or it.get("title", ""), "status": "open",
+             "source": "online", "issue": it["number"]}
+        box.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+        new += 1
+    return new, None
+
+
 def read_tasks(client_dir):
     out = []
     for f in sorted(glob.glob(str(inbox_dir(client_dir) / "*.json"))):
@@ -354,6 +392,9 @@ def campaign_names(client_dir):
 
 def collect(client_dir, sweep=True):
     moved = sweep_downloads(client_dir) if sweep else 0
+    if sweep:
+        pulled, _ = pull_issues(client_dir)   # משימות מהדף אונליין; בלי רשת - ממשיכים בלי
+        moved += pulled
     agents = read_agents()
     campaigns = campaign_names(client_dir)
     clock = FileClock(client_dir)
@@ -427,6 +468,11 @@ def cmd_tasks(a):
     moved = sweep_downloads(client_dir)
     if moved:
         print("הועבר קובץ אחד מההורדות לתיבה." if moved == 1 else f"הועברו {moved} קבצים מההורדות לתיבה.")
+    new, err = pull_issues(client_dir)
+    if err:
+        print(f"לא הצלחתי לבדוק משימות מהדף אונליין ({err[:120]}). ההורדות נבדקו.")
+    elif new:
+        print("נוספה משימה אחת מהדף אונליין." if new == 1 else f"נוספו {new} משימות מהדף אונליין.")
     open_ = [t for t in read_tasks(client_dir) if t.get("status") != "done"]
     if not open_:
         print("התיבה ריקה - אין משימות פתוחות ממתן.")
@@ -444,9 +490,13 @@ def cmd_done(a):
     d = read_json(f)
     if not d:
         sys.exit(f"לא מצאתי משימה {a.id} בתיבה")
+    if d.get("issue"):
+        out, err = gh("issue", "close", str(d["issue"]), "--repo", GH_REPO, "--comment", f"איתן: {a.answer}")
+        if out is None:
+            sys.exit(f"לא הצלחתי לסגור את ה-issue {d['issue']} ב-GitHub ({err[:120]}). המשימה נשארה פתוחה - נסו שוב.")
     d.update(status="done", answer=a.answer, answered_at=now().isoformat(timespec="seconds"))
     f.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"נסגרה: {a.id}")
+    print(f"נסגרה: {a.id}" + (" (וה-issue נסגר עם התשובה)" if d.get("issue") else ""))
 
 
 def cmd_snapshot(a):

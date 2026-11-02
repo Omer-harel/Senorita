@@ -1,0 +1,75 @@
+# דף הבית וחדר הצוות אונליין - hub.madpesa.co.il
+
+דף הבית (`clients/Madpesa/hub/index.html`) וחדר הצוות (`hub/team.html`) נפתחים מכל מקום, גם מהטלפון, עם **אותה כניסת Google של מערכת מדפסה**. רק מייל שברשימה נכנס (היום: מתן).
+
+| | דפי הנחיתה | הדפים הפנימיים | מערכת מדפסה |
+|---|---|---|---|
+| אפליקציה ב-DigitalOcean | `madpesa-go` (ציבורי) | **`madpesa-hub`** (מאחורי כניסה) | `oyster-app-ee4e8` |
+| מה מוגש | `public/` בלבד | `clients/Madpesa/` בלבד | - |
+| דומיין | `go.madpesa.co.il` | **`hub.madpesa.co.il`** | `app.madpesa.co.il` |
+| ה-spec | `.do/app.yaml` | **`.do/hub.yaml`** | בריפו `MadpesaApp` |
+| עלות | חינם | כ-5$ לחודש | - |
+
+**לעולם לא שמים את הדפים הפנימיים ב-`public/`.** הם מוגשים רק דרך `madpesa-hub`, אחרי כניסה.
+
+## איך זה עובד
+- **השרת** `hub_server/server.py` (Python, ספריית התקן בלבד) מגיש קבצים מתוך `clients/Madpesa/` בלבד. הכתובת היא הנתיב בתיקייה, ולכן כל הקישורים היחסיים בדפים עובדים כמו במק.
+- **הכניסה:** מערכת מדפסה שומרת את ה-session בעוגייה של `.madpesa.co.il`, והעוגייה מגיעה לכל תת-דומיין. השרת שולח רק אותה ל-`app.madpesa.co.il/api/auth/me` ובודק את המייל מול `HUB_ALLOWED_EMAILS`.
+  - **כל חשבון Google יכול להיכנס למערכת מדפסה** (כלקוח), ולכן הבדיקה היא לפי מייל ולא רק לפי session.
+  - בלי כניסה - הפניה לדף הכניסה של מערכת מדפסה, ומשם חזרה. מייל לא מורשה מקבל 403.
+- **חסום תמיד:** קבצים שמתחילים בנקודה, `inbox/` (התיבה ב-iCloud) וכל מה שמחוץ ל-`clients/Madpesa/`. גם ה-`.env` לא בריפו בכלל.
+- **מה לא יופיע אונליין:** תמונות מלאות של `creatives/` (לא שמורות ב-git) והתיבה. אונליין מופיעות רק התמונות הממוזערות.
+- **עדכון:** `python3 .claude/skills/campaign-hub/publish_hub.py`. איתן מריץ אותו בסוף כל משימה (מתן אישר מראש).
+  - הסקריפט בונה, עושה commit **רק** לקבצי `hub/` ישר על הגרסה האחרונה ב-GitHub, ודוחף.
+  - DigitalOcean פורס תוך כ-2 דקות.
+  - אם ב-main המקומי יש commit אחר שלא נדחף - הסקריפט עוצר ושואל.
+- **תיבת הכתיבה בדף אונליין:** שולחת ל-`/api/tasks`, והשרת פותח issue בריפו עם התווית `משימה-מהדף`. `team.py tasks` אוסף את ה-issues לתיבה המקומית, ו-`team.py done gh-<מספר> --answer "..."` סוגר את ה-issue עם התשובה.
+  - **אין מסד נתונים** - ה-issues הם התיבה.
+
+## הקמה (חד-פעמית)
+### א. טוקן ל-GitHub (מתן)
+github.com → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate:
+- Repository access: **Only select repositories** → `Marketing-For-Madpesa`
+- Permissions: **Issues - Read and write** (שום דבר אחר)
+- תוקף: שנה
+
+**לא מדביקים את הטוקן בצ'אט.** הוא נכנס רק לדשבורד של DigitalOcean (שלב ג׳).
+
+### ב. יצירת האפליקציה (dry-run, "כן", ואז יצירה)
+הקוד חייב להיות ב-`main` ב-GitHub לפני היצירה (DigitalOcean בונה משם).
+```bash
+cd "/Users/matannavon/code/Marketing For Madpesa"
+export DIGITALOCEAN_ACCESS_TOKEN="$(grep '^DIGITALOCEAN_ACCESS_TOKEN=' .env | cut -d= -f2- | tr -d '"'"'"'')"
+doctl apps spec validate .do/hub.yaml
+doctl apps propose --spec .do/hub.yaml       # dry-run: גישה לריפו + עלות חודשית
+doctl apps create --spec .do/hub.yaml --wait --format ID,DefaultIngress    # רק אחרי "כן" של מתן
+unset DIGITALOCEAN_ACCESS_TOKEN
+```
+- `tls: failed to verify certificate ... ezxcess.antlabs.com`: רשת ה-WiFi (מלון) חוסמת את api.digitalocean.com. לא עוקפים את בדיקת האבטחה - מחכים לרשת אחרת או לנקודה חמה מהטלפון.
+- "repository not accessible": ה-GitHub App של DigitalOcean צריכה גישה לריפו (כמו ב-`docs/landing-hosting.md`).
+
+### ג. משתני הסביבה (מתן, בדשבורד)
+DigitalOcean → Apps → `madpesa-hub` → Settings → `hub` → Environment Variables:
+- `HUB_ALLOWED_EMAILS` = המייל של מתן. כמה מיילים - מופרדים בפסיק.
+- `GITHUB_TOKEN` = הטוקן משלב א׳, עם **Encrypt**.
+
+אחרי השמירה DigitalOcean פורס מחדש.
+
+### ד. בדיקה בכתובת הזמנית
+`https://<DefaultIngress>/healthz` מחזיר `ok`. כל דף אחר מפנה לכניסה של מערכת מדפסה. הכניסה עצמה לא תעבוד בכתובת הזמנית - העוגייה של מדפסה מגיעה רק ל-`*.madpesa.co.il`.
+
+### ה. הדומיין hub.madpesa.co.il
+1. להסיר את ה-`#` מבלוק ה-`domains:` ב-`.do/hub.yaml` → `doctl apps update <app-id> --spec .do/hub.yaml`.
+2. ב-**Box**, ב-DNS של `madpesa.co.il`: רשומת **CNAME** בשם `hub` → `<DefaultIngress-host>.`
+   באותה הזדמנות - גם `go` → `madpesa-go-8mwnt.ondigitalocean.app.` לדפי הנחיתה, שעוד חסרה.
+3. לחכות שהדומיין יהיה ACTIVE ב-DO (תעודת HTTPS אוטומטית), ולהיכנס מהטלפון ומהמחשב.
+
+## תחזוקה
+- **להוסיף מייל:** לעדכן את `HUB_ALLOWED_EMAILS` בדשבורד.
+- **לחסום מיידית:** למחוק את המייל מהרשימה. כניסה שכבר נבדקה נשמרת עד דקה.
+- **הטוקן פג:** טוקן חדש בשלב א׳ ועדכון `GITHUB_TOKEN`. בלי טוקן הדפים עובדים, ורק השליחה מהדף אונליין מחזירה הודעה מסודרת.
+- **בדיקה מקומית של השרת:**
+  ```bash
+  HUB_BIND=127.0.0.1 PORT=8791 HUB_DEV_USER=<מייל> HUB_ALLOWED_EMAILS=<מייל> python3 hub_server/server.py
+  ```
+  `HUB_DEV_USER` עוקף את הכניסה, והשרת מסרב לעלות איתו על כתובת שאינה 127.0.0.1.

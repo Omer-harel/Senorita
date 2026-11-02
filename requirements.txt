@@ -1,0 +1,2 @@
+# השרת של hub.madpesa.co.il (hub_server/server.py) משתמש רק בספריית התקן של Python.
+# הקובץ קיים כדי ש-DigitalOcean יזהה את האפליקציה madpesa-hub כ-Python (.do/hub.yaml).
