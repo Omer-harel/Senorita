@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-11-02T04:10:35.777257+00:00",
+  "client": "Madpesa",
+  "campaign": "premium-bottles",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Quiet premium lifestyle photograph, vertical composition, the same scene, light and mood as the attached autumn picnic-table photos: a crisp autumn morning outdoors in a park, about 7:30 am, low soft golden side light from the upper left, the same weathered light-oak picnic table, a team day softly out of focus in the background. Close-up, at table height, on making Turkish coffee in the field, using the items from the attached coffee-kit reference, keeping their exact design: the compact folding stainless steel camping gas burner with its three fold-out pot supports, screwed onto a small gas canister, a low clear blue flame; on it the small matte black Turkish coffee pot (finjan) with a black handle, the dark coffee just rising into a thick caramel-brown foam at the rim, a soft curl of steam. A fictional hand in a chunky knit sweater sleeve holds the black handle, ready to lift the pot off the flame at the right moment. Beside the burner, slightly out of focus: two small clear ribbed glass cups waiting, the open clear storage container of ground coffee with the teaspoon resting in it, and the edge of the dark heather-grey carry bag. The gas canister is plain matte dark grey with no text or label. Keep the lower-left area of the frame calm and uncluttered (plain wood). Natural colours, realistic photography, shallow depth of field, the foam and flame in crisp focus. No text, no captions, no logos at all, no labels, no supplier marks, no cooler box, no summer mood.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "organic-coffee-kit-1.png",
+    "reference-coffee-kit.png"
+  ],
+  "output_tokens_total": 2744,
+  "run_cost_usd": 0.0823,
+  "images_in_run": 2
+}

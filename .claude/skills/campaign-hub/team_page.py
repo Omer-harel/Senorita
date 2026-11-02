@@ -139,7 +139,7 @@ def panel(a, selected):
     hide = "" if a["id"] == selected else " hidden"
     return (f'<section class="o-panel" data-agent="{a["id"]}" aria-labelledby="pn-{a["id"]}"{hide}>'
             f'<div class="who">{avatar(a["id"], 76, "big")}<div><h2 id="pn-{a["id"]}">{esc(a["name"])}</h2>'
-            f'<p>{esc(a["title"])}</p>{chip(a["state"])}</div></div>{note}{camp}{waits}{rec}'
+            f'<p>{esc(a["role"])}</p>{chip(a["state"])}</div></div>{note}{camp}{waits}{rec}'
             f'<p class="desc">{esc(a["desc"])}</p></section>')
 
 
@@ -189,7 +189,8 @@ def view_board(d, hub_dir, thumb):
     say = (("דבר אחד מחכה לך." if w == 1 else f"{w}{NB}דברים מחכים לך.") if w else "שום דבר לא מחכה לך.")
     say += " " + ("אף אחד מהצוות לא עבד היום." if not t else ("אחד מהצוות עבד היום." if t == 1 else f"{t}{NB}מהצוות עבדו היום."))
     names = {a["id"]: a["name"] for a in d["agents"]}
-    need = "".join(f'<li>{avatar(x["agent"], 40)}<div><b>{esc(x["what"])}</b><span>{esc(names.get(x["agent"], ""))}: {esc(x["how"])}</span></div></li>'
+    roles = {a["id"]: a["role"] for a in d["agents"]}
+    need = "".join(f'<li>{avatar(x["agent"], 40)}<div><b>{esc(x["what"])}</b><span>{esc(names.get(x["agent"], ""))} ({esc(roles.get(x["agent"], ""))}): {esc(x["how"])}</span></div></li>'
                    for x in d["waiting"])
     need = (f'<section class="b-need" aria-labelledby="b-nd"><h2 id="b-nd">מחכה לך</h2><ul>{need}</ul></section>' if need else "")
     rows = ""
@@ -202,13 +203,13 @@ def view_board(d, hub_dir, thumb):
         last_html = (f'{img}<span>{esc(last["what"])}</span><time datetime="{last["at"].isoformat()}">{esc(team.ago(last["at"]))}</time>'
                      if last else '<span class="muted">עוד אין תוצרים</span>')
         rows += (f'<tr class="{a["state"]}"><td><div class="person">{avatar(a["id"], 52)}<div><b>{esc(a["name"])}</b>'
-                 f'<span>{esc(a["title"])}</span></div></div></td><td>{chip(a["state"])}</td>'
+                 f'<span>{esc(a["role"])}</span></div></div></td><td>{chip(a["state"])}</td>'
                  f'<td class="lastc"><div class="last">{last_html}</div></td><td class="stripc">{days_strip(d, a["id"])}</td></tr>')
     return (f'<div class="wrap b-body"><p class="b-say">{esc(say)}</p>{need}'
             f'<section class="b-roster" aria-labelledby="b-rs"><h2 id="b-rs">הצוות</h2>'
             f'<table><thead><tr><th scope="col">מי</th><th scope="col">מצב</th><th scope="col">תוצר אחרון</th>'
             f'<th scope="col">14 ימים אחרונים</th></tr></thead><tbody>{rows}</tbody></table>'
-            f'<p class="note">"אין דיווח" = הסוכן עוד לא דיווח מצב ישיר. התוצר האחרון והימים נלקחים מהקבצים שהוא ייצר.</p></section></div>')
+            f'<p class="note">"בהפסקת קפה" = הסוכן עוד לא דיווח מצב ישיר. התוצר האחרון והימים נלקחים מהקבצים שהוא ייצר.</p></section></div>')
 
 
 # =====================================================================
@@ -298,13 +299,15 @@ def today_count(d):
 
 def feed_html(d, n=10):
     names = {a["id"]: a["name"] for a in d["agents"]}
+    roles = {a["id"]: a["role"] for a in d["agents"]}
     lis = ""
     for e in d["feed"][:n]:
         aid = e.get("agent")
         who = names.get(aid) if aid else ("אתה" if e.get("from") == "matan" else "המערכת")
         cnt = f' ({e["count"]})' if e.get("count", 1) > 1 else ""
+        role = f' <small class="role">{esc(roles[aid])}</small>' if aid in roles else ""
         av = avatar(aid, 28) if aid in names else f'<span class="sys{" me" if e.get("from") == "matan" else ""}"><svg aria-hidden="true"><use href="#i-{"inbox" if e.get("from") == "matan" else "alert"}"/></svg></span>'
-        lis += (f'<li class="ev{" alert" if e.get("alert") else ""}">{av}<div><p><b>{esc(who)}</b> {esc(e["what"])}{cnt}</p>'
+        lis += (f'<li class="ev{" alert" if e.get("alert") else ""}">{av}<div><p><b>{esc(who)}</b>{role} {esc(e["what"])}{cnt}</p>'
                 f'<time datetime="{e["at"].isoformat()}">{esc(team.ago(e["at"]))}</time></div></li>')
     return f'<ol class="feed">{lis or "<li class=ev><p>עוד אין פעילות.</p></li>"}</ol>'
 
@@ -370,6 +373,7 @@ box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line);transition:background .15s,
 .tag .nm b{font-size:15px;font-weight:800;line-height:1.2}.tag .nm small{font-size:12.5px;line-height:1.25;color:var(--muted);font-weight:500}
 .tag.sel .nm{background:var(--ink);color:#fff;box-shadow:none}.tag.sel .nm small{color:#C9D1D5}
 .tag:hover .nm{box-shadow:0 0 0 2px var(--b100)}
+.feed .role{font-size:12px;color:var(--muted);font-weight:500}
 .o-legend{max-inline-size:1120px;margin:4px auto 0;font-size:14px;color:var(--soft);display:flex;gap:10px;align-items:center}
 .o-legend i{inline-size:34px;border-block-start:3px dotted var(--brand);flex:none}
 .o-help{max-inline-size:1120px;margin:4px auto 0;font-size:13px;color:var(--muted)}

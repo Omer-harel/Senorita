@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-11-02T03:21:21.654886+00:00",
+  "client": "Madpesa",
+  "campaign": "premium-bottles",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Quiet premium lifestyle photograph, vertical composition, the same scene, light and mood as the attached autumn picnic-table photo: a crisp autumn morning outdoors in a park, about 7:30 am, low soft golden side light from the upper left, long gentle shadows, the same weathered light-oak picnic table. Close, slightly high angle on the small light-wood folding backgammon board from the attached product reference, keeping its exact design: natural pale wood frame, brass hinges, black and natural triangles, opened flat on the table in the middle of a friendly game, dark and light checkers spread on the points, two dice just rolled. Two fictional, unidentifiable players: only their hands and forearms in knit sweater and fleece sleeves are visible, one hand moving a checker. Inside the board, on the top centre of the wooden frame above the triangles, a fictional company logo: a clean uppercase geometric sans-serif wordmark reading exactly 'KAVLIN', with a small symbol of three stacked horizontal bars decreasing in length to its left. KAVLIN is an invented company that does not exist. SMALL, UV printed in deep navy ink, flat on the wood, crisp. Beside the board, two small clear ribbed glass cups of dark Turkish coffee, one with a wisp of steam, and in the soft-focus background the matte black Turkish coffee pot and the black insulated thermos with its cups from the attached scene. Keep the lower-left area of the frame calm and uncluttered (plain wood). Natural colours, realistic photography, shallow depth of field. No text, no captions, no other logos, no supplier marks, no faces in focus.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "organic-thermos-gibush-1.png",
+    "reference-coffee-kit.png"
+  ],
+  "output_tokens_total": 2744,
+  "run_cost_usd": 0.0823,
+  "images_in_run": 2
+}

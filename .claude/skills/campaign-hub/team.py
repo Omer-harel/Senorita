@@ -6,7 +6,7 @@
 #   2. היומנים הקיימים - logs/media-ledger.jsonl (עומר), logs/organic-ledger.jsonl (תזמונים של איתן).
 #   3. הקבצים שכל סוכן מייצר (copy.md = נועה, creatives/ = יעל, landing/ = טל...). הזמן נלקח מה-commit
 #      האחרון ב-git, ומזמן הקובץ רק כשהקובץ שונה או לא נשמר ב-git (מיזוג של git "נוגע" בכל הקבצים).
-# כלל: בלי דיווח ישיר אין "עובד עכשיו". מצב שלא ידוע מוצג "אין דיווח", לעולם לא כהצלחה.
+# כלל: בלי דיווח ישיר אין "עובד עכשיו". מצב שלא ידוע מוצג "בהפסקת קפה" (לא דיווח), לעולם לא כהצלחה.
 #
 # תיבת המשימות: hub/tasks/inbox/*.json. הדף team.html מוריד קובץ madpesa-task-*.json לתיקיית ההורדות,
 # והפקודה tasks (או הרצת build_hub.py) מעבירה אותו לתיבה. משימה בתיבה היא בקשה - לא אישור לשום הוצאה.
@@ -35,14 +35,15 @@ TZ = dt.datetime.now().astimezone().tzinfo
 
 STATES = ("working", "waiting", "done", "failed", "idle")
 STATE_LABELS = {"working": "עובד עכשיו", "waiting": "מחכה לך", "done": "סיים", "failed": "נתקע",
-                "idle": "פנוי", "unknown": "אין דיווח"}
-STALE_HOURS = 6          # "עובד" בלי עדכון יותר מזה = כנראה הסשן נסגר → "אין דיווח"
+                "idle": "פנוי", "unknown": "בהפסקת קפה"}   # מתן ביקש 03/11: קליל, עם אייקון קפה
+STALE_HOURS = 6          # "עובד" בלי עדכון יותר מזה = כנראה הסשן נסגר → "בהפסקת קפה"
 FRESH_DONE_DAYS = 3      # "סיים" נשאר מוצג כמה ימים, אחר כך פנוי
 
 # סדר התצוגה = סדר העבודה בקמפיין (manager.md): איתן מנתב, מאיה ונועה כותבות, יעל ועומר מייצרים, טל ודניאל מעלים, רועי מודד.
 ORDER = ["manager", "social", "copywriter", "creative", "video", "landing-builder", "campaigner", "analyst"]
-ROLES = {"manager": "מנכ\"ל", "social": "סושיאל", "copywriter": "קופירייטרית", "creative": "קריאייטיב",
-         "video": "וידאו", "landing-builder": "דפי נחיתה", "campaigner": "קמפיינים", "analyst": "אנליסט"}
+# התפקיד שמוצג מתחת לשם בכל מקום בחדר הצוות (מתן ביקש 03/11: תפקיד מתחת לכל שם)
+ROLES = {"manager": "המנכ\"ל", "social": "סוכנת הסושיאל", "copywriter": "קופירייטרית", "creative": "קריאייטיבית - תמונות",
+         "video": "מפיק הווידאו", "landing-builder": "בונה דפי נחיתה", "campaigner": "מנהל הקמפיינים", "analyst": "האנליסט"}
 
 
 def now():
@@ -411,7 +412,7 @@ def collect(client_dir, sweep=True):
         a["last"] = mine[0] if mine else None
         a["waiting"] = [w for w in waits if w["agent"] == a["id"]]
         a["report"] = rep[-1] if rep else None
-        state, note = "unknown", "אין עדיין דיווח ישיר מהסוכן"
+        state, note = "unknown", "עוד לא דיווח מה הוא עושה - כנראה מחכה למשימה הבאה"
         r = a["report"]
         if r:
             age_h = (t_now - r["at"]).total_seconds() / 3600

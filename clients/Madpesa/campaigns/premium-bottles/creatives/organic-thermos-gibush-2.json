@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-02T03:11:22.808847+00:00",
+  "client": "Madpesa",
+  "campaign": "premium-bottles",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Quiet premium lifestyle photograph, vertical composition. A crisp autumn morning outdoors in a park, about 7:30 am, low soft golden side light from the upper left, long gentle shadows, a little mist in the air. On a weathered light-oak picnic table stands the insulated stainless steel thermos set from the attached product reference, keeping its exact design: a tall slim cylindrical bottle in matte black powder coat, its top cap is itself a cup with a loop handle and a thin polished steel band beneath it, plus two separate matching cups with loop handles, polished steel rims and a small vertical window slot - three cups in total. The bottle stands large and in sharp focus, centred slightly to the right. The cap-cup has been removed and stands beside the bottle; one of the cups is filled with black coffee with a soft wisp of steam rising; a fictional hand in a chunky knit sweater sleeve reaches in from the right edge to lift another cup. On the bottle body, a fictional company logo: a clean uppercase geometric sans-serif wordmark reading exactly 'KAVLIN', with a small symbol of three stacked horizontal bars decreasing in length to its left. KAVLIN is an invented company that does not exist. SMALL, the size of a chest pocket, centred on the upper-middle of the bottle body facing the viewer, laser engraved, the mark exposing bare silver stainless steel beneath the matte black coating, crisp fine edges, flush with the surface, no ink, no raised print. Background softly out of focus: hints of a team day outdoors - a few fictional, unidentifiable people standing and chatting in jackets, backpacks, folding chairs, autumn trees. Keep the lower-left area of the frame calm and uncluttered (plain wood and grass). Natural colours, realistic photography, shallow depth of field. No text, no captions, no other logos, no supplier marks, no cooler box, no summer mood.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-thermos-set-black.jpg"
+  ],
+  "output_tokens_total": 2744,
+  "run_cost_usd": 0.0823,
+  "images_in_run": 2
+}

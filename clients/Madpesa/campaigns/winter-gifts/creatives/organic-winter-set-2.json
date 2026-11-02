@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-11-02T18:02:32.380144+00:00",
+  "client": "Madpesa",
+  "campaign": "winter-gifts",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Quiet premium studio product photograph, style of a high-end catalog, vertical composition. A seamless deep muted teal backdrop (#066573) meeting a surface of natural oatmeal linen fabric. Soft directional light from the upper left, one long gentle shadow, warm winter mood, generous negative space, shot on 85mm, shallow depth of field. Every product keeps its true colour from the attached references. Keep the lower-left area of the frame calm and uncluttered. No text, no captions, no labels, no tags, no packaging sleeves, no supplier marks, no other logos. A winter gift set for employees, arranged with height differences: a neatly folded single blanket in plush two-tone grey flannel (darker grey face, lighter grey reverse, soft mink-like pile) from the attached reference, and on it a folded off-white soft polar fleece blanket. Leaning against the stack, the classic 2-litre hot water bottle in a grey long-pile faux-fur cover with a small satin hanging loop at the top, exactly as in the attached reference; next to it the small rectangular mini hot water bottle in a soft dusty-pink short-pile plush cover with a folded collar, from the attached mini reference. On the folded corner of the grey blanket, a fictional company logo: a clean uppercase geometric sans-serif wordmark reading exactly 'KAVLIN', with a small symbol of three stacked horizontal bars decreasing in length to its left. KAVLIN is an invented company that does not exist. SMALL, embroidered in light grey thread, tone on tone, raised satin-stitch embroidery with visible fine stitches. On the grey hot water bottle cover, the same KAVLIN logo, small, embroidered in off-white thread.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-winter-flannel-blanket.jpg",
+    "reference-winter-fleece-blanket.jpg",
+    "reference-winter-hotwater-2l.jpg",
+    "reference-winter-hotwater-mini.jpg"
+  ],
+  "output_tokens_total": 2744,
+  "run_cost_usd": 0.0823,
+  "images_in_run": 2
+}

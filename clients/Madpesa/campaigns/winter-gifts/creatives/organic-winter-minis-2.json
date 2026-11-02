@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-11-02T18:02:30.703745+00:00",
+  "client": "Madpesa",
+  "campaign": "winter-gifts",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Quiet premium studio product photograph, style of a high-end catalog, vertical composition. A seamless deep muted teal backdrop (#066573) meeting a surface of natural oatmeal linen fabric. Soft directional light from the upper left, one long gentle shadow, warm winter mood, generous negative space, shot on 85mm, shallow depth of field. Every product keeps its true colour from the attached references. Keep the lower-left area of the frame calm and uncluttered. No text, no captions, no labels, no tags, no packaging sleeves, no supplier marks, no other logos. A row of small winter gifts, one for each team member: three mini hot water bottles in short-pile plush covers with a folded collar, exactly as in the attached mini reference, standing side by side in dusty pink, off-white and grey; behind them a rolled off-white polar fleece blanket, rolled tight and tied with a plain undyed cotton ribbon (no text), from the attached fleece reference. On each mini hot water bottle cover, a fictional company logo: a clean uppercase geometric sans-serif wordmark reading exactly 'KAVLIN', with a small symbol of three stacked horizontal bars decreasing in length to its left. KAVLIN is an invented company that does not exist. very small, embroidered in a contrasting thread (off-white on the pink and grey, light grey on the off-white), crisp raised stitches. On the rolled blanket, the same KAVLIN logo small, embroidered tone on tone.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-winter-hotwater-mini.jpg",
+    "reference-winter-fleece-blanket.jpg"
+  ],
+  "output_tokens_total": 2744,
+  "run_cost_usd": 0.0823,
+  "images_in_run": 2
+}

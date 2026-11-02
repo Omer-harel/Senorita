@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-11-02T03:20:42.235443+00:00",
+  "client": "Madpesa",
+  "campaign": "premium-bottles",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Quiet premium lifestyle photograph, vertical composition, the same scene, light and mood as the attached autumn picnic-table photo: a crisp autumn morning outdoors in a park, about 7:30 am, low soft golden side light from the upper left, long gentle shadows, the same weathered light-oak picnic table, a team day softly out of focus in the background. On the table, the portable coffee kit from the attached product references, keeping each item's exact design: a compact folding stainless steel camping gas burner on a small gas canister with a low blue flame, on it a small matte black Turkish coffee pot (finjan) with fresh dark coffee foaming at the top and a wisp of steam; four small clear ribbed glass cups, two of them filled with dark coffee; two clear square storage containers with glass-like lids, one holding sugar and one holding ground coffee; a small teaspoon. Behind them, the dark heather-grey padded carry bag with its top handle and double zip, unzipped and open, showing its inner dividers. On the front of the bag, a fictional company logo: a clean uppercase geometric sans-serif wordmark reading exactly 'KAVLIN', with a small symbol of three stacked horizontal bars decreasing in length to its left. KAVLIN is an invented company that does not exist. SMALL, printed in flat white ink on the fabric, sharp and clean, centred on the lower front panel. Next to the bag lies the small closed light-wood folding backgammon box with brass hinges and clasp; on its lid, the same KAVLIN logo, small, UV printed in deep navy ink, flat on the wood. Keep the lower-left area of the frame calm and uncluttered (plain wood). Natural colours, realistic photography, shallow depth of field. No text, no captions, no other logos, no labels, no supplier marks, no cooler box, no summer mood.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "organic-thermos-gibush-1.png",
+    "reference-coffee-kit.png",
+    "reference-coffee-kit-bag.png"
+  ],
+  "output_tokens_total": 2744,
+  "run_cost_usd": 0.0823,
+  "images_in_run": 2
+}
