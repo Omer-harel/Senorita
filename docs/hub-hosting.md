@@ -12,6 +12,16 @@
 
 **לעולם לא שמים את הדפים הפנימיים ב-`public/`.** הם מוגשים רק דרך `madpesa-hub`, אחרי כניסה.
 
+## סטטוס
+| שלב | מצב |
+|---|---|
+| קוד ב-GitHub | ✓ 03/11/2026 |
+| אפליקציה `madpesa-hub` | ✓ נוצרה 03/11/2026 · App ID `f672f34a-d208-4130-bc42-e4976144f40b` · `https://madpesa-hub-6z7k4.ondigitalocean.app` · כ-5$ לחודש |
+| בדיקה בכתובת הזמנית | ✓ `/healthz` מחזיר ok, כל דף מפנה לכניסה של מדפסה, נתיבים חסומים |
+| טוקן GitHub ו-`HUB_ALLOWED_EMAILS` בדשבורד | ממתין למתן |
+| רשומות `hub` ו-`go` ב-Box | ממתין למתן (סיסמה) |
+| הדומיין בבלוק `domains` ב-`.do/hub.yaml` | אחרי Box |
+
 ## איך זה עובד
 - **השרת** `hub_server/server.py` (Python, ספריית התקן בלבד) מגיש קבצים מתוך `clients/Madpesa/` בלבד. הכתובת היא הנתיב בתיקייה, ולכן כל הקישורים היחסיים בדפים עובדים כמו במק.
 - **הכניסה:** מערכת מדפסה שומרת את ה-session בעוגייה של `.madpesa.co.il`, והעוגייה מגיעה לכל תת-דומיין. השרת שולח רק אותה ל-`app.madpesa.co.il/api/auth/me` ובודק את המייל מול `HUB_ALLOWED_EMAILS`.
@@ -59,8 +69,8 @@ DigitalOcean → Apps → `madpesa-hub` → Settings → `hub` → Environment V
 `https://<DefaultIngress>/healthz` מחזיר `ok`. כל דף אחר מפנה לכניסה של מערכת מדפסה. הכניסה עצמה לא תעבוד בכתובת הזמנית - העוגייה של מדפסה מגיעה רק ל-`*.madpesa.co.il`.
 
 ### ה. הדומיין hub.madpesa.co.il
-1. להסיר את ה-`#` מבלוק ה-`domains:` ב-`.do/hub.yaml` → `doctl apps update <app-id> --spec .do/hub.yaml`.
-2. ב-**Box**, ב-DNS של `madpesa.co.il`: רשומת **CNAME** בשם `hub` → `<DefaultIngress-host>.`
+1. להסיר את ה-`#` מבלוק ה-`domains:` ב-`.do/hub.yaml` → `doctl apps update f672f34a-d208-4130-bc42-e4976144f40b --spec .do/hub.yaml`.
+2. ב-**Box**, ב-DNS של `madpesa.co.il`: רשומת **CNAME** בשם `hub` → `madpesa-hub-6z7k4.ondigitalocean.app.`
    באותה הזדמנות - גם `go` → `madpesa-go-8mwnt.ondigitalocean.app.` לדפי הנחיתה, שעוד חסרה.
 3. לחכות שהדומיין יהיה ACTIVE ב-DO (תעודת HTTPS אוטומטית), ולהיכנס מהטלפון ומהמחשב.
 

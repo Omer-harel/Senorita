@@ -1,6 +1,7 @@
 # דף הבית וחדר הצוות של מכונת הקמפיינים: https://hub.madpesa.co.il - פנימי, מאחורי הכניסה של מערכת מדפסה.
 # אפליקציה נפרדת מ-madpesa-go (דפי הנחיתה, ציבורי) ומ-oyster-app (מערכת מדפסה). לא נוגעת באף אחת מהן.
 # השרת (hub_server/server.py) מגיש רק את clients/Madpesa/, ורק למייל שב-HUB_ALLOWED_EMAILS.
+# App ID: f672f34a-d208-4130-bc42-e4976144f40b · כתובת זמנית: https://madpesa-hub-6z7k4.ondigitalocean.app (נוצרה 03/11/2026)
 # ההקמה והתחזוקה: docs/hub-hosting.md. עריכת הקובץ לא משנה כלום ב-DO עד doctl apps update.
 #
 # משתני הסביבה הסודיים לא כתובים כאן: מתן מזין בדשבורד של DO (App → Settings → hub → Environment Variables):
