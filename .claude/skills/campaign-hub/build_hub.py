@@ -1013,7 +1013,7 @@ def render(data, hub_dir):
 <body>
 {ICONS}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M}</p></header>
+<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="team.html">חדר הצוות</a></p></header>
 <main id="main">
 {now_html}
 {week_html}
@@ -1024,7 +1024,7 @@ def render(data, hub_dir):
 <section class="block" aria-labelledby="cost-title"><h2 id="cost-title">הוצאות ותקרות</h2>
 <p>מחושב מקבצי העלות של כל קריאייטיב.</p><ul class="list">{cost}</ul>{credits}</section>
 <section class="block" aria-labelledby="team-title"><h2 id="team-title">הצוות</h2>
-<p>מבקשים בעברית - קלוד מנתב לסוכן הנכון.</p><ul class="team">{team}</ul>
+<p>מבקשים בעברית - קלוד מנתב לסוכן הנכון. מה כל אחד עושה עכשיו, ותיבה לכתוב להם: <a href="team.html">חדר הצוות</a>.</p><ul class="team">{team}</ul>
 <p class="asks">"קמפיין חדש ל...", "תכין דוח", "תעדכן את דף הבית". בדיקת חיבורים: <code dir="ltr">npm run doctor</code></p></section>
 </div>
 <div class="wrap"><details><summary>ארכיון ({len(data['archive'])})</summary><ul>{archive}</ul></details></div>
@@ -1050,6 +1050,13 @@ def main():
     out.write_text(render(data, hub_dir), encoding="utf-8")
     print(f"✅ {out.relative_to(ROOT)} · {len(data['campaigns'])} קמפיינים · {len(data['organic'])} פוסטים · "
           f"{len(data['reports'])} דוחות · עלות AI ${sum(data['costs'].values()):.2f}")
+    # חדר הצוות (team_page.py) - אותה הרצה, דף שני. גם אוסף משימות ממתן מתיקיית ההורדות לתיבה.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import team_page
+    tout, td = team_page.build(CLIENTS / client, hub_dir, make_thumb)
+    opened = sum(1 for t in td["tasks"] if t.get("status") != "done")
+    print(f"✅ {tout.relative_to(ROOT)} · {len(td['agents'])} סוכנים · {len(td['waiting'])} מחכים למתן · "
+          f"{opened} משימות פתוחות בתיבה" + (f" (הועברו {td['moved']} מההורדות)" if td["moved"] else ""))
 
 
 if __name__ == "__main__":

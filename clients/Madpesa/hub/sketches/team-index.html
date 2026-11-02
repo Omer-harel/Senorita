@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow"><title>חדר הצוות - שלוש סקיצות</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#181B1E;--muted:#687077;--line:#DDE3E6}*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Heebo",Arial,sans-serif;background:#ECEFF1;color:var(--ink);padding:20px}
+h1{font-size:24px;font-weight:900;margin-block-end:4px}.lead{color:var(--muted);margin-block-end:18px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.frame{aspect-ratio:1440/900;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line);position:relative}
+.frame iframe{position:absolute;top:0;right:0;inline-size:1440px;block-size:900px;border:0;transform-origin:top right;transform:scale(var(--s,.3))}
+figcaption{margin-block-start:10px;font-size:15px;line-height:1.45}figcaption b{display:block;font-size:17px}
+figcaption span{color:#3B4146}figcaption a{color:#007D8C;font-weight:700}
+@media (max-width:900px){.row{grid-template-columns:1fr}}
+</style></head><body>
+<h1>חדר הצוות - שלוש סקיצות</h1><p class="lead">כולן על הנתונים האמיתיים של היום. בכולן אותה תיבה לכתוב לאיתן. בוחרים בעיניים.</p>
+<div class="row">
+<figure><div class="frame"><iframe src="team-a-office.html" title="סקיצה א׳"></iframe></div>
+<figcaption><b>א׳ - המשרד</b><span>משרד איזומטרי, כל סוכן ליד השולחן שלו עם המצב מעל הראש. לוחצים על דמות ורואים מה היא עשתה ומה מחכה לך. הכי קרוב לחזון.</span> <a href="team-a-office.html" target="_blank">פתיחה לבד</a></figcaption></figure>
+<figure><div class="frame"><iframe src="team-b-board.html" title="סקיצה ב׳"></iframe></div>
+<figcaption><b>ב׳ - הלוח</b><span>משפט מצב אחד בגדול, "מחכה לך" למעלה, ושורה לכל סוכן עם התוצר האחרון ופס של 14 ימים שמראה מי עבד מתי.</span> <a href="team-b-board.html" target="_blank">פתיחה לבד</a></figcaption></figure>
+<figure><div class="frame"><iframe src="team-c-line.html" title="סקיצה ג׳"></iframe></div>
+<figcaption><b>ג׳ - קו הייצור</b><span>כל דבר שבעבודה הוא שורה שעוברת בין הסוכנים, עד העמודה "אצלך". רואים איפה כל חבילה תקועה ומי כבר סיים.</span> <a href="team-c-line.html" target="_blank">פתיחה לבד</a></figcaption></figure>
+</div>
+<script>function fit(){document.querySelectorAll('.frame').forEach(function(f){f.style.setProperty('--s',(f.clientWidth/1440).toFixed(4));});}fit();addEventListener('resize',fit);</script>
+</body></html>

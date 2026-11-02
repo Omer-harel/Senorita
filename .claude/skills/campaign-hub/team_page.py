@@ -1,0 +1,537 @@
+# חדר הצוות - clients/<לקוח>/hub/team.html. נבנה מ-build_hub.py, לצד דף הבית. מקומי בלבד, לעולם לא ב-public/.
+# שלוש תצוגות בטאבים על אותם נתונים (team.py): המשרד, הלוח, קו הייצור. מתן בחר בכולן ב-02/11/2026.
+# כלל: כל מה שמוצג נגזר מנתון אמיתי. מסלול בין סוכנים מצויר רק כשיש תוצרים שלהם לאותה חבילה באותו יום.
+# הטאב האחרון נזכר בדפדפן (localStorage, אם זמין), ואפשר לפתוח ישר: team.html#board.
+
+import datetime as dt
+import html
+import os
+from pathlib import Path
+
+import team
+import team_art
+
+esc = lambda s: html.escape(str(s or ""), quote=True)
+NB = " "
+IMG = (".jpg", ".jpeg", ".png", ".webp")
+LINE = ["social", "copywriter", "creative", "video", "landing-builder", "campaigner", "analyst"]
+ACTIVE = ("running", "organic", "paused", "draft")
+
+
+def chip(state, label=None, small=False):
+    return (f'<span class="st st-{state}{" sm" if small else ""}"><svg aria-hidden="true"><use href="#i-{state}"/></svg>'
+            f'{esc(label or team.STATE_LABELS[state])}</span>')
+
+
+def avatar(aid, size, cls="av"):
+    return f'<svg class="{cls}" width="{size}" height="{size}" aria-hidden="true"><use href="#av-{aid}"/></svg>'
+
+
+# =====================================================================
+# המשרד
+# =====================================================================
+# שמונה עמדות: שורה אחורית = תוכן והפקה, שורה קדמית = הנהלה, השקה ומדידה. סוכן חדש בלי עמדה מופיע ברשימה שמתחת.
+SLOTS = {"social": (0, 0), "copywriter": (1, 0), "creative": (2, 0), "video": (3, 0),
+         "manager": (0, 1), "landing-builder": (1, 1), "campaigner": (2, 1), "analyst": (3, 1)}
+ZONES = [((0, 1), 0, "#E6F9FB"), ((2, 3), 0, "#FFF3EB"), ((0, 0), 1, "#EEF1F3"), ((1, 2), 1, "#E6F9FB"), ((3, 3), 1, "#FFF3EB")]
+S, OX, OY, VW, VH = 200, 712, 142, 1120, 690
+
+
+def P(a, b, lift=30):
+    return OX - S * a + S * b, OY + S / 2 * a + S / 2 * b + lift
+
+
+def poly(pts):
+    return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+
+def find_trail(d):
+    """החבילה האחרונה שעברה בין כמה סוכנים באותו יום (לפי הקבצים) - או None."""
+    best = None
+    for s in d["signals"]:
+        if s["agent"] not in LINE or ("שבוע" not in s["what"] and "תוכנית" not in s["what"]):
+            continue
+        key = s["what"].split(" ל", 1)[-1] if " ל" in s["what"] else s["what"]
+        day = s["at"].astimezone(team.TZ).date()
+        hits = {}
+        for x in d["signals"]:
+            if x["agent"] in SLOTS and key in x["what"] and x["at"].astimezone(team.TZ).date() == day:
+                if x["agent"] not in hits or x["at"] > hits[x["agent"]]["at"]:
+                    hits[x["agent"]] = x
+        if len(hits) >= 2 and (best is None or day > best["day"]):
+            chain = sorted(hits.values(), key=lambda x: LINE.index(x["agent"]) if x["agent"] in LINE else 99)
+            best = {"key": key, "day": day, "chain": chain}
+    if best and (team.now().date() - best["day"]).days > 2:
+        return None
+    return best
+
+
+def office_svg(d, selected, trail):
+    ag = {a["id"]: a for a in d["agents"]}
+    m, r = .5, .42
+    svg = [f'<polygon points="{poly([P(-m, -m), P(-m, 1 + m), P(3 + m, 1 + m), P(3 + m, -m)])}" fill="#F5F7F8" stroke="#DDE3E6" stroke-width="1.5"/>']
+    for k in range(1, 4):
+        (x1, y1), (x2, y2) = P(k - .5, -m), P(k - .5, 1 + m)
+        svg.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#E7ECEE"/>')
+    (x1, y1), (x2, y2) = P(-m, .5), P(3 + m, .5)
+    svg.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#E7ECEE"/>')
+    for (a0, a1), b, fill in ZONES:
+        svg.append(f'<polygon points="{poly([P(a0 - r, b - r), P(a0 - r, b + r), P(a1 + r, b + r), P(a1 + r, b - r)])}" fill="{fill}"/>')
+    q = .3
+    for aid, (a, b) in SLOTS.items():
+        hide = "" if aid == selected else ' style="display:none"'
+        svg.append(f'<polygon class="rug" data-for="{aid}"{hide} points="{poly([P(a - q, b - q), P(a - q, b + q), P(a + q, b + q), P(a + q, b - q)])}" '
+                   f'fill="#EA591B" fill-opacity=".10" stroke="#EA591B" stroke-width="2"/>')
+    for (a, b) in ((-.35, 1.35), (3.35, -.35)):
+        x, y = P(a, b)
+        svg.append(f'<g transform="translate({x:.0f},{y:.0f})"><path d="M-12 -2h24l-4 18h-16z" fill="#C2C9CE"/>'
+                   f'<circle cx="-8" cy="-14" r="11" fill="#066573"/><circle cx="7" cy="-18" r="12" fill="#007D8C"/>'
+                   f'<circle cx="0" cy="-30" r="10" fill="#0098A8"/></g>')
+    if trail:
+        pts = [P(*SLOTS[x["agent"]], 58) for x in trail["chain"]]
+        svg.append(f'<polyline points="{poly(pts)}" fill="none" stroke="#13ABBD" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/>')
+        svg += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="#fff" stroke="#13ABBD" stroke-width="2.5"/>' for x, y in pts]
+    for aid, (a, b) in sorted(SLOTS.items(), key=lambda kv: (kv[1][0] + kv[1][1], kv[1][1])):
+        if aid not in ag:
+            continue
+        x, y = P(a, b, 0)
+        dim = ' opacity=".55"' if ag[aid]["state"] == "unknown" else ""
+        svg.append(f'<g transform="translate({x:.1f},{y:.1f})">'
+                   f'<ellipse cx="0" cy="52" rx="62" ry="20" fill="#000" opacity=".06"/>'
+                   f'<use href="#av-{aid}" x="-36" y="-92" width="72" height="72"/>'
+                   f'<polygon points="-58,-11 0,18 0,44 -58,15" fill="#DDE3E6"/>'
+                   f'<polygon points="0,18 58,-11 58,15 0,44" fill="#C9D1D5"/>'
+                   f'<polygon points="0,-40 58,-11 0,18 -58,-11" fill="#fff" stroke="#DDE3E6"/>'
+                   f'<polygon points="-24,-4 8,12 8,-10 -24,-26" fill="#3B4146"/>'
+                   f'<polygon points="-24,-4 8,12 14,9 -18,-7" fill="#687077"/>'
+                   f'<circle cx="-8" cy="-7" r="2.2" fill="#13ABBD"{dim}/>'
+                   f'<rect x="22" y="-14" width="14" height="10" rx="2" fill="#EAF0F2" transform="skewY(-26)"/></g>')
+    return (f'<svg class="floor" viewBox="0 0 {VW} {VH}" role="img" aria-label="המשרד: כל סוכן ליד השולחן שלו, עם המצב מעל הראש">'
+            f'{"".join(svg)}</svg>')
+
+
+def office_tags(d, selected):
+    out = ""
+    for a in d["agents"]:
+        if a["id"] not in SLOTS:
+            continue
+        x, y = P(*SLOTS[a["id"]], 0)
+        sel = a["id"] == selected
+        out += (f'<button type="button" class="tag{" sel" if sel else ""}" data-agent="{a["id"]}" aria-pressed="{str(sel).lower()}" '
+                f'aria-label="{esc(a["name"])}, {esc(a["title"])}: {esc(a["state_label"])}" '
+                f'style="left:{x / VW * 100:.2f}%;top:{(y - 128) / VH * 100:.2f}%"><b>{esc(a["name"])}</b>'
+                f'{chip(a["state"], small=True)}</button>')
+    return out
+
+
+def panel(a, selected):
+    waits = "".join(f'<li><b>{esc(w["what"])}</b><span>{esc(w["how"])}</span></li>' for w in a["waiting"])
+    waits = f'<h3>מחכה לך</h3><ul class="waits">{waits}</ul>' if waits else ""
+    note = f'<p class="note">{esc(a["state_note"])}</p>' if a["state_note"] and not a["waiting"] else ""
+    camp = f'<p class="camp">עובד על: <b>{esc(a["campaign_name"])}</b></p>' if a.get("campaign_name") else ""
+    rec = ""
+    for r in a["recent"]:
+        cnt = f' ({r["count"]})' if r.get("count", 1) > 1 else ""
+        rec += (f'<li><span>{esc(r["what"])}{cnt}</span>'
+                f'<time datetime="{r["at"].isoformat()}">{esc(team.ago(r["at"]))}</time></li>')
+    rec = f'<h3>פעילות אחרונה</h3><ul class="rec">{rec}</ul>' if rec else '<p class="note">עוד אין תוצרים מהסוכן הזה.</p>'
+    hide = "" if a["id"] == selected else " hidden"
+    return (f'<section class="o-panel" data-agent="{a["id"]}" aria-labelledby="pn-{a["id"]}"{hide}>'
+            f'<div class="who">{avatar(a["id"], 76, "big")}<div><h2 id="pn-{a["id"]}">{esc(a["name"])}</h2>'
+            f'<p>{esc(a["title"])}</p>{chip(a["state"])}</div></div>{note}{camp}{waits}{rec}'
+            f'<p class="desc">{esc(a["desc"])}</p></section>')
+
+
+def view_office(d):
+    waiting_first = next((a["id"] for a in d["agents"] if a["state"] == "waiting"), None)
+    selected = waiting_first or (d["agents"][0]["id"] if d["agents"] else "")
+    trail = find_trail(d)
+    legend = ""
+    if trail:
+        ag = {a["id"]: a["name"] for a in d["agents"]}
+        steps = " ל".join(f'{ag[x["agent"]]} ({x["what"].split(" ל")[0]})' for x in trail["chain"])
+        when = "היום" if trail["day"] == team.now().date() else "אתמול" if (team.now().date() - trail["day"]).days == 1 else f"ב-{trail['day'].day}/{trail['day'].month}"
+        legend = f'<p class="o-legend"><i></i>המסלול המנוקד: {esc(trail["key"])} עבר {when} מ{esc(steps)}.</p>'
+    roster = "".join(f'<li><button type="button" data-agent="{a["id"]}">{avatar(a["id"], 40)}<b>{esc(a["name"])}'
+                     f'<span>{esc(a["role"])}</span></b>{chip(a["state"], small=True)}</button></li>' for a in d["agents"])
+    panels = "".join(panel(a, selected) for a in d["agents"])
+    return (f'<div class="o-grid"><div class="o-stage"><div class="o-fit" id="o-fit"><div class="o-office">'
+            f'{office_svg(d, selected, trail)}{office_tags(d, selected)}</div></div>{legend}'
+            f'<p class="o-help">לוחצים על דמות כדי לראות מה היא עשתה ומה מחכה לך.</p>'
+            f'<ul class="o-roster" aria-label="הצוות">{roster}</ul></div>'
+            f'<aside class="o-side" aria-label="הסוכן שנבחר">{panels}</aside></div>')
+
+
+# =====================================================================
+# הלוח
+# =====================================================================
+def days_strip(d, aid, n=14):
+    days = {}
+    for s in d["signals"]:
+        if s["agent"] == aid:
+            k = s["at"].astimezone(team.TZ).date()
+            days[k] = days.get(k, 0) + s.get("count", 1)
+    today = team.now().date()
+    cells = ""
+    for i in range(n - 1, -1, -1):
+        day = today - dt.timedelta(days=i)
+        v = days.get(day, 0)
+        lvl = 0 if not v else (1 if v < 3 else (2 if v < 8 else 3))
+        cells += f'<i class="l{lvl}" title="{day.day}/{day.month}: {v} תוצרים"></i>'
+    active = sum(1 for i in range(n) if days.get(today - dt.timedelta(days=i)))
+    return f'<span class="strip" role="img" aria-label="תוצרים ב-{active} מתוך {n} הימים האחרונים">{cells}</span>'
+
+
+def view_board(d, hub_dir, thumb):
+    w = len(d["waiting"])
+    t = today_count(d)
+    say = (("דבר אחד מחכה לך." if w == 1 else f"{w}{NB}דברים מחכים לך.") if w else "שום דבר לא מחכה לך.")
+    say += " " + ("אף אחד מהצוות לא עבד היום." if not t else ("אחד מהצוות עבד היום." if t == 1 else f"{t}{NB}מהצוות עבדו היום."))
+    names = {a["id"]: a["name"] for a in d["agents"]}
+    need = "".join(f'<li>{avatar(x["agent"], 40)}<div><b>{esc(x["what"])}</b><span>{esc(names.get(x["agent"], ""))}: {esc(x["how"])}</span></div></li>'
+                   for x in d["waiting"])
+    need = (f'<section class="b-need" aria-labelledby="b-nd"><h2 id="b-nd">מחכה לך</h2><ul>{need}</ul></section>' if need else "")
+    rows = ""
+    for a in d["agents"]:
+        last = a["last"]
+        img = ""
+        if last and last.get("path") and str(last["path"]).lower().endswith(IMG):
+            src = thumb(last["path"], hub_dir, f"team-{a['id']}", 120)
+            img = f'<img src="{esc(src)}" alt="" width="40" height="50" loading="lazy">' if src else ""
+        last_html = (f'{img}<span>{esc(last["what"])}</span><time datetime="{last["at"].isoformat()}">{esc(team.ago(last["at"]))}</time>'
+                     if last else '<span class="muted">עוד אין תוצרים</span>')
+        rows += (f'<tr class="{a["state"]}"><td><div class="person">{avatar(a["id"], 52)}<div><b>{esc(a["name"])}</b>'
+                 f'<span>{esc(a["title"])}</span></div></div></td><td>{chip(a["state"])}</td>'
+                 f'<td class="lastc"><div class="last">{last_html}</div></td><td class="stripc">{days_strip(d, a["id"])}</td></tr>')
+    return (f'<div class="wrap b-body"><p class="b-say">{esc(say)}</p>{need}'
+            f'<section class="b-roster" aria-labelledby="b-rs"><h2 id="b-rs">הצוות</h2>'
+            f'<table><thead><tr><th scope="col">מי</th><th scope="col">מצב</th><th scope="col">תוצר אחרון</th>'
+            f'<th scope="col">14 ימים אחרונים</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'<p class="note">"אין דיווח" = הסוכן עוד לא דיווח מצב ישיר. התוצר האחרון והימים נלקחים מהקבצים שהוא ייצר.</p></section></div>')
+
+
+# =====================================================================
+# קו הייצור
+# =====================================================================
+def work_items(d, client_dir):
+    items, today = [], team.now().date()
+    for folder in sorted((client_dir / "organic").glob("2*")):
+        try:
+            start = dt.date.fromisoformat(folder.name)
+        except ValueError:
+            continue
+        if start + dt.timedelta(days=6) < today:
+            continue
+        lbl = team.week_label(folder.name)
+        wait = next((w for w in d["waiting"] if lbl in w["what"]), None)
+        sched = (folder / "schedule.json").exists()
+        mgr = max((s for s in d["signals"] if s["agent"] == "manager" and lbl in s["what"]), key=lambda s: s["at"], default=None)
+        end = ("waiting", "לבחור גרסאות") if wait else (("done", "מתוזמן") if sched else ("idle", "עוד לא מוכן"))
+        items.append({"title": f"פוסטים ל{lbl}", "key": lbl, "end": end, "mgr": mgr})
+    for f in sorted((client_dir / "organic").glob("plan-*.md")):
+        lbl = team.plan_label(f)
+        if any(lbl in w["what"] for w in d["waiting"]):
+            items.append({"title": lbl, "key": lbl, "end": ("waiting", "לאשר את התוכנית"), "mgr": None, "only": ["social"]})
+    for f in sorted((client_dir / "campaigns").glob("*/campaign.json")):
+        c = team.read_json(f) or {}
+        if c.get("status") in ACTIVE:
+            items.append({"title": c.get("name"), "key": c.get("name"), "end": ("done", c.get("status_label") or ""),
+                          "mgr": None, "camp": f.parent.name})
+    return items
+
+
+def line_cell(d, item, aid, who):
+    na = f'<td class="na" data-who="{esc(who)}"><span aria-label="לא רלוונטי">-</span></td>'
+    if item.get("only") and aid not in item["only"]:
+        return na
+    hits = [s for s in d["signals"] if s["agent"] == aid and (item["key"] in s["what"] or (item.get("camp") and s.get("campaign") == item["camp"]))]
+    if not hits:
+        return na
+    s = max(hits, key=lambda s: s["at"])
+    cnt = f' ({s["count"]})' if s.get("count", 1) > 1 else ""
+    what = s["what"].split(" ל")[0] if " ל" in s["what"] else s["what"]
+    return (f'<td class="ok" data-who="{esc(who)}"><svg aria-hidden="true"><use href="#i-done"/></svg><span>{esc(what)}{cnt}</span>'
+            f'<time datetime="{s["at"].isoformat()}">{esc(team.ago(s["at"]))}</time></td>')
+
+
+def view_line(d, client_dir):
+    ag = {a["id"]: a for a in d["agents"]}
+    line = [a for a in LINE if a in ag]
+    mgr = ag.get("manager")
+    boss = ""
+    if mgr:
+        ml = mgr["last"]
+        last = f'{esc(ml["what"])}, {esc(team.ago(ml["at"]))}' if ml else "עוד אין תוצרים"
+        boss = (f'<div class="l-boss">{avatar("manager", 56)}<div><b>{esc(mgr["name"])} מנתב</b><span>{last}</span>'
+                f'{chip(mgr["state"], small=True)}</div></div>')
+    heads = '<th class="item" scope="col">מה בעבודה</th>' + "".join(
+        f'<th scope="col"><div class="station">{avatar(a, 44)}<b>{esc(ag[a]["name"])}</b><small>{esc(ag[a]["role"])}</small>'
+        f'{chip(ag[a]["state"], small=True)}</div></th>' for a in line) + \
+        ('<th scope="col" class="you"><div class="station"><span class="inbox"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span>'
+         '<b>אצלך</b><small>מתן</small></div></th>')
+    rows = ""
+    items = work_items(d, client_dir)
+    for it in items:
+        cells = "".join(line_cell(d, it, a, ag[a]["name"]) for a in line)
+        st, lbl = it["end"]
+        mnote = (f'<small>{esc(mgr["name"] if mgr else "")}: {esc(it["mgr"]["what"].split(" ל")[0])} {esc(team.ago(it["mgr"]["at"]))}</small>'
+                 if it.get("mgr") else "")
+        rows += (f'<tr><th scope="row">{esc(it["title"])}{mnote}</th>{cells}'
+                 f'<td class="end{" calm" if st != "waiting" else ""}" data-who="אצלך">{chip(st, lbl, small=True)}</td></tr>')
+    if not items:
+        rows = f'<tr><td colspan="{len(line) + 2}" class="empty">אין כרגע שום דבר בעבודה.</td></tr>'
+    order = ", ".join(ag[a]["name"] for a in line)
+    return (f'<div class="wrap l-body"><div class="l-head"><p>כל מה שבעבודה עובר מימין לשמאל, בסדר העבודה: {esc(order)}. '
+            f'בסוף - אתה.</p>{boss}</div>'
+            f'<div class="l-line"><table><thead><tr>{heads}</tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<p class="note">וי = יש תוצר מהסוכן הזה, עם הזמן מה-git או מהקובץ. מקף = הסוכן לא נגע בזה.</p></div>')
+
+
+# =====================================================================
+# משותף: פיד ותיבת כתיבה
+# =====================================================================
+def today_count(d):
+    today = team.now().date()
+    return len({e["agent"] for e in d["feed"] if e.get("agent") and e["at"].astimezone(team.TZ).date() == today})
+
+
+def feed_html(d, n=10):
+    names = {a["id"]: a["name"] for a in d["agents"]}
+    lis = ""
+    for e in d["feed"][:n]:
+        aid = e.get("agent")
+        who = names.get(aid) if aid else ("אתה" if e.get("from") == "matan" else "המערכת")
+        cnt = f' ({e["count"]})' if e.get("count", 1) > 1 else ""
+        av = avatar(aid, 28) if aid in names else f'<span class="sys{" me" if e.get("from") == "matan" else ""}"><svg aria-hidden="true"><use href="#i-{"inbox" if e.get("from") == "matan" else "alert"}"/></svg></span>'
+        lis += (f'<li class="ev{" alert" if e.get("alert") else ""}">{av}<div><p><b>{esc(who)}</b> {esc(e["what"])}{cnt}</p>'
+                f'<time datetime="{e["at"].isoformat()}">{esc(team.ago(e["at"]))}</time></div></li>')
+    return f'<ol class="feed">{lis or "<li class=ev><p>עוד אין פעילות.</p></li>"}</ol>'
+
+
+def composer(d):
+    opts = '<option value="manager">איתן - הוא ינתב</option>' + "".join(
+        f'<option value="{a["id"]}">{esc(a["name"])} - {esc(a["role"])}</option>' for a in d["agents"] if a["id"] != "manager")
+    open_n = sum(1 for t in d["tasks"] if t.get("status") != "done")
+    box = f'<p class="hint">בתיבה עכשיו: {open_n} {"משימה פתוחה" if open_n == 1 else "משימות פתוחות"}.</p>' if open_n else ""
+    return f"""<form class="composer" id="composer">
+<h2 id="cmp-t">כתיבה לצוות</h2>
+<div class="kind" role="radiogroup" aria-labelledby="cmp-t">
+<label><input type="radio" name="kind" value="task" checked> משימה</label>
+<label><input type="radio" name="kind" value="question"> שאלה</label></div>
+<label class="sr" for="task-text">מה צריך</label>
+<textarea id="task-text" rows="3" placeholder="למשל: תכינו פוסט על הכובעים החדשים לשבוע הבא"></textarea>
+<div class="actions"><label class="to">אל <select id="task-to">{opts}</select></label>
+<button type="submit" class="btn"><svg aria-hidden="true"><use href="#i-send"/></svg>שליחה לאיתן</button>
+<button type="button" class="btn ghost" id="task-copy"><svg aria-hidden="true"><use href="#i-copy"/></svg>העתקה</button></div>
+<p class="hint" id="task-status" role="status">הקובץ יורד לתיקיית ההורדות, ואיתן אוסף אותו בתחילת הסשן הבא. משימה היא בקשה - כל הוצאה עדיין באישור שלך.</p>{box}
+</form>"""
+
+
+# =====================================================================
+CSS = """
+:root{--brand:#13ABBD;--b600:#0098A8;--b700:#007D8C;--b800:#066573;--b50:#E6F9FB;--b100:#C2F0F4;
+--accent:#EA591B;--a700:#C44000;--a50:#FFF3EB;--ink:#181B1E;--soft:#3B4146;--muted:#687077;--line:#DDE3E6;--surface:#F5F7F8;--white:#fff}
+*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:light}
+body{font-family:"Heebo","Assistant",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased}
+a{color:var(--b700)}button,select,textarea,input{font:inherit;color:inherit}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--b700);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip-link{position:absolute;inset-inline-start:16px;top:-60px;background:#fff;padding:8px 12px;z-index:9;border-radius:8px}.skip-link:focus{top:12px}
+.wrap{max-inline-size:1360px;margin-inline:auto;padding-inline:24px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;line-height:1;padding:6px 10px 6px 12px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.st svg{inline-size:15px;block-size:15px;flex:none}.st.sm{font-size:13px;padding:4px 8px 4px 10px}
+.st-working{background:var(--b50);color:var(--b700);border-color:var(--b100)}
+.st-waiting{background:var(--a50);color:var(--a700);border-color:#F8C9B0}
+.st-done{background:#fff;color:var(--b700);border-color:var(--line)}
+.st-failed{background:var(--a700);color:#fff}
+.st-idle{background:var(--surface);color:var(--soft)}
+.st-unknown{background:#fff;color:var(--muted);border:1px dashed #AEB7BD}
+.note{font-size:13px;color:var(--muted);margin-block-start:10px}
+/* ---- כותרת וטאבים ---- */
+.hq-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding-block:20px 14px}
+.hq-top h1{font-size:26px;font-weight:900;letter-spacing:-.01em}
+.pulse{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--soft)}.pulse b{font-size:19px;color:var(--ink);margin-inline-end:4px}
+.pulse .w b{color:var(--a700)}.hq-top .home{margin-inline-start:auto;font-size:15px}.hq-top .upd{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:4px;border-block-end:1px solid var(--line)}
+.tabs button{display:inline-flex;align-items:center;gap:8px;min-block-size:48px;padding:0 16px;border:0;background:none;cursor:pointer;
+font-size:16px;font-weight:500;color:var(--soft);border-block-end:3px solid transparent;margin-block-end:-1px;transition:color .15s,border-color .15s}
+.tabs button svg{inline-size:20px;block-size:20px}.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:800;border-color:var(--accent)}
+/* ---- המשרד ---- */
+.o-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;max-inline-size:1360px;margin-inline:auto}
+.o-stage{background:linear-gradient(#FBFCFC,#F0F4F5);padding:16px 16px 18px;border-inline-end:1px solid var(--line)}
+.o-fit{position:relative;overflow:hidden;inline-size:100%;block-size:calc(690px * var(--k,1))}
+.o-office{position:absolute;top:0;left:var(--x,0);inline-size:1120px;block-size:690px;transform:scale(var(--k,1));transform-origin:0 0}
+.floor{display:block;inline-size:1120px;block-size:690px}
+.tag{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;cursor:pointer;padding:4px;border-radius:12px}
+.tag b{font-size:15px;font-weight:800;background:#fff;padding:1px 10px;border-radius:999px;box-shadow:0 1px 0 var(--line);transition:background .15s,color .15s}
+.tag.sel b{background:var(--ink);color:#fff}.tag:hover b{box-shadow:0 0 0 2px var(--b100)}
+.o-legend{max-inline-size:1120px;margin:4px auto 0;font-size:14px;color:var(--soft);display:flex;gap:10px;align-items:center}
+.o-legend i{inline-size:34px;border-block-start:3px dotted var(--brand);flex:none}
+.o-help{max-inline-size:1120px;margin:4px auto 0;font-size:13px;color:var(--muted)}
+.o-roster{display:none;list-style:none;margin-block-start:10px}
+.o-roster button{display:flex;gap:10px;align-items:center;inline-size:100%;padding-block:8px;border:0;border-block-end:1px solid var(--line);background:none;cursor:pointer;text-align:start}
+.o-roster .av{border-radius:12px;background:#fff;flex:none}.o-roster b{font-size:16px;font-weight:800;margin-inline-end:auto}
+.o-roster b span{font-size:13px;color:var(--muted);display:block;font-weight:400}
+.o-side{padding:22px;background:#fff}
+.o-panel .who{display:flex;gap:14px;align-items:center}.o-panel .big{border-radius:20px;background:var(--surface);flex:none}
+.o-panel h2{font-size:26px;font-weight:900;line-height:1.1}.o-panel .who p{color:var(--muted);font-size:15px;margin-block:2px 8px}
+.o-panel h3{font-size:15px;font-weight:700;margin-block:18px 6px}.o-panel .camp{font-size:15px;margin-block-start:14px}
+.o-panel .desc{font-size:14px;color:var(--soft);margin-block-start:18px;padding-block-start:12px;border-block-start:1px solid var(--line)}
+.waits{list-style:none;display:grid;gap:8px}.waits li{border-inline-start:3px solid var(--accent);padding:6px 12px;background:var(--a50);border-radius:0 8px 8px 0}
+.waits b{display:block;font-size:15px}.waits span{font-size:14px;color:var(--soft)}
+.rec{list-style:none}.rec li{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding-block:6px;border-block-end:1px solid var(--line)}
+.rec time{color:var(--muted);font-size:13px;white-space:nowrap}
+/* ---- הלוח ---- */
+.b-body{padding-block:26px 8px}
+.b-say{font-size:32px;font-weight:900;line-height:1.15;letter-spacing:-.015em;max-inline-size:24ch;margin-block-end:24px}
+.b-need{margin-block-end:28px}.b-need h2,.b-roster h2,.hq-bottom h2{font-size:18px;font-weight:800;margin-block-end:10px}
+.b-need ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.b-need li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #F8C9B0;background:var(--a50);border-radius:12px}
+.b-need .av{flex:none;border-radius:50%;background:#fff}.b-need b{display:block;font-size:16px}.b-need span{font-size:14px;color:var(--soft)}
+.b-roster table{inline-size:100%;border-collapse:collapse}
+.b-roster th{font-size:13px;font-weight:500;color:var(--muted);text-align:start;padding:0 10px 8px;border-block-end:1px solid var(--line)}
+.b-roster td{padding:12px 10px;border-block-end:1px solid var(--line);vertical-align:middle}
+.b-roster tr.waiting td:first-child{box-shadow:inset -3px 0 0 var(--accent)}
+.person{display:flex;gap:12px;align-items:center}.person .av{flex:none;border-radius:14px;background:var(--surface)}
+.person b{display:block;font-size:17px;font-weight:800;line-height:1.2}.person span{font-size:14px;color:var(--muted)}
+.last{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;font-size:15px}
+.last img{grid-row:span 2;inline-size:40px;block-size:50px;object-fit:cover;border-radius:6px}
+.last time{font-size:13px;color:var(--muted)}.last span,.last time{grid-column:2}.muted{color:var(--muted)}
+.strip{display:inline-grid;grid-auto-flow:column;gap:3px}.strip i{inline-size:10px;block-size:22px;border-radius:3px;background:#EDF1F2}
+.strip .l1{background:var(--b100)}.strip .l2{background:var(--brand)}.strip .l3{background:var(--b800)}
+/* ---- קו הייצור ---- */
+.l-body{padding-block:22px 8px}
+.l-head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;margin-block-end:18px}
+.l-head>p{color:var(--soft);max-inline-size:56ch}
+.l-boss{display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:16px;background:var(--ink);color:#fff}
+.l-boss .av{border-radius:14px;background:#2A2F33;flex:none}.l-boss b{font-size:18px;font-weight:800;display:block}
+.l-boss span{font-size:14px;color:#C9D1D5;display:block;margin-block-end:6px}
+.l-boss .st-unknown{background:transparent;color:#C9D1D5;border-color:#687077}
+.l-line{border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden}
+.l-line table{inline-size:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.l-line thead th{padding:16px 8px 14px;vertical-align:bottom;border-block-end:1px solid var(--line);background:var(--surface)}
+.l-line thead th.you{inline-size:190px;background:var(--a50)}
+.station{display:grid;justify-items:center;gap:4px;text-align:center}.station .av{border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.station b{font-size:15px;font-weight:800;line-height:1.1}.station small{font-size:13px;color:var(--muted)}
+.station .inbox{inline-size:44px;block-size:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--a700);box-shadow:0 0 0 1px #F8C9B0}
+.station .inbox svg{inline-size:22px;block-size:22px}
+.l-line th.item{inline-size:210px;text-align:start;font-size:13px;font-weight:500;color:var(--muted);padding-inline:16px}
+.l-line tbody th{text-align:start;padding:14px 16px;font-size:16px;font-weight:800;line-height:1.25;border-block-end:1px solid var(--line)}
+.l-line tbody th small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-block-start:2px}
+.l-line td{padding:12px 8px;text-align:center;border-block-end:1px solid var(--line);position:relative;font-size:14px;line-height:1.3}
+.l-line tbody tr:last-child>*{border-block-end:0}
+.l-line td.ok svg{inline-size:18px;block-size:18px;color:var(--b700);display:block;margin:0 auto 4px}
+.l-line td.ok time{display:block;font-size:12.5px;color:var(--muted);margin-block-start:2px}
+.l-line td.na span{color:#B5BDC3}
+.l-line td.na::before,.l-line td.ok::before{content:"";position:absolute;inset-block-start:50%;inset-inline:0;border-block-start:2px solid #EDF1F2}
+.l-line td>*{position:relative}.l-line td.ok>*{background:#fff;padding-inline:4px}
+.l-line td.end{background:var(--a50)}.l-line td.end.calm{background:#fff}.l-line td.end .st{white-space:normal;line-height:1.25;text-align:start}
+.l-line td.empty{padding:28px;color:var(--muted)}
+/* ---- פיד ותיבה ---- */
+.hq-bottom{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:40px;padding-block:32px 40px;border-block-start:1px solid var(--line);margin-block-start:28px}
+.feed{list-style:none}.ev{display:flex;gap:10px;align-items:flex-start;padding-block:10px;border-block-end:1px solid var(--line)}
+.ev:last-child{border:0}.ev .av{flex:none;border-radius:50%;background:var(--surface)}.ev p{font-size:15px;line-height:1.45}
+.ev time{font-size:13px;color:var(--muted)}.ev.alert p b{color:var(--a700)}
+.sys{inline-size:28px;block-size:28px;border-radius:50%;display:grid;place-items:center;background:var(--a50);color:var(--a700);flex:none}.sys svg{inline-size:16px;block-size:16px}
+.sys.me{background:var(--b50);color:var(--b700)}
+.composer{display:grid;gap:10px;background:var(--surface);border-radius:16px;padding:18px;align-self:start}
+.composer h2{margin:0}.kind{display:flex;gap:16px;font-size:15px}.kind input{accent-color:var(--b700);margin-inline-end:4px}
+.composer textarea{inline-size:100%;border:1px solid #AEB7BD;border-radius:10px;padding:10px 12px;resize:vertical;min-block-size:80px;background:#fff}
+.composer textarea:focus{border-color:var(--b700)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.to{font-size:15px;color:var(--soft);margin-inline-end:auto}
+.to select{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;margin-inline-start:6px;min-block-size:44px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding:0 18px;border-radius:10px;border:0;background:var(--b700);color:#fff;font-weight:700;cursor:pointer;transition:background .18s}
+.btn:hover{background:var(--b800)}.btn svg{inline-size:18px;block-size:18px}
+.btn.ghost{background:#fff;color:var(--b700);border:1px solid var(--line)}.btn.ghost:hover{background:var(--b50)}
+.hint{font-size:13px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted);padding-block:0 28px}
+/* ---- מסכים צרים ---- */
+@media (max-width:980px){
+.o-grid{grid-template-columns:1fr}.o-stage{border:0;padding:8px 8px 14px}.o-roster{display:block}.o-help{display:none}
+.hq-bottom{grid-template-columns:1fr}.b-say{font-size:26px}
+.b-roster thead{display:none}.b-roster tr{display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding-block:12px;border-block-end:1px solid var(--line)}
+.b-roster td{border:0;padding:0}.b-roster td.lastc{grid-column:1/-1}.b-roster td.stripc{display:none}.b-roster tr.waiting td:first-child{box-shadow:none}
+.l-line table,.l-line tbody,.l-line tr,.l-line th,.l-line td{display:block}.l-line thead{display:none}
+.l-line tbody tr{padding:14px 16px;border-block-end:1px solid var(--line)}.l-line tbody th{padding:0 0 8px;border:0}
+.l-line td{display:flex;gap:8px;align-items:center;text-align:start;padding:4px 0;border:0}.l-line td.na{display:none}
+.l-line td::before{display:none}.l-line td.ok svg{margin:0}.l-line td.ok>*{padding:0}
+.l-line td[data-who]::after{content:attr(data-who);order:-1;font-weight:700;min-inline-size:56px}.l-line td.end{background:none}
+.tabs button{padding:0 10px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+"""
+
+JS = """<script>
+(function(){
+var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+function fitOffice(){var f=document.getElementById('o-fit');if(!f||!f.clientWidth)return;var w=f.clientWidth,k=Math.min(1,w/1120);
+f.style.setProperty('--k',k.toFixed(4));f.style.setProperty('--x',((w-1120*k)/2).toFixed(1)+'px');}
+function show(id,focus){tabs.forEach(function(t){var on=t.id==='t-'+id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;
+document.getElementById(t.getAttribute('aria-controls')).hidden=!on;if(on&&focus)t.focus();});
+try{localStorage.setItem('team-tab',id);}catch(e){}if(history.replaceState)history.replaceState(null,'','#'+id);fitOffice();}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){show(t.id.slice(2));});
+t.addEventListener('keydown',function(e){var n=null;if(e.key==='ArrowLeft')n=(i+1)%tabs.length;if(e.key==='ArrowRight')n=(i-1+tabs.length)%tabs.length;
+if(e.key==='Home')n=0;if(e.key==='End')n=tabs.length-1;if(n!==null){e.preventDefault();show(tabs[n].id.slice(2),true);}});});
+var start=(location.hash||'').slice(1);if(!document.getElementById('t-'+start)){try{start=localStorage.getItem('team-tab')||'';}catch(e){start='';}}
+show(document.getElementById('t-'+start)?start:'office');addEventListener('resize',fitOffice);
+function pick(id){document.querySelectorAll('.o-panel').forEach(function(p){p.hidden=p.dataset.agent!==id;});
+document.querySelectorAll('.tag').forEach(function(b){var on=b.dataset.agent===id;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});
+document.querySelectorAll('.rug').forEach(function(r){r.style.display=r.dataset.for===id?'':'none';});}
+document.querySelectorAll('.tag,.o-roster button').forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.agent);
+if(b.closest('.o-roster')){var p=document.querySelector('.o-panel[data-agent="'+b.dataset.agent+'"]');if(p)p.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}});});
+var st=document.getElementById('task-status'),tx=document.getElementById('task-text');
+function payload(){var t=tx.value.trim();if(!t){st.textContent='כתבו קודם מה צריך.';tx.focus();return null;}
+var d=new Date(),id=d.toISOString().replace(/[-:T.Z]/g,'').slice(0,14);
+return {id:id,created:d.toISOString(),kind:document.querySelector('input[name=kind]:checked').value,to:document.getElementById('task-to').value,text:t,status:'open'};}
+document.getElementById('composer').addEventListener('submit',function(e){e.preventDefault();var p=payload();if(!p)return;
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));
+a.download='madpesa-task-'+p.id+'.json';document.body.appendChild(a);a.click();a.remove();
+st.textContent='נשלח לתיבה. איתן יציג את זה בתחילת הסשן הבא.';tx.value='';});
+function fallback(t){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');}catch(e){}x.remove();}
+document.getElementById('task-copy').addEventListener('click',function(){var p=payload();if(!p)return;
+var txt=(p.kind==='question'?'שאלה':'משימה')+' לאיתן: '+p.text,done=function(){st.textContent='הועתק. אפשר להדביק ישר בשיחה עם קלוד.';};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback(txt);done();});}else{fallback(txt);done();}});
+})();
+</script>"""
+
+
+def render(d, client_dir, hub_dir, thumb):
+    w, k, t = len(d["waiting"]), sum(a["state"] == "working" for a in d["agents"]), today_count(d)
+    u = d["updated"]
+    tab = lambda key, label: (f'<button type="button" role="tab" id="t-{key}" aria-controls="p-{key}" aria-selected="false" tabindex="-1">'
+                              f'<svg aria-hidden="true"><use href="#i-{key}"/></svg>{label}</button>')
+    return f"""<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>חדר הצוות - מדפסה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>{CSS}</style>
+</head>
+<body>
+{team_art.sprite([a["id"] for a in d["agents"]])}
+<a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+<header class="wrap hq-top"><h1>חדר הצוות</h1>
+<p class="pulse"><span class="w"><b>{w}</b>מחכים לך</span><span><b>{k}</b>עובדים עכשיו</span><span><b>{t}</b>עבדו היום</span></p>
+<span class="upd">עודכן: {u.day}/{u.month} {u:%H:%M}</span><a class="home" href="index.html">דף הבית</a></header>
+<nav class="wrap tabs" role="tablist" aria-label="תצוגות של חדר הצוות">{tab("office", "המשרד")}{tab("board", "הלוח")}{tab("line", "קו הייצור")}</nav>
+<main id="main">
+<section id="p-office" role="tabpanel" aria-labelledby="t-office">{view_office(d)}</section>
+<section id="p-board" role="tabpanel" aria-labelledby="t-board" hidden>{view_board(d, hub_dir, thumb)}</section>
+<section id="p-line" role="tabpanel" aria-labelledby="t-line" hidden>{view_line(d, client_dir)}</section>
+<div class="wrap hq-bottom"><section aria-labelledby="fd"><h2 id="fd">מה קרה לאחרונה</h2>{feed_html(d)}</section>{composer(d)}</div>
+</main>
+<footer class="wrap">דף פנימי - לא לפרסום. נבנה ע"י build_hub.py מתוך team.py: דיווחי הסוכנים, היומנים והקבצים שהם ייצרו.</footer>
+{JS}
+</body>
+</html>
+"""
+
+
+def build(client_dir, hub_dir, thumb):
+    d = team.collect(client_dir)
+    out = hub_dir / "team.html"
+    out.write_text(render(d, client_dir, hub_dir, thumb), encoding="utf-8")
+    return out, d

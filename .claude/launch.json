@@ -28,6 +28,20 @@
         "127.0.0.1"
       ],
       "port": 8766
+    },
+    {
+      "name": "hub-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8767",
+        "--directory",
+        "clients/Madpesa",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8767
     }
   ]
 }
