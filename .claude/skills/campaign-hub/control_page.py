@@ -14,8 +14,8 @@ PAID, PRE = "#0098A8", "#EA591B"
 AG = {"creative": ("יעל", "קריאייטיב"), "video": ("עומר", "וידאו")}
 REST = "איתן, מאיה, נועה, טל, דניאל, רועי"
 HEB_M = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
-ICON = {"ok": "done", "warning": "waiting", "problem": "failed", "unknown": "unknown"}
-STLAB = {"ok": "תקין", "warning": "שימו לב", "problem": "תקלה", "unknown": "לא נבדק"}
+ICON = {"ok": "done", "warning": "waiting", "problem": "failed", "unknown": "unknown", "resolved": "done"}
+STLAB = {"ok": "תקין", "warning": "שימו לב", "problem": "תקלה", "unknown": "לא נבדק", "resolved": "טופל"}
 
 
 def chip(state, label=None):
@@ -99,15 +99,23 @@ def caps_html(d, month):
 
 
 def incidents_html(d):
-    if not d["incidents"]:
-        return f'<p class="calm">{chip("ok", "אין תקלות פתוחות")}</p>'
+    open_ = [i for i in d["incidents"] if i["severity"] != "resolved"]
+    done = [i for i in d["incidents"] if i["severity"] == "resolved"]
+    res = ""
+    if done:
+        res = '<h3 class="sub">טופלו לאחרונה</h3><ul class="incs done">' + "".join(
+            f'<li>{chip("resolved")}<div><b>{esc(i["title"])}</b><span>{esc(i.get("resolved_note"))}'
+            f'{(" - " + str(i["resolved_at"].day) + "/" + str(i["resolved_at"].month)) if i.get("resolved_at") else ""}</span></div></li>'
+            for i in done) + "</ul>"
+    if not open_:
+        return f'<p class="calm">{chip("ok", "אין תקלות פתוחות")}</p>' + res
     out = '<ul class="incs">'
-    for i in d["incidents"]:
+    for i in open_:
         when = f'{i["at"].day}/{i["at"].month}' if i.get("at") else ""
         out += (f'<li class="{i["severity"]}">{chip(i["severity"])}<div><b>{esc(i["title"])}</b>'
                 f'<span>{esc(i["detail"])}{(" - " + esc(when)) if when else ""}</span>'
                 f'<span class="fix">מה עושים: {esc(i["fix"])}</span></div></li>')
-    return out + "</ul>"
+    return out + "</ul>" + res
 
 
 def health_html(d):
@@ -157,7 +165,9 @@ h2{font-size:18px;font-weight:800;margin-block-end:12px}section{margin-block-end
 .meter{block-size:10px;background:var(--surface);border-radius:4px;overflow:hidden;margin-block:6px 2px}.meter i{display:block;block-size:100%;background:var(--b600);border-radius:4px}
 .meter.m-warning i{background:var(--accent)}.meter.m-problem i{background:var(--a700)}
 .incs{list-style:none;display:grid;gap:10px}.incs li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
-.incs li.problem{border-color:#F8C9B0}.incs b{display:block}.incs span{display:block;font-size:14px;color:var(--soft)}.incs .fix{color:var(--b800);margin-block-start:2px}
+.incs li.problem{border-color:#F8C9B0}.incs.done li{background:var(--surface);border-color:transparent}.incs.done b{font-weight:500;color:var(--soft)}
+.sub{font-size:15px;font-weight:700;margin-block:18px 8px;color:var(--soft)}
+.calm{margin-block-end:4px}.incs b{display:block}.incs span{display:block;font-size:14px;color:var(--soft)}.incs .fix{color:var(--b800);margin-block-start:2px}
 .health{inline-size:100%;border-collapse:collapse;font-size:15px}.health th,.health td{padding:9px 6px;border-block-end:1px solid var(--line);text-align:start;vertical-align:middle}
 .health th small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 footer{font-size:13px;color:var(--muted);padding-block:8px 32px;border-block-start:1px solid var(--line)}

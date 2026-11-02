@@ -14,8 +14,14 @@
 # (logs/agent-status.jsonl), עבודה שממתינה למתן יותר מדי זמן, הרצות שנכשלו בשעון של GitHub,
 # האתר hub ודפי הנחיתה (בדיקת חיים), וקרדיטים שמתקרבים לתקרה החודשית.
 #
+# תקלה שטופלה (למשל פוסט שפורסם ידנית אחרי שהשעון פספס): נרשמת ב-logs/resolved-incidents.jsonl ועוברת
+# ל"טופלו לאחרונה". התור (queue.json) והכלי הנעול לא משתנים. כשמסמנים פוסט שפוספס כ"טופל", גם הרצות
+# השעון שנכשלו עד אותו רגע נספרות כטופלו (הן הסיבה שהפוסט פוספס).
+#
 # ספריית התקן בלבד. לא קורא את .env.
-# בדיקה: python3 .claude/skills/campaign-hub/control.py
+# בדיקה:        python3 .claude/skills/campaign-hub/control.py
+# רשימת תקלות:  python3 .claude/skills/campaign-hub/control.py incidents
+# סימון טופל:   python3 .claude/skills/campaign-hub/control.py resolve <id> --note "פורסם ידנית ב-Business Suite"
 
 import datetime as dt
 import glob
@@ -37,6 +43,8 @@ HEALTH_URLS = {"hub": "https://madpesa-hub-6z7k4.ondigitalocean.app/healthz",
                "landing": "https://madpesa-go-8mwnt.ondigitalocean.app/"}
 GH_REPO = "MatanNavon2024/Marketing-For-Madpesa"
 STALE_WAIT_DAYS = 2      # עבודה שמחכה למתן יותר מזה = אזהרה
+RESOLVED_LOG = ROOT / "logs" / "resolved-incidents.jsonl"
+RESOLVED_SHOW_DAYS = 14  # כמה זמן "טופלו לאחרונה" מוצג
 
 
 def now():
@@ -145,6 +153,18 @@ def credit_caps():
 
 # ---------- תקלות ----------
 
+def resolved():
+    """id -> הרישום האחרון, ו-"עד מתי הרצות שנכשלו כבר טופלו"."""
+    out, runs_ok_until = {}, None
+    for d in read_jsonl(RESOLVED_LOG):
+        if d.get("id"):
+            out[d["id"]] = d
+        t = parse_time(d.get("runs_ok_until"))
+        if t and (runs_ok_until is None or t > runs_ok_until):
+            runs_ok_until = t
+    return out, runs_ok_until
+
+
 def git_time(path):
     try:
         out = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%cI", "--", str(path)],
@@ -166,13 +186,13 @@ def incidents(client_dir):
         st = it.get("status")
         if st in ("missed", "error", "blocked"):
             t = parse_time(it.get("time"))
-            out.append({"at": t, "severity": "problem", "system": "אינסטגרם", "agent": "manager",
+            out.append({"id": f"queue:{it.get('key')}", "at": t, "severity": "problem", "system": "אינסטגרם", "agent": "manager",
                         "title": f"פוסט \"{it.get('name') or it.get('key')}\" לא עלה באינסטגרם",
                         "detail": it.get("error") or {"missed": "פוספס", "blocked": "נחסם"}.get(st, st),
                         "fix": "לפרסם ידנית ב-Business Suite, או לבקש מאיתן לתזמן מחדש"})
     for d in read_jsonl(ROOT / "logs" / "organic-ledger.jsonl"):
         if d.get("action") in ("ig_error", "fb_error"):
-            out.append({"at": parse_time(d.get("at")), "severity": "problem",
+            out.append({"id": f"ledger:{d.get('action')}:{d.get('key')}:{d.get('at')}", "at": parse_time(d.get("at")), "severity": "problem",
                         "system": "פייסבוק" if d["action"].startswith("fb") else "אינסטגרם", "agent": "manager",
                         "title": "שגיאה בתזמון פוסט", "detail": str(d.get("error", ""))[:140], "fix": "לבדוק עם איתן"})
     # סוכן שנתקע (רק אם הדיווח האחרון על אותה משימה הוא failed)
@@ -181,7 +201,7 @@ def incidents(client_dir):
         last[(d.get("agent"), d.get("task"))] = d
     for (agent, task), d in last.items():
         if d.get("state") == "failed":
-            out.append({"at": parse_time(d.get("at")), "severity": "problem", "system": "סוכן", "agent": agent,
+            out.append({"id": f"agent:{agent}:{task}", "at": parse_time(d.get("at")), "severity": "problem", "system": "סוכן", "agent": agent,
                         "title": f"נתקע: {task}", "detail": d.get("note") or "", "fix": "לשאול את איתן מה חסר"})
     # עבודה שמחכה למתן יותר מדי זמן
     today = now()
@@ -191,7 +211,7 @@ def incidents(client_dir):
             if t and (today - t).days >= STALE_WAIT_DAYS:
                 m = re.search(r"plan-(\d{4})-(\d{2})", f)
                 months = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
-                out.append({"at": t, "severity": "warning", "system": "אישורים", "agent": "social",
+                out.append({"id": f"plan:{Path(f).name}", "at": t, "severity": "warning", "system": "אישורים", "agent": "social",
                             "title": f"התוכנית ל{months[int(m.group(2)) - 1]} מחכה לאישור כבר {(today - t).days} ימים",
                             "detail": "", "fix": "לעבור על הטבלה ולענות לשאלות של מאיה"})
     for folder in sorted(glob.glob(str(client_dir / "organic" / "2*"))):
@@ -203,17 +223,25 @@ def incidents(client_dir):
         if (p / "posts.md").exists() and not (p / "schedule.json").exists():
             left = (start - today.date()).days
             if 0 <= left <= 7:
-                out.append({"at": git_time(p / "posts.md") or today, "severity": "warning" if left > 2 else "problem",
+                out.append({"id": f"week:{p.name}", "at": git_time(p / "posts.md") or today, "severity": "warning" if left > 2 else "problem",
                             "system": "אישורים", "agent": "social",
                             "title": f"החבילה ל{week_label(p.name)} עוד לא מתוזמנת - השבוע מתחיל בעוד {left} ימים",
                             "detail": "", "fix": "לבחור גרסאות, ואיתן מתזמן"})
     # קרדיטים מול התקרה
     for c in credit_caps():
         if c["cap"] and c["pct"] >= 80:
-            out.append({"at": today, "severity": "problem" if c["pct"] >= 95 else "warning", "system": c["name"],
+            out.append({"id": f"cap:{c['provider']}:{today:%Y-%m}", "at": today, "severity": "problem" if c["pct"] >= 95 else "warning", "system": c["name"],
                         "agent": "video", "title": f"{c['name']}: נוצלו {c['pct']:.0f}% מהתקרה החודשית",
                         "detail": f"{c['used']:,.0f} מתוך {c['cap']:,}", "fix": "יצירה חדשה תיחסם בתקרה"})
-    return sorted(out, key=lambda i: (i["severity"] != "problem", -(i["at"].timestamp() if i["at"] else 0)))
+    done, _ = resolved()
+    for i in out:
+        r = done.get(i["id"])
+        if r:
+            i.update(severity="resolved", resolved_at=parse_time(r.get("at")), resolved_note=r.get("note") or "")
+    out = [i for i in out if i["severity"] != "resolved" or
+           (i.get("resolved_at") and (today - i["resolved_at"]).days < RESOLVED_SHOW_DAYS)]
+    rank = {"problem": 0, "warning": 1, "resolved": 2}
+    return sorted(out, key=lambda i: (rank[i["severity"]], -(i["at"].timestamp() if i["at"] else 0)))
 
 
 def workflow_runs():
@@ -228,7 +256,10 @@ def workflow_runs():
         return None
     since = now() - dt.timedelta(days=7)
     runs = [x for x in runs if (parse_time(x.get("createdAt")) or since) >= since]
-    return {"total": len(runs), "failed": sum(1 for x in runs if x.get("conclusion") in ("failure", "timed_out")),
+    _, ok_until = resolved()
+    bad = [x for x in runs if x.get("conclusion") in ("failure", "timed_out")]
+    handled = [x for x in bad if ok_until and (parse_time(x.get("createdAt")) or since) <= ok_until]
+    return {"total": len(runs), "failed": len(bad) - len(handled), "handled": len(handled),
             "ok": sum(1 for x in runs if x.get("conclusion") == "success")}
 
 
@@ -242,13 +273,15 @@ def ping(url):
 
 def health(client_dir, incs):
     runs = workflow_runs()
-    missed = [i for i in incs if i["system"] == "אינסטגרם"]
+    missed = [i for i in incs if i["system"] == "אינסטגרם" and i["severity"] != "resolved"]
     caps = credit_caps()
     rows = [
         {"system": "השעון של אינסטגרם", "what": "מפרסם בשעה את הפוסטים שבתור",
          "state": "unknown" if runs is None else ("problem" if runs["failed"] else ("warning" if missed else "ok")),
          "detail": "לא הצלחתי לבדוק" if runs is None else
                    (f"{runs['ok']} הרצות תקינות ב-7 ימים" + (f", {runs['failed']} נכשלו" if runs["failed"] else "") +
+                    ((", הרצה אחת שנכשלה כבר טופלה" if runs["handled"] == 1 else f", {runs['handled']} שנכשלו כבר טופלו")
+                     if runs.get("handled") else "") +
                     (f". {len(missed)} פוסט פוספס" if missed else ""))},
         {"system": "האתר hub", "what": "דף הבית וחדר הצוות אונליין",
          "state": "ok" if ping(HEALTH_URLS["hub"]) else "problem", "detail": "עונה" if ping(HEALTH_URLS["hub"]) else "לא עונה"},
@@ -277,6 +310,32 @@ def collect(client_dir):
             "incidents": incs, "health": health(client_dir, incs), "updated": t,
             "first": min((i["at"] for i in items), default=None)}
 
+
+def cmd_resolve(argv):
+    import argparse
+    ap = argparse.ArgumentParser(prog="control.py resolve", description="סימון תקלה כטופלה")
+    ap.add_argument("id")
+    ap.add_argument("--note", required=True, help="מה נעשה, במשפט אחד")
+    a = ap.parse_args(argv)
+    ids = {i["id"]: i for i in incidents(ROOT / "clients" / "Madpesa")}
+    if a.id not in ids:
+        sys.exit("אין תקלה פתוחה עם המזהה הזה. הרשימה: python3 .claude/skills/campaign-hub/control.py incidents")
+    row = {"at": now().isoformat(timespec="seconds"), "id": a.id, "note": a.note}
+    if a.id.startswith("queue:"):
+        row["runs_ok_until"] = row["at"]   # ההרצות שנכשלו עד עכשיו הן הסיבה לפספוס - טופלו יחד איתו
+    RESOLVED_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with RESOLVED_LOG.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    print(f"סומן כטופל: {ids[a.id]['title']}")
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "incidents":
+    for i in incidents(ROOT / "clients" / "Madpesa"):
+        print(f"[{i['id']}] {i['severity']} | {i['title']}")
+    sys.exit(0)
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "resolve":
+    cmd_resolve(sys.argv[2:])
+    sys.exit(0)
 
 if __name__ == "__main__":
     d = collect(ROOT / "clients" / "Madpesa")
