@@ -4,14 +4,20 @@
 # מה הוא עושה:
 #   - מגיש קבצים רק מתוך clients/Madpesa/. הכתובת = הנתיב היחסי לתיקייה, ולכן הקישורים היחסיים
 #     בדפים (../reports/, ../campaigns/...) עובדים בדיוק כמו במק. "/" מפנה ל-"/hub/".
-#   - כל בקשה עוברת שער: עוגיית ה-session של מערכת מדפסה (NextAuth, מוגדרת ל-.madpesa.co.il) נשלחת
-#     מהשרת ל-app.madpesa.co.il/api/auth/me, ורק מייל שברשימה HUB_ALLOWED_EMAILS נכנס.
-#     כל חשבון Google יכול להיכנס למערכת מדפסה (כלקוח) - לכן בודקים מייל, לא רק שיש session.
+#   - כל בקשה עוברת שער, עם שתי דרכים להיכנס:
+#     א. שם משתמש וסיסמה (HUB_USER / HUB_PASSWORD) בדף /login. עובד בכל כתובת, גם בזמנית של DO.
+#        אחרי כניסה - עוגייה חתומה (HMAC) ל-30 יום. 5 ניסיונות שגויים ← נעילה של 15 דקות לאותה כתובת IP.
+#        החלפת הסיסמה בדשבורד מנתקת את כל הכניסות הקודמות.
+#     ב. הכניסה של מערכת מדפסה (רק ב-hub.madpesa.co.il): עוגיית NextAuth (.madpesa.co.il) נשלחת מהשרת
+#        ל-app.madpesa.co.il/api/auth/me, ורק מייל שב-HUB_ALLOWED_EMAILS נכנס. כל חשבון Google יכול
+#        להיכנס למערכת מדפסה (כלקוח) - לכן בודקים מייל, לא רק שיש session.
 #   - POST /api/tasks: משימה או שאלה ממתן ← issue בריפו הפרטי עם התווית "משימה-מהדף". איתן אוסף
 #     אותם עם team.py tasks. משימה היא בקשה, לא אישור לשום הוצאה.
 #
 # משתני סביבה (ב-DigitalOcean; מתן מזין בעצמו, לעולם לא בקובץ):
-#   HUB_ALLOWED_EMAILS  מיילים מורשים, מופרדים בפסיק (חובה - בלי זה אף אחד לא נכנס)
+#   HUB_USER            שם המשתמש לכניסה עם סיסמה
+#   HUB_PASSWORD        הסיסמה (Encrypt בדשבורד). בלי שניהם - אין כניסה עם סיסמה
+#   HUB_ALLOWED_EMAILS  מיילים מורשים לכניסה דרך מערכת מדפסה, מופרדים בפסיק
 #   GITHUB_TOKEN        טוקן fine-grained: הריפו הזה בלבד, Issues קריאה וכתיבה (רק לתיבה)
 #   GITHUB_REPO         ברירת מחדל MatanNavon2024/Marketing-For-Madpesa
 #   HUB_PUBLIC_URL      ברירת מחדל https://hub.madpesa.co.il
@@ -21,7 +27,9 @@
 #
 # ספריית התקן בלבד. לא כותב ללוג עוגיות, טוקנים או גוף בקשות.
 
+import base64
 import hashlib
+import hmac
 import html
 import json
 import mimetypes
@@ -52,14 +60,79 @@ CACHE_SECONDS = 60
 MAX_BODY = 8 * 1024
 TASK_TEXT_MAX = 2000
 
+LOGIN_USER = os.environ.get("HUB_USER", "").strip()
+LOGIN_PASS = os.environ.get("HUB_PASSWORD", "")
+HUB_COOKIE = "hub_session"
+HUB_DAYS = 30
+MAX_FAILS, LOCK_SECONDS = 5, 15 * 60
+
 if DEV_USER and BIND != "127.0.0.1":
     sys.exit("HUB_DEV_USER מותר רק עם HUB_BIND=127.0.0.1 (בדיקה מקומית)")
 
 _cache = {}
 _cache_lock = threading.Lock()
+_fails = {}          # ip -> [ניסיונות, זמן תחילת הנעילה]
+_fails_lock = threading.Lock()
 
 
-# ---------- כניסה ----------
+# ---------- כניסה עם סיסמה ----------
+
+def _key():
+    # המפתח נגזר מהסיסמה: החלפת הסיסמה מבטלת את כל העוגיות הישנות.
+    return hashlib.sha256(b"madpesa-hub-session|" + LOGIN_PASS.encode("utf-8")).digest()
+
+
+def make_session(user):
+    exp = int(time.time()) + HUB_DAYS * 86400
+    payload = f"{user}|{exp}"
+    sig = hmac.new(_key(), payload.encode("utf-8"), hashlib.sha256).hexdigest()
+    return base64.urlsafe_b64encode(f"{payload}|{sig}".encode("utf-8")).decode("ascii")
+
+
+def read_session(cookie_header):
+    if not (LOGIN_USER and LOGIN_PASS):
+        return None
+    for part in (cookie_header or "").split(";"):
+        name, _, value = part.strip().partition("=")
+        if name != HUB_COOKIE or not value:
+            continue
+        try:
+            user, exp, sig = base64.urlsafe_b64decode(value.encode("ascii")).decode("utf-8").rsplit("|", 2)
+        except (ValueError, UnicodeDecodeError):
+            return None
+        good = hmac.new(_key(), f"{user}|{exp}".encode("utf-8"), hashlib.sha256).hexdigest()
+        if hmac.compare_digest(sig, good) and exp.isdigit() and int(exp) > time.time() and user == LOGIN_USER:
+            return user
+    return None
+
+
+def locked(ip):
+    with _fails_lock:
+        n, since = _fails.get(ip, (0, 0))
+        if n >= MAX_FAILS and time.time() - since < LOCK_SECONDS:
+            return True
+        if n >= MAX_FAILS:
+            _fails.pop(ip, None)
+        return False
+
+
+def note_fail(ip):
+    with _fails_lock:
+        n, since = _fails.get(ip, (0, 0))
+        _fails[ip] = (n + 1, time.time())
+        if len(_fails) > 2000:
+            _fails.clear()
+
+
+def password_ok(user, password):
+    if not (LOGIN_USER and LOGIN_PASS):
+        return False
+    u = hmac.compare_digest(user.strip().encode("utf-8"), LOGIN_USER.encode("utf-8"))
+    p = hmac.compare_digest(password.encode("utf-8"), LOGIN_PASS.encode("utf-8"))
+    return u and p
+
+
+# ---------- כניסה דרך מערכת מדפסה ----------
 
 def session_cookies(header):
     """רק עוגיות ה-session של NextAuth (כולל חלקים .0/.1). שאר העוגיות לא נשלחות הלאה."""
@@ -72,9 +145,12 @@ def session_cookies(header):
 
 
 def check_user(cookie_header):
-    """('ok', מייל) / ('signin', None) / ('denied', מייל) / ('error', None)."""
+    """('ok', מי) / ('signin', None) / ('denied', מייל) / ('error', None)."""
     if DEV_USER:
         return ("ok", DEV_USER) if DEV_USER in ALLOWED else ("denied", DEV_USER)
+    user = read_session(cookie_header)
+    if user:
+        return ("ok", f"סיסמה:{user}")
     cookies = session_cookies(cookie_header)
     if not cookies:
         return ("signin", None)
@@ -156,18 +232,58 @@ class Hub(BaseHTTPRequestHandler):
     def redirect(self, location):
         self.send(302, b"", headers={"Location": location})
 
+    def host(self):
+        return (self.headers.get("Host") or "").split(":")[0].lower()
+
+    def on_madpesa_domain(self):
+        return self.host().endswith(".madpesa.co.il")
+
+    def client_ip(self):
+        return (self.headers.get("do-connecting-ip") or (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+                or self.client_address[0])
+
+    def is_https(self):
+        return self.headers.get("X-Forwarded-Proto", "").lower() == "https" or self.host() not in ("127.0.0.1", "localhost")
+
+    def login_page(self, nxt, error="", code=200):
+        google = ""
+        if self.on_madpesa_domain():
+            back = urllib.parse.quote(PUBLIC_URL + nxt, safe="")
+            google = (f'<p class="or">או</p><p><a class="ghost" href="{APP_URL}/auth/signin?callbackUrl={back}">'
+                      f'כניסה עם Google של מערכת מדפסה</a></p>')
+        if not (LOGIN_USER and LOGIN_PASS):
+            form = "<p>הכניסה עם סיסמה עוד לא הוגדרה (HUB_USER ו-HUB_PASSWORD בדשבורד של DigitalOcean).</p>"
+        else:
+            err = f'<p class="err" role="alert">{html.escape(error)}</p>' if error else ""
+            form = (f'{err}<form method="post" action="/login"><input type="hidden" name="next" value="{html.escape(nxt)}">'
+                    f'<label for="u">שם משתמש</label><input id="u" name="user" autocomplete="username" required dir="ltr">'
+                    f'<label for="p">סיסמה</label><input id="p" name="password" type="password" autocomplete="current-password" required dir="ltr">'
+                    f'<button type="submit">כניסה</button></form>')
+        body = ('<p>דף הבית וחדר הצוות של מכונת הקמפיינים - מדפסה. כניסה למורשים בלבד.</p>' + form + google +
+                '<style>label{display:block;font-weight:700;margin:14px 0 6px}input{width:100%;box-sizing:border-box;'
+                'font:inherit;padding:12px;border:1px solid #AEB7BD;border-radius:10px;min-height:44px}'
+                'input:focus{outline:3px solid #007D8C;outline-offset:1px}button{margin-top:18px;width:100%;min-height:48px;'
+                'border:0;border-radius:10px;background:#007D8C;color:#fff;font:inherit;font-weight:700;cursor:pointer}'
+                '.err{color:#C44000;font-weight:700}.or{text-align:center;color:#687077;margin:18px 0 6px}'
+                'a.ghost{display:block;text-align:center;border:1px solid #DDE3E6;border-radius:10px;padding:12px}</style>')
+        self.send(code, page("כניסה", body))
+
+    def safe_next(self, nxt):
+        nxt = nxt or "/hub/"
+        return nxt if nxt.startswith("/") and not nxt.startswith("//") and "\\" not in nxt else "/hub/"
+
     def gate(self):
-        """מחזיר מייל אם מותר; אחרת כבר ענה ומחזיר None."""
+        """מחזיר מי נכנס אם מותר; אחרת כבר ענה ומחזיר None."""
         status, email = check_user(self.headers.get("Cookie"))
         if status == "ok":
             return email
         if status == "signin":
-            back = PUBLIC_URL + self.path
-            self.redirect(f"{APP_URL}/auth/signin?callbackUrl={urllib.parse.quote(back, safe='')}")
+            self.redirect("/login?next=" + urllib.parse.quote(self.path, safe=""))
         elif status == "denied":
             self.send(403, page("אין גישה",
                                 f"<p>החשבון <b dir=\"ltr\">{html.escape(email or '')}</b> לא מורשה לראות את הדפים האלה.</p>"
-                                f"<p><a href=\"{APP_URL}/api/auth/logout\">יציאה וכניסה עם חשבון אחר</a></p>"))
+                                f"<p><a href=\"/login\">כניסה עם שם משתמש וסיסמה</a></p>"
+                                f"<p><a href=\"{APP_URL}/api/auth/logout\">יציאה מהחשבון במערכת מדפסה</a></p>"))
         else:
             self.send(502, page("לא הצלחתי לבדוק כניסה",
                                 "<p>מערכת מדפסה לא ענתה. נסו שוב בעוד דקה.</p>"))
@@ -182,6 +298,16 @@ class Hub(BaseHTTPRequestHandler):
             return self.send(200, b"ok", "text/plain; charset=utf-8")
         if path in ("", "/"):
             return self.redirect("/hub/")
+        if path == "/login":
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            nxt = self.safe_next((q.get("next") or [""])[0])
+            if check_user(self.headers.get("Cookie"))[0] == "ok":
+                return self.redirect(nxt)
+            return self.login_page(nxt)
+        if path == "/logout":
+            return self.send(302, b"", headers={"Location": "/login",
+                                                "Set-Cookie": f"{HUB_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"
+                                                              + ("; Secure" if self.is_https() else "")})
         if self.gate() is None:
             return
         if not path.endswith("/") and self.is_folder(path):
@@ -222,10 +348,12 @@ class Hub(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urllib.parse.urlsplit(self.path).path
+        if path == "/login":
+            return self.do_login()
         if path != "/api/tasks":
             return self.send(404, b'{"error":"not found"}', "application/json")
         origin = self.headers.get("Origin", "")
-        if origin and origin.rstrip("/") != PUBLIC_URL and not DEV_USER:
+        if origin and urllib.parse.urlsplit(origin).hostname != self.host() and not DEV_USER:
             return self.send(403, b'{"error":"origin"}', "application/json")
         status, email = check_user(self.headers.get("Cookie"))
         if status != "ok":
@@ -268,9 +396,38 @@ class Hub(BaseHTTPRequestHandler):
         self.send(201, json.dumps({"ok": True, "number": issue.get("number")}).encode(), "application/json")
 
 
+def _do_login(self):
+    ip = self.client_ip()
+    try:
+        n = int(self.headers.get("Content-Length") or 0)
+    except ValueError:
+        n = 0
+    form = urllib.parse.parse_qs(self.rfile.read(n).decode("utf-8", "replace")) if 0 < n <= 4096 else {}
+    nxt = self.safe_next((form.get("next") or [""])[0])
+    origin = self.headers.get("Origin", "")
+    if origin and urllib.parse.urlsplit(origin).hostname != self.host():
+        return self.send(403, page("אין גישה", "<p>הבקשה לא הגיעה מהדף הזה.</p>"))
+    if locked(ip):
+        return self.login_page(nxt, "יותר מדי ניסיונות. נסו שוב בעוד רבע שעה.", 429)
+    if not password_ok((form.get("user") or [""])[0], (form.get("password") or [""])[0]):
+        note_fail(ip)
+        time.sleep(0.6)   # מאט ניחושים
+        return self.login_page(nxt, "שם המשתמש או הסיסמה לא נכונים.", 401)
+    with _fails_lock:
+        _fails.pop(ip, None)
+    cookie = (f"{HUB_COOKIE}={make_session(LOGIN_USER)}; Path=/; Max-Age={HUB_DAYS * 86400}; HttpOnly; SameSite=Lax"
+              + ("; Secure" if self.is_https() else ""))
+    self.send(302, b"", headers={"Location": nxt, "Set-Cookie": cookie})
+
+
+Hub.do_login = _do_login
+
+
 def main():
-    if not ALLOWED:
-        sys.stderr.write("אזהרה: HUB_ALLOWED_EMAILS ריק - אף אחד לא ייכנס.\n")
+    if not ALLOWED and not (LOGIN_USER and LOGIN_PASS):
+        sys.stderr.write("אזהרה: אין HUB_USER/HUB_PASSWORD ואין HUB_ALLOWED_EMAILS - אף אחד לא ייכנס.\n")
+    elif LOGIN_PASS and len(LOGIN_PASS) < 10:
+        sys.stderr.write("אזהרה: HUB_PASSWORD קצרה מ-10 תווים.\n")
     if not ROOT.is_dir():
         sys.exit(f"לא נמצאה התיקייה {ROOT}")
     srv = ThreadingHTTPServer((BIND, PORT), Hub)

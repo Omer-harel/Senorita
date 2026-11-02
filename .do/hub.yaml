@@ -5,7 +5,8 @@
 # ההקמה והתחזוקה: docs/hub-hosting.md. עריכת הקובץ לא משנה כלום ב-DO עד doctl apps update.
 #
 # משתני הסביבה הסודיים לא כתובים כאן: מתן מזין בדשבורד של DO (App → Settings → hub → Environment Variables):
-#   HUB_ALLOWED_EMAILS  (המייל של מתן)      GITHUB_TOKEN  (Encrypt; fine-grained, Issues של הריפו הזה בלבד)
+#   HUB_USER + HUB_PASSWORD (Encrypt) - כניסה עם סיסמה, עובד גם בכתובת הזמנית
+#   HUB_ALLOWED_EMAILS (כניסת Google של מדפסה, רק ב-hub.madpesa.co.il)   GITHUB_TOKEN (Encrypt; Issues של הריפו בלבד)
 name: madpesa-hub
 region: fra
 services:
