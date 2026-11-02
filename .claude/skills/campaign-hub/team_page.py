@@ -34,7 +34,7 @@ def avatar(aid, size, cls="av"):
 SLOTS = {"social": (0, 0), "copywriter": (1, 0), "creative": (2, 0), "video": (3, 0),
          "manager": (0, 1), "landing-builder": (1, 1), "campaigner": (2, 1), "analyst": (3, 1)}
 ZONES = [((0, 1), 0, "#E6F9FB"), ((2, 3), 0, "#FFF3EB"), ((0, 0), 1, "#EEF1F3"), ((1, 2), 1, "#E6F9FB"), ((3, 3), 1, "#FFF3EB")]
-S, OX, OY, VW, VH = 200, 712, 142, 1120, 690
+S, OX, OY, VW, VH = 200, 712, 162, 1120, 710   # OY/VH הוגדלו ב-20 כדי לפנות מקום לתפקיד מתחת לשם (03/11)
 
 
 def P(a, b, lift=30):
@@ -119,7 +119,8 @@ def office_tags(d, selected):
         sel = a["id"] == selected
         out += (f'<button type="button" class="tag{" sel" if sel else ""}" data-agent="{a["id"]}" aria-pressed="{str(sel).lower()}" '
                 f'aria-label="{esc(a["name"])}, {esc(a["title"])}: {esc(a["state_label"])}" '
-                f'style="left:{x / VW * 100:.2f}%;top:{(y - 128) / VH * 100:.2f}%"><b>{esc(a["name"])}</b>'
+                f'style="left:{x / VW * 100:.2f}%;top:{(y - 148) / VH * 100:.2f}%">'
+                f'<span class="nm"><b>{esc(a["name"])}</b><small>{esc(a["role"])}</small></span>'
                 f'{chip(a["state"], small=True)}</button>')
     return out
 
@@ -360,12 +361,15 @@ font-size:16px;font-weight:500;color:var(--soft);border-block-end:3px solid tran
 /* ---- המשרד ---- */
 .o-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;max-inline-size:1360px;margin-inline:auto}
 .o-stage{background:linear-gradient(#FBFCFC,#F0F4F5);padding:16px 16px 18px;border-inline-end:1px solid var(--line)}
-.o-fit{position:relative;overflow:hidden;inline-size:100%;block-size:calc(690px * var(--k,1))}
-.o-office{position:absolute;top:0;left:var(--x,0);inline-size:1120px;block-size:690px;transform:scale(var(--k,1));transform-origin:0 0}
-.floor{display:block;inline-size:1120px;block-size:690px}
+.o-fit{position:relative;overflow:hidden;inline-size:100%;block-size:calc(710px * var(--k,1))}
+.o-office{position:absolute;top:0;left:var(--x,0);inline-size:1120px;block-size:710px;transform:scale(var(--k,1));transform-origin:0 0}
+.floor{display:block;inline-size:1120px;block-size:710px}
 .tag{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;cursor:pointer;padding:4px;border-radius:12px}
-.tag b{font-size:15px;font-weight:800;background:#fff;padding:1px 10px;border-radius:999px;box-shadow:0 1px 0 var(--line);transition:background .15s,color .15s}
-.tag.sel b{background:var(--ink);color:#fff}.tag:hover b{box-shadow:0 0 0 2px var(--b100)}
+.tag .nm{display:flex;flex-direction:column;align-items:center;background:#fff;padding:3px 12px 4px;border-radius:12px;
+box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line);transition:background .15s,color .15s}
+.tag .nm b{font-size:15px;font-weight:800;line-height:1.2}.tag .nm small{font-size:12.5px;line-height:1.25;color:var(--muted);font-weight:500}
+.tag.sel .nm{background:var(--ink);color:#fff;box-shadow:none}.tag.sel .nm small{color:#C9D1D5}
+.tag:hover .nm{box-shadow:0 0 0 2px var(--b100)}
 .o-legend{max-inline-size:1120px;margin:4px auto 0;font-size:14px;color:var(--soft);display:flex;gap:10px;align-items:center}
 .o-legend i{inline-size:34px;border-block-start:3px dotted var(--brand);flex:none}
 .o-help{max-inline-size:1120px;margin:4px auto 0;font-size:13px;color:var(--muted)}
