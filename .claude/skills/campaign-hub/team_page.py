@@ -2,9 +2,12 @@
 # שלוש תצוגות בטאבים על אותם נתונים (team.py): המשרד, הלוח, קו הייצור. מתן בחר בכולן ב-02/11/2026.
 # כלל: כל מה שמוצג נגזר מנתון אמיתי. מסלול בין סוכנים מצויר רק כשיש תוצרים שלהם לאותה חבילה באותו יום.
 # הטאב האחרון נזכר בדפדפן (localStorage, אם זמין), ואפשר לפתוח ישר: team.html#board.
+# שכבה חיה (04/11/2026, live/): כשהדף מוגש משרת ה-hub, LIVE_JS שואל את /api/live כל 3 שניות ומעדכן במקום את
+# הסטטוס, "עכשיו: ..." והפיד, ושולח משימות לביצוע ל-/api/commands (ה-runner במק). בלי השרת - הדף נשאר סטטי כמו קודם.
 
 import datetime as dt
 import html
+import json
 import os
 from pathlib import Path
 
@@ -139,7 +142,7 @@ def panel(a, selected):
     hide = "" if a["id"] == selected else " hidden"
     return (f'<section class="o-panel" data-agent="{a["id"]}" aria-labelledby="pn-{a["id"]}"{hide}>'
             f'<div class="who">{avatar(a["id"], 76, "big")}<div><h2 id="pn-{a["id"]}">{esc(a["name"])}</h2>'
-            f'<p>{esc(a["role"])}</p>{chip(a["state"])}</div></div>{note}{camp}{waits}{rec}'
+            f'<p>{esc(a["role"])}</p>{chip(a["state"])}<p class="now" data-now hidden></p></div></div>{note}{camp}{waits}{rec}'
             f'<p class="desc">{esc(a["desc"])}</p></section>')
 
 
@@ -202,8 +205,8 @@ def view_board(d, hub_dir, thumb):
             img = f'<img src="{esc(src)}" alt="" width="40" height="50" loading="lazy">' if src else ""
         last_html = (f'{img}<span>{esc(last["what"])}</span><time datetime="{last["at"].isoformat()}">{esc(team.ago(last["at"]))}</time>'
                      if last else '<span class="muted">עוד אין תוצרים</span>')
-        rows += (f'<tr class="{a["state"]}"><td><div class="person">{avatar(a["id"], 52)}<div><b>{esc(a["name"])}</b>'
-                 f'<span>{esc(a["role"])}</span></div></div></td><td>{chip(a["state"])}</td>'
+        rows += (f'<tr class="{a["state"]}" data-agent="{a["id"]}"><td><div class="person">{avatar(a["id"], 52)}<div><b>{esc(a["name"])}</b>'
+                 f'<span>{esc(a["role"])}</span><span class="now" data-now hidden></span></div></div></td><td>{chip(a["state"])}</td>'
                  f'<td class="lastc"><div class="last">{last_html}</div></td><td class="stripc">{days_strip(d, a["id"])}</td></tr>')
     return (f'<div class="wrap b-body"><p class="b-say">{esc(say)}</p>{need}'
             f'<section class="b-roster" aria-labelledby="b-rs"><h2 id="b-rs">הצוות</h2>'
@@ -264,10 +267,10 @@ def view_line(d, client_dir):
     if mgr:
         ml = mgr["last"]
         last = f'{esc(ml["what"])}, {esc(team.ago(ml["at"]))}' if ml else "עוד אין תוצרים"
-        boss = (f'<div class="l-boss">{avatar("manager", 56)}<div><b>{esc(mgr["name"])} מנתב</b><span>{last}</span>'
+        boss = (f'<div class="l-boss" data-agent="manager">{avatar("manager", 56)}<div><b>{esc(mgr["name"])} מנתב</b><span>{last}</span>'
                 f'{chip(mgr["state"], small=True)}</div></div>')
     heads = '<th class="item" scope="col">מה בעבודה</th>' + "".join(
-        f'<th scope="col"><div class="station">{avatar(a, 44)}<b>{esc(ag[a]["name"])}</b><small>{esc(ag[a]["role"])}</small>'
+        f'<th scope="col"><div class="station" data-agent="{a}">{avatar(a, 44)}<b>{esc(ag[a]["name"])}</b><small>{esc(ag[a]["role"])}</small>'
         f'{chip(ag[a]["state"], small=True)}</div></th>' for a in line) + \
         ('<th scope="col" class="you"><div class="station"><span class="inbox"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span>'
          '<b>אצלך</b><small>מתן</small></div></th>')
@@ -327,7 +330,9 @@ def composer(d):
 <div class="actions"><label class="to">אל <select id="task-to">{opts}</select></label>
 <button type="submit" class="btn"><svg aria-hidden="true"><use href="#i-send"/></svg>שליחה לאיתן</button>
 <button type="button" class="btn ghost" id="task-copy"><svg aria-hidden="true"><use href="#i-copy"/></svg>העתקה</button></div>
+<label class="resume" id="task-resume-wrap" hidden><input type="checkbox" id="task-resume"> המשך מהשיחה הקודמת עם הסוכן הזה</label>
 <p class="hint" id="task-status" role="status">הקובץ יורד לתיקיית ההורדות, ואיתן אוסף אותו בתחילת הסשן הבא. משימה היא בקשה - כל הוצאה עדיין באישור שלך.</p>{box}
+<div id="live-cmds-wrap" hidden><h3>משימות ששלחת</h3><ol class="cmds" id="live-cmds"></ol></div>
 </form>"""
 
 
@@ -454,6 +459,20 @@ box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line);transition:background .15s,
 .btn.ghost{background:#fff;color:var(--b700);border:1px solid var(--line)}.btn.ghost:hover{background:var(--b50)}
 .hint{font-size:13px;color:var(--muted)}
 footer{font-size:13px;color:var(--muted);padding-block:0 28px}
+/* ---- שכבה חיה ---- */
+.live-bar{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);padding-block:0 10px}
+.live-bar i{inline-size:9px;block-size:9px;border-radius:50%;background:var(--brand);flex:none}
+.live-bar.off{color:var(--a700)}.live-bar.off i{background:var(--accent)}
+.now{font-size:13px;color:var(--b700);margin-block-start:6px;line-height:1.35;overflow-wrap:anywhere}.o-panel .who>div{min-inline-size:0}.person .now{display:block;margin:2px 0 0}
+.hq-bottom h3{font-size:15px;font-weight:700;margin-block:10px 4px}
+.resume{font-size:14px;color:var(--soft);display:flex;gap:6px;align-items:center}.resume input{accent-color:var(--b700)}
+.cmds{list-style:none;display:grid;gap:8px}
+.cmds li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.cmds .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cmds .hd b{font-size:15px}
+.cmds .hd time{font-size:12.5px;color:var(--muted);margin-inline-start:auto}.cmds .av{border-radius:50%;background:var(--surface)}
+.cmds .pr{font-size:14px;color:var(--soft)}.cmds details summary{cursor:pointer;font-size:14px;color:var(--b700)}
+.cmds pre{white-space:pre-wrap;font:inherit;font-size:14px;margin-block-start:6px}
+.cmds .more{justify-self:start;background:none;border:0;color:var(--b700);font-weight:700;cursor:pointer;padding:4px 0;min-block-size:36px}
 /* ---- מסכים צרים ---- */
 @media (max-width:980px){
 .o-grid{grid-template-columns:1fr}.o-stage{border:0;padding:8px 8px 14px}.o-roster{display:block}.o-help{display:none}
@@ -491,13 +510,14 @@ var st=document.getElementById('task-status'),tx=document.getElementById('task-t
 function payload(){var t=tx.value.trim();if(!t){st.textContent='כתבו קודם מה צריך.';tx.focus();return null;}
 var d=new Date(),id=d.toISOString().replace(/[-:T.Z]/g,'').slice(0,14);
 return {id:id,created:d.toISOString(),kind:document.querySelector('input[name=kind]:checked').value,to:document.getElementById('task-to').value,text:t,status:'open'};}
-var online=location.protocol==='https:'&&/(^|\\.)madpesa\\.co\\.il$/.test(location.hostname);
+var online=location.protocol==='https:'&&/(^|\\.)madpesa\\.co\\.il$|\\.ondigitalocean\\.app$/.test(location.hostname);
 if(online)st.textContent='נשלח ישר לתיבה של איתן, והוא יציג את זה בתחילת הסשן הבא. משימה היא בקשה - כל הוצאה עדיין באישור שלך.';
 var send=document.querySelector('#composer button[type=submit]');
 function download(p){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));
 a.download='madpesa-task-'+p.id+'.json';document.body.appendChild(a);a.click();a.remove();
 st.textContent='נשלח לתיבה. איתן יציג את זה בתחילת הסשן הבא.';tx.value='';}
 document.getElementById('composer').addEventListener('submit',function(e){e.preventDefault();var p=payload();if(!p)return;
+if(window.teamSendCommand&&window.teamLive)return window.teamSendCommand(p,send);
 if(!online)return download(p);
 send.disabled=true;st.textContent='שולח...';
 fetch('/api/tasks',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
@@ -513,6 +533,91 @@ var txt=(p.kind==='question'?'שאלה':'משימה')+' לאיתן: '+p.text,don
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback(txt);done();});}else{fallback(txt);done();}});
 })();
 </script>"""
+
+
+# שכבה חיה: רק כשהדף מוגש משרת ה-hub (/api/live עונה). 404/503 = אין שרת או ש-Supabase לא מחובר - נשאר סטטי.
+LIVE_JS = """<script>
+(function(){
+if(!/^https?:$/.test(location.protocol))return;
+var D=JSON.parse(document.getElementById('team-data').textContent),A={};D.agents.forEach(function(a){A[a.id]=a;});
+var LBL={working:'עובד עכשיו',waiting:'מחכה לך',done:'סיים',failed:'נתקע',idle:'פנוי',unknown:'בהפסקת קפה'};
+var CMD={pending:['idle','בתור'],running:['working','רץ עכשיו'],done:['done','בוצע'],failed:['failed','נכשל']};
+var bar=document.getElementById('live-bar'),feed=document.getElementById('live-feed'),fw=document.getElementById('live-feed-wrap'),
+cl=document.getElementById('live-cmds'),cw=document.getElementById('live-cmds-wrap'),rw=document.getElementById('task-resume-wrap'),
+rs=document.getElementById('task-resume'),st=document.getElementById('task-status'),tx=document.getElementById('task-text'),
+to=document.getElementById('task-to'),send=document.querySelector('#composer button[type=submit]'),upd=document.querySelector('.hq-top .upd');
+var TOOL={Bash:'מריץ פקודה',Read:'קורא קובץ',Edit:'כותב בקובץ',Write:'כותב קובץ',Grep:'מחפש',Glob:'מחפש קבצים',
+Agent:'מעביר משימה לצוות',Task:'מעביר משימה לצוות',Skill:'משתמש בסקיל',WebSearch:'מחפש ברשת',WebFetch:'קורא דף באינטרנט',
+AskUserQuestion:'שואל אותך',TodoWrite:'מעדכן רשימת משימות',NotebookEdit:'כותב בקובץ'};
+function tool(t){return !t?'':(TOOL[t]||(t.indexOf('mcp__')===0?'כלי חיצוני':'כלי'));}
+function heb(m){m=String(m||'');if(m.indexOf('Claude needs your permission')===0)return 'מבקש את האישור שלך בסשן במק';if(m.indexOf('Claude is waiting for your input')===0)return 'מחכה לתשובה שלך';return m;}
+function cut(s,n){s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s;}
+var STALE=20*60*1000,timer=null,fails=0,runnerOn=false,stopped=false,last=null;
+function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function T(s){s=String(s||'');var i=s.indexOf('.');if(i>0){var j=i+1;while(j<s.length&&s[j]>='0'&&s[j]<='9')j++;s=s.slice(0,Math.min(j,i+4))+s.slice(j);}return new Date(s);}
+function ago(t,now){var s=Math.max(0,(now-T(t))/1000);if(s<60)return 'עכשיו';if(s<3600)return 'לפני '+Math.round(s/60)+' דק׳';
+if(s<86400)return 'לפני '+Math.round(s/3600)+' שע׳';var d=T(t);return d.getDate()+'/'+(d.getMonth()+1);}
+function chip(stt,lbl,sm){return '<span class="st st-'+stt+(sm?' sm':'')+'"><svg aria-hidden="true"><use href="#i-'+stt+'"/></svg>'+e(lbl||LBL[stt])+'</span>';}
+function av(id,n){return A[id]?'<svg class="av" width="'+n+'" height="'+n+'" aria-hidden="true"><use href="#av-'+id+'"/></svg>':'';}
+function origOf(c){if(!c.dataset.orig){var k=[].filter.call(c.classList,function(x){return x.indexOf('st-')===0;})[0]||'st-unknown';
+c.dataset.orig=k.slice(3);c.dataset.html=c.innerHTML;}return c.dataset.orig;}
+function setChip(c,stt){var o=origOf(c),sm=c.classList.contains('sm');c.className='st st-'+stt+(sm?' sm':'');
+c.innerHTML=stt===o?c.dataset.html:'<svg aria-hidden="true"><use href="#i-'+stt+'"/></svg>'+e(LBL[stt]);}
+function live(a,now){if(a.status==='working')return now-T(a.updated_at)<STALE?'working':'';
+if(a.status==='waiting_approval')return 'waiting';if(a.status==='error')return 'failed';return 'idle';}
+function apply(d){var now=T(d.now);runnerOn=!!(d.runner&&d.runner.online);
+d.agents.forEach(function(a){if(!A[a.name])return;var s=live(a,now);
+document.querySelectorAll('[data-agent="'+a.name+'"]').forEach(function(n){var c=n.querySelector('.st');if(c){var o=origOf(c);
+var t=s==='idle'?(o==='working'?'idle':o):(s||o);if(!c.classList.contains('st-'+t)||t===o)setChip(c,t);
+if(n.classList.contains('tag'))n.setAttribute('aria-label',A[a.name].name+', '+A[a.name].role+': '+(t===o?c.textContent:LBL[t]));}
+var nw=n.querySelector('[data-now]');if(nw){var txt=(s==='working'||s==='waiting')?(a.current_task||a.current_tool||''):'';nw.hidden=!txt;
+if(txt)nw.textContent=(s==='waiting'?'מחכה: ':'עכשיו: ')+cut(a.current_task,90)+(a.current_tool?(a.current_task?' · ':'')+tool(a.current_tool):'')+' · '+ago(a.updated_at,now);}});});
+var pk=document.getElementById('pulse-k');if(pk)pk.textContent=document.querySelectorAll('.b-roster tr[data-agent] .st-working').length;
+bar.hidden=false;bar.className='wrap live-bar'+(runnerOn?'':' off');
+bar.innerHTML='<i></i>'+(runnerOn?'חי - הסטטוסים מתעדכנים כל כמה שניות, והמק מחובר ומריץ משימות.'
+:'חי - הסטטוסים מתעדכנים, אבל המק לא מחובר כרגע. משימה שתשלח תחכה בתור ותרוץ כשהמק יתעורר.');
+if(upd)upd.textContent='עודכן: עכשיו';
+var evs=d.events.filter(function(x){return x.event==='Runner'||x.event==='SubagentStop'||(x.event==='Notification'&&x.message)||
+(x.event==='PreToolUse'&&x.tool_name==='Agent'&&x.agent_name!=='manager')||(x.event==='UserPromptSubmit'&&x.agent_name!=='manager');}).slice(0,8);
+fw.hidden=!evs.length;feed.innerHTML=evs.map(function(x){var n=A[x.agent_name];return '<li class="ev">'+av(x.agent_name,28)+'<div><p><b>'+
+e(n?n.name:x.agent_name)+'</b>'+(n?' <small class="role">'+e(n.role)+'</small>':'')+' '+e(heb(x.message))+'</p><time datetime="'+e(x.created_at)+'">'+
+ago(x.created_at,now)+'</time></div></li>';}).join('');
+cw.hidden=!d.commands.length;cl.innerHTML=d.commands.map(function(c){var m=CMD[c.status]||['unknown',c.status],r=c.result||'';
+if(c.status==='done'&&r.indexOf('מחכה לאישור')===0)m=['waiting','מחכה לאישור שלך'];var n=A[c.agent_name];
+return '<li><div class="hd">'+av(c.agent_name,26)+'<b>'+e(n?n.name:c.agent_name)+'</b>'+chip(m[0],m[1],true)+'<time datetime="'+e(c.created_at)+'">'+
+ago(c.created_at,now)+'</time></div><p class="pr">'+e(c.prompt.length>140?c.prompt.slice(0,139)+'…':c.prompt)+'</p>'+
+(r?'<details'+(m[0]==='waiting'?' open':'')+'><summary>התשובה</summary><pre>'+e(r.split('**').join(''))+'</pre></details>':'')+
+((c.status==='done'||c.status==='failed')?'<button type="button" class="more" data-agent-reply="'+e(c.agent_name)+'">להמשיך את השיחה</button>':'')+'</li>';}).join('');}
+function ready(){if(window.teamLive)return;window.teamLive=true;rw.hidden=false;
+send.lastChild.textContent='שליחה לביצוע';
+st.textContent='המשימה נשלחת לסוכן ורצה במק. סוכן שמופעל מכאן לא מבצע שום דבר שעולה כסף או מפרסם - כשצריך אישור, הוא עוצר ומחכה לך בסשן במק.';}
+function poll(){if(stopped)return;clearTimeout(timer);
+fetch('/api/live',{credentials:'same-origin',cache:'no-store'}).then(function(r){
+if(r.status===404||r.status===503){stopped=true;return null;}
+if(r.status===401){bar.hidden=false;bar.className='wrap live-bar off';bar.innerHTML='<i></i>צריך להתחבר מחדש - רעננו את הדף.';return null;}
+if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){if(!d)return;fails=0;last=d;ready();apply(d);})
+.catch(function(){fails++;if(fails>2&&bar){bar.hidden=false;bar.className='wrap live-bar off';bar.innerHTML='<i></i>אין חיבור לשרת - מנסה שוב.';}})
+.then(function(){if(!stopped&&document.visibilityState!=='hidden')timer=setTimeout(poll,fails?Math.min(30000,3000*(fails+1)):3000);});}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')poll();});
+cl.addEventListener('click',function(ev){var b=ev.target.closest('[data-agent-reply]');if(!b)return;to.value=b.dataset.agentReply;rs.checked=true;
+tx.placeholder='מה לענות ל'+(A[b.dataset.agentReply]?A[b.dataset.agentReply].name:'סוכן')+'? למשל: כן, תמשיכי עם הגרסה השנייה';tx.focus();});
+window.teamSendCommand=function(p,btn){btn.disabled=true;st.textContent='שולח...';
+fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({agent:p.to,prompt:(p.kind==='question'?'שאלה ממתן: ':'')+p.text,resume:rs.checked})})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
+.then(function(res){btn.disabled=false;
+if(res.ok){var n=A[p.to];st.textContent='נשלח ל'+(n?n.name:'סוכן')+' (משימה '+res.j.id+'). '+(runnerOn?'זה רץ עכשיו - התשובה תופיע למטה.':'המק לא מחובר - זה ירוץ כשהוא יתעורר.');
+tx.value='';rs.checked=false;tx.placeholder='למשל: תכינו פוסט על הכובעים החדשים לשבוע הבא';poll();}
+else if(res.status===401){st.textContent='צריך להתחבר מחדש - רעננו את הדף.';}
+else{st.textContent='לא נשלח: '+(res.j.error||('שגיאה '+res.status))+'.';}})
+.catch(function(){btn.disabled=false;st.textContent='אין חיבור. נסו שוב בעוד רגע.';});};
+poll();
+})();
+</script>"""
+
+def agents_json(d):
+    rows = [{"id": a["id"], "name": a["name"], "role": a["role"]} for a in d["agents"]]
+    return json.dumps({"agents": rows}, ensure_ascii=False).replace("</", "<\\/")
 
 
 def render(d, client_dir, hub_dir, thumb):
@@ -534,17 +639,20 @@ def render(d, client_dir, hub_dir, thumb):
 {team_art.sprite([a["id"] for a in d["agents"]])}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
 <header class="wrap hq-top"><h1>חדר הצוות</h1>
-<p class="pulse"><span class="w"><b>{w}</b>מחכים לך</span><span><b>{k}</b>עובדים עכשיו</span><span><b>{t}</b>עבדו היום</span></p>
+<p class="pulse"><span class="w"><b>{w}</b>מחכים לך</span><span><b id="pulse-k">{k}</b>עובדים עכשיו</span><span><b>{t}</b>עבדו היום</span></p>
 <span class="upd">עודכן: {u.day}/{u.month} {u:%H:%M}</span><a class="home" href="index.html">דף הבית</a></header>
+<p class="wrap live-bar" id="live-bar" role="status" hidden></p>
 <nav class="wrap tabs" role="tablist" aria-label="תצוגות של חדר הצוות">{tab("office", "המשרד")}{tab("board", "הלוח")}{tab("line", "קו הייצור")}</nav>
 <main id="main">
 <section id="p-office" role="tabpanel" aria-labelledby="t-office">{view_office(d)}</section>
 <section id="p-board" role="tabpanel" aria-labelledby="t-board" hidden>{view_board(d, hub_dir, thumb)}</section>
 <section id="p-line" role="tabpanel" aria-labelledby="t-line" hidden>{view_line(d, client_dir)}</section>
-<div class="wrap hq-bottom"><section aria-labelledby="fd"><h2 id="fd">מה קרה לאחרונה</h2>{feed_html(d)}</section>{composer(d)}</div>
+<div class="wrap hq-bottom"><section aria-labelledby="fd"><h2 id="fd">מה קרה לאחרונה</h2><div id="live-feed-wrap" hidden><h3>בזמן אמת</h3><ol class="feed" id="live-feed"></ol><h3>מהקבצים</h3></div>{feed_html(d)}</section>{composer(d)}</div>
 </main>
 <footer class="wrap">דף פנימי - לא לפרסום. נבנה ע"י build_hub.py מתוך team.py: דיווחי הסוכנים, היומנים והקבצים שהם ייצרו.</footer>
+<script type="application/json" id="team-data">{agents_json(d)}</script>
 {JS}
+{LIVE_JS}
 </body>
 </html>
 """

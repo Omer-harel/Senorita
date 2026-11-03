@@ -95,7 +95,10 @@ def live_snapshot():
         if _live["data"] is not None and time.time() - _live["at"] < 1:
             return _live["data"]
     agents = supa.rest("GET", "agents", {"select": "*"})
+    # בלי כל כלי וכלי (PreToolUse) - רק מה שמעניין את מתן: משימות, סיומים, בקשות אישור והודעות ה-runner
     events = supa.rest("GET", "agent_events", {"select": "agent_name,event,tool_name,message,created_at",
+                                               "or": "(event.in.(Runner,SubagentStop,Notification,UserPromptSubmit),"
+                                                     "and(event.eq.PreToolUse,tool_name.eq.Agent))",
                                                "order": "created_at.desc", "limit": "40"})
     commands = supa.rest("GET", "commands", {"select": "id,agent_name,prompt,status,result,created_at,finished_at",
                                              "order": "id.desc", "limit": "10"})

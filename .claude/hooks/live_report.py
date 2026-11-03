@@ -68,7 +68,8 @@ def decide(d, agents):
         msg = str(d.get("message") or "")
         kind = str(d.get("notification_type") or "")
         waiting = "permission" in kind or "permission" in msg.lower() or "אישור" in msg
-        out.append((me, "waiting_approval" if waiting else "idle", None, "", short(msg, 200) or kind, True))
+        heb = "מבקש את האישור שלך בסשן במק" if waiting else ("מחכה לתשובה שלך" if "waiting for your input" in msg or "idle" in kind else msg)
+        out.append((me, "waiting_approval" if waiting else "idle", None, "", short(heb, 200) or kind, True))
     elif ev in ("Stop", "SessionEnd"):
         out.append((me, "idle", "", "", "סיים" if ev == "Stop" else "סשן נסגר", True))
     elif ev == "SubagentStop":
