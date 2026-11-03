@@ -13,6 +13,9 @@
 #        להיכנס למערכת מדפסה (כלקוח) - לכן בודקים מייל, לא רק שיש session.
 #   - POST /api/tasks: משימה או שאלה ממתן ← issue בריפו הפרטי עם התווית "משימה-מהדף". איתן אוסף
 #     אותם עם team.py tasks. משימה היא בקשה, לא אישור לשום הוצאה.
+#   - חדר הצוות החי (live/): GET /api/live - מצב הסוכנים, אירועים ומשימות מ-Supabase;
+#     POST /api/commands - משימה לביצוע ← טבלת commands, וה-runner במק מריץ את הסוכן (בלי פעולות בתשלום).
+#     ה-service key נשאר כאן בשרת - הדפדפן לא מדבר עם Supabase בכלל.
 #
 # משתני סביבה (ב-DigitalOcean; מתן מזין בעצמו, לעולם לא בקובץ):
 #   HUB_USER            שם המשתמש לכניסה עם סיסמה
@@ -20,6 +23,7 @@
 #   HUB_ALLOWED_EMAILS  מיילים מורשים לכניסה דרך מערכת מדפסה, מופרדים בפסיק
 #   GITHUB_TOKEN        טוקן fine-grained: הריפו הזה בלבד, Issues קריאה וכתיבה (רק לתיבה)
 #   GITHUB_REPO         ברירת מחדל MatanNavon2024/Marketing-For-Madpesa
+#   SUPABASE_URL, SUPABASE_SERVICE_KEY  חדר הצוות החי (SECRET). בלי שניהם - /api/live מחזיר 503 והדף נשאר סטטי
 #   HUB_PUBLIC_URL      ברירת מחדל https://hub.madpesa.co.il
 #   MADPESA_APP_URL     ברירת מחדל https://app.madpesa.co.il
 #   PORT                ברירת מחדל 8080
@@ -28,6 +32,7 @@
 # ספריית התקן בלבד. לא כותב ללוג עוגיות, טוקנים או גוף בקשות.
 
 import base64
+import calendar
 import hashlib
 import hmac
 import html
@@ -44,7 +49,12 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-ROOT = (Path(__file__).resolve().parent.parent / "clients" / "Madpesa").resolve()
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "live"))
+import supa  # noqa: E402
+
+ROOT = (REPO_ROOT / "clients" / "Madpesa").resolve()
+AGENT_IDS = {p.stem for p in (REPO_ROOT / ".claude" / "agents").glob("*.md")}
 ALLOWED = {e.strip().lower() for e in os.environ.get("HUB_ALLOWED_EMAILS", "").split(",") if e.strip()}
 PUBLIC_URL = os.environ.get("HUB_PUBLIC_URL", "https://hub.madpesa.co.il").rstrip("/")
 APP_URL = os.environ.get("MADPESA_APP_URL", "https://app.madpesa.co.il").rstrip("/")
@@ -57,8 +67,10 @@ LABEL = "משימה-מהדף"
 SESSION_COOKIE = re.compile(r"^(__Secure-)?next-auth\.session-token(\.\d+)?$")
 BLOCKED_TOP = {"inbox"}          # התיבה של מתן (iCloud) - לא אונליין, גם אם תגיע לריפו
 CACHE_SECONDS = 60
-MAX_BODY = 8 * 1024
+MAX_BODY = 16 * 1024          # משימה של 4000 תווים בעברית ≈ 8KB
 TASK_TEXT_MAX = 2000
+COMMAND_MAX = 4000
+RUNNER_ONLINE_SECONDS = 60
 
 LOGIN_USER = os.environ.get("HUB_USER", "").strip()
 LOGIN_PASS = os.environ.get("HUB_PASSWORD", "")
@@ -73,6 +85,37 @@ _cache = {}
 _cache_lock = threading.Lock()
 _fails = {}          # ip -> [ניסיונות, זמן תחילת הנעילה]
 _fails_lock = threading.Lock()
+_live = {"at": 0.0, "data": None}
+_live_lock = threading.Lock()
+
+
+def live_snapshot():
+    """מצב חדר הצוות החי מ-Supabase. cache של שנייה - כמה טאבים פתוחים לא מכפילים קריאות."""
+    with _live_lock:
+        if _live["data"] is not None and time.time() - _live["at"] < 1:
+            return _live["data"]
+    agents = supa.rest("GET", "agents", {"select": "*"})
+    events = supa.rest("GET", "agent_events", {"select": "agent_name,event,tool_name,message,created_at",
+                                               "order": "created_at.desc", "limit": "40"})
+    commands = supa.rest("GET", "commands", {"select": "id,agent_name,prompt,status,result,created_at,finished_at",
+                                             "order": "id.desc", "limit": "10"})
+    runner = next((a for a in agents if a["name"] == "runner"), None)
+    online = False
+    if runner and runner.get("status") != "offline":
+        try:
+            t = calendar.timegm(time.strptime(runner["updated_at"][:19], "%Y-%m-%dT%H:%M:%S"))   # Supabase מחזיר UTC
+            online = time.time() - t < RUNNER_ONLINE_SECONDS
+        except (ValueError, TypeError):
+            pass
+    for c in commands:
+        c["result"] = (c.get("result") or "")[:1500]
+    data = {"agents": [a for a in agents if a["name"] != "runner"], "events": events, "commands": commands,
+            "runner": {"online": online, "updated_at": runner and runner.get("updated_at"),
+                       "busy": runner and runner.get("current_task")},
+            "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    with _live_lock:
+        _live.update(at=time.time(), data=data)
+    return data
 
 
 # ---------- כניסה עם סיסמה ----------
@@ -365,6 +408,8 @@ class Hub(BaseHTTPRequestHandler):
             return self.send(302, b"", headers={"Location": "/login",
                                                 "Set-Cookie": f"{HUB_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"
                                                               + ("; Secure" if self.is_https() else "")})
+        if path == "/api/live":
+            return self.api_live()
         if self.gate() is None:
             return
         if not path.endswith("/") and self.is_folder(path):
@@ -403,28 +448,85 @@ class Hub(BaseHTTPRequestHandler):
             return None   # team.html/ - היה שובר את הקישורים היחסיים
         return target if target.is_file() else None
 
-    def do_POST(self):
-        path = urllib.parse.urlsplit(self.path).path
-        if path == "/login":
-            return self.do_login()
-        if path != "/api/tasks":
-            return self.send(404, b'{"error":"not found"}', "application/json")
+    def send_json(self, code, obj):
+        self.send(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+    def api_user(self):
+        """שער ל-API: מחזיר את המשתמש, או עונה 401/403 ב-JSON (בלי הפניה לדף כניסה)."""
+        status, email = check_user(self.headers.get("Cookie"))
+        if status == "ok":
+            return email
+        self.send_json(401 if status == "signin" else 403, {"error": status})
+        return None
+
+    def api_live(self):
+        if self.api_user() is None:
+            return
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר (חסרים SUPABASE_URL / SUPABASE_SERVICE_KEY)"})
+        try:
+            self.send_json(200, live_snapshot())
+        except supa.SupaError:
+            sys.stderr.write("supabase live read failed\n")
+            self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+
+    def read_json_body(self):
+        """בדיקות משותפות ל-POST של ה-API. מחזיר (משתמש, גוף) או None אחרי שכבר ענה."""
         origin = self.headers.get("Origin", "")
         if origin and urllib.parse.urlsplit(origin).hostname != self.host() and not DEV_USER:
-            return self.send(403, b'{"error":"origin"}', "application/json")
-        status, email = check_user(self.headers.get("Cookie"))
-        if status != "ok":
-            return self.send(401 if status == "signin" else 403, json.dumps({"error": status}).encode(), "application/json")
+            self.send(403, b'{"error":"origin"}', "application/json")
+            return None
+        email = self.api_user()
+        if email is None:
+            return None
         try:
             n = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             n = 0
         if not 0 < n <= MAX_BODY or "application/json" not in self.headers.get("Content-Type", ""):
-            return self.send(400, b'{"error":"bad request"}', "application/json")
+            self.send(400, b'{"error":"bad request"}', "application/json")
+            return None
         try:
-            d = json.loads(self.rfile.read(n).decode("utf-8"))
+            return email, json.loads(self.rfile.read(n).decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
-            return self.send(400, b'{"error":"bad json"}', "application/json")
+            self.send(400, b'{"error":"bad json"}', "application/json")
+            return None
+
+    def api_commands(self):
+        got = self.read_json_body()
+        if got is None:
+            return
+        _, d = got
+        agent = str(d.get("agent") or "")
+        prompt = str(d.get("prompt") or "").strip()
+        if agent not in AGENT_IDS:
+            return self.send_json(400, {"error": "אין סוכן כזה"})
+        if not prompt or len(prompt) > COMMAND_MAX:
+            return self.send_json(400, {"error": "הטקסט ריק או ארוך מדי"})
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        try:
+            row = supa.rest("POST", "commands", None, {"agent_name": agent, "prompt": prompt,
+                                                       "resume": d.get("resume") is True}, "return=representation")
+        except supa.SupaError:
+            sys.stderr.write("supabase command insert failed\n")
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        with _live_lock:
+            _live["data"] = None
+        self.send_json(201, {"ok": True, "id": row[0]["id"]})
+
+    def do_POST(self):
+        path = urllib.parse.urlsplit(self.path).path
+        if path == "/login":
+            return self.do_login()
+        if path == "/api/commands":
+            return self.api_commands()
+        if path != "/api/tasks":
+            return self.send(404, b'{"error":"not found"}', "application/json")
+        got = self.read_json_body()
+        if got is None:
+            return
+        email, d = got
         text = str(d.get("text") or "").strip()
         kind = d.get("kind") if d.get("kind") in ("task", "question") else "task"
         to = d.get("to") if re.fullmatch(r"[a-z][a-z-]{1,30}", str(d.get("to") or "")) else "manager"

@@ -1,0 +1,71 @@
+{
+  "_הסבר": "מה כל סוכן רשאי לעשות כשהוא מופעל מהממשק (runner.py). כל מה שלא כתוב כאן נדחה (dontAsk), ושום דבר שעולה כסף או מפרסם לא ברשימה. blocked גובר על allowed.",
+  "max_parallel": 3,
+  "poll_seconds": 5,
+  "timeout_minutes": 20,
+  "base_allowed": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Skill",
+    "Edit(./clients/**)",
+    "Write(./clients/**)",
+    "Bash(python3 .claude/skills/campaign-hub/team.py *)"
+  ],
+  "blocked": [
+    "Bash(*--confirm*)",
+    "Bash(git push*)",
+    "Bash(git commit*)",
+    "Bash(*publish_hub.py*)",
+    "Bash(*build_hub.py*)",
+    "Bash(curl *)",
+    "Edit(./public/**)",
+    "Write(./public/**)",
+    "WebFetch"
+  ],
+  "agents": {
+    "manager": {
+      "extra": [
+        "Agent",
+        "Bash(python3 .claude/skills/campaign-hub/control.py incidents*)",
+        "Bash(python3 tools/meta-organic.py status*)"
+      ]
+    },
+    "social": {
+      "extra": [
+        "Bash(python3 tools/meta-organic.py status*)",
+        "Bash(python3 tools/meta-organic.py schedule *)"
+      ]
+    },
+    "copywriter": {
+      "extra": []
+    },
+    "creative": {
+      "extra": [
+        "Bash(python3 .claude/skills/generate-image/generate_image.py *)"
+      ]
+    },
+    "video": {
+      "extra": [
+        "Bash(python3 .claude/skills/hyperframes-video/hf.py *)",
+        "Bash(python3 .claude/skills/generate-video/generate_video.py *)"
+      ]
+    },
+    "landing-builder": {
+      "extra": [
+        "Bash(python3 tools/publish-landing.py *)"
+      ]
+    },
+    "campaigner": {
+      "extra": [
+        "Bash(node tools/meta-upload.js *)"
+      ]
+    },
+    "analyst": {
+      "extra": [
+        "Bash(node tools/meta-report.js*)",
+        "Bash(python3 tools/meta-adset-report.py*)"
+      ]
+    }
+  }
+}

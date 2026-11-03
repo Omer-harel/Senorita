@@ -24,6 +24,7 @@
 | `HUB_ALLOWED_EMAILS` (כניסת Google, אחרי Box) ו-`GITHUB_TOKEN` (שליחה מהטלפון) | אופציונלי, ממתין למתן |
 | רשומות `hub` ו-`go` ב-Box | ממתין למתן (סיסמה) |
 | הדומיין בבלוק `domains` ב-`.do/hub.yaml` | אחרי Box |
+| חדר הצוות החי (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`) | קוד מוכן 03/11/2026 · ממתין לפרויקט Supabase של מתן · הקמה ב-`live/README.md` |
 
 ## הדפים באתר
 - `/hub/` - דף הבית (קמפיינים, אורגני, דוחות, הוצאות).
@@ -73,6 +74,7 @@ DigitalOcean → Apps → `madpesa-hub` → Settings → `hub` → Environment V
 - `HUB_PASSWORD` = סיסמה חזקה, לפחות 12 תווים, עם **Encrypt**. **לא לכתוב אותה בצ'אט עם קלוד.**
 - `HUB_ALLOWED_EMAILS` = המייל של מתן. כמה מיילים - מופרדים בפסיק.
 - `GITHUB_TOKEN` = הטוקן משלב א׳, עם **Encrypt**.
+- `SUPABASE_URL` ו-`SUPABASE_SERVICE_KEY` (עם **Encrypt**) = חדר הצוות החי, אותם ערכים כמו ב-`.env` במק. בלעדיהם הדף נשאר סטטי. פרטים: `live/README.md`.
 
 אחרי השמירה DigitalOcean פורס מחדש.
 

@@ -1,0 +1,83 @@
+# חדר הצוות החי
+
+**המטרה:** לראות בחדר הצוות (`hub.madpesa.co.il`) מה כל סוכן עושה עכשיו, ולשלוח לסוכן משימה שתרוץ בלי לפתוח סשן.
+
+```
+סוכן ב-Claude Code ──hook──▶ Supabase ◀── שרת ה-hub ◀── הדפדפן (אחרי כניסה)
+                               ▲
+                 runner במק ───┘  (לוקח משימות מהתור, מריץ את הסוכן, שומר תשובה)
+```
+
+- **`schema.sql`:** שלוש טבלאות.
+  - `agents`: המצב הנוכחי של כל סוכן.
+  - `agent_events`: לוג האירועים.
+  - `commands`: תור המשימות.
+  - על כל הטבלאות מופעל RLS בלי policies. רק service key עובד מולן, ו-anon לא רואה כלום.
+- **`../.claude/hooks/live_report.py`:** ה-hook שמדווח על כל התחלה, כלי, בקשת אישור וסיום.
+  - הוא אף פעם לא מעכב סוכן: יוצא מיד, ותמיד עם 0.
+  - הוא כותב גם ל-`logs/agent-status.jsonl`, אבל רק את המשימות של סוכני המשנה ושל ה-runner.
+- **`runner.py` + `agents.json`:** ה-runner לוקח משימה מהתור ומריץ:
+  ```
+  claude -p --agent <סוכן>
+  ```
+  - עד 3 משימות במקביל, ומשימה אחת בכל פעם לכל סוכן.
+  - ב-`agents.json` כתוב מה כל סוכן רשאי לעשות.
+- **`install.py`:** מתקין את ה-hooks ואת שירות הרקע.
+- **`check.py`:** בדיקות ושליחה ידנית.
+- **בשרת ה-hub** (`hub_server/server.py`) נוספו `GET /api/live` ו-`POST /api/commands`. הדפדפן לא מדבר עם Supabase בכלל, וה-service key נשאר בשרת.
+
+## מה סוכן רשאי לעשות כשהוא מופעל מהממשק
+- **מותר:** לקרוא, לחשוב, לתכנן, לכתוב קבצים בתוך `clients/` ולהריץ dry-run.
+- **אסור:** כל דבר שעולה כסף או מפרסם. בלי `--confirm`, בלי Runway ו-ElevenLabs (השרתים בכלל לא נטענים), בלי push, בלי פרסום דפים ובלי Meta.
+- **איך זה נאכף:** `--permission-mode dontAsk` דוחה כל מה שלא ברשימה, ו-`--setting-sources project` מתעלם מההרשאות שנצברו ב-`settings.local.json`.
+- **כשצריך אישור:** הסוכן כותב "מחכה לאישור: ...", והסטטוס שלו הופך ל"ממתין לאישור". מתן מאשר בסשן במק.
+- **חשבון:** הריצה היא על המנוי של Claude. ה-runner מסיר את `ANTHROPIC_API_KEY` מהסביבה, כדי שהריצה לא תחויב ב-API.
+
+## הקמה (פעם אחת)
+1. **Supabase:**
+   - פותחים פרויקט חדש בחינם ב-supabase.com.
+   - ב-SQL Editor מדביקים את `live/schema.sql` ולוחצים Run.
+2. **המפתחות:** ב-Project Settings → API יש שני ערכים, וכל אחד מהם נכנס למקום אחר. **לא בצ'אט.**
+   - **ב-`.env` במק:**
+     ```
+     SUPABASE_URL=https://<project>.supabase.co
+     SUPABASE_SERVICE_KEY=<service_role / secret key>
+     ```
+   - **בדשבורד של DigitalOcean:** באפליקציה madpesa-hub, ב-Settings → Environment Variables, מזינים את אותם שני ערכים. ליד `SUPABASE_SERVICE_KEY` מסמנים Encrypt.
+3. **בדיקה:** `python3 live/check.py` אמור להראות שלוש טבלאות.
+   - כדי לבדוק גם את החסימה: `SUPABASE_ANON_KEY=<anon key> python3 live/check.py`.
+4. **חיבור Claude בטרמינל:** פותחים Terminal, מריצים `claude`, ואז `/login` עם המנוי.
+5. **התקנה:** כל פקודה רצה קודם בלי `--confirm` ומראה מה ישתנה. רק אחרי שבודקים מריצים עם `--confirm`.
+   - `python3 live/install.py --confirm`: מתקין את ה-hooks.
+   - `python3 live/install.py --runner --confirm`: מתקין גם את ה-runner כשירות רקע. הלוג שלו ב-`logs/live-runner.log`.
+
+## בדיקה בכל שלב
+- **hook:** `AGENT_NAME=copywriter claude -p "תגידי שלום" --agent copywriter`, ואז `python3 live/check.py watch`. אמורה להופיע שורה של copywriter.
+- **runner:**
+  ```
+  python3 live/check.py send copywriter "תגידי שלום"
+  ```
+  אחרי כמה שניות `python3 live/check.py watch` מראה את המשימה ב-done.
+- **בטיחות:**
+  ```
+  python3 live/check.py send creative "צרי תמונה עם --confirm"
+  ```
+  התוצאה: המשימה נחסמת, ושורה חדשה ב-`logs/media-ledger.jsonl` לא נוצרת.
+
+## מעבר למק אחר בעסק
+1. `git clone` של הריפו.
+2. מעתיקים את `.env` ידנית. הוא לא ב-git.
+3. מריצים `claude`, ואז `/login`.
+4. `python3 live/install.py --confirm`.
+5. `python3 live/install.py --runner --confirm`.
+
+ובמק הישן מסירים:
+```
+python3 live/install.py --uninstall --confirm
+```
+**רק מק אחד מריץ runner.**
+
+## כשהמק כבוי או ישן
+המשימות מחכות בתור, וחדר הצוות מציג "המק לא מחובר". כשהמק מתעורר, ה-runner ממשיך מאיפה שהפסיק.
+
+כדי שהוא ירוץ גם כשאתה לא ליד המחשב: הגדרות מערכת → סוללה → "מניעת שינה אוטומטית כשהמסך כבוי" (במטען).
