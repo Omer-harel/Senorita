@@ -31,7 +31,10 @@ def config():
         env.update({k: v for k, v in _from_dotenv().items() if not env.get(k)})
     if not all(env.values()):
         return None
-    return env["SUPABASE_URL"].rstrip("/"), env["SUPABASE_SERVICE_KEY"]
+    url = env["SUPABASE_URL"].strip().rstrip("/")
+    if url.endswith("/rest/v1"):   # מדביקים לפעמים את כתובת ה-API במקום כתובת הפרויקט
+        url = url[: -len("/rest/v1")]
+    return url, env["SUPABASE_SERVICE_KEY"].strip()
 
 
 class SupaError(Exception):
@@ -45,7 +48,9 @@ def rest(method, table, query=None, body=None, prefer=None, timeout=5, cfg=None)
         raise SupaError("Supabase לא מוגדר (SUPABASE_URL / SUPABASE_SERVICE_KEY)")
     url, key = cfg
     q = ("?" + urllib.parse.urlencode(query, safe="*,.()")) if query else ""
-    headers = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    headers = {"apikey": key, "Content-Type": "application/json"}
+    if key.startswith("eyJ"):   # מפתח ישן (JWT) גם ב-Authorization. החדש (sb_secret_...) - רק ב-apikey
+        headers["Authorization"] = f"Bearer {key}"
     if prefer:
         headers["Prefer"] = prefer
     data = json.dumps(body, ensure_ascii=False).encode() if body is not None else None

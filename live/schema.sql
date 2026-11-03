@@ -42,6 +42,12 @@ create table if not exists public.commands (
 );
 create index if not exists commands_pending on public.commands (created_at) where status = 'pending';
 
+-- הרשאות מפורשות: רק service_role. anon ו-authenticated לא מקבלים כלום, גם אם הפרויקט חושף טבלאות אוטומטית.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.agents, public.agent_events, public.commands to service_role;
+grant usage, select on all sequences in schema public to service_role;
+revoke all on public.agents, public.agent_events, public.commands from anon, authenticated;
+
 alter table public.agents       enable row level security;
 alter table public.agent_events enable row level security;
 alter table public.commands     enable row level security;

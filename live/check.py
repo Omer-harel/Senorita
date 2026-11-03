@@ -33,7 +33,7 @@ def check():
         return
     for t in ("agents", "commands"):
         req = urllib.request.Request(f"{cfg[0]}/rest/v1/{t}?select=*",
-                                     headers={"apikey": anon, "Authorization": f"Bearer {anon}"})
+                                     headers={"apikey": anon})
         try:
             with urllib.request.urlopen(req, timeout=5) as r:
                 rows = json.loads(r.read())
@@ -42,8 +42,7 @@ def check():
             print(f"✅ anon נחסם ב-{t} ({e.code})")
     body = json.dumps({"agent_name": "copywriter", "prompt": "בדיקה"}).encode()
     req = urllib.request.Request(f"{cfg[0]}/rest/v1/commands", data=body, method="POST",
-                                 headers={"apikey": anon, "Authorization": f"Bearer {anon}",
-                                          "Content-Type": "application/json"})
+                                 headers={"apikey": anon, "Content-Type": "application/json"})
     try:
         urllib.request.urlopen(req, timeout=5)
         print("❌ anon הצליח להכניס משימה!")
