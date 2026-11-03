@@ -24,7 +24,7 @@
 | `HUB_ALLOWED_EMAILS` (כניסת Google, אחרי Box) ו-`GITHUB_TOKEN` (שליחה מהטלפון) | אופציונלי, ממתין למתן |
 | רשומות `hub` ו-`go` ב-Box | ממתין למתן (סיסמה) |
 | הדומיין בבלוק `domains` ב-`.do/hub.yaml` | אחרי Box |
-| חדר הצוות החי (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`) | קוד מוכן 03/11/2026 · ממתין לפרויקט Supabase של מתן · הקמה ב-`live/README.md` |
+| חדר הצוות החי (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`) | ✓ 04/11/2026 · פרויקט `madpesa-live` בארגון Free "Madpesa Agents" · המפתחות ב-DO וב-`.env` · anon חסום · ה-runner רץ ברקע במק · הקמה ב-`live/README.md` · התצוגה החיה ב-team.html - אחרי סשן ה-CTO |
 
 ## הדפים באתר
 - `/hub/` - דף הבית (קמפיינים, אורגני, דוחות, הוצאות).
