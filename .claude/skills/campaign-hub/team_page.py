@@ -459,6 +459,29 @@ box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line);transition:background .15s,
 .btn.ghost{background:#fff;color:var(--b700);border:1px solid var(--line)}.btn.ghost:hover{background:var(--b50)}
 .hint{font-size:13px;color:var(--muted)}
 footer{font-size:13px;color:var(--muted);padding-block:0 28px}
+/* ---- מחכה לתשובה שלך (סקיצה א׳, 04/11) ---- */
+.asks{padding-block:22px 4px}.asks>h2{font-size:18px;font-weight:800;margin-block-end:12px}
+.asks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
+.ask{border:1px solid #F8C9B0;border-radius:16px;background:#fff;overflow:hidden}
+.ask .hd{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--a50)}.ask .hd .av{border-radius:50%;background:#fff;flex:none}
+.ask .hd b{display:block;font-size:16px;line-height:1.25}.ask .hd span{font-size:13px;color:var(--soft)}
+.ask .hd time{margin-inline-start:auto;font-size:12.5px;color:var(--muted);white-space:nowrap;align-self:flex-start}
+.ask .bd{padding:14px 16px;display:grid;gap:12px}.ask .bd>p{font-size:15px;color:var(--soft);white-space:pre-line}
+.ask .src{font-size:13px;color:var(--muted)}
+.ask .row{display:flex;gap:8px;flex-wrap:wrap}.ask .row .btn{flex:1;justify-content:center}
+.ask .btn.no{background:#fff;color:var(--a700);border:1px solid #F8C9B0}.ask .btn.no:hover{background:var(--a50)}
+.ask .btn.dark{background:var(--ink)}.ask .btn.dark:hover{background:#000}
+.ask .q{display:grid;gap:8px;padding-block:12px;border-block-start:1px solid var(--line)}.ask .q:first-child{border:0;padding-block-start:0}
+.ask .q b{font-size:15px}.ask .q p{font-size:14px;color:var(--soft)}.ask .q .n{color:var(--muted);font-weight:500;margin-inline-end:6px}
+.ask .q.got{opacity:.75}.ask .q.got .val{font-size:14px;color:var(--b800);font-weight:700}
+.ask input[type=text],.ask textarea{inline-size:100%;border:1px solid #AEB7BD;border-radius:10px;padding:9px 12px;background:#fff;resize:vertical}
+.ask input[type=text]:focus,.ask textarea:focus{border-color:var(--b700);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-block-size:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--b50);border-color:var(--b700);color:var(--b800);font-weight:700}
+.ask .foot{display:flex;align-items:center;gap:12px;padding:12px 16px;border-block-start:1px solid var(--line);background:var(--surface)}
+.ask .foot .hint{margin-inline-end:auto}.ask .msg{font-size:14px;color:var(--b700)}.ask .msg.err{color:var(--a700)}
+.paidnote{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--a700)}.paidnote svg{inline-size:18px;block-size:18px;flex:none;margin-block-start:2px}
+.asks-done{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:12px}.asks-done span{font-size:13px;color:var(--soft);background:var(--surface);border-radius:999px;padding:5px 12px}
 /* ---- שכבה חיה ---- */
 .live-bar{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);padding-block:0 10px}
 .live-bar i{inline-size:9px;block-size:9px;border-radius:50%;background:var(--brand);flex:none}
@@ -565,8 +588,10 @@ function setChip(c,stt){var o=origOf(c),sm=c.classList.contains('sm');c.classNam
 c.innerHTML=stt===o?c.dataset.html:'<svg aria-hidden="true"><use href="#i-'+stt+'"/></svg>'+e(LBL[stt]);}
 function live(a,now){if(a.status==='working')return now-T(a.updated_at)<STALE?'working':'';
 if(a.status==='waiting_approval')return 'waiting';if(a.status==='error')return 'failed';return 'idle';}
-function apply(d){var now=T(d.now);runnerOn=!!(d.runner&&d.runner.online);
-d.agents.forEach(function(a){if(!A[a.name])return;var s=live(a,now);
+function apply(d){var now=T(d.now);runnerOn=!!(d.runner&&d.runner.online);var by=renderAsks(d,now),rows={};
+d.agents.forEach(function(r){rows[r.name]=r;});
+D.agents.map(function(x){return rows[x.id]||{name:x.id,status:'',updated_at:d.now};}).forEach(function(a){if(!A[a.name])return;var s=a.status?live(a,now):'';
+if(by[a.name]&&s!=='working')s='waiting';
 document.querySelectorAll('[data-agent="'+a.name+'"]').forEach(function(n){var c=n.querySelector('.st');if(c){var o=origOf(c);
 var t=s==='idle'?(o==='working'?'idle':o):(s||o);if(!c.classList.contains('st-'+t)||t===o)setChip(c,t);
 if(n.classList.contains('tag'))n.setAttribute('aria-label',A[a.name].name+', '+A[a.name].role+': '+(t===o?c.textContent:LBL[t]));}
@@ -588,6 +613,49 @@ return '<li><div class="hd">'+av(c.agent_name,26)+'<b>'+e(n?n.name:c.agent_name)
 ago(c.created_at,now)+'</time></div><p class="pr">'+e(c.prompt.length>140?c.prompt.slice(0,139)+'…':c.prompt)+'</p>'+
 (r?'<details'+(m[0]==='waiting'?' open':'')+'><summary>התשובה</summary><pre>'+e(r.split('**').join(''))+'</pre></details>':'')+
 ((c.status==='done'||c.status==='failed')?'<button type="button" class="more" data-agent-reply="'+e(c.agent_name)+'">להמשיך את השיחה</button>':'')+'</li>';}).join('');}
+var aw=document.getElementById('live-asks-wrap'),ag=document.getElementById('live-asks'),ad=document.getElementById('live-asks-done'),sig={};
+function ic(n){return '<svg aria-hidden="true"><use href="#i-'+n+'"/></svg>';}
+function askHead(k,now){var n=A[k.agent_name]||{name:k.agent_name,role:''};return '<div class="hd">'+av(k.agent_name,40)+'<div><b>'+e(k.title)+'</b><span>'+
+e(n.name)+(n.role?' · '+e(n.role):'')+'</span></div><time datetime="'+e(k.created_at)+'">'+ago(k.created_at,now)+'</time></div>';}
+function askCard(k,now){var h='<article class="ask" data-ask="'+k.id+'" data-kind="'+e(k.kind)+'">'+askHead(k,now)+'<div class="bd">';
+if(k.body)h+='<p>'+e(k.body)+'</p>';if(k.source)h+='<span class="src">'+e(k.source)+'</span>';
+if(k.kind==='approve')h+='<input type="text" data-note placeholder="הערה (לא חובה)"><div class="row"><button type="button" class="btn" data-decide="approve">'+ic('done')+'מאשר</button>'+
+'<button type="button" class="btn no" data-decide="reject">'+ic('failed')+'לא מאשר</button></div>';
+else if(k.kind==='reply')h+='<textarea rows="3" data-note placeholder="התשובה שלך"></textarea><div class="row"><button type="button" class="btn" data-decide="reply">'+ic('send')+'שליחה ל'+e((A[k.agent_name]||{}).name||'סוכן')+'</button></div>';
+else if(k.kind==='paid')h+='<p class="paidnote">'+ic('alert')+'זה עולה כסף או מפרסם, ולכן מאשרים רק בסשן במק.</p><div class="row"><button type="button" class="btn dark" data-decide="forward">'+ic('inbox')+'להעביר לאיתן במק</button>'+
+'<button type="button" class="btn no" data-decide="later">'+ic('failed')+'לא עכשיו</button></div>';
+else{var got=((k.answer||{}).items)||{},items=k.items||[],done=0;items.forEach(function(it){if(got[it.id])done++;});
+items.forEach(function(it,i){var g=got[it.id];h+='<div class="q'+(g?' got':'')+'" data-item="'+e(it.id)+'"><b><span class="n">'+(i+1)+'.</span>'+e(it.title)+'</b>'+(it.text?'<p>'+e(it.text)+'</p>':'');
+if(g){h+='<span class="val">'+e([g.choice,g.text].filter(Boolean).join(' - '))+'</span>';}
+else{if(it.options&&it.options.length)h+='<div class="chips">'+it.options.map(function(o){return '<button type="button" class="chip" aria-pressed="false">'+e(o)+'</button>';}).join('')+'</div>';
+h+=(it.options&&it.options.length)?'<input type="text" data-text placeholder="הערה (לא חובה)">':'<textarea rows="2" data-text placeholder="התשובה שלך"></textarea>';}h+='</div>';});
+h+='</div><div class="foot"><span class="hint" data-count>'+done+' מתוך '+items.length+' נענו. מה שלא ענית - נשאר פתוח.</span><button type="button" class="btn" data-decide="multi">'+ic('send')+'שליחה ל'+e((A[k.agent_name]||{}).name||'סוכן')+'</button></div><p class="msg" data-msg hidden></p></article>';return h;}
+return h+'<p class="msg" data-msg hidden></p></div></article>';}
+var DONE={approve:'אישרת',reject:'לא אישרת',forward:'הועבר לאיתן במק',later:'נדחה לאחר כך',reply:'ענית',multi:'ענית'};
+function renderAsks(d,now){var open=(d.asks||[]).filter(function(k){return k.status==='open';}),rest=(d.asks||[]).filter(function(k){return k.status!=='open';});
+aw.hidden=!(open.length||rest.length);var keep={};
+open.forEach(function(k){var sg=k.status+JSON.stringify((k.answer||{}).items||{});keep[k.id]=1;var el=ag.querySelector('[data-ask="'+k.id+'"]');
+if(el&&sig[k.id]===sg){var t=el.querySelector('.hd time');if(t)t.textContent=ago(k.created_at,now);return;}
+var x=document.createElement('div');x.innerHTML=askCard(k,now);var c=x.firstChild;if(el)ag.replaceChild(c,el);else ag.appendChild(c);sig[k.id]=sg;});
+[].slice.call(ag.children).forEach(function(c){if(!keep[c.dataset.ask])c.remove();});
+ad.innerHTML=rest.slice(0,4).map(function(k){var n=A[k.agent_name];return '<span>'+e(n?n.name:k.agent_name)+': '+e(k.title)+' - '+e(DONE[(k.answer||{}).decision]||'ענית')+'</span>';}).join('');
+var pw=document.getElementById('pulse-w');if(pw)pw.textContent=(+pw.dataset.static||0)+open.length;
+var by={};open.forEach(function(k){by[k.agent_name]=1;});return by;}
+ag.addEventListener('click',function(ev){var ch=ev.target.closest('.chip');if(ch){var on=ch.getAttribute('aria-pressed')!=='true';
+ch.parentNode.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed','false');});ch.setAttribute('aria-pressed',on?'true':'false');return;}
+var b=ev.target.closest('[data-decide]');if(!b)return;var card=b.closest('.ask'),msg=card.querySelector('[data-msg]'),nt=card.querySelector('[data-note]'),
+body={id:+card.dataset.ask,decision:b.dataset.decide,note:nt?nt.value.trim():'',answers:{}};
+card.querySelectorAll('[data-item]').forEach(function(q){var c=q.querySelector('.chip[aria-pressed=true]'),t=q.querySelector('[data-text]');
+var v={choice:c?c.textContent:'',text:t?t.value.trim():''};if(v.choice||v.text)body.answers[q.dataset.item]=v;});
+if(body.decision==='multi'&&!Object.keys(body.answers).length){msg.hidden=false;msg.className='msg err';msg.textContent='עוד לא בחרת תשובה לאף סעיף.';return;}
+if(body.decision==='reply'&&!body.note){msg.hidden=false;msg.className='msg err';msg.textContent='כתבו קודם תשובה.';return;}
+card.querySelectorAll('button').forEach(function(x){x.disabled=true;});msg.hidden=false;msg.className='msg';msg.textContent='שולח...';
+fetch('/api/asks',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
+.then(function(res){if(res.ok){msg.textContent=body.decision==='forward'?'הועבר לאיתן. הוא יציג את זה בסשן הבא במק.':
+body.decision==='later'?'נסגר.':'נשלח. '+(runnerOn?'זה רץ עכשיו, והתשובה תופיע ב"משימות ששלחת".':'המק לא מחובר - זה ירוץ כשהוא יתעורר.');delete sig[card.dataset.ask];poll();}
+else{card.querySelectorAll('button').forEach(function(x){x.disabled=false;});msg.className='msg err';msg.textContent='לא נשלח: '+(res.j.error||('שגיאה '+res.status));}})
+.catch(function(){card.querySelectorAll('button').forEach(function(x){x.disabled=false;});msg.className='msg err';msg.textContent='אין חיבור. נסו שוב.';});});
 function ready(){if(window.teamLive)return;window.teamLive=true;rw.hidden=false;
 send.lastChild.textContent='שליחה לביצוע';
 st.textContent='המשימה נשלחת לסוכן ורצה במק. סוכן שמופעל מכאן לא מבצע שום דבר שעולה כסף או מפרסם - כשצריך אישור, הוא עוצר ומחכה לך בסשן במק.';}
@@ -639,11 +707,13 @@ def render(d, client_dir, hub_dir, thumb):
 {team_art.sprite([a["id"] for a in d["agents"]])}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
 <header class="wrap hq-top"><h1>חדר הצוות</h1>
-<p class="pulse"><span class="w"><b>{w}</b>מחכים לך</span><span><b id="pulse-k">{k}</b>עובדים עכשיו</span><span><b>{t}</b>עבדו היום</span></p>
+<p class="pulse"><span class="w"><b id="pulse-w" data-static="{w}">{w}</b>מחכים לך</span><span><b id="pulse-k">{k}</b>עובדים עכשיו</span><span><b>{t}</b>עבדו היום</span></p>
 <span class="upd">עודכן: {u.day}/{u.month} {u:%H:%M}</span><a class="home" href="index.html">דף הבית</a></header>
 <p class="wrap live-bar" id="live-bar" role="status" hidden></p>
 <nav class="wrap tabs" role="tablist" aria-label="תצוגות של חדר הצוות">{tab("office", "המשרד")}{tab("board", "הלוח")}{tab("line", "קו הייצור")}</nav>
 <main id="main">
+<section class="wrap asks" id="live-asks-wrap" aria-labelledby="asks-t" hidden><h2 id="asks-t">מחכה לתשובה שלך</h2>
+<div class="asks-grid" id="live-asks"></div><div class="asks-done" id="live-asks-done"></div></section>
 <section id="p-office" role="tabpanel" aria-labelledby="t-office">{view_office(d)}</section>
 <section id="p-board" role="tabpanel" aria-labelledby="t-board" hidden>{view_board(d, hub_dir, thumb)}</section>
 <section id="p-line" role="tabpanel" aria-labelledby="t-line" hidden>{view_line(d, client_dir)}</section>

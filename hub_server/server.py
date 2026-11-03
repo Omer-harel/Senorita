@@ -89,6 +89,50 @@ _live = {"at": 0.0, "data": None}
 _live_lock = threading.Lock()
 
 
+def github_issue(kind, to, text, email):
+    """issue בתיבה של איתן (team.py tasks אוסף). מחזיר (True, מספר) או (False, שגיאה בעברית)."""
+    task = {"kind": kind, "to": to, "text": text, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "from": email}
+    title = ("שאלה" if kind == "question" else "משימה") + ": " + re.sub(r"\s+", " ", text)[:70]
+    body = ("נשלח מחדר הצוות (hub.madpesa.co.il). איתן אוסף עם `team.py tasks`. זו בקשה - לא אישור לשום הוצאה.\n\n"
+            "```json\n" + json.dumps(task, ensure_ascii=False, indent=2) + "\n```\n")
+    req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/issues", method="POST",
+                                 data=json.dumps({"title": title, "body": body, "labels": [LABEL]}).encode("utf-8"),
+                                 headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github+json",
+                                          "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "madpesa-hub",
+                                          "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return True, json.loads(r.read().decode("utf-8")).get("number")
+    except urllib.error.HTTPError as e:
+        sys.stderr.write(f"github issue create failed: {e.code}\n")
+        return False, f"GitHub החזיר {e.code}"
+    except (urllib.error.URLError, OSError, ValueError):
+        return False, "אין חיבור ל-GitHub"
+
+
+def ask_prompt(ask, decision, note, answers):
+    """התשובה של מתן, כמשימה לסוכן. כל ההקשר בפנים - כי הבקשה אולי נוצרה בסשן אחר."""
+    src = f" (קובץ: {ask['source']})" if ask.get("source") else ""
+    head = f"תשובה ממתן על הבקשה שלך \"{ask['title']}\"{src}."
+    note = f"\nהערה של מתן: {note}" if note else ""
+    if ask["kind"] == "approve":
+        verdict = "מתן אישר." if decision == "approve" else "מתן לא אישר - לא לבצע."
+        return f"{head}\n{verdict}{note}\nלהמשיך לפי זה. מהממשק - בלי שום פעולה בתשלום או בפרסום."
+    if ask["kind"] == "reply":
+        return f"{head}\n{note.strip() or '(בלי טקסט)'}\nלהמשיך לפי זה. מהממשק - בלי שום פעולה בתשלום או בפרסום."
+    lines, left = [], []
+    for it in ask.get("items") or []:
+        a = answers.get(it["id"]) or {}
+        val = " - ".join(x for x in (a.get("choice"), a.get("text")) if x)
+        if val:
+            lines.append(f"{it['id']}. {it['title']}: {val}")
+        else:
+            left.append(it["id"])
+    rest = f"\nסעיפים שעוד לא נענו ({', '.join(left)}) - נשארים פתוחים, לא להחליט עליהם לבד." if left else ""
+    return (f"{head}\n" + "\n".join(lines) + note + rest +
+            "\nלעדכן את הקובץ לפי התשובות ולהמשיך. מהממשק - בלי שום פעולה בתשלום או בפרסום.")
+
+
 def live_snapshot():
     """מצב חדר הצוות החי מ-Supabase. cache של שנייה - כמה טאבים פתוחים לא מכפילים קריאות."""
     with _live_lock:
@@ -102,6 +146,12 @@ def live_snapshot():
                                                "order": "created_at.desc", "limit": "40"})
     commands = supa.rest("GET", "commands", {"select": "id,agent_name,prompt,status,result,created_at,finished_at",
                                              "order": "id.desc", "limit": "10"})
+    try:
+        asks = supa.rest("GET", "asks", {"select": "*", "or": "(status.eq.open,answered_at.gt."
+                                         + time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 86400)) + ")",
+                                         "order": "created_at.desc", "limit": "20"})
+    except supa.SupaError:
+        asks = []          # הטבלה עוד לא נוצרה - שאר הדף ממשיך לעבוד
     runner = next((a for a in agents if a["name"] == "runner"), None)
     online = False
     if runner and runner.get("status") != "offline":
@@ -112,7 +162,7 @@ def live_snapshot():
             pass
     for c in commands:
         c["result"] = (c.get("result") or "")[:1500]
-    data = {"agents": [a for a in agents if a["name"] != "runner"], "events": events, "commands": commands,
+    data = {"agents": [a for a in agents if a["name"] != "runner"], "events": events, "commands": commands, "asks": asks,
             "runner": {"online": online, "updated_at": runner and runner.get("updated_at"),
                        "busy": runner and runner.get("current_task")},
             "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
@@ -518,12 +568,74 @@ class Hub(BaseHTTPRequestHandler):
             _live["data"] = None
         self.send_json(201, {"ok": True, "id": row[0]["id"]})
 
+    def api_asks(self):
+        """תשובה של מתן לבקשה. approve/reject/reply/multi ← משימה לסוכן (resume). paid: forward ← התיבה של איתן, later ← סגירה."""
+        got = self.read_json_body()
+        if got is None:
+            return
+        email, d = got
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        try:
+            aid = int(d.get("id"))
+        except (TypeError, ValueError):
+            return self.send_json(400, {"error": "בקשה לא תקינה"})
+        decision = str(d.get("decision") or "")
+        note = str(d.get("note") or "").strip()[:2000]
+        answers = d.get("answers") if isinstance(d.get("answers"), dict) else {}
+        answers = {str(k)[:10]: {"choice": str((v or {}).get("choice") or "")[:200], "text": str((v or {}).get("text") or "").strip()[:2000]}
+                   for k, v in list(answers.items())[:30] if isinstance(v, dict)}
+        try:
+            rows = supa.rest("GET", "asks", {"select": "*", "id": f"eq.{aid}", "status": "eq.open"})
+            if not rows:
+                return self.send_json(409, {"error": "הבקשה כבר נענתה או לא קיימת"})
+            ask = rows[0]
+            now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            if ask["kind"] == "paid":
+                if decision not in ("forward", "later"):
+                    return self.send_json(400, {"error": "בקשה בתשלום - רק להעביר לאיתן במק או לא עכשיו"})
+                if decision == "forward" and TOKEN:   # גם לתיבת GitHub, אם יש טוקן. בלעדיו - איתן רואה ב-ask.py inbox
+                    github_issue("task", ask["agent_name"],
+                                 f"לאשר בסשן במק: {ask['title']}. {ask.get('body') or ''} {('הערה: ' + note) if note else ''}".strip(), email)
+                status = "forwarded" if decision == "forward" else "declined"
+                supa.rest("PATCH", "asks", {"id": f"eq.{aid}", "status": "eq.open"},
+                          {"status": status, "answer": {"decision": decision, "note": note}, "answered_at": now_iso}, "return=minimal")
+                return self.send_json(200, {"ok": True, "status": status})
+            if ask["kind"] == "approve" and decision not in ("approve", "reject"):
+                return self.send_json(400, {"error": "צריך לבחור מאשר או לא מאשר"})
+            if ask["kind"] == "reply" and not note:
+                return self.send_json(400, {"error": "התשובה ריקה"})
+            merged = dict((ask.get("answer") or {}).get("items") or {})
+            if ask["kind"] == "multi":
+                fresh = {k: v for k, v in answers.items() if v["choice"] or v["text"]}
+                if not fresh and not note:
+                    return self.send_json(400, {"error": "לא נבחרה אף תשובה"})
+                merged.update(fresh)
+                todo = [it["id"] for it in ask.get("items") or [] if it["id"] not in merged]
+            else:
+                fresh, todo = {}, []
+            prompt = ask_prompt(ask, decision, note, fresh)
+            supa.rest("POST", "commands", None, {"agent_name": ask["agent_name"], "prompt": prompt[:4000], "resume": True},
+                      "return=minimal")
+            body = {"answer": {"decision": decision, "note": note, "items": merged}}
+            if not todo:
+                body.update(status="answered", answered_at=now_iso)
+            supa.rest("PATCH", "asks", {"id": f"eq.{aid}", "status": "eq.open"}, body, "return=minimal")
+        except supa.SupaError:
+            sys.stderr.write("supabase ask answer failed\n")
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        with _live_lock:
+            _live["data"] = None
+        self.send_json(200, {"ok": True, "open_left": len(todo)})
+
     def do_POST(self):
         path = urllib.parse.urlsplit(self.path).path
         if path == "/login":
             return self.do_login()
         if path == "/api/commands":
             return self.api_commands()
+        if path == "/api/asks":
+            return self.api_asks()
         if path != "/api/tasks":
             return self.send(404, b'{"error":"not found"}', "application/json")
         got = self.read_json_body()
@@ -538,24 +650,10 @@ class Hub(BaseHTTPRequestHandler):
         if not TOKEN:
             return self.send(503, json.dumps({"error": "התיבה אונליין עוד לא מחוברת (חסר GITHUB_TOKEN)"}, ensure_ascii=False).encode(),
                              "application/json")
-        task = {"kind": kind, "to": to, "text": text, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "from": email}
-        title = ("שאלה" if kind == "question" else "משימה") + ": " + re.sub(r"\s+", " ", text)[:70]
-        body = ("נשלח מחדר הצוות (hub.madpesa.co.il). איתן אוסף עם `team.py tasks`. זו בקשה - לא אישור לשום הוצאה.\n\n"
-                "```json\n" + json.dumps(task, ensure_ascii=False, indent=2) + "\n```\n")
-        req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/issues", method="POST",
-                                     data=json.dumps({"title": title, "body": body, "labels": [LABEL]}).encode("utf-8"),
-                                     headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github+json",
-                                              "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "madpesa-hub",
-                                              "Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(req, timeout=10) as r:
-                issue = json.loads(r.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            sys.stderr.write(f"github issue create failed: {e.code}\n")
-            return self.send(502, json.dumps({"error": f"GitHub החזיר {e.code}"}, ensure_ascii=False).encode(), "application/json")
-        except (urllib.error.URLError, OSError, ValueError):
-            return self.send(502, json.dumps({"error": "אין חיבור ל-GitHub"}, ensure_ascii=False).encode(), "application/json")
-        self.send(201, json.dumps({"ok": True, "number": issue.get("number")}).encode(), "application/json")
+        ok, res = github_issue(kind, to, text, email)
+        if not ok:
+            return self.send_json(502, {"error": res})
+        self.send(201, json.dumps({"ok": True, "number": res}).encode(), "application/json")
 
 
 def _do_login(self):

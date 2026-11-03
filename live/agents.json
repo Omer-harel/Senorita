@@ -10,7 +10,8 @@
     "Skill",
     "Edit(./clients/**)",
     "Write(./clients/**)",
-    "Bash(python3 .claude/skills/campaign-hub/team.py *)"
+    "Bash(python3 .claude/skills/campaign-hub/team.py *)",
+    "Bash(python3 live/ask.py *)"
   ],
   "blocked": [
     "Bash(*--confirm*)",
