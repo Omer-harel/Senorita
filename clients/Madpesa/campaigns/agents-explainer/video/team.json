@@ -1,0 +1,58 @@
+{
+  "name": "team",
+  "format": "landscape",
+  "style": "motion",
+  "transitions": "cut",
+  "fps": 30,
+  "poster": 1.8,
+  "palette": {
+    "brand": "#13ABBD",
+    "accent": "#EA591B",
+    "ink": "#1A1D20",
+    "light": "#FFFFFF"
+  },
+  "audio": {
+    "voiceover": [
+      {
+        "source": "footage/audio/team-vo-timed.wav",
+        "at": 0
+      }
+    ],
+    "music": {
+      "source": "footage/audio/team-music.mp3",
+      "volume": 0.2,
+      "duck": true,
+      "fade_out": 1.5
+    },
+    "loudness": -14
+  },
+  "scenes": [
+    {
+      "type": "clip",
+      "source": "creatives/team-reel.mp4",
+      "clip_start": 0,
+      "duration": 15,
+      "transition": "cut"
+    },
+    {
+      "type": "clip",
+      "source": "creatives/team-reel.mp4",
+      "clip_start": 15,
+      "duration": 15,
+      "transition": "cut"
+    },
+    {
+      "type": "clip",
+      "source": "creatives/team-reel.mp4",
+      "clip_start": 30,
+      "duration": 15,
+      "transition": "cut"
+    },
+    {
+      "type": "clip",
+      "source": "creatives/team-reel.mp4",
+      "clip_start": 45,
+      "duration": 14.4
+    }
+  ]
+}

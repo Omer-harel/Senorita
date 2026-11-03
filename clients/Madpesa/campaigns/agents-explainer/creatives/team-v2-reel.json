@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-11-03T19:01:33.364591+00:00",
+  "client": "Madpesa",
+  "campaign": "agents-explainer",
+  "name": "team-v2",
+  "format": "reel",
+  "engine": "hyperframes 0.8.216 (local)",
+  "project": "clients/Madpesa/campaigns/agents-explainer/video/hf-team",
+  "duration_sec": 89.96,
+  "resolution": "1920x1080",
+  "audio": null,
+  "poster": "team-v2-reel.jpg",
+  "render_cost_usd": 0
+}

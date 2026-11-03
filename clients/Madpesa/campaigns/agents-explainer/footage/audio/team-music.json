@@ -1,0 +1,16 @@
+{
+  "saved_at": "2026-11-03T18:12:19.377133+00:00",
+  "client": "Madpesa",
+  "campaign": "agents-explainer",
+  "kind": "music",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-music-v2-5/d38231a7-34dc-4232-b2b4-3a429a0e874c/madpesa_agents_explainer_team_bed.mp3",
+  "bytes": 960514,
+  "duration_sec": 60.03,
+  "tool": "runway generate_music",
+  "model": "eleven-music-v2.5",
+  "seconds": 60,
+  "forceInstrumental": true,
+  "credits": 20,
+  "taskId": "d38231a7-34dc-4232-b2b4-3a429a0e874c",
+  "prompt": "warm optimistic tech instrumental bed, ~100 BPM, Rhodes, pads, pluck arpeggio, warm bass, light percussion; build to 47-53s, resolved ending"
+}

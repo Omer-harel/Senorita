@@ -1,0 +1,30 @@
+{
+  "created_at": "2026-11-03T19:02:17.569981+00:00",
+  "client": "Madpesa",
+  "campaign": "agents-explainer",
+  "name": "team-v2",
+  "engine": "ffmpeg (editor)",
+  "format": "landscape",
+  "resolution": "1920x1080",
+  "fps": 30,
+  "duration_sec": 89.97,
+  "style": "motion",
+  "transitions": "cut",
+  "scenes": 6,
+  "inputs": [
+    "creatives/team-v2-reel.mp4",
+    "creatives/team-v2-reel.mp4",
+    "creatives/team-v2-reel.mp4",
+    "creatives/team-v2-reel.mp4",
+    "creatives/team-v2-reel.mp4",
+    "creatives/team-v2-reel.mp4"
+  ],
+  "spec": "clients/Madpesa/campaigns/agents-explainer/video/team-v2.json",
+  "poster": "team-v2-landscape.jpg",
+  "audio": [
+    "קריינות 1 · footage/audio/team-vo2-timed.wav · 0.0-89.3ש' (89.3ש')",
+    "מוזיקה · footage/audio/team-music-v2.mp3 (90.0ש') · יורדת מתחת לקריינות",
+    "עוצמה סופית: -14 LUFS"
+  ],
+  "render_cost_usd": 0
+}

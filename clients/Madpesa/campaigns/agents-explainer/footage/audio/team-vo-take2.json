@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-11-03T18:04:58.365246+00:00",
+  "client": "Madpesa",
+  "campaign": "agents-explainer",
+  "kind": "voice",
+  "source": "https://elevenlabsusercontent.com/database/workspace/e2848aefca8f4db38a07dcd3044905a9/content_generation/gSaagI9seMZgSMwIkziT/WZCc5dqNudzpKhDJXc04/content.mp3",
+  "bytes": 805440,
+  "duration_sec": 49.2,
+  "tool": "elevenlabs creative_generate_speech",
+  "model": "eleven_v3",
+  "voice": "Nimrod - Warm and Confident (ZiofZHcEBTn5sRySe5h8)",
+  "credits": 620,
+  "generation_id": "WZCc5dqNudzpKhDJXc04",
+  "flow_id": "6dMyjW4hsFpAFKkWWWnM"
+}

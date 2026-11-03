@@ -1,0 +1,16 @@
+{
+  "saved_at": "2026-11-03T18:56:17.299540+00:00",
+  "client": "Madpesa",
+  "campaign": "agents-explainer",
+  "kind": "music",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-music-v2-5/9f0cbef6-0bed-4eb9-b25e-dc8dbdfe5059/madpesa_agents_explainer_team_bed_v2_90s.mp3",
+  "bytes": 1440749,
+  "duration_sec": 90.04,
+  "tool": "runway generate_music",
+  "model": "eleven-music-v2.5",
+  "seconds": 90,
+  "forceInstrumental": true,
+  "credits": 30,
+  "taskId": "9f0cbef6-0bed-4eb9-b25e-dc8dbdfe5059",
+  "prompt": "warm optimistic tech bed, ~100 BPM; new digital section at 48s (team room), calm 78-85s, resolved ending"
+}
