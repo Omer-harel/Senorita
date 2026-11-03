@@ -41,7 +41,9 @@ GUIDE = (
     "ענה בעברית פשוטה וקצרה, כמו הודעה למתן."
 )
 
+PUBLISH_EVERY_S = 60     # לכל היותר עדכון אחד של האתר בדקה, גם אם כמה משימות נגמרו יחד
 stop = threading.Event()
+dirty = threading.Event()    # משימה הסתיימה ← לבנות ולפרסם את דף הבית וחדר הצוות (publish_hub.py)
 running = {}          # command id -> (agent, Popen|None)
 lock = threading.Lock()
 
@@ -167,6 +169,7 @@ def run(c):
     else:
         set_agent(agent, "idle", "", f"משימה #{cid} הושלמה")
     log(f"#{cid} {agent}: {'נכשל' if failed else 'הסתיים'}")
+    dirty.set()
 
 
 def claim(limit):
@@ -190,6 +193,26 @@ def claim(limit):
             got.append(won[0])
             busy.add(c["agent_name"])
     return got
+
+
+def publisher():
+    """אחרי שמשימה הסתיימה: publish_hub.py - בונה את הדפים ודוחף רק אותם ל-hub (מאחורי הכניסה, אושר מראש 02/11).
+    ה-runner מריץ את זה, לא הסוכן - לסוכן מהממשק אסור לדחוף. publish_hub עוצר בעצמו אם יש commit זר שלא נדחף."""
+    while not stop.is_set():
+        if not dirty.wait(5):
+            continue
+        dirty.clear()
+        for attempt in range(3):          # רשת שנופלת לרגע (git fetch/push) - עוד ניסיון בעוד דקה
+            try:
+                r = subprocess.run([sys.executable, str(ROOT / ".claude/skills/campaign-hub/publish_hub.py")], cwd=ROOT,
+                                   capture_output=True, text=True, timeout=300, env=child_env("manager"))
+                ok, out = r.returncode == 0, (r.stderr.strip() or r.stdout.strip()) if r.returncode else r.stdout.strip()
+            except subprocess.TimeoutExpired:
+                ok, out = False, "נתקע יותר מ-5 דקות"
+            log(f"עדכון האתר: {'✓' if ok else '✗'} {(out.splitlines() or [''])[-1][:160]}")
+            if ok or stop.wait(PUBLISH_EVERY_S):
+                break
+        stop.wait(PUBLISH_EVERY_S)
 
 
 def heartbeat():
@@ -236,6 +259,7 @@ def main():
 
     log(f"runner עלה ({os.uname().nodename}), עד {CONF['max_parallel']} במקביל")
     last_beat = last_clean = last_recover = 0.0
+    threading.Thread(target=publisher, daemon=True).start()
     threads = []
     while not stop.is_set():
         t = time.time()

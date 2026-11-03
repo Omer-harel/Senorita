@@ -283,6 +283,26 @@ def status_events():
 
 # ---------- מה מחכה למתן (מהקבצים עצמם) ----------
 
+# שורה בטבלת "הגרסאות שנבחרו" שלא מחכה למתן: נבחרה גרסה, או שהצוות עוד עובד עליה (🔄 / "עוד לא נכתבו")
+NOT_MATAN = ("גרסה", "🔄", "עוד לא נכתב", "נכתבות", "בכתיבה")
+
+
+def pending_choices(posts_md):
+    """כמה פוסטים בחבילה מחכים שמתן יבחר גרסה, לפי הטבלה "הגרסאות שנבחרו". None = אין טבלה בקובץ."""
+    rows, inside = [], False
+    for line in posts_md.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            inside = "הגרסאות שנבחרו" in line
+            continue
+        if inside and line.startswith("|") and not line.startswith("|---"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) >= 2 and cells[0] != "פוסט":
+                rows.append(cells[1])
+    if not rows:
+        return None
+    return sum(1 for v in rows if not any(k in v for k in NOT_MATAN))
+
+
 def waiting_items(client_dir, tasks):
     items = []
     for f in sorted(glob.glob(str(client_dir / "organic" / "plan-*.md"))):
@@ -298,8 +318,12 @@ def waiting_items(client_dir, tasks):
         except ValueError:
             continue
         if (p / "posts.md").exists() and not (p / "schedule.json").exists() and start + dt.timedelta(days=6) >= today:
-            items.append({"agent": "social", "what": f"החבילה ל{week_label(p.name)} מחכה שתבחר גרסאות",
-                          "how": "לבחור גרסה לכל פוסט, ואז איתן מתזמן", "path": p / "posts.md"})
+            n = pending_choices(p / "posts.md")
+            if n:          # None = אין טבלת בחירות בקובץ → כמו פעם, מחכה למתן
+                what = (f"החבילה ל{week_label(p.name)} מחכה שתבחר גרסאות" if n is None else
+                        f"בחבילה ל{week_label(p.name)}: " + ("פוסט אחד מחכה שתבחר גרסה" if n == 1 else f"{n} פוסטים מחכים שתבחר גרסה"))
+                items.append({"agent": "social", "what": what,
+                              "how": "לבחור גרסה לכל פוסט, ואז איתן מתזמן", "path": p / "posts.md"})
     opened = [t for t in tasks if t.get("status") != "done"]
     if opened:
         n = len(opened)
