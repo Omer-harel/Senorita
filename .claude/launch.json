@@ -45,14 +45,10 @@
     },
     {
       "name": "hub-live-dev",
-      "runtimeExecutable": "/usr/bin/env",
+      "runtimeExecutable": "/bin/sh",
       "runtimeArgs": [
-        "HUB_BIND=127.0.0.1",
-        "HUB_DEV_USER=dev@local",
-        "HUB_ALLOWED_EMAILS=dev@local",
-        "PORT=8771",
-        "python3",
-        "hub_server/server.py"
+        "-c",
+        "HUB_BIND=127.0.0.1 HUB_DEV_USER=dev@local HUB_ALLOWED_EMAILS=dev@local PORT=8771 exec python3 hub_server/server.py"
       ],
       "port": 8771
     }

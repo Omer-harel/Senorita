@@ -142,7 +142,10 @@ def panel(a, selected):
     hide = "" if a["id"] == selected else " hidden"
     return (f'<section class="o-panel" data-agent="{a["id"]}" aria-labelledby="pn-{a["id"]}"{hide}>'
             f'<div class="who">{avatar(a["id"], 76, "big")}<div><h2 id="pn-{a["id"]}">{esc(a["name"])}</h2>'
-            f'<p>{esc(a["role"])}</p>{chip(a["state"])}<p class="now" data-now hidden></p></div></div>{note}{camp}{waits}{rec}'
+            f'<p>{esc(a["role"])}</p>{chip(a["state"])}<p class="now" data-now hidden></p></div></div>'
+            f'<button type="button" class="btn p-asks" data-open-asks="{a["id"]}" data-agent-asks="{a["id"]}"{"" if a["waiting"] else " hidden"}>'
+            f'<svg aria-hidden="true"><use href="#i-waiting"/></svg><span>{need_label(len(a["waiting"]), a["name"])}</span></button>'
+            f'{note}{camp}{waits}{rec}'
             f'<p class="desc">{esc(a["desc"])}</p></section>')
 
 
@@ -193,7 +196,8 @@ def view_board(d, hub_dir, thumb):
     say += " " + ("אף אחד מהצוות לא עבד היום." if not t else ("אחד מהצוות עבד היום." if t == 1 else f"{t}{NB}מהצוות עבדו היום."))
     names = {a["id"]: a["name"] for a in d["agents"]}
     roles = {a["id"]: a["role"] for a in d["agents"]}
-    need = "".join(f'<li>{avatar(x["agent"], 40)}<div><b>{esc(x["what"])}</b><span>{esc(names.get(x["agent"], ""))} ({esc(roles.get(x["agent"], ""))}): {esc(x["how"])}</span></div></li>'
+    need = "".join(f'<li>{avatar(x["agent"], 40)}<div><b>{esc(x["what"])}</b><span>{esc(names.get(x["agent"], ""))} ({esc(roles.get(x["agent"], ""))}): {esc(x["how"])}</span>'
+                   f'<button type="button" class="linkbtn" data-open-asks="{x["agent"]}">לענות</button></div></li>'
                    for x in d["waiting"])
     need = (f'<section class="b-need" aria-labelledby="b-nd"><h2 id="b-nd">מחכה לך</h2><ul>{need}</ul></section>' if need else "")
     rows = ""
@@ -313,6 +317,32 @@ def feed_html(d, n=10):
         lis += (f'<li class="ev{" alert" if e.get("alert") else ""}">{av}<div><p><b>{esc(who)}</b>{role} {esc(e["what"])}{cnt}</p>'
                 f'<time datetime="{e["at"].isoformat()}">{esc(team.ago(e["at"]))}</time></div></li>')
     return f'<ol class="feed">{lis or "<li class=ev><p>עוד אין פעילות.</p></li>"}</ol>'
+
+
+def need_label(n, name):
+    return f"{name} מחכה לתשובה שלך" if n == 1 else f"{n}{NB}דברים מחכים לתשובה שלך"
+
+
+def drawer(d):
+    """החלון הצף "מחכה לך": בקשות עם כפתורים (מהשכבה החיה) + מה שמחכה מהקבצים, עם "לענות ל..." שפותח את הכתיבה לסוכן."""
+    names = {a["id"]: a["name"] for a in d["agents"]}
+    static = "".join(
+        f'<li data-for-agent="{esc(x["agent"])}">{avatar(x["agent"], 40)}<div><b>{esc(x["what"])}</b>'
+        f'<span>{esc(names.get(x["agent"], ""))}: {esc(x["how"])}</span>'
+        f'<button type="button" class="btn ghost" data-reply-agent="{esc(x["agent"])}"><svg aria-hidden="true"><use href="#i-send"/></svg>'
+        f'לענות ל{esc(names.get(x["agent"], "סוכן"))}</button></div></li>' for x in d["waiting"])
+    static = f'<section class="d-sec" id="d-static"{"" if static else " hidden"}><h3>מהקבצים</h3><ul class="d-list">{static}</ul></section>'
+    return f"""<button type="button" class="need-fab" id="need-fab" data-open-asks=""{"" if d["waiting"] else " hidden"}>
+<svg aria-hidden="true"><use href="#i-waiting"/></svg><span id="need-fab-n">{len(d["waiting"])}</span> מחכים לך</button>
+<div class="d-scrim" id="d-scrim" hidden></div>
+<aside class="drawer" id="asks-drawer" role="dialog" aria-modal="true" aria-labelledby="dr-t" hidden>
+<div class="d-head"><h2 id="dr-t">מחכה לך</h2><p class="d-filter" id="d-filter" hidden>רק מ<b id="d-fname"></b> · <button type="button" class="linkbtn" id="d-all">להציג הכל</button></p>
+<button type="button" class="d-close" id="d-close" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+<div class="d-body">
+<section class="d-sec" id="live-asks-wrap" hidden><h3>לענות כאן</h3><div class="asks-grid" id="live-asks"></div><div class="asks-done" id="live-asks-done"></div></section>
+{static}
+<p class="d-empty" id="d-empty" hidden>אין כרגע שום דבר שמחכה לך.</p>
+</div></aside>"""
 
 
 def composer(d):
@@ -459,9 +489,28 @@ box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line);transition:background .15s,
 .btn.ghost{background:#fff;color:var(--b700);border:1px solid var(--line)}.btn.ghost:hover{background:var(--b50)}
 .hint{font-size:13px;color:var(--muted)}
 footer{font-size:13px;color:var(--muted);padding-block:0 28px}
-/* ---- מחכה לתשובה שלך (סקיצה א׳, 04/11) ---- */
-.asks{padding-block:22px 4px}.asks>h2{font-size:18px;font-weight:800;margin-block-end:12px}
-.asks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
+/* ---- מחכה לך: חלון צף (מתן ביקש 04/11 - לא בראש הדף) + כרטיסים לפי סקיצה א׳ ---- */
+.need-open{background:none;border:0;cursor:pointer;padding:4px 8px;margin:-4px -8px;border-radius:10px;color:inherit;font-size:inherit}
+.need-open:hover{background:var(--a50)}.need-open b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.need-fab{position:fixed;inset-block-end:20px;inset-inline-end:20px;z-index:20;display:inline-flex;align-items:center;gap:8px;min-block-size:48px;padding:0 18px;
+border-radius:999px;border:0;background:var(--accent);color:#fff;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(24,27,30,.22)}
+.need-fab:hover{background:var(--a700)}.need-fab svg{inline-size:20px;block-size:20px}
+.d-scrim{position:fixed;inset:0;background:rgba(24,27,30,.38);z-index:30}
+.drawer{position:fixed;inset-block:0;inset-inline-start:0;inline-size:min(480px,100%);background:#fff;z-index:31;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(24,27,30,.25)}
+.d-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:18px 20px 14px;border-block-end:1px solid var(--line)}
+.d-head h2{font-size:22px;font-weight:900}.d-filter{font-size:14px;color:var(--soft);flex-basis:100%;order:3}
+.d-close{margin-inline-start:auto;inline-size:44px;block-size:44px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center}
+.d-close svg{inline-size:20px;block-size:20px}.d-close:hover{background:var(--surface)}
+.d-body{overflow-y:auto;padding:16px 20px 28px;display:grid;gap:18px;align-content:start;overscroll-behavior:contain}
+.d-sec h3{font-size:15px;font-weight:700;margin-block-end:8px;color:var(--soft)}
+.d-list{list-style:none;display:grid;gap:10px}.d-list li{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid #F8C9B0;background:var(--a50);border-radius:14px}
+.d-list .av{border-radius:50%;background:#fff;flex:none}.d-list b{display:block;font-size:16px}.d-list span{display:block;font-size:14px;color:var(--soft);margin-block-end:10px}
+.d-empty{color:var(--muted);text-align:center;padding-block:30px}
+.linkbtn{background:none;border:0;color:var(--b700);font-weight:700;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+.b-need .linkbtn{display:block;margin-block-start:6px;min-block-size:32px}
+.p-asks{margin-block-start:14px;inline-size:100%;justify-content:center;background:var(--accent)}.p-asks:hover{background:var(--a700)}
+body.noscroll{overflow:hidden}
+.asks-grid{display:grid;gap:14px}
 .ask{border:1px solid #F8C9B0;border-radius:16px;background:#fff;overflow:hidden}
 .ask .hd{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--a50)}.ask .hd .av{border-radius:50%;background:#fff;flex:none}
 .ask .hd b{display:block;font-size:16px;line-height:1.25}.ask .hd span{font-size:13px;color:var(--soft)}
@@ -554,6 +603,27 @@ function fallback(t){var x=document.createElement('textarea');x.value=t;document
 document.getElementById('task-copy').addEventListener('click',function(){var p=payload();if(!p)return;
 var txt=(p.kind==='question'?'שאלה':'משימה')+' לאיתן: '+p.text,done=function(){st.textContent='הועתק. אפשר להדביק ישר בשיחה עם קלוד.';};
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback(txt);done();});}else{fallback(txt);done();}});
+var DD=JSON.parse(document.getElementById('team-data').textContent),NM={},ST={},dr=document.getElementById('asks-drawer'),sc=document.getElementById('d-scrim'),back=null;
+DD.agents.forEach(function(a){NM[a.id]=a.name;});DD.waiting.forEach(function(w){ST[w]=(ST[w]||0)+1;});
+function filterAsks(){var ag=dr.dataset.agent||'',n=0;dr.querySelectorAll('[data-for-agent]').forEach(function(x){var on=!ag||x.dataset.forAgent===ag;x.hidden=!on;if(on)n++;});
+['d-static','live-asks-wrap'].forEach(function(id){var sec=document.getElementById(id);if(!sec||sec.dataset.empty==='1')return;
+sec.hidden=!sec.querySelector('[data-for-agent]:not([hidden])');});
+document.getElementById('d-filter').hidden=!ag;document.getElementById('d-fname').textContent=NM[ag]||ag;document.getElementById('d-empty').hidden=n>0;}
+function openAsks(ag){back=document.activeElement;dr.dataset.agent=ag||'';filterAsks();dr.hidden=false;sc.hidden=false;document.body.classList.add('noscroll');document.getElementById('d-close').focus();}
+function closeAsks(){dr.hidden=true;sc.hidden=true;document.body.classList.remove('noscroll');if(back&&back.focus)back.focus();}
+window.teamFilterAsks=filterAsks;
+window.teamNeed=function(live){var by={},tot=0;Object.keys(ST).forEach(function(k){by[k]=(by[k]||0)+ST[k];});Object.keys(live||{}).forEach(function(k){by[k]=(by[k]||0)+live[k];});
+Object.keys(by).forEach(function(k){tot+=by[k];});var pw=document.getElementById('pulse-w');if(pw)pw.textContent=tot;
+var f=document.getElementById('need-fab');f.hidden=!tot;document.getElementById('need-fab-n').textContent=tot;
+document.querySelectorAll('[data-agent-asks]').forEach(function(b){var n=by[b.dataset.agentAsks]||0;b.hidden=!n;
+b.querySelector('span').textContent=n===1?(NM[b.dataset.agentAsks]+' מחכה לתשובה שלך'):(n+' דברים מחכים לתשובה שלך');});};
+document.addEventListener('click',function(e){var o=e.target.closest('[data-open-asks]');if(o){e.preventDefault();openAsks(o.dataset.openAsks);return;}
+var r=e.target.closest('[data-reply-agent]');if(r){var ag=r.dataset.replyAgent,it=r.closest('li');closeAsks();document.getElementById('task-to').value=ag;
+var t=document.getElementById('task-text');t.placeholder='מה לענות ל'+(NM[ag]||'סוכן')+' על: '+(it?it.querySelector('b').textContent:'')+'?';
+document.getElementById('composer').scrollIntoView({block:'center'});t.focus();}});
+document.getElementById('d-close').addEventListener('click',closeAsks);sc.addEventListener('click',closeAsks);document.getElementById('d-all').addEventListener('click',function(){dr.dataset.agent='';filterAsks();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!dr.hidden)closeAsks();});
+window.teamNeed({});
 })();
 </script>"""
 
@@ -617,7 +687,7 @@ var aw=document.getElementById('live-asks-wrap'),ag=document.getElementById('liv
 function ic(n){return '<svg aria-hidden="true"><use href="#i-'+n+'"/></svg>';}
 function askHead(k,now){var n=A[k.agent_name]||{name:k.agent_name,role:''};return '<div class="hd">'+av(k.agent_name,40)+'<div><b>'+e(k.title)+'</b><span>'+
 e(n.name)+(n.role?' · '+e(n.role):'')+'</span></div><time datetime="'+e(k.created_at)+'">'+ago(k.created_at,now)+'</time></div>';}
-function askCard(k,now){var h='<article class="ask" data-ask="'+k.id+'" data-kind="'+e(k.kind)+'">'+askHead(k,now)+'<div class="bd">';
+function askCard(k,now){var h='<article class="ask" data-ask="'+k.id+'" data-kind="'+e(k.kind)+'" data-for-agent="'+e(k.agent_name)+'">'+askHead(k,now)+'<div class="bd">';
 if(k.body)h+='<p>'+e(k.body)+'</p>';if(k.source)h+='<span class="src">'+e(k.source)+'</span>';
 if(k.kind==='approve')h+='<input type="text" data-note placeholder="הערה (לא חובה)"><div class="row"><button type="button" class="btn" data-decide="approve">'+ic('done')+'מאשר</button>'+
 '<button type="button" class="btn no" data-decide="reject">'+ic('failed')+'לא מאשר</button></div>';
@@ -639,8 +709,8 @@ if(el&&sig[k.id]===sg){var t=el.querySelector('.hd time');if(t)t.textContent=ago
 var x=document.createElement('div');x.innerHTML=askCard(k,now);var c=x.firstChild;if(el)ag.replaceChild(c,el);else ag.appendChild(c);sig[k.id]=sg;});
 [].slice.call(ag.children).forEach(function(c){if(!keep[c.dataset.ask])c.remove();});
 ad.innerHTML=rest.slice(0,4).map(function(k){var n=A[k.agent_name];return '<span>'+e(n?n.name:k.agent_name)+': '+e(k.title)+' - '+e(DONE[(k.answer||{}).decision]||'ענית')+'</span>';}).join('');
-var pw=document.getElementById('pulse-w');if(pw)pw.textContent=(+pw.dataset.static||0)+open.length;
-var by={};open.forEach(function(k){by[k.agent_name]=1;});return by;}
+var by={};open.forEach(function(k){by[k.agent_name]=(by[k.agent_name]||0)+1;});aw.dataset.empty=open.length?'':'1';
+if(!open.length)aw.hidden=!rest.length;if(window.teamNeed)window.teamNeed(by);if(window.teamFilterAsks)window.teamFilterAsks();return by;}
 ag.addEventListener('click',function(ev){var ch=ev.target.closest('.chip');if(ch){var on=ch.getAttribute('aria-pressed')!=='true';
 ch.parentNode.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed','false');});ch.setAttribute('aria-pressed',on?'true':'false');return;}
 var b=ev.target.closest('[data-decide]');if(!b)return;var card=b.closest('.ask'),msg=card.querySelector('[data-msg]'),nt=card.querySelector('[data-note]'),
@@ -685,7 +755,7 @@ poll();
 
 def agents_json(d):
     rows = [{"id": a["id"], "name": a["name"], "role": a["role"]} for a in d["agents"]]
-    return json.dumps({"agents": rows}, ensure_ascii=False).replace("</", "<\\/")
+    return json.dumps({"agents": rows, "waiting": [w["agent"] for w in d["waiting"]]}, ensure_ascii=False).replace("</", "<\\/")
 
 
 def render(d, client_dir, hub_dir, thumb):
@@ -707,18 +777,17 @@ def render(d, client_dir, hub_dir, thumb):
 {team_art.sprite([a["id"] for a in d["agents"]])}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
 <header class="wrap hq-top"><h1>חדר הצוות</h1>
-<p class="pulse"><span class="w"><b id="pulse-w" data-static="{w}">{w}</b>מחכים לך</span><span><b id="pulse-k">{k}</b>עובדים עכשיו</span><span><b>{t}</b>עבדו היום</span></p>
+<p class="pulse"><button type="button" class="w need-open" data-open-asks=""><b id="pulse-w">{w}</b>מחכים לך</button><span><b id="pulse-k">{k}</b>עובדים עכשיו</span><span><b>{t}</b>עבדו היום</span></p>
 <span class="upd">עודכן: {u.day}/{u.month} {u:%H:%M}</span><a class="home" href="index.html">דף הבית</a></header>
 <p class="wrap live-bar" id="live-bar" role="status" hidden></p>
 <nav class="wrap tabs" role="tablist" aria-label="תצוגות של חדר הצוות">{tab("office", "המשרד")}{tab("board", "הלוח")}{tab("line", "קו הייצור")}</nav>
 <main id="main">
-<section class="wrap asks" id="live-asks-wrap" aria-labelledby="asks-t" hidden><h2 id="asks-t">מחכה לתשובה שלך</h2>
-<div class="asks-grid" id="live-asks"></div><div class="asks-done" id="live-asks-done"></div></section>
 <section id="p-office" role="tabpanel" aria-labelledby="t-office">{view_office(d)}</section>
 <section id="p-board" role="tabpanel" aria-labelledby="t-board" hidden>{view_board(d, hub_dir, thumb)}</section>
 <section id="p-line" role="tabpanel" aria-labelledby="t-line" hidden>{view_line(d, client_dir)}</section>
 <div class="wrap hq-bottom"><section aria-labelledby="fd"><h2 id="fd">מה קרה לאחרונה</h2><div id="live-feed-wrap" hidden><h3>בזמן אמת</h3><ol class="feed" id="live-feed"></ol><h3>מהקבצים</h3></div>{feed_html(d)}</section>{composer(d)}</div>
 </main>
+{drawer(d)}
 <footer class="wrap">דף פנימי - לא לפרסום. נבנה ע"י build_hub.py מתוך team.py: דיווחי הסוכנים, היומנים והקבצים שהם ייצרו.</footer>
 <script type="application/json" id="team-data">{agents_json(d)}</script>
 {JS}
