@@ -1013,7 +1013,7 @@ def render(data, hub_dir):
 <body>
 {ICONS}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="team.html">חדר הצוות</a> · <a href="control.html">מרכז הבקרה</a></p></header>
+<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="team.html">חדר הצוות</a> · <a href="control.html">מרכז הבקרה</a> · <a href="subscriptions.html">המנויים</a></p></header>
 <main id="main">
 {now_html}
 {week_html}
@@ -1062,6 +1062,11 @@ def main():
     cout, cd = control_page.build(CLIENTS / client, hub_dir)
     probs = sum(1 for i in cd["incidents"] if i["severity"] == "problem")
     print(f"✅ {cout.relative_to(ROOT)} · AI החודש ${cd['month']['total']:.2f} · {probs} תקלות פתוחות")
+    # המנויים (subscriptions_page.py) - קורא את תמונת המצב שכבר נשלפה; לא קורא את .env ולא פונה לספקים.
+    import subscriptions_page
+    sout, sd = subscriptions_page.build(CLIENTS / client, hub_dir)
+    age = "אין נתונים חיים" if sd["live_age"] is None else f"נתונים חיים לפני {sd['live_age']:.0f} שעות"
+    print(f"✅ {sout.relative_to(ROOT)} · {len(sd['services'])} שירותים · {age}")
 
 
 if __name__ == "__main__":
