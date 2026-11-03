@@ -463,6 +463,8 @@ class Hub(BaseHTTPRequestHandler):
                                                               + ("; Secure" if self.is_https() else "")})
         if path == "/api/live":
             return self.api_live()
+        if path == "/api/thread":
+            return self.api_thread()
         if self.gate() is None:
             return
         if not path.endswith("/") and self.is_folder(path):
@@ -522,6 +524,22 @@ class Hub(BaseHTTPRequestHandler):
         except supa.SupaError:
             sys.stderr.write("supabase live read failed\n")
             self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+
+    def api_thread(self):
+        """השיחה עם סוכן אחד, לחלון השיחה: 30 המשימות האחרונות אליו, עם התשובות המלאות."""
+        if self.api_user() is None:
+            return
+        agent = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("agent") or [""])[0]
+        if agent not in AGENT_IDS:
+            return self.send_json(400, {"error": "אין סוכן כזה"})
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        try:
+            rows = supa.rest("GET", "commands", {"select": "id,prompt,status,result,created_at,finished_at",
+                                                 "agent_name": f"eq.{agent}", "order": "id.desc", "limit": "30"})
+        except supa.SupaError:
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        self.send_json(200, {"agent": agent, "items": list(reversed(rows))})
 
     def read_json_body(self):
         """בדיקות משותפות ל-POST של ה-API. מחזיר (משתמש, גוף) או None אחרי שכבר ענה."""

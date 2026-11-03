@@ -145,6 +145,8 @@ def panel(a, selected):
             f'<p>{esc(a["role"])}</p>{chip(a["state"])}<p class="now" data-now hidden></p></div></div>'
             f'<button type="button" class="btn p-asks" data-open-asks="{a["id"]}" data-agent-asks="{a["id"]}"{"" if a["waiting"] else " hidden"}>'
             f'<svg aria-hidden="true"><use href="#i-waiting"/></svg><span>{need_label(len(a["waiting"]), a["name"])}</span></button>'
+            f'<button type="button" class="btn ghost p-chat" data-chat="{a["id"]}" data-live-only hidden>'
+            f'<svg aria-hidden="true"><use href="#i-send"/></svg>שיחה עם {esc(a["name"])}</button>'
             f'{note}{camp}{waits}{rec}'
             f'<p class="desc">{esc(a["desc"])}</p></section>')
 
@@ -342,7 +344,18 @@ def drawer(d):
 <section class="d-sec" id="live-asks-wrap" hidden><h3>לענות כאן</h3><div class="asks-grid" id="live-asks"></div><div class="asks-done" id="live-asks-done"></div></section>
 {static}
 <p class="d-empty" id="d-empty" hidden>אין כרגע שום דבר שמחכה לך.</p>
-</div></aside>"""
+</div></aside>
+<div class="d-scrim" id="c-scrim" hidden></div>
+<section class="chat" id="chat" role="dialog" aria-modal="true" aria-labelledby="c-name" hidden>
+<header class="c-head"><svg class="av" width="42" height="42" aria-hidden="true"><use id="c-av" href=""/></svg>
+<div><b id="c-name"></b><span id="c-role"></span></div>
+<button type="button" class="d-close" id="c-close" aria-label="סגירת השיחה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>
+<ol class="c-body" id="c-body" aria-live="polite"></ol>
+<form class="c-foot" id="c-form"><label class="sr" for="c-text">הודעה</label>
+<textarea id="c-text" rows="1" placeholder="כתיבת הודעה"></textarea>
+<button type="submit" class="btn c-send" aria-label="שליחה"><svg aria-hidden="true"><use href="#i-send"/></svg></button></form>
+<p class="c-hint" id="c-hint">ממשיך את אותה שיחה. בלי פעולות בתשלום או בפרסום - אלה רק בסשן במק.</p>
+</section>"""
 
 
 def composer(d):
@@ -510,6 +523,27 @@ border-radius:999px;border:0;background:var(--accent);color:#fff;font-weight:800
 .b-need .linkbtn{display:block;margin-block-start:6px;min-block-size:32px}
 .p-asks{margin-block-start:14px;inline-size:100%;justify-content:center;background:var(--accent)}.p-asks:hover{background:var(--a700)}
 body.noscroll{overflow:hidden}
+.p-chat{margin-block-start:10px;inline-size:100%;justify-content:center}
+/* ---- חלון שיחה (כמו וואטסאפ, 04/11) ---- */
+.chat{position:fixed;inset-block-end:20px;inset-inline-end:20px;z-index:33;inline-size:min(440px,calc(100% - 40px));block-size:min(660px,calc(100% - 40px));
+display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(24,27,30,.28)}
+#c-scrim{z-index:32}
+.c-head{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--b800);color:#fff}
+.c-head .av{border-radius:50%;background:#fff;flex:none}.c-head b{display:block;font-size:17px;line-height:1.2}.c-head span{font-size:13px;color:var(--b100)}
+.c-head .d-close{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}.c-head .d-close:hover{background:rgba(255,255,255,.12)}
+.c-body{list-style:none;flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface);overscroll-behavior:contain}
+.c-body li{max-inline-size:84%;padding:8px 12px 6px;border-radius:14px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 0 rgba(24,27,30,.06)}
+.c-body .ag{align-self:flex-start;background:#fff;border-start-start-radius:4px}
+.c-body .me{align-self:flex-end;background:var(--b50);border:1px solid var(--b100);border-start-end-radius:4px}
+.c-body .ag.wait{border-inline-start:3px solid var(--accent)}.c-body .ag.bad{background:var(--a50);color:var(--a700)}
+.c-body time{display:block;font-size:11.5px;color:var(--muted);margin-block-start:2px;text-align:end}
+.c-body .sys{align-self:center;max-inline-size:none;background:none;box-shadow:none;font-size:13px;color:var(--muted);padding:2px 8px}
+.c-body .typing{align-self:flex-start;background:#fff;color:var(--b700);font-weight:700}
+.c-foot{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-block-start:1px solid var(--line);background:#fff}
+.c-foot textarea{flex:1;border:1px solid #AEB7BD;border-radius:20px;padding:10px 14px;resize:none;max-block-size:140px;background:#fff;line-height:1.4}
+.c-foot textarea:focus{border-color:var(--b700);outline:none}.c-send{inline-size:44px;padding:0;border-radius:50%;justify-content:center;flex:none}
+.c-hint{font-size:12px;color:var(--muted);padding:0 14px 10px;background:#fff}
+@media (max-width:620px){.chat{inset:0;inline-size:100%;block-size:100%;border-radius:0}}
 .asks-grid{display:grid;gap:14px}
 .ask{border:1px solid #F8C9B0;border-radius:16px;background:#fff;overflow:hidden}
 .ask .hd{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--a50)}.ask .hd .av{border-radius:50%;background:#fff;flex:none}
@@ -677,12 +711,13 @@ var evs=d.events.filter(function(x){return x.event==='Runner'||x.event==='Subage
 fw.hidden=!evs.length;feed.innerHTML=evs.map(function(x){var n=A[x.agent_name];return '<li class="ev">'+av(x.agent_name,28)+'<div><p><b>'+
 e(n?n.name:x.agent_name)+'</b>'+(n?' <small class="role">'+e(n.role)+'</small>':'')+' '+e(heb(x.message))+'</p><time datetime="'+e(x.created_at)+'">'+
 ago(x.created_at,now)+'</time></div></li>';}).join('');
-cw.hidden=!d.commands.length;cl.innerHTML=d.commands.map(function(c){var m=CMD[c.status]||['unknown',c.status],r=c.result||'';
+cw.hidden=!d.commands.length;var csg=d.commands.map(function(c){return c.id+c.status+(c.result||'').length;}).join('|');
+if(csg!==cl.dataset.sig){cl.dataset.sig=csg;cl.innerHTML=d.commands.map(function(c){var m=CMD[c.status]||['unknown',c.status],r=c.result||'';
 if(c.status==='done'&&r.indexOf('מחכה לאישור')===0)m=['waiting','מחכה לאישור שלך'];var n=A[c.agent_name];
 return '<li><div class="hd">'+av(c.agent_name,26)+'<b>'+e(n?n.name:c.agent_name)+'</b>'+chip(m[0],m[1],true)+'<time datetime="'+e(c.created_at)+'">'+
 ago(c.created_at,now)+'</time></div><p class="pr">'+e(c.prompt.length>140?c.prompt.slice(0,139)+'…':c.prompt)+'</p>'+
-(r?'<details'+(m[0]==='waiting'?' open':'')+'><summary>התשובה</summary><pre>'+e(r.split('**').join(''))+'</pre></details>':'')+
-((c.status==='done'||c.status==='failed')?'<button type="button" class="more" data-agent-reply="'+e(c.agent_name)+'">להמשיך את השיחה</button>':'')+'</li>';}).join('');}
+(r?'<p class="pr ans">'+e(cut(r.split('**').join('').split(String.fromCharCode(10)).join(' '),170))+'</p>':'')+
+'<button type="button" class="more" data-chat="'+e(c.agent_name)+'">'+(r?'לפתוח את השיחה':'לפתוח שיחה')+'</button></li>';}).join('');}}
 var aw=document.getElementById('live-asks-wrap'),ag=document.getElementById('live-asks'),ad=document.getElementById('live-asks-done'),sig={};
 function ic(n){return '<svg aria-hidden="true"><use href="#i-'+n+'"/></svg>';}
 function askHead(k,now){var n=A[k.agent_name]||{name:k.agent_name,role:''};return '<div class="hd">'+av(k.agent_name,40)+'<div><b>'+e(k.title)+'</b><span>'+
@@ -727,6 +762,7 @@ body.decision==='later'?'נסגר.':'נשלח. '+(runnerOn?'זה רץ עכשיו
 else{card.querySelectorAll('button').forEach(function(x){x.disabled=false;});msg.className='msg err';msg.textContent='לא נשלח: '+(res.j.error||('שגיאה '+res.status));}})
 .catch(function(){card.querySelectorAll('button').forEach(function(x){x.disabled=false;});msg.className='msg err';msg.textContent='אין חיבור. נסו שוב.';});});
 function ready(){if(window.teamLive)return;window.teamLive=true;rw.hidden=false;
+document.querySelectorAll('[data-live-only]').forEach(function(x){x.hidden=false;});
 send.lastChild.textContent='שליחה לביצוע';
 st.textContent='המשימה נשלחת לסוכן ורצה במק. סוכן שמופעל מכאן לא מבצע שום דבר שעולה כסף או מפרסם - כשצריך אישור, הוא עוצר ומחכה לך בסשן במק.';}
 function poll(){if(stopped)return;clearTimeout(timer);
@@ -737,8 +773,39 @@ if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){if(!d)ret
 .catch(function(){fails++;if(fails>2&&bar){bar.hidden=false;bar.className='wrap live-bar off';bar.innerHTML='<i></i>אין חיבור לשרת - מנסה שוב.';}})
 .then(function(){if(!stopped&&document.visibilityState!=='hidden')timer=setTimeout(poll,fails?Math.min(30000,3000*(fails+1)):3000);});}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')poll();});
-cl.addEventListener('click',function(ev){var b=ev.target.closest('[data-agent-reply]');if(!b)return;to.value=b.dataset.agentReply;rs.checked=true;
-tx.placeholder='מה לענות ל'+(A[b.dataset.agentReply]?A[b.dataset.agentReply].name:'סוכן')+'? למשל: כן, תמשיכי עם הגרסה השנייה';tx.focus();});
+var chat=document.getElementById('chat'),cs=document.getElementById('c-scrim'),cb=document.getElementById('c-body'),ct=document.getElementById('c-text'),
+cf=document.getElementById('c-form'),cAg='',cSig='',cTimer=null,cHas=false,cBack=null,coarse=matchMedia('(pointer: coarse)').matches;
+function tm(t){var d=T(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' · '+d.getDate()+'/'+(d.getMonth()+1);}
+function clean(x){return String(x||'').split('**').join('');}
+function thread(d){var n=(A[cAg]||{}).name||'הסוכן',h='';cHas=false;
+if(!d.items.length)return '<li class="sys">עוד לא דיברתם. אפשר לכתוב כאן למטה.</li>';
+d.items.forEach(function(c){h+='<li class="me">'+e(clean(c.prompt))+'<time datetime="'+e(c.created_at)+'">'+tm(c.created_at)+'</time></li>';
+if(c.status==='pending')h+='<li class="sys">'+(runnerOn?'בתור - עוד רגע מתחיל':'בתור - ירוץ כשהמק יתעורר')+'</li>';
+else if(c.status==='running')h+='<li class="typing">'+e(n)+' עונה…</li>';
+else{var r=c.result||'',w=r.indexOf('מחכה לאישור')===0;if(c.status==='done')cHas=true;
+h+='<li class="ag'+(c.status==='failed'?' bad':'')+(w?' wait':'')+'">'+e(clean(r)||(c.status==='failed'?'נכשל בלי הסבר.':''))+
+'<time datetime="'+e(c.finished_at||c.created_at)+'">'+tm(c.finished_at||c.created_at)+'</time></li>';}});return h;}
+function loadThread(first){if(!cAg||chat.hidden)return;clearTimeout(cTimer);
+fetch('/api/thread?agent='+encodeURIComponent(cAg),{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+.then(function(d){if(!d||d.agent!==cAg)return;var sg=d.items.map(function(c){return c.id+c.status+(c.result||'').length;}).join('|')+runnerOn;
+if(sg!==cSig){var bottom=first||cb.scrollHeight-cb.scrollTop-cb.clientHeight<90;cSig=sg;cb.innerHTML=thread(d);if(bottom)cb.scrollTop=cb.scrollHeight;}})
+.catch(function(){}).then(function(){if(!chat.hidden)cTimer=setTimeout(loadThread,3000);});}
+function openChat(ag){if(!A[ag])return;cBack=document.activeElement;cAg=ag;cSig='';document.getElementById('c-av').setAttribute('href','#av-'+ag);
+document.getElementById('c-name').textContent=A[ag].name;document.getElementById('c-role').textContent=A[ag].role;cb.innerHTML='<li class="sys">טוען…</li>';
+chat.hidden=false;cs.hidden=false;document.body.classList.add('noscroll');ct.value='';ct.focus();loadThread(true);}
+function closeChat(){chat.hidden=true;cs.hidden=true;clearTimeout(cTimer);cAg='';if(document.getElementById('asks-drawer').hidden)document.body.classList.remove('noscroll');
+if(cBack&&cBack.focus)cBack.focus();}
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-chat]');if(b){ev.preventDefault();openChat(b.dataset.chat);}});
+document.getElementById('c-close').addEventListener('click',closeChat);cs.addEventListener('click',closeChat);
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!chat.hidden){ev.stopPropagation();closeChat();}},true);
+ct.addEventListener('input',function(){ct.style.height='auto';ct.style.height=Math.min(140,ct.scrollHeight)+'px';});
+ct.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!coarse){ev.preventDefault();cf.requestSubmit();}});
+cf.addEventListener('submit',function(ev){ev.preventDefault();var t=ct.value.trim();if(!t||!cAg)return;var btn=cf.querySelector('button');btn.disabled=true;
+fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({agent:cAg,prompt:t,resume:cHas})})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
+.then(function(res){btn.disabled=false;if(res.ok){ct.value='';ct.style.height='auto';cSig='';loadThread(true);poll();}
+else{cb.insertAdjacentHTML('beforeend','<li class="sys">לא נשלח: '+e(res.j.error||'שגיאה')+'</li>');cb.scrollTop=cb.scrollHeight;}})
+.catch(function(){btn.disabled=false;cb.insertAdjacentHTML('beforeend','<li class="sys">אין חיבור. נסו שוב.</li>');});});
 window.teamSendCommand=function(p,btn){btn.disabled=true;st.textContent='שולח...';
 fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
 body:JSON.stringify({agent:p.to,prompt:(p.kind==='question'?'שאלה ממתן: ':'')+p.text,resume:rs.checked})})
