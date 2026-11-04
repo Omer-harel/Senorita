@@ -358,6 +358,19 @@ def drawer(d):
 </section>"""
 
 
+def post_box(d):
+    """פנייה חדשה לאיתן - שורה כמו "מה חדש?" ברשתות (מתן ביקש 04/11). רק כשהשכבה החיה עובדת; בלעדיה - התיבה שלמטה."""
+    return f"""<section class="wrap post" id="post" aria-labelledby="post-t" data-live-only hidden>
+<h2 class="sr" id="post-t">פנייה חדשה לאיתן</h2>
+<form class="post-row" id="post-form">{avatar("manager", 48)}
+<label class="sr" for="post-text">מה צריך מאיתן</label>
+<textarea id="post-text" rows="1" placeholder="מה צריך מאיתן היום?"></textarea>
+<button type="submit" class="btn"><svg aria-hidden="true"><use href="#i-send"/></svg>שליחה</button></form>
+<div class="post-foot"><p class="hint" id="post-st" role="status">איתן ינתב לצוות. כל פנייה כאן פותחת שיחה חדשה. בלי פעולות בתשלום או בפרסום - אלה רק בסשן במק.</p>
+<button type="button" class="btn ghost" data-chat="manager"><svg aria-hidden="true"><use href="#i-chat"/></svg>להמשך השיחה עם איתן</button></div>
+</section>"""
+
+
 def composer(d):
     opts = '<option value="manager">איתן - הוא ינתב</option>' + "".join(
         f'<option value="{a["id"]}">{esc(a["name"])} - {esc(a["role"])}</option>' for a in d["agents"] if a["id"] != "manager")
@@ -524,6 +537,18 @@ border-radius:999px;border:0;background:var(--accent);color:#fff;font-weight:800
 .p-asks{margin-block-start:14px;inline-size:100%;justify-content:center;background:var(--accent)}.p-asks:hover{background:var(--a700)}
 body.noscroll{overflow:hidden}
 .p-chat{margin-block-start:10px;inline-size:100%;justify-content:center}
+/* ---- פנייה חדשה לאיתן (04/11) ---- */
+.post{margin-block:6px 14px}
+.post-row{display:flex;gap:12px;align-items:center;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(24,27,30,.06)}
+.post-row:focus-within{border-color:var(--b700)}
+.post-row .av{flex:none;border-radius:50%;background:var(--surface)}
+.post-row textarea{flex:1;min-inline-size:0;border:0;background:var(--surface);border-radius:999px;padding:12px 18px;font:inherit;font-size:16px;resize:none;line-height:1.45;max-block-size:160px}
+.post-row textarea:focus{outline:2px solid var(--b700);outline-offset:1px}
+.post-row textarea.multi{border-radius:14px}
+.post-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 6px 0}
+.post-foot .hint{flex:1;min-inline-size:220px}.post-foot .hint.ok{color:var(--b800)}.post-foot .hint.err{color:var(--a700)}
+.post-foot .btn{min-block-size:40px}
+@media (max-width:620px){.post-row{flex-wrap:wrap}.post-row textarea{flex-basis:calc(100% - 64px)}.post-row .btn{inline-size:100%;justify-content:center}}
 /* ---- חלון שיחה (כמו וואטסאפ, 04/11) ---- */
 .chat{position:fixed;inset-block-end:20px;inset-inline-end:20px;z-index:33;inline-size:min(440px,calc(100% - 40px));block-size:min(660px,calc(100% - 40px));
 display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(24,27,30,.28)}
@@ -537,7 +562,7 @@ display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:h
 .c-body .me{align-self:flex-end;background:var(--b50);border:1px solid var(--b100);border-start-end-radius:4px}
 .c-body .ag.wait{border-inline-start:3px solid var(--accent)}.c-body .ag.bad{background:var(--a50);color:var(--a700)}
 .c-body time{display:block;font-size:11.5px;color:var(--muted);margin-block-start:2px;text-align:end}
-.c-body .sys{align-self:center;max-inline-size:none;background:none;box-shadow:none;font-size:13px;color:var(--muted);padding:2px 8px}
+.c-body .sys{align-self:center;inline-size:auto;block-size:auto;display:block;text-align:center;max-inline-size:none;background:none;box-shadow:none;font-size:13px;color:var(--muted);padding:2px 8px}
 .c-body .typing{align-self:flex-start;background:#fff;color:var(--b700);font-weight:700}
 .c-foot{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-block-start:1px solid var(--line);background:#fff}
 .c-foot textarea{flex:1;border:1px solid #AEB7BD;border-radius:20px;padding:10px 14px;resize:none;max-block-size:140px;background:#fff;line-height:1.4}
@@ -692,7 +717,7 @@ function setChip(c,stt){var o=origOf(c),sm=c.classList.contains('sm');c.classNam
 c.innerHTML=stt===o?c.dataset.html:'<svg aria-hidden="true"><use href="#i-'+stt+'"/></svg>'+e(LBL[stt]);}
 function live(a,now){if(a.status==='working')return now-T(a.updated_at)<STALE?'working':'';
 if(a.status==='waiting_approval')return 'waiting';if(a.status==='error')return 'failed';return 'idle';}
-function apply(d){var now=T(d.now);runnerOn=!!(d.runner&&d.runner.online);var by=renderAsks(d,now),rows={};
+function apply(d){var now=T(d.now);runnerOn=!!(d.runner&&d.runner.online);var by=renderAsks(d,now),rows={};postStatus(d);
 d.agents.forEach(function(r){rows[r.name]=r;});
 D.agents.map(function(x){return rows[x.id]||{name:x.id,status:'',updated_at:d.now};}).forEach(function(a){if(!A[a.name])return;var s=a.status?live(a,now):'';
 if(by[a.name]&&s!=='working')s='waiting';
@@ -806,6 +831,21 @@ fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content
 .then(function(res){btn.disabled=false;if(res.ok){ct.value='';ct.style.height='auto';cSig='';loadThread(true);poll();}
 else{cb.insertAdjacentHTML('beforeend','<li class="sys">לא נשלח: '+e(res.j.error||'שגיאה')+'</li>');cb.scrollTop=cb.scrollHeight;}})
 .catch(function(){btn.disabled=false;cb.insertAdjacentHTML('beforeend','<li class="sys">אין חיבור. נסו שוב.</li>');});});
+var pf=document.getElementById('post-form'),pt=document.getElementById('post-text'),pst=document.getElementById('post-st'),pid=0;
+function postSay(t,k){pst.textContent=t;pst.className='hint'+(k?' '+k:'');}
+function postStatus(d){if(!pid)return;var c=(d.commands||[]).filter(function(x){return x.id===pid;})[0];if(!c)return;var r=clean(c.result).split(String.fromCharCode(10)).join(' ');
+if(c.status==='pending')postSay(runnerOn?'נשלח לאיתן - בתור, עוד רגע מתחיל.':'נשלח לאיתן - ירוץ כשהמק יתעורר.','ok');
+else if(c.status==='running')postSay('איתן עובד על זה…','ok');
+else if(c.status==='done')postSay('איתן ענה: '+cut(r,160),'ok');else postSay('לא הצליח: '+cut(r||'בלי הסבר',140),'err');}
+pt.addEventListener('input',function(){pt.style.height='auto';pt.style.height=Math.min(160,pt.scrollHeight)+'px';pt.classList.toggle('multi',pt.scrollHeight>52);});
+pt.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!coarse){ev.preventDefault();pf.requestSubmit();}});
+pf.addEventListener('submit',function(ev){ev.preventDefault();var t=pt.value.trim();if(!t)return;var b=pf.querySelector('button');b.disabled=true;postSay('שולח...');
+fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({agent:'manager',prompt:t,resume:false})})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
+.then(function(res){b.disabled=false;if(res.ok){pid=res.j.id;pt.value='';pt.style.height='auto';pt.classList.remove('multi');
+postSay(runnerOn?'נשלח לאיתן - עוד רגע מתחיל. אפשר להמשיך איתו בשיחה.':'נשלח לאיתן - ירוץ כשהמק יתעורר.','ok');poll();}
+else postSay(res.status===401?'צריך להתחבר מחדש - רעננו את הדף.':'לא נשלח: '+(res.j.error||('שגיאה '+res.status))+'.','err');})
+.catch(function(){b.disabled=false;postSay('אין חיבור. נסו שוב בעוד רגע.','err');});});
 window.teamSendCommand=function(p,btn){btn.disabled=true;st.textContent='שולח...';
 fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
 body:JSON.stringify({agent:p.to,prompt:(p.kind==='question'?'שאלה ממתן: ':'')+p.text,resume:rs.checked})})
@@ -847,6 +887,7 @@ def render(d, client_dir, hub_dir, thumb):
 <p class="pulse"><button type="button" class="w need-open" data-open-asks=""><b id="pulse-w">{w}</b>מחכים לך</button><span><b id="pulse-k">{k}</b>עובדים עכשיו</span><span><b>{t}</b>עבדו היום</span></p>
 <span class="upd">עודכן: {u.day}/{u.month} {u:%H:%M}</span><a class="home" href="index.html">דף הבית</a></header>
 <p class="wrap live-bar" id="live-bar" role="status" hidden></p>
+{post_box(d)}
 <nav class="wrap tabs" role="tablist" aria-label="תצוגות של חדר הצוות">{tab("office", "המשרד")}{tab("board", "הלוח")}{tab("line", "קו הייצור")}</nav>
 <main id="main">
 <section id="p-office" role="tabpanel" aria-labelledby="t-office">{view_office(d)}</section>
