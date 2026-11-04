@@ -261,7 +261,7 @@ function thumbOf(p){var im=(p.images||[])[0];if(!im)return '';return API+'/file?
 function netHtml(plats){plats=plats||[];return '<span class="net"><i class="f'+(plats.indexOf('facebook')<0?' off':'')+'">f</i><i class="g'+(plats.indexOf('instagram')<0?' off':'')+'">ig</i></span>'}
 function statusPill(p){var st=ST[p.status]||['draft',p.status];var t=st[1];if(p.status==='scheduled'&&p.time)t='מתוזמן '+hm(p.time);if(p.status==='scheduled'&&p.cancel_requested)t='מבטל...';return '<span class="st '+st[0]+'">'+esc(t)+'</span>'}
 function mineCard(p){var th=thumbOf(p);var cap=(p.caption_facebook||p.caption_instagram||'').trim();var n=(p.images||[]).length;var r=p.result||{},chk=p.check||{};
- var foot='<span class="who">כתבת <b>אתה</b> · '+(n?n+' תמונות':'בלי תמונה')+(p.time?' · '+wd(dayOf(p.time))+' '+dmy(p.time)+' '+hm(p.time):' · בלי שעה')+'</span>';
+ var foot='<span class="who">כתבת <b>אתה</b> · '+(n===1?'תמונה אחת':n?n+' תמונות':'בלי תמונה')+(p.time?' · '+wd(dayOf(p.time))+' '+dmy(p.time)+' '+hm(p.time):' · בלי שעה')+'</span>';
  if(p.status==='scheduled')foot+='<span>'+(r.fb?'פייסבוק: ב-Meta':'')+(r.fb&&r.ig?' · ':'')+(r.ig?(r.pushed?'אינסטגרם: בתור':'אינסטגרם: מחכה ל-push'):'')+'</span>';
  else if(p.status==='draft'&&chk.at)foot+='<span>'+(chk.ok?'בדיקה: תקין':'בדיקה: '+esc((chk.errors||[])[0]||''))+'</span>';
  var err=p.error?'<p class="err">'+esc(p.error)+'</p>':'';
@@ -269,7 +269,7 @@ function mineCard(p){var th=thumbOf(p);var cap=(p.caption_facebook||p.caption_in
  return '<article class="post mine '+(p.status==='scheduled'?'sched':'')+'">'+(th?'<img class="th" src="'+th+'" alt="" loading="lazy">':'<div class="th empty">'+ICO.img+'</div>')+
  '<div class="bd"><div class="hd"><b>'+esc(p.title||(cap.split('\n')[0]||'').slice(0,40)||'בלי כותרת עדיין')+'</b>'+netHtml(p.platforms)+statusPill(p)+'</div>'+
  (cap?'<p class="tx">'+esc(cap.slice(0,200))+'</p>':'')+err+'<div class="ft">'+foot+'<button type="button" class="btn ghost sm" data-open="'+p.id+'">'+btn+'</button></div></div></article>'}
-function teamCard(p){var th=p.image?'/'+p.image.split('/').map(encodeURIComponent).join('/'):'';var cls=/פוספס|נחסם/.test(p.state)?'miss':(/פורסם/.test(p.state)?'pub':(/מתוזמן|בתור/.test(p.state)?'sched':'draft'));
+function teamCard(p){var th=p.image?p.image.split('/').map(encodeURIComponent).join('/'):'';/* thumbs/... ליד הדף */var cls=/פוספס|נחסם/.test(p.state)?'miss':(/פורסם/.test(p.state)?'pub':(/מתוזמן|בתור/.test(p.state)?'sched':'draft'));
  return '<article class="post">'+(th?'<img class="th" src="'+th+'" alt="" loading="lazy">':'<div class="th empty">'+ICO.img+'</div>')+
  '<div class="bd"><div class="hd"><b>'+esc(p.title)+'</b><span class="st '+cls+'">'+esc(p.state||'מוכן')+(p.time&&!/\d\d:\d\d/.test(p.state||'')?' '+esc(p.time):'')+'</span></div>'+
  '<div class="ft"><span class="who">הכינה <b>מאיה</b>'+(p.campaign?' · קמפיין '+esc(p.campaign):'')+'</span>'+(p.link?'<a class="btn ghost sm" href="'+esc(p.link)+'" target="_blank" rel="noopener">לפוסט</a>':'')+'</div></div></article>'}
@@ -378,6 +378,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#same-tog')){
  var t=e.target.closest('button,a');if(!t)return;
  if(t.id==='new-top'||t.id==='new-fab'||t.id==='new-act'){openPost(null);return}
  if(t.id==='comp-close'){closeComp();return}
+ if(/^w-(prev|next|today)$/.test(t.id)&&!state.week)return;   // עוד לא נטען - אין שבוע לזוז ממנו
  if(t.id==='w-prev'){state.week=addDays(state.week,-7);renderAll();return}
  if(t.id==='w-next'){state.week=addDays(state.week,7);renderAll();return}
  if(t.id==='w-today'){state.week=weekStart(dayOf(state.nowIL));renderAll();return}

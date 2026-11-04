@@ -26,7 +26,7 @@ def check():
         sys.exit("חסרים SUPABASE_URL / SUPABASE_SERVICE_KEY ב-.env")
     for t in ("agents", "agent_events", "commands", "asks", "leads", "studio_posts", "studio_sync"):
         try:
-            rows = supa.rest("GET", t, {"select": "id", "limit": "1000"})
+            rows = supa.rest("GET", t, {"select": "name" if t == "agents" else "id", "limit": "1000"})
         except supa.SupaError as e:
             sql = "schema_studio.sql" if t.startswith("studio") else f"schema_{t}.sql"
             print(f"⚠️ {t}: הטבלה עוד לא קיימת? ({str(e)[:60]}) - להריץ live/{sql} ב-SQL Editor")

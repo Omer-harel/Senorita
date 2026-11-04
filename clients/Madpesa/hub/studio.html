@@ -229,7 +229,7 @@ function mineCard(p){var th=thumbOf(p);var cap=(p.caption_facebook||p.caption_in
  return '<article class="post mine '+(p.status==='scheduled'?'sched':'')+'">'+(th?'<img class="th" src="'+th+'" alt="" loading="lazy">':'<div class="th empty">'+ICO.img+'</div>')+
  '<div class="bd"><div class="hd"><b>'+esc(p.title||(cap.split('\n')[0]||'').slice(0,40)||'בלי כותרת עדיין')+'</b>'+netHtml(p.platforms)+statusPill(p)+'</div>'+
  (cap?'<p class="tx">'+esc(cap.slice(0,200))+'</p>':'')+err+'<div class="ft">'+foot+'<button type="button" class="btn ghost sm" data-open="'+p.id+'">'+btn+'</button></div></div></article>'}
-function teamCard(p){var th=p.image?'/'+p.image.split('/').map(encodeURIComponent).join('/'):'';var cls=/פוספס|נחסם/.test(p.state)?'miss':(/פורסם/.test(p.state)?'pub':(/מתוזמן|בתור/.test(p.state)?'sched':'draft'));
+function teamCard(p){var th=p.image?p.image.split('/').map(encodeURIComponent).join('/'):'';/* thumbs/... ליד הדף */var cls=/פוספס|נחסם/.test(p.state)?'miss':(/פורסם/.test(p.state)?'pub':(/מתוזמן|בתור/.test(p.state)?'sched':'draft'));
  return '<article class="post">'+(th?'<img class="th" src="'+th+'" alt="" loading="lazy">':'<div class="th empty">'+ICO.img+'</div>')+
  '<div class="bd"><div class="hd"><b>'+esc(p.title)+'</b><span class="st '+cls+'">'+esc(p.state||'מוכן')+(p.time&&!/\d\d:\d\d/.test(p.state||'')?' '+esc(p.time):'')+'</span></div>'+
  '<div class="ft"><span class="who">הכינה <b>מאיה</b>'+(p.campaign?' · קמפיין '+esc(p.campaign):'')+'</span>'+(p.link?'<a class="btn ghost sm" href="'+esc(p.link)+'" target="_blank" rel="noopener">לפוסט</a>':'')+'</div></div></article>'}

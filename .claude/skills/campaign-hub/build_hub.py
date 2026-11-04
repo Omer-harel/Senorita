@@ -73,7 +73,7 @@ def parse_posts(md, slug):
     text = md.read_text(encoding="utf-8")
     images = {}
     for m in re.finditer(r"^## פוסט (\d+).*?(?=^## |\Z)", text, re.S | re.M):
-        im = re.search(r"\*\*תמונה:\*\*\s*`([^`]+)`", m.group(0))
+        im = re.search(r"\*\*תמונה:\*\*[^`\n]*`([^`]+)`", m.group(0))   # גם "קרוסלה של 4: `post-x.jpg` · ..." - הראשונה
         if im:
             images[m.group(1)] = im.group(1)
     sched = text.split("## לוח פרסום מוצע", 1)[-1]

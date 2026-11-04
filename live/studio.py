@@ -85,6 +85,8 @@ def run(cmd, timeout=900):
 
 def local_name(im, processed=True):
     tok = Path(im["processed" if processed else "path"]).stem
+    if processed and tok.startswith("p-"):      # בדלי: p-<token>.jpg; במק: post-<token>.jpg (אותו קובץ, שם אחד)
+        tok = tok[2:]
     return f"post-{tok}.jpg"
 
 
@@ -382,13 +384,15 @@ def sync():
     import build_hub
     cdir = client_dir()
     posts = []
-    for p in build_hub.collect_organic(cdir, build_hub.collect_campaigns(cdir)):
+    for i, p in enumerate(build_hub.collect_organic(cdir, build_hub.collect_campaigns(cdir))):
         if "organic/studio/" in p["dir"].as_posix():
             continue
-        img = p.get("image")
-        posts.append({"date": p["date"].isoformat() if p.get("date") else None, "time": p.get("time") or "",
+        # תמונה ממוזערת ב-hub/thumbs (publish_hub דוחף אותה עם הדפים) - הדף מציג יחסית לתיקיית hub
+        date = p["date"].isoformat() if p.get("date") else None
+        img = build_hub.make_thumb(p["image"], cdir / "hub", f"studio-team-{date or 'x'}-{i}", 480) if p.get("image") else None
+        posts.append({"date": date, "time": p.get("time") or "",
                       "title": p.get("title") or "", "week": p["dir"].relative_to(cdir).as_posix(),
-                      "image": img.relative_to(cdir).as_posix() if img else None, "state": p.get("state") or "",
+                      "image": img if img and img.startswith("thumbs/") else None, "state": p.get("state") or "",
                       "warn": bool(p.get("state_warn")), "link": p.get("link"), "campaign": p.get("slug")})
     fb = []
     code, text = run([sys.executable, str(TOOL), "status"], timeout=120)
