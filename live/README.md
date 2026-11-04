@@ -8,16 +8,18 @@
                  runner במק ───┘  (לוקח משימות מהתור, מריץ את הסוכן, שומר תשובה)
 ```
 
-- **`schema.sql`:** חמש טבלאות.
+- **`schema.sql`:** שבע טבלאות.
   - `agents`: המצב הנוכחי של כל סוכן.
   - `agent_events`: לוג האירועים.
   - `commands`: תור המשימות.
   - `asks`: בקשות של סוכנים למתן ("מחכה לך").
   - `leads`: פניות מדפי הנחיתה והזנה ידנית (ראו `docs/leads.md`, הסכמה ב-`schema_leads.sql`, כלי קריאה `leads.py`).
+  - `studio_posts` + `studio_sync` + דלי Storage `studio`: הסטודיו - הפוסטים של מתן עצמו (`docs/organic-studio-plan.md`, הסכמה ב-`schema_studio.sql`, הצד של המק `studio.py`).
   - על כל הטבלאות מופעל RLS בלי policies. רק service key עובד מולן, ו-anon לא רואה כלום.
 - **`../.claude/hooks/live_report.py`:** ה-hook שמדווח על כל התחלה, כלי, בקשת אישור וסיום.
   - הוא אף פעם לא מעכב סוכן: יוצא מיד, ותמיד עם 0.
   - הוא כותב גם ל-`logs/agent-status.jsonl`, אבל רק את המשימות של סוכני המשנה ושל ה-runner.
+- **`studio.py`:** הצד של המק של הסטודיו. ה-runner מריץ אותו כל דקה (`tick`) ופעם בשעה (`sync`) ב-thread נפרד - זה סקריפט, לא סוכן: בלי `claude`, בלי `agents.json`. הוא היחיד שמריץ `meta-organic.py --confirm` בלי "כן" בסשן, ורק לשורות `studio_posts` שמתן לחץ עליהן "לתזמון" מאחורי הכניסה (ההכרעה מ-04/11/2026). `python3 live/studio.py status` מראה מה בסטודיו.
 - **`runner.py` + `agents.json`:** ה-runner לוקח משימה מהתור ומריץ:
   ```
   claude -p --agent <סוכן>
@@ -74,7 +76,7 @@
      SUPABASE_SERVICE_KEY=<service_role / secret key>
      ```
    - **בדשבורד של DigitalOcean:** באפליקציה madpesa-hub, ב-Settings → Environment Variables, מזינים את אותם שני ערכים. ליד `SUPABASE_SERVICE_KEY` מסמנים Encrypt.
-3. **בדיקה:** `python3 live/check.py` אמור להראות חמש טבלאות.
+3. **בדיקה:** `python3 live/check.py` אמור להראות שבע טבלאות.
    - כדי לבדוק גם את החסימה: `SUPABASE_ANON_KEY=<anon key> python3 live/check.py`.
 4. **חיבור Claude בטרמינל:** פותחים Terminal, מריצים `claude`, ואז `/login` עם המנוי.
 5. **התקנה:** כל פקודה רצה קודם בלי `--confirm` ומראה מה ישתנה. רק אחרי שבודקים מריצים עם `--confirm`.

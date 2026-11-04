@@ -76,3 +76,6 @@ description: בונה ומעדכן את דף הבית של מכונת הקמפי
 - **Runway ו-Claude** זמינים רק דרך כלי הקריאה בסשן: `mcp__runway__show_plans_and_credits` ו-`mcp__ccd_session_mgmt__get_usage`, ואז `subscriptions.py record runway '{...}'` / `record claude '{...}'`. כדאי לעשות את זה בכל עדכון של דף הבית.
 - **לא נבדק בכוונה:** היתרה ב-OpenAI (חוק 8), ב-ElevenLabs (אין כלי במחבר - מהיומן של השער), החשבונית של DigitalOcean (הטוקן בלי הרשאת חיוב).
 - לעולם לא נכתבים לתמונת המצב או לדף ערכי מפתחות, טוקנים או מזהי חשבון (`record` מסרב לשדות כאלה).
+
+## הסטודיו - `hub/studio.html` (מ-04/11/2026)
+מעטפת סטטית מ-`studio_page.py`; הנתונים חיים מ-`/api/studio` אחרי כניסה. בלי השרת - רק הודעה. הצד של המק: `live/studio.py`. בדיקה בלי Supabase: `preview_start studio-mock`. פרטים: `docs/organic-studio-plan.md`.

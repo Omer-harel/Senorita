@@ -9,6 +9,7 @@
 #   - --strict-mcp-config בלי שרתים: אין Runway, אין ElevenLabs. ו-blocked חוסם --confirm, push ופרסום.
 #   - בלי ANTHROPIC_API_KEY בסביבה: הריצה על המנוי, לא על חשבון API.
 # כשהסוכן צריך "כן" - הוא מסיים, כותב מה מחכה, והסטטוס שלו "ממתין לאישור". מתן מאשר בסשן במק.
+# הסטודיו (live/studio.py, מ-04/11/2026): thread נפרד שמריץ כל דקה את הפוסטים של מתן עצמו דרך הכלי הנעול - לא סוכן.
 
 import argparse
 import datetime as dt
@@ -215,6 +216,41 @@ def publisher():
         stop.wait(PUBLISH_EVERY_S)
 
 
+STUDIO_TICK_S, STUDIO_SYNC_S = 60, 3600
+
+
+def studio():
+    """הסטודיו (live/studio.py): כל דקה סבב - תמונות, dry-run, ותזמון הפוסטים של מתן דרך הכלי הנעול; פעם בשעה
+    (וגם אחרי סבב ששינה משהו) תמונת המצב של הלוח. רץ כסקריפט נפרד, לא כסוכן - בלי claude, בלי agents.json."""
+    last_sync = 0.0
+    while not stop.is_set():
+        force_sync = False
+        for cmd, timeout in (("tick", 900),):
+            try:
+                r = subprocess.run([sys.executable, str(HERE / "studio.py"), cmd], cwd=ROOT, capture_output=True,
+                                   text=True, timeout=timeout)
+                out = (r.stdout or "").strip().splitlines()
+                for line in out:
+                    if line not in ("changed", "quiet"):
+                        log(line)
+                if r.returncode != 0:
+                    log(f"סטודיו ({cmd}): {(r.stderr.strip() or r.stdout.strip()).splitlines()[-1:][0][:200] if (r.stderr or r.stdout).strip() else 'נכשל'}")
+                force_sync = "changed" in out
+            except subprocess.TimeoutExpired:
+                log(f"סטודיו ({cmd}): לא סיים בזמן")
+        if force_sync or time.time() - last_sync >= STUDIO_SYNC_S:
+            try:
+                r = subprocess.run([sys.executable, str(HERE / "studio.py"), "sync"], cwd=ROOT, capture_output=True,
+                                   text=True, timeout=300)
+                log((r.stdout.strip() or r.stderr.strip()).splitlines()[-1][:200] if (r.stdout or r.stderr).strip() else "סטודיו (sync): בלי פלט")
+            except subprocess.TimeoutExpired:
+                log("סטודיו (sync): לא סיים בזמן")
+            last_sync = time.time()
+            if force_sync:
+                dirty.set()      # דף הבית מציג את לוח התוכן - שיתעדכן גם הוא
+        stop.wait(STUDIO_TICK_S)
+
+
 def heartbeat():
     with lock:
         n = len(running)
@@ -260,6 +296,7 @@ def main():
     log(f"runner עלה ({os.uname().nodename}), עד {CONF['max_parallel']} במקביל")
     last_beat = last_clean = last_recover = 0.0
     threading.Thread(target=publisher, daemon=True).start()
+    threading.Thread(target=studio, daemon=True).start()
     threads = []
     while not stop.is_set():
         t = time.time()

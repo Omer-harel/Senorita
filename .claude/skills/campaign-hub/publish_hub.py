@@ -47,7 +47,8 @@ def main():
     clients = [p.name for p in (ROOT / "clients").iterdir() if p.is_dir() and not p.name.startswith("_")]
     client = a.client or clients[0]
     hub = f"clients/{client}/hub"
-    paths = [f"{hub}/index.html", f"{hub}/team.html", f"{hub}/control.html", f"{hub}/subscriptions.html", f"{hub}/thumbs"]
+    paths = [f"{hub}/index.html", f"{hub}/team.html", f"{hub}/control.html", f"{hub}/subscriptions.html", f"{hub}/studio.html",
+             f"{hub}/thumbs"]
 
     try:
         if git("rev-parse", "--abbrev-ref", "HEAD") != "main":

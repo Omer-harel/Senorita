@@ -452,7 +452,7 @@ a{color:var(--b700)}button,select,textarea,input{font:inherit;color:inherit}[hid
 .hq-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding-block:20px 14px}
 .hq-top h1{font-size:26px;font-weight:900;letter-spacing:-.01em}
 .pulse{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--soft)}.pulse b{font-size:19px;color:var(--ink);margin-inline-end:4px}
-.pulse .w b{color:var(--a700)}.hq-top .home{margin-inline-start:auto;font-size:15px}.hq-top .upd{font-size:13px;color:var(--muted)}
+.pulse .w b{color:var(--a700)}.hq-top .home{font-size:15px;margin-inline-start:14px}.hq-top .upd+.home{margin-inline-start:auto}.hq-top .upd{font-size:13px;color:var(--muted)}
 .tabs{display:flex;gap:4px;border-block-end:1px solid var(--line)}
 .tabs button{display:inline-flex;align-items:center;gap:8px;min-block-size:48px;padding:0 16px;border:0;background:none;cursor:pointer;
 font-size:16px;font-weight:500;color:var(--soft);border-block-end:3px solid transparent;margin-block-end:-1px;transition:color .15s,border-color .15s}
@@ -1025,7 +1025,7 @@ def render(d, client_dir, hub_dir, thumb):
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
 <header class="wrap hq-top"><h1>חדר הצוות</h1>
 <p class="pulse"><button type="button" class="w need-open" data-open-asks=""><b id="pulse-w">{w}</b>מחכים לך</button><span><b id="pulse-k">{k}</b>עובדים עכשיו</span><span><b>{t}</b>עבדו היום</span></p>
-<span class="upd">עודכן: {u.day}/{u.month} {u:%H:%M}</span><a class="home" href="index.html">דף הבית</a>
+<span class="upd">עודכן: {u.day}/{u.month} {u:%H:%M}</span><a class="home" href="studio.html">הסטודיו</a><a class="home" href="index.html">דף הבית</a>
 <button type="button" class="bell" id="bell" aria-label="מה קרה לאחרונה"><svg aria-hidden="true"><use href="#i-waiting"/></svg><span class="badge" id="bell-n" hidden></span></button></header>
 <p class="wrap live-bar" id="live-bar" role="status" hidden></p>
 {post_box(d)}

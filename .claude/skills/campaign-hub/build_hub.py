@@ -1013,7 +1013,7 @@ def render(data, hub_dir):
 <body>
 {ICONS}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="team.html">חדר הצוות</a> · <a href="control.html">מרכז הבקרה</a> · <a href="subscriptions.html">המנויים</a></p></header>
+<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="team.html">חדר הצוות</a> · <a href="studio.html">הסטודיו</a> · <a href="control.html">מרכז הבקרה</a> · <a href="subscriptions.html">המנויים</a></p></header>
 <main id="main">
 {now_html}
 {week_html}
@@ -1067,6 +1067,9 @@ def main():
     sout, sd = subscriptions_page.build(CLIENTS / client, hub_dir)
     age = "אין נתונים חיים" if sd["live_age"] is None else f"נתונים חיים לפני {sd['live_age']:.0f} שעות"
     print(f"✅ {sout.relative_to(ROOT)} · {len(sd['services'])} שירותים · {age}")
+    # הסטודיו (studio_page.py) - מעטפת סטטית; הנתונים חיים מ-/api/studio אחרי כניסה.
+    import studio_page
+    print(f"✅ {studio_page.build(hub_dir).relative_to(ROOT)} · הסטודיו (חי רק אונליין)")
 
 
 if __name__ == "__main__":

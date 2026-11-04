@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+# הסטודיו - הצד של המק (docs/organic-studio-plan.md). ה-runner (live/runner.py) מריץ:
+#   python3 live/studio.py tick    כל דקה: תמונות ← dry-run לטיוטות ← תזמון לפוסטים ש"לתזמון" נלחץ עליהם ← ביטולים ← push
+#   python3 live/studio.py sync    פעם בשעה: תמונת המצב של הלוח (הפוסטים של מאיה, מה מתוזמן בפייסבוק) ← studio_sync.board
+#   python3 live/studio.py status  קריאה בלבד: מה יש בסטודיו עכשיו
+#
+# מה קורה לפוסט של מתן (טבלת studio_posts ב-Supabase, שרת ה-hub כותב אותה מהדף):
+#   1. התמונות שהעלה מהטלפון יורדות מהדלי, make_post_image.py חותך ל-4:5 עם מגירת הלוגו ($0, מקומי),
+#      והגרסה המעובדת עולה חזרה לדלי - הכרטיס בדף מציג אותה.
+#   2. לכל טיוטה שלמה נבנית תיקייה clients/<לקוח>/organic/studio/p<id>/ עם schedule.json, ומריצים את הכלי הנעול
+#      בלי --confirm. התוצאה (תקין / שגיאות / אזהרות) נשמרת בשורה - מתן רואה אותה לפני שהוא לוחץ "לתזמון".
+#   3. פוסט במצב ready ("לתזמון" נלחץ מאחורי הכניסה - זה ה"כן" של מתן, הכרעה מ-04/11/2026): dry-run טרי, ואם תקין -
+#      אותה פקודה עם --confirm. פייסבוק מתוזמן ב-Meta, אינסטגרם נכנס ל-queue.json. ואז commit ו-push של התיקייה
+#      ושל queue.json (כמו publish_hub.py: על origin/main, בלי לגעת בעבודה פתוחה) - בלי זה השעון בענן לא רואה את התור.
+#   4. ביטול: אינסטגרם בתור - meta-organic.py cancel. פייסבוק שכבר ב-Meta - הכלי לא מוחק (בלם #1); מתן ב-Business Suite.
+#
+# הכלי הנעול לא משתנה. הסקריפט הזה לא מדבר עם Meta בכלל - רק מריץ אותו. --confirm רק לשורות ready של הסטודיו.
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import supa  # noqa: E402
+
+TOOL = ROOT / "tools" / "meta-organic.py"
+MAKE_IMAGE = ROOT / ".claude" / "skills" / "social-post" / "make_post_image.py"
+HUB_SKILL = ROOT / ".claude" / "skills" / "campaign-hub"
+FIELDS = ("id,created_at,updated_at,title,caption_facebook,caption_instagram,same_caption,platforms,time,alt_text,"
+          "images,status,ready_at,cancel_requested,check,result,error")
+PUSH_MSG = "הסטודיו: פוסט של מתן"
+changed = False
+
+
+def log(msg):
+    print(f"{dt.datetime.now():%Y-%m-%d %H:%M:%S} סטודיו: {msg}", flush=True)
+
+
+def iso():
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def client_dir():
+    clients = [p for p in (ROOT / "clients").iterdir() if p.is_dir() and not p.name.startswith("_")]
+    if len(clients) != 1:
+        sys.exit("הסטודיו עובד עם לקוח אחד - יש כמה לקוחות ב-clients/.")
+    return clients[0]
+
+
+def folder_of(row):
+    return client_dir() / "organic" / "studio" / f"p{row['id']}"
+
+
+def patch(row, body, where=None):
+    q = {"id": f"eq.{row['id']}", "select": FIELDS}
+    q.update(where or {})
+    rows = supa.rest("PATCH", "studio_posts", q, dict(body, updated_at=iso()), "return=representation")
+    return rows[0] if rows else None
+
+
+def event(message):
+    try:
+        supa.add_event({"agent_name": "manager", "event": "Runner", "message": message[:500],
+                        "payload": {"studio": True, "runner": True}})
+    except supa.SupaError:
+        pass
+
+
+def run(cmd, timeout=900):
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+    return r.returncode, (r.stdout + ("\n" + r.stderr if r.stderr.strip() else "")).strip()
+
+
+# ---------- תמונות ----------
+
+def local_name(im, processed=True):
+    tok = Path(im["processed" if processed else "path"]).stem
+    return f"post-{tok}.jpg"
+
+
+def process_images(row):
+    """לכל תמונה בלי גרסה מעובדת: הורדה ← 4:5 עם מגירת הלוגו ← העלאה לדלי. מחזיר את השורה המעודכנת."""
+    images = list(row.get("images") or [])
+    todo = [i for i, im in enumerate(images) if not im.get("processed")]
+    if not todo:
+        return row
+    folder = folder_of(row)
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as t:
+        for i in todo:
+            im = images[i]
+            src = Path(t) / f"src-{i}.{im.get('kind') or 'jpg'}"
+            try:
+                src.write_bytes(supa.storage("GET", f"studio/{im['path']}"))
+            except supa.SupaError as e:
+                log(f"#{row['id']}: התמונה {im['path']} לא ירדה ({str(e)[:60]})")
+                continue
+            if im.get("kind") == "heic" and shutil.which("sips"):     # HEIC מהאייפון - קודם JPEG
+                jpg = Path(t) / f"src-{i}.jpg"
+                subprocess.run(["sips", "-s", "format", "jpeg", str(src), "--out", str(jpg)], capture_output=True)
+                if jpg.exists():
+                    src = jpg
+            tok = Path(im["path"]).stem
+            out = folder / f"post-{tok}.jpg"
+            code, text = run([sys.executable, str(MAKE_IMAGE), "--src", str(src), "--out", str(out), "--client", client_dir().name])
+            if code != 0 or not out.exists():
+                log(f"#{row['id']}: עיבוד התמונה נכשל: {text[-200:]}")
+                images[i] = dict(im, error="עיבוד התמונה נכשל במק")
+                continue
+            ppath = f"{row['id']}/p-{tok}.jpg"
+            try:
+                supa.storage("POST", f"studio/{ppath}", out.read_bytes(), "image/jpeg")
+            except supa.SupaError as e:
+                log(f"#{row['id']}: העלאת התמונה המעובדת נכשלה ({str(e)[:60]})")
+                continue
+            images[i] = {k: v for k, v in dict(im, processed=ppath).items() if k != "error"}
+    return patch(row, {"images": images}) or dict(row, images=images)
+
+
+def ensure_local_images(row):
+    """הקבצים המעובדים בתיקייה המקומית, בסדר של הרשימה (מק אחר / תיקייה שנמחקה - מורידים מהדלי)."""
+    folder = folder_of(row)
+    folder.mkdir(parents=True, exist_ok=True)
+    names = []
+    for im in row.get("images") or []:
+        if not im.get("processed"):
+            continue
+        f = folder / local_name(im)
+        if not f.exists():
+            f.write_bytes(supa.storage("GET", f"studio/{im['processed']}"))
+        names.append(f.name)
+    return names
+
+
+# ---------- schedule.json ו-dry-run ----------
+
+def row_hash(row):
+    key = {k: row.get(k) for k in ("title", "caption_facebook", "caption_instagram", "same_caption", "platforms", "time", "alt_text")}
+    key["images"] = [(im.get("path"), im.get("processed")) for im in row.get("images") or []]
+    return hashlib.sha256(json.dumps(key, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def missing(row):
+    """מה חסר לפני שבכלל מריצים את הכלי (אותן בדיקות כמו בשרת, פלוס: כל התמונות מעובדות)."""
+    errs = []
+    plats = row.get("platforms") or []
+    if not plats:
+        errs.append("לא נבחרה רשת")
+    imgs = row.get("images") or []
+    if not imgs:
+        errs.append("אין תמונה")
+    elif any(not im.get("processed") for im in imgs):
+        errs.append("המק עוד מעבד את התמונות" if not any(im.get("error") for im in imgs) else "תמונה אחת לא עברה עיבוד - להסיר אותה")
+    fb = (row.get("caption_facebook") or "").strip()
+    ig = fb if row.get("same_caption", True) else (row.get("caption_instagram") or "").strip()
+    if "facebook" in plats and not fb:
+        errs.append("חסר כיתוב לפייסבוק")
+    if "instagram" in plats and not ig:
+        errs.append("חסר כיתוב לאינסטגרם")
+    if not row.get("time"):
+        errs.append("חסרים תאריך ושעה")
+    return errs
+
+
+def write_schedule(row, names):
+    folder = folder_of(row)
+    fb = (row.get("caption_facebook") or "").strip()
+    ig = fb if row.get("same_caption", True) else (row.get("caption_instagram") or "").strip()
+    name = (row.get("title") or (fb.splitlines()[0] if fb else "") or f"פוסט {row['id']}")[:60]
+    post = {"id": f"p{row['id']}", "name": name, "time": row["time"], "platforms": row.get("platforms") or [],
+            "images": names, "caption_facebook": fb, "caption_instagram": ig}
+    if (row.get("alt_text") or "").strip():
+        post["alt_text"] = [row["alt_text"].strip()] * len(names)
+    data = {"_הסבר": "פוסט של מתן מהסטודיו (hub/studio.html). נכתב ע\"י live/studio.py - לא לערוך ידנית.",
+            "title": f"הסטודיו: {name}", "source": "studio", "studio_id": row["id"], "posts": [post]}
+    (folder / "schedule.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return f"organic/studio/p{row['id']}#p{row['id']}"
+
+
+def parse_tool(text):
+    errors = [l.lstrip("❌ ").strip() for l in text.splitlines() if l.strip().startswith("❌")]
+    warns = [l.lstrip("⚠️ ").strip() for l in text.splitlines() if l.strip().startswith("⚠️") or "↳ ⚠️" in l]
+    return errors, warns
+
+
+def dry_run(row):
+    """בונה את התיקייה ומריץ את הכלי הנעול בלי --confirm. מחזיר check (ולא נוגע ב-Meta לכתיבה)."""
+    errs = missing(row)
+    if errs:
+        return {"hash": row_hash(row), "ok": False, "errors": errs, "warnings": [], "at": iso(), "local": True}
+    names = ensure_local_images(row)
+    write_schedule(row, names)
+    code, text = run([sys.executable, str(TOOL), "schedule", str(folder_of(row))], timeout=300)
+    errors, warns = parse_tool(text)
+    if code != 0 and not errors:
+        errors = [text[-300:] or "הכלי נכשל בלי הסבר"]
+    return {"hash": row_hash(row), "ok": code == 0, "errors": errors, "warnings": warns, "at": iso(),
+            "lines": [l for l in text.splitlines() if l.strip()][-12:]}
+
+
+# ---------- git: commit ו-push של התיקייה ו-queue.json (כמו publish_hub.py) ----------
+
+def git(*args, env=None, check=True):
+    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, env=env)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args[:2])}: {r.stderr.strip()[:300]}")
+    return r.stdout.strip()
+
+
+def refresh_queue():
+    """queue.json המקומי ← הגרסה ב-GitHub (השעון בענן מעדכן אותו), אבל רק אם אין בו שינוי מקומי שלא נשמר."""
+    rel = f"clients/{client_dir().name}/organic/queue.json"
+    try:
+        git("fetch", "-q", "origin", "main")
+        if subprocess.run(["git", "-C", str(ROOT), "diff", "--quiet", "HEAD", "--", rel]).returncode != 0:
+            log("queue.json שונה מקומית ולא נשמר - לא מרענן מ-GitHub")
+            return
+        remote = git("show", f"origin/main:{rel}")
+        (ROOT / rel).write_text(remote + "\n", encoding="utf-8")
+    except RuntimeError as e:
+        log(f"רענון queue.json: {e}")
+
+
+def push(paths, message):
+    """commit של הנתיבים האלה בלבד על origin/main (אינדקס זמני) ו-push. מחזיר (הצליח, הודעה)."""
+    try:
+        git("fetch", "-q", "origin", "main")
+        base = git("rev-parse", "origin/main")
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "index"))
+            git("read-tree", base, env=env)
+            git("add", "--", *paths, env=env)
+            tree = git("write-tree", env=env)
+        if tree == git("rev-parse", f"{base}^{{tree}}"):
+            return True, "אין שינוי"
+        commit = git("commit-tree", tree, "-p", base, "-m", message)
+        r = subprocess.run(["git", "-C", str(ROOT), "push", "-q", "origin", f"{commit}:refs/heads/main"],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            return False, f"ה-push נכשל: {r.stderr.strip()[:200]}"
+        git("fetch", "-q", "origin", "main")
+        git("add", "--", *paths)
+        if subprocess.run(["git", "-C", str(ROOT), "merge", "-q", "--ff-only", "origin/main"], capture_output=True).returncode != 0:
+            git("reset", "-q", "--", *paths, check=False)
+        return True, "נדחף"
+    except RuntimeError as e:
+        return False, str(e)
+
+
+def push_paths(row):
+    rel = f"clients/{client_dir().name}"
+    return [f"{rel}/organic/studio/p{row['id']}", f"{rel}/organic/queue.json"]
+
+
+# ---------- הסבב ----------
+
+def cleanup(keep_ids):
+    """תיקיות של פוסטים שנמחקו מהדף ולא נכנסו ל-git (טיוטות) - נמחקות. מה שכבר ב-git נשאר (השעון בענן צריך את התמונות)."""
+    base = client_dir() / "organic" / "studio"
+    if not base.is_dir():
+        return
+    for f in base.iterdir():
+        m = re.fullmatch(r"p(\d+)", f.name)
+        if not m or int(m.group(1)) in keep_ids or not f.is_dir():
+            continue
+        if git("ls-files", "--", str(f), check=False):
+            continue
+        shutil.rmtree(f, ignore_errors=True)
+        log(f"#{m.group(1)}: התיקייה של הטיוטה שנמחקה הוסרה")
+
+
+def tick():
+    global changed
+    all_ids = {r["id"] for r in supa.rest("GET", "studio_posts", {"select": "id", "limit": "1000"})}
+    cleanup(all_ids)
+    rows = supa.rest("GET", "studio_posts", {"select": FIELDS, "status": "in.(draft,ready,scheduled)",
+                                             "order": "id.asc", "limit": "100"})
+    for row in rows:
+        try:
+            if row["status"] == "draft":
+                handle_draft(row)
+            elif row["status"] == "ready":
+                handle_ready(row)
+            elif row["status"] == "scheduled":
+                handle_scheduled(row)
+        except supa.SupaError as e:
+            log(f"#{row['id']}: Supabase: {e}")
+        except subprocess.TimeoutExpired:
+            log(f"#{row['id']}: הכלי לא סיים בזמן")
+            if row["status"] == "ready":
+                patch(row, {"status": "failed", "error": "הכלי הנעול לא סיים בזמן - לנסות שוב"})
+    print("changed" if changed else "quiet")
+
+
+def handle_draft(row):
+    global changed
+    row = process_images(row)
+    h = row_hash(row)
+    if (row.get("check") or {}).get("hash") == h:
+        return
+    changed = True
+    patch(row, {"check": dry_run(row)}, {"status": "eq.draft"})
+    log(f"#{row['id']}: בדיקה עודכנה")
+
+
+def handle_ready(row):
+    global changed
+    took = patch(row, {"status": "working"}, {"status": "eq.ready"})     # תפיסה - שה-runner לא ייקח פעמיים
+    if not took:
+        return
+    changed = True
+    row = process_images(took)
+    check = dry_run(row)
+    if not check["ok"]:
+        patch(row, {"status": "failed", "check": check, "error": "; ".join(check["errors"])[:500]})
+        log(f"#{row['id']}: dry-run נכשל - {check['errors'][:1]}")
+        event(f"הסטודיו: הפוסט \"{row.get('title') or row['id']}\" לא תוזמן - {check['errors'][0] if check['errors'] else '?'}")
+        return
+    plats = row.get("platforms") or []
+    if "instagram" in plats:
+        refresh_queue()
+    # ה"כן" של מתן: הלחיצה "לתזמון" מאחורי הכניסה (הכרעה 04/11/2026). רק כאן, ורק לשורה הזו.
+    code, text = run([sys.executable, str(TOOL), "schedule", str(folder_of(row)), "--confirm"], timeout=600)
+    errors, _ = parse_tool(text)
+    key = f"organic/studio/p{row['id']}#p{row['id']}"
+    result = {"folder": f"organic/studio/p{row['id']}", "key": key,
+              "fb": "facebook" in plats and "✅ פייסבוק" in text, "ig": "instagram" in plats and "✅ אינסטגרם" in text,
+              "confirmed_at": iso(), "lines": [l for l in text.splitlines() if l.strip()][-8:]}
+    if code != 0:
+        patch(row, {"status": "failed", "check": check, "result": result,
+                    "error": ("; ".join(errors) if errors else text[-300:])[:500]})
+        log(f"#{row['id']}: --confirm נכשל")
+        event(f"הסטודיו: הפוסט \"{row.get('title') or row['id']}\" - התזמון נכשל")
+        return
+    ok, note = push(push_paths(row), f"{PUSH_MSG}: {row.get('title') or row['id']}")
+    result.update(pushed=ok, push_note=note)
+    patch(row, {"status": "scheduled", "check": check, "result": result, "error": None if ok else f"תוזמן, אבל {note}"})
+    log(f"#{row['id']}: תוזמן ({'נדחף' if ok else note})")
+    event(f"הסטודיו: הפוסט \"{row.get('title') or row['id']}\" תוזמן ל-{row.get('time', '')}")
+
+
+def handle_scheduled(row):
+    global changed
+    res = row.get("result") or {}
+    if row.get("cancel_requested"):
+        changed = True
+        note = []
+        if res.get("ig"):
+            code, text = run([sys.executable, str(TOOL), "cancel", res.get("key", "")], timeout=120)
+            note.append("אינסטגרם בוטל" if code == 0 else f"ביטול אינסטגרם נכשל: {text[-150:]}")
+            if code == 0:
+                ok, pn = push([push_paths(row)[1]], f"הסטודיו: ביטול - {row.get('title') or row['id']}")
+                if not ok:
+                    note.append(pn)
+        if res.get("fb"):
+            note.append("פייסבוק: מבטלים ב-Business Suite (תוכן ← מתוזמנים) - הכלי לא מוחק")
+        patch(row, {"status": "cancelled", "cancel_requested": False, "result": dict(res, cancel=" · ".join(note))})
+        log(f"#{row['id']}: ביטול - {' · '.join(note)}")
+        return
+    if res and not res.get("pushed") and res.get("confirmed_at"):     # ה-push נכשל בפעם הקודמת - עוד ניסיון
+        ok, note = push(push_paths(row), f"{PUSH_MSG}: {row.get('title') or row['id']}")
+        if ok:
+            changed = True
+            patch(row, {"result": dict(res, pushed=True, push_note=note), "error": None})
+            log(f"#{row['id']}: ה-push הצליח בניסיון חוזר")
+
+
+# ---------- sync: הלוח ----------
+
+def sync():
+    sys.path.insert(0, str(HUB_SKILL))
+    import build_hub
+    cdir = client_dir()
+    posts = []
+    for p in build_hub.collect_organic(cdir, build_hub.collect_campaigns(cdir)):
+        if "organic/studio/" in p["dir"].as_posix():
+            continue
+        img = p.get("image")
+        posts.append({"date": p["date"].isoformat() if p.get("date") else None, "time": p.get("time") or "",
+                      "title": p.get("title") or "", "week": p["dir"].relative_to(cdir).as_posix(),
+                      "image": img.relative_to(cdir).as_posix() if img else None, "state": p.get("state") or "",
+                      "warn": bool(p.get("state_warn")), "link": p.get("link"), "campaign": p.get("slug")})
+    fb = []
+    code, text = run([sys.executable, str(TOOL), "status"], timeout=120)
+    if code == 0 and "📘" in text:
+        for l in text.split("📘", 1)[1].splitlines()[1:]:
+            m = re.match(r"\s{2}(\S+ \d{1,2}/\d{1,2} \d{2}:\d{2})\s+(.*)", l)
+            if m:
+                fb.append({"when": m.group(1), "text": m.group(2).strip()[:60]})
+    queue = []
+    for it in (json.loads((cdir / "organic" / "queue.json").read_text(encoding="utf-8")) if (cdir / "organic" / "queue.json").exists() else {}).get("items", []):
+        queue.append({k: it.get(k) for k in ("key", "name", "time", "status", "permalink", "error")})
+    data = {"posts": posts, "facebook_scheduled": fb, "instagram_queue": queue, "at": iso(),
+            "meta_ok": code == 0, "meta_note": "" if code == 0 else text[-200:]}
+    supa.rest("POST", "studio_sync", {"on_conflict": "id"}, {"id": "board", "data": data, "updated_at": iso()},
+              "resolution=merge-duplicates,return=minimal")
+    log(f"הלוח עודכן: {len(posts)} פוסטים של הצוות, {len(fb)} מתוזמנים בפייסבוק, {len(queue)} בתור של אינסטגרם")
+
+
+def status():
+    labels = {"draft": "טיוטה", "ready": "מחכה למק", "working": "בעבודה", "scheduled": "תוזמן", "failed": "נכשל", "cancelled": "בוטל"}
+    rows = supa.rest("GET", "studio_posts", {"select": FIELDS, "order": "id.desc", "limit": "30"})
+    if not rows:
+        print("אין פוסטים בסטודיו.")
+    for r in rows:
+        n = len(r.get("images") or [])
+        print(f"#{r['id']:<4} {labels.get(r['status'], r['status']):<10} {r.get('time') or '(בלי שעה)':<17} "
+              f"{','.join(r.get('platforms') or []):<20} {n} תמונות  {(r.get('title') or '')[:40]}"
+              + (f"  ⚠️ {r['error'][:80]}" if r.get("error") else ""))
+
+
+def main():
+    ap = argparse.ArgumentParser(description="הסטודיו - הצד של המק")
+    ap.add_argument("cmd", choices=["tick", "sync", "status"])
+    a = ap.parse_args()
+    if not supa.config():
+        sys.exit("Supabase לא מוגדר: חסרים SUPABASE_URL / SUPABASE_SERVICE_KEY ב-.env")
+    try:
+        {"tick": tick, "sync": sync, "status": status}[a.cmd]()
+    except supa.SupaError as e:
+        if str(e).startswith("404"):
+            sys.exit("טבלאות הסטודיו עוד לא נוצרו - להריץ live/schema_studio.sql ב-SQL Editor של Supabase.")
+        sys.exit(f"Supabase: {e}")
+
+
+if __name__ == "__main__":
+    main()

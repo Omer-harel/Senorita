@@ -1,6 +1,6 @@
 # תוכנית: "הסטודיו" - ניהול פוסטים אורגניים מממשק משלנו
 
-> הצעה לאישור מתן, 04/11/2026. עוד לא נבנה כלום. המוקאפ: `clients/Madpesa/hub/sketches/studio.html`.
+> הוצע ואושר 04/11/2026 (מתן: "כן, לבנות שלב א׳", וההכרעה ב - הלחיצה "לתזמון" היא ה"כן"). **שלב א׳ נבנה באותו יום** - ראו "מה נבנה" בסוף. המוקאפ: `clients/Madpesa/hub/sketches/studio.html`.
 > הבקשה של מתן: "שאוכל להעלות גם פוסטים ידניים לפייסבוק ולאינסטגרם, סוג של ממשק לניהול הפוסטים
 > שלי במטא, כך שלא אצטרך להיכנס לממשק של מטא."
 
@@ -93,3 +93,19 @@
 - עריכה או מחיקה של פוסט שכבר ב-Meta. ביטול בפייסבוק - ב-Business Suite, כמו היום.
 - פרסום לעמודים או לחשבונות שאינם של מדפסה.
 - תגובות והודעות (אינבוקס). זה תוכנית נפרדת, ליד "איתן בוואטסאפ" (`docs/whatsapp-api-plan.md`).
+
+## מה נבנה בשלב א׳ (04/11/2026)
+
+| חלק | איפה | מה |
+|---|---|---|
+| הטבלאות והדלי | `live/schema_studio.sql` (גם ב-`schema.sql`) | `studio_posts` (הפוסטים של מתן), `studio_sync` (תמונת המצב של הלוח), דלי Storage פרטי `studio`. מתן מריץ פעם אחת ב-SQL Editor |
+| השרת | `hub_server/server.py` | `GET /api/studio`, `POST /api/studio/post` (save / ready / unready / cancel / delete), `POST /api/studio/upload` (גוף גולמי עד 10MB, הסוג לפי הבייטים), `POST /api/studio/image/remove`, `GET /api/studio/file`. הכל מאחורי הכניסה. השרת לא מדבר עם Meta |
+| המק | `live/studio.py` דרך `live/runner.py` (thread) | כל דקה `tick`: תמונות ← `make_post_image.py` 4:5 + לוגו ← dry-run לטיוטות (נשמר ב-`check`) ← לפוסט ready: dry-run טרי ואז `--confirm` ← commit + push של `organic/studio/p<id>/` ו-`queue.json` ← ביטולים. פעם בשעה `sync`: הפוסטים של מאיה (מ-`build_hub.collect_organic`) + `meta-organic.py status` ← `studio_sync.board` |
+| הדף | `.claude/skills/campaign-hub/studio_page.py` ← `hub/studio.html` | הלוח (שבוע אחרי שבוע, שלך + של הצוות), המלחין, תיבת הבדיקה, "לתזמון" עם אישור אחד. **השעון בדף הוא שעון ישראל** (השרת שולח `now_il`) - מתן בחו"ל |
+| בדיקה בלי Supabase | `live/studio_mock.py` (`preview_start studio-mock`, פורט 8772) | שרת דמה לדף בלבד - נתונים מומצאים בזיכרון |
+
+**מצבי פוסט:** `draft` (טיוטה) → `ready` ("לתזמון" נלחץ, מחכה למק) → `working` (המק עובד) → `scheduled` (תוזמן) / `failed` (ה-dry-run או ה---confirm נכשלו - הכרטיס מראה למה, עריכה מחזירה לטיוטה) · `cancelled`.
+
+**מה עוד לא (שלבים ב׳ וג׳):** סטוריז, תוצאות (חשיפה/לייקים) בכרטיס, רילס, "לנועה לליטוש" / "ליעל לתמונה" מהכרטיס.
+
+**הפעלה ראשונה:** (1) מתן מריץ `live/schema_studio.sql`; (2) push ← DO פורס את השרת; (3) הפעלה מחדש של ה-runner במק (`python3 live/install.py --runner --confirm`, או `launchctl kickstart -k gui/$(id -u)/com.madpesa.live-runner`) כדי שה-thread של הסטודיו יעלה; (4) `python3 live/studio.py status` מראה שהטבלה קיימת; (5) פוסט ניסיון מהטלפון עם "לתזמון" לשעה רחוקה, ואז ביטול.

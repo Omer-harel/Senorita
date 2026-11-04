@@ -71,3 +71,28 @@ def upsert_agent(row, **kw):
 
 def add_event(row, **kw):
     return rest("POST", "agent_events", None, row, "return=minimal", **kw)
+
+
+def storage(method, path, body=None, ctype=None, timeout=60, cfg=None):
+    """Supabase Storage (קבצים). path = "<דלי>/<נתיב>". GET מחזיר bytes; POST/DELETE מחזירים את ה-JSON (או None).
+    בשימוש הסטודיו (דלי studio, פרטי) - רק עם ה-service key, כמו הטבלאות."""
+    cfg = cfg or config()
+    if not cfg:
+        raise SupaError("Supabase לא מוגדר (SUPABASE_URL / SUPABASE_SERVICE_KEY)")
+    url, key = cfg
+    headers = {"apikey": key, "Authorization": f"Bearer {key}"}
+    if ctype:
+        headers["Content-Type"] = ctype
+    if method == "POST":
+        headers["x-upsert"] = "true"
+    req = urllib.request.Request(f"{url}/storage/v1/object/{path}", data=body, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            raw = r.read()
+    except urllib.error.HTTPError as e:
+        raise SupaError(f"{e.code} {e.read()[:200].decode(errors='replace')}") from None
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        raise SupaError(str(e)[:200]) from None
+    if method == "GET":
+        return raw
+    return json.loads(raw) if raw else None

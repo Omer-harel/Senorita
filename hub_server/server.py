@@ -20,6 +20,12 @@
 #     כל פנייה (טופס / וואטסאפ / טלפון) עם מקור הקמפיין ← טבלת leads. מוגן ב-Origin מורשה בלבד, 4KB, רשימת שדות
 #     סגורה, honeypot והגבלת קצב לפי IP (נשמר רק hash יומי). לא מחזיר שום דבר מהקלט.
 #     מאחורי הכניסה: GET /api/leads (רשימה), POST /api/leads/update (מצב/הערה/סכום), POST /api/leads/add (ליד ידני).
+#   - הסטודיו (docs/organic-studio-plan.md, hub/studio.html): הפוסטים של מתן עצמו לפייסבוק ולאינסטגרם, מהטלפון.
+#     GET /api/studio (הלוח: הפוסטים שלו + תמונת המצב של הפוסטים של מאיה מהמק), POST /api/studio/post (שמירה /
+#     "לתזמון" / ביטול / מחיקה), POST /api/studio/upload (תמונה אחת, גוף גולמי עד 10MB ← דלי Storage פרטי),
+#     POST /api/studio/image/remove, GET /api/studio/file?p= (התמונות מהדלי, רק אחרי כניסה).
+#     השרת לא מדבר עם Meta בכלל: הוא רק שומר את הפוסט ב-studio_posts. ה-runner במק (live/studio.py) לוקח שורה
+#     ש"לתזמון" נלחץ עליה ומריץ את הכלי הנעול tools/meta-organic.py. הלחיצה של מתן מאחורי הכניסה היא ה"כן" שלו.
 #
 # משתני סביבה (ב-DigitalOcean; מתן מזין בעצמו, לעולם לא בקובץ):
 #   HUB_USER            שם המשתמש לכניסה עם סיסמה
@@ -38,6 +44,7 @@
 
 import base64
 import calendar
+import datetime as dt
 import hashlib
 import hmac
 import html
@@ -73,7 +80,7 @@ LABEL = "משימה-מהדף"
 SESSION_COOKIE = re.compile(r"^(__Secure-)?next-auth\.session-token(\.\d+)?$")
 BLOCKED_TOP = {"inbox"}          # התיבה של מתן (iCloud) - לא אונליין, גם אם תגיע לריפו
 CACHE_SECONDS = 60
-MAX_BODY = 16 * 1024          # משימה של 4000 תווים בעברית ≈ 8KB
+MAX_BODY = 32 * 1024          # משימה של 4000 תווים בעברית ≈ 8KB; פוסט בסטודיו עם שני כיתובים של 2200 תווים ≈ 18KB
 TASK_TEXT_MAX = 2000
 COMMAND_MAX = 4000
 RUNNER_ONLINE_SECONDS = 60
@@ -93,6 +100,24 @@ LEAD_FILTER_RE = re.compile(r"[\w.-]{1,200}")
 LEAD_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"      # בלי 0/O ו-1/I/L - קוד שקוראים בקול בטלפון
 LEAD_PUBLIC = ("id,code,created_at,kind,slug,campaign,utm_source,utm_medium,utm_content,utm_term,fbclid,referrer,"
                "name,phone,email,message,status,note,deal_value_ils,status_changed_at,updated_at")
+
+# הסטודיו (docs/organic-studio-plan.md). המגבלות זהות לאלה של tools/meta-organic.py - הכלי הנעול בודק שוב במק.
+STUDIO_STATUSES = ("draft", "ready", "working", "scheduled", "failed", "cancelled")
+STUDIO_PLATFORMS = ("facebook", "instagram")
+STUDIO_MAX_IMAGE = 10 * 1024 * 1024
+STUDIO_MAX_IMAGES = 10
+STUDIO_CAPTION_MAX = 2200
+STUDIO_MIN_LEAD_MIN, STUDIO_MAX_AHEAD_DAYS = 60, 30
+STUDIO_TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
+STUDIO_PATH_RE = re.compile(r"\d{1,12}/[a-z0-9-]{1,40}\.(jpg|png|webp|heic)")
+STUDIO_FIELDS = ("id,created_at,updated_at,title,caption_facebook,caption_instagram,same_caption,platforms,time,alt_text,"
+                 "images,status,ready_at,cancel_requested,check,result,error")
+STUDIO_EDITABLE = ("draft", "failed")
+try:
+    from zoneinfo import ZoneInfo
+    TZ_IL = ZoneInfo("Asia/Jerusalem")
+except Exception:   # בלי מסד אזורי זמן - חורף ישראל (+2); הכלי הנעול במק בודק שוב עם השעון הנכון
+    TZ_IL = dt.timezone(dt.timedelta(hours=2))
 
 LOGIN_USER = os.environ.get("HUB_USER", "").strip()
 LOGIN_PASS = os.environ.get("HUB_PASSWORD", "")
@@ -236,6 +261,98 @@ def new_lead_code():
 
 def lead_public(row):
     return {k: v for k, v in row.items() if k not in ("ip_hash", "user_agent")}
+
+
+# ---------- הסטודיו ----------
+
+def il_now():
+    return dt.datetime.now(TZ_IL).replace(tzinfo=None)
+
+
+def image_kind(b):
+    """סוג התמונה לפי הבייטים הראשונים - לא סומכים על Content-Type מהדפדפן."""
+    if b[:3] == b"\xff\xd8\xff":
+        return "jpg"
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+        return "webp"
+    if b[4:8] == b"ftyp" and b[8:12] in (b"heic", b"heix", b"mif1", b"heif", b"msf1", b"hevc"):
+        return "heic"
+    return None
+
+
+def studio_clean(d):
+    """השדות שמתן עורך בדף, קצוצים ומאומתים. מחזיר (שדות, שגיאה בעברית)."""
+    out = {}
+    if "title" in d:
+        out["title"] = str(d.get("title") or "").strip()[:120] or None
+    for k in ("caption_facebook", "caption_instagram", "alt_text"):
+        if k in d:
+            v = str(d.get(k) or "").strip()
+            if len(v) > (STUDIO_CAPTION_MAX if k != "alt_text" else 300):
+                return None, f"{'הכיתוב' if k != 'alt_text' else 'הטקסט החלופי'} ארוך מדי"
+            out[k] = v or None
+    if "same_caption" in d:
+        out["same_caption"] = d.get("same_caption") is not False
+    if "platforms" in d:
+        p = d.get("platforms")
+        if not isinstance(p, list) or any(x not in STUDIO_PLATFORMS for x in p):
+            return None, "רשתות לא מוכרות"
+        out["platforms"] = [x for x in STUDIO_PLATFORMS if x in p]
+    if "time" in d:
+        t = str(d.get("time") or "").strip()[:16] or None
+        if t and not STUDIO_TIME_RE.fullmatch(t):
+            return None, "תאריך ושעה לא תקינים"
+        if t:
+            try:
+                dt.datetime.strptime(t, "%Y-%m-%dT%H:%M")
+            except ValueError:
+                return None, "תאריך ושעה לא תקינים"
+        out["time"] = t
+    return out, None
+
+
+def studio_ready_errors(row):
+    """מה חסר כדי שהפוסט ייצא לדרך - אותן בדיקות שהכלי הנעול יעשה שוב במק (בלי Meta)."""
+    errs = []
+    plats = row.get("platforms") or []
+    if not plats:
+        errs.append("לא נבחרה רשת")
+    if not (row.get("images") or []):
+        errs.append("אין תמונה")
+    fb, ig = (row.get("caption_facebook") or "").strip(), (row.get("caption_instagram") or "").strip()
+    if "facebook" in plats and not fb:
+        errs.append("חסר כיתוב לפייסבוק")
+    if "instagram" in plats and not (fb if row.get("same_caption", True) else ig):
+        errs.append("חסר כיתוב לאינסטגרם")
+    t = row.get("time")
+    if not t:
+        errs.append("חסרים תאריך ושעה")
+    else:
+        when = dt.datetime.strptime(t, "%Y-%m-%dT%H:%M")
+        now = il_now()
+        if when < now + dt.timedelta(minutes=STUDIO_MIN_LEAD_MIN):
+            errs.append("השעה צריכה להיות לפחות שעה קדימה (שעון ישראל)")
+        if when > now + dt.timedelta(days=STUDIO_MAX_AHEAD_DAYS):
+            errs.append(f"עד {STUDIO_MAX_AHEAD_DAYS} יום קדימה")
+    return errs
+
+
+def studio_get(pid, cfg=None):
+    rows = supa.rest("GET", "studio_posts", {"select": STUDIO_FIELDS, "id": f"eq.{pid}"}, cfg=cfg)
+    return rows[0] if rows else None
+
+
+def studio_delete_files(row):
+    """מוחק מהדלי את כל התמונות של הפוסט (מקור ומעובד). כשל לא עוצר - הדלי קטן והניקוי אפשרי ידנית."""
+    for im in row.get("images") or []:
+        for p in (im.get("path"), im.get("processed")):
+            if p and STUDIO_PATH_RE.fullmatch(p):
+                try:
+                    supa.storage("DELETE", f"studio/{p}")
+                except supa.SupaError:
+                    pass
 
 
 def live_snapshot():
@@ -579,6 +696,10 @@ class Hub(BaseHTTPRequestHandler):
             return self.api_leads()
         if path == "/api/lead":
             return self.send(405, b'{"error":"method"}', "application/json")
+        if path == "/api/studio":
+            return self.api_studio()
+        if path == "/api/studio/file":
+            return self.api_studio_file()
         if self.gate() is None:
             return
         if not path.endswith("/") and self.is_folder(path):
@@ -919,10 +1040,200 @@ class Hub(BaseHTTPRequestHandler):
             _live["data"] = None
         self.send_json(201, {"ok": True, "item": lead_public(rows[0])})
 
+    # ---------- הסטודיו ----------
+
+    def api_studio(self):
+        """הלוח: הפוסטים של מתן (45 יום אחורה וקדימה, וטיוטות בלי שעה) + תמונת המצב מהמק (הפוסטים של מאיה,
+        מה מתוזמן בפייסבוק) + השעה בישראל (מתן בחו"ל - השעון בדף הוא שעון ישראל)."""
+        if self.api_user() is None:
+            return
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        since = (il_now() - dt.timedelta(days=45)).strftime("%Y-%m-%dT%H:%M")
+        try:
+            posts = supa.rest("GET", "studio_posts", {"select": STUDIO_FIELDS, "or": f"(time.gte.{since},time.is.null)",
+                                                      "order": "time.asc.nullslast,id.desc", "limit": "200"})
+            board = supa.rest("GET", "studio_sync", {"select": "data,updated_at", "id": "eq.board"})
+            runner = live_snapshot().get("runner")
+        except supa.SupaError as e:
+            if str(e).startswith("404"):
+                return self.send_json(503, {"error": "טבלאות הסטודיו עוד לא נוצרו (live/schema_studio.sql)"})
+            sys.stderr.write("supabase studio read failed\n")
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        b = board[0] if board else {}
+        self.send_json(200, {"posts": posts, "board": b.get("data") or {}, "board_at": b.get("updated_at"),
+                             "runner": runner, "now_il": il_now().strftime("%Y-%m-%dT%H:%M"), "now": now_iso(),
+                             "limits": {"min_lead_min": STUDIO_MIN_LEAD_MIN, "max_ahead_days": STUDIO_MAX_AHEAD_DAYS,
+                                        "max_images": STUDIO_MAX_IMAGES, "caption_max": STUDIO_CAPTION_MAX}})
+
+    def api_studio_post(self):
+        """שמירה / "לתזמון" / החזרה לטיוטה / ביטול / מחיקה של פוסט בסטודיו. מאחורי כניסה.
+        "לתזמון" (action=ready) = ה"כן" של מתן: השורה הופכת ready, וה-runner במק מריץ את הכלי הנעול עם --confirm."""
+        got = self.read_json_body()
+        if got is None:
+            return
+        email, d = got
+        action = str(d.get("action") or "save")
+        if action not in ("save", "ready", "unready", "cancel", "delete"):
+            return self.send_json(400, {"error": "פעולה לא מוכרת"})
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        fields, err = studio_clean(d)
+        if err:
+            return self.send_json(400, {"error": err})
+        pid = d.get("id")
+        try:
+            if pid in (None, "", 0):
+                if action not in ("save", "ready"):
+                    return self.send_json(400, {"error": "הפוסט עוד לא נשמר"})
+                row = supa.rest("POST", "studio_posts", {"select": STUDIO_FIELDS},
+                                dict(fields, created_by=email, status="draft"), "return=representation")[0]
+            else:
+                try:
+                    pid = int(pid)
+                except (TypeError, ValueError):
+                    return self.send_json(400, {"error": "פוסט לא תקין"})
+                row = studio_get(pid)
+                if not row:
+                    return self.send_json(404, {"error": "הפוסט לא נמצא"})
+            now = now_iso()
+            if action in ("save", "ready"):
+                if row["status"] not in STUDIO_EDITABLE:
+                    return self.send_json(409, {"error": "אפשר לערוך רק טיוטה. פוסט שכבר יצא לדרך - מבטלים ופותחים חדש."})
+                merged = dict(row, **fields)
+                body = dict(fields, updated_at=now, status="draft", error=None)
+                if fields:
+                    body["check"] = None     # השדות השתנו - המק יבדוק מחדש
+                if action == "ready":
+                    errs = studio_ready_errors(merged)
+                    if errs:
+                        return self.send_json(400, {"error": "עוד לא אפשר לתזמן: " + "; ".join(errs), "missing": errs})
+                    body.update(status="ready", ready_at=now)
+                rows = supa.rest("PATCH", "studio_posts", {"id": f"eq.{row['id']}", "status": f"in.({','.join(STUDIO_EDITABLE)})",
+                                                           "select": STUDIO_FIELDS}, body, "return=representation")
+            elif action == "unready":
+                rows = supa.rest("PATCH", "studio_posts", {"id": f"eq.{row['id']}", "status": "eq.ready", "select": STUDIO_FIELDS},
+                                 {"status": "draft", "ready_at": None, "updated_at": now}, "return=representation")
+                if not rows:
+                    return self.send_json(409, {"error": "המק כבר לקח את הפוסט - אי אפשר להחזיר לטיוטה"})
+            elif action == "cancel":
+                if row["status"] in ("draft", "failed", "ready"):
+                    rows = supa.rest("PATCH", "studio_posts", {"id": f"eq.{row['id']}", "status": "in.(draft,failed,ready)",
+                                                               "select": STUDIO_FIELDS},
+                                     {"status": "cancelled", "updated_at": now}, "return=representation")
+                elif row["status"] == "scheduled":
+                    rows = supa.rest("PATCH", "studio_posts", {"id": f"eq.{row['id']}", "select": STUDIO_FIELDS},
+                                     {"cancel_requested": True, "updated_at": now}, "return=representation")
+                else:
+                    return self.send_json(409, {"error": "הפוסט בעבודה עכשיו במק - עוד רגע"})
+            else:   # delete
+                if row["status"] not in ("draft", "failed", "cancelled"):
+                    return self.send_json(409, {"error": "מוחקים רק טיוטה או פוסט שבוטל"})
+                studio_delete_files(row)
+                supa.rest("DELETE", "studio_posts", {"id": f"eq.{row['id']}"}, None, "return=minimal")
+                return self.send_json(200, {"ok": True, "deleted": row["id"]})
+        except supa.SupaError:
+            sys.stderr.write("supabase studio write failed\n")
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        if not rows:
+            return self.send_json(409, {"error": "הפוסט השתנה בינתיים - לרענן"})
+        self.send_json(200, {"ok": True, "item": rows[0]})
+
+    def api_studio_upload(self):
+        """תמונה אחת מהטלפון, בגוף הבקשה כמו שהיא (בלי multipart). הסוג נקבע לפי הבייטים. ← דלי studio/<פוסט>/<שם>."""
+        origin = self.headers.get("Origin", "")
+        if origin and urllib.parse.urlsplit(origin).hostname != self.host() and not DEV_USER:
+            return self.send(403, b'{"error":"origin"}', "application/json")
+        if self.api_user() is None:
+            return
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        try:
+            pid = int((q.get("id") or [""])[0])
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return self.send_json(400, {"error": "בקשה לא תקינה"})
+        if not 0 < n <= STUDIO_MAX_IMAGE:
+            return self.send_json(413, {"error": "התמונה גדולה מ-10MB"})
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        data = self.rfile.read(n)
+        kind = image_kind(data)
+        if not kind:
+            return self.send_json(415, {"error": "זה לא קובץ תמונה (JPEG, PNG, WebP או HEIC)"})
+        try:
+            row = studio_get(pid)
+            if not row:
+                return self.send_json(404, {"error": "הפוסט לא נמצא"})
+            if row["status"] not in STUDIO_EDITABLE:
+                return self.send_json(409, {"error": "אפשר להוסיף תמונות רק לטיוטה"})
+            images = list(row.get("images") or [])
+            if len(images) >= STUDIO_MAX_IMAGES:
+                return self.send_json(400, {"error": f"עד {STUDIO_MAX_IMAGES} תמונות בפוסט"})
+            path = f"{pid}/{secrets.token_hex(6)}.{kind}"
+            supa.storage("POST", f"studio/{path}", data, f"image/{'jpeg' if kind == 'jpg' else kind}")
+            images.append({"path": path, "name": (q.get("name") or [""])[0][:80], "size": n, "kind": kind})
+            rows = supa.rest("PATCH", "studio_posts", {"id": f"eq.{pid}", "select": STUDIO_FIELDS},
+                             {"images": images, "check": None, "updated_at": now_iso()}, "return=representation")
+        except supa.SupaError as e:
+            sys.stderr.write(f"studio upload failed: {str(e)[:80]}\n")
+            return self.send_json(502, {"error": "ההעלאה נכשלה - אין חיבור לאחסון"})
+        self.send_json(201, {"ok": True, "item": rows[0] if rows else None})
+
+    def api_studio_image_remove(self):
+        got = self.read_json_body()
+        if got is None:
+            return
+        _, d = got
+        path = str(d.get("path") or "")
+        try:
+            pid = int(d.get("id"))
+        except (TypeError, ValueError):
+            return self.send_json(400, {"error": "פוסט לא תקין"})
+        if not STUDIO_PATH_RE.fullmatch(path) or not path.startswith(f"{pid}/"):
+            return self.send_json(400, {"error": "תמונה לא תקינה"})
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        try:
+            row = studio_get(pid)
+            if not row:
+                return self.send_json(404, {"error": "הפוסט לא נמצא"})
+            if row["status"] not in STUDIO_EDITABLE:
+                return self.send_json(409, {"error": "אפשר להסיר תמונות רק מטיוטה"})
+            keep = [im for im in row.get("images") or [] if im.get("path") != path]
+            studio_delete_files({"images": [im for im in row.get("images") or [] if im.get("path") == path]})
+            rows = supa.rest("PATCH", "studio_posts", {"id": f"eq.{pid}", "select": STUDIO_FIELDS},
+                             {"images": keep, "check": None, "updated_at": now_iso()}, "return=representation")
+        except supa.SupaError:
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        self.send_json(200, {"ok": True, "item": rows[0] if rows else None})
+
+    def api_studio_file(self):
+        """תמונה מהדלי הפרטי, רק אחרי כניסה. השמות אקראיים ולא משתנים - אפשר לשמור במטמון של הדפדפן."""
+        if self.api_user() is None:
+            return
+        p = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("p") or [""])[0]
+        if not STUDIO_PATH_RE.fullmatch(p):
+            return self.send_json(400, {"error": "נתיב לא תקין"})
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        try:
+            data = supa.storage("GET", f"studio/{p}")
+        except supa.SupaError as e:
+            return self.send_json(404 if str(e).startswith(("400", "404")) else 502, {"error": "התמונה לא נמצאה"})
+        ext = p.rsplit(".", 1)[-1]
+        self.send(200, data, {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}.get(ext, "image/heic"),
+                  cache="private, max-age=86400")
+
     def do_POST(self):
         path = urllib.parse.urlsplit(self.path).path
         if path == "/login":
             return self.do_login()
+        if path == "/api/studio/post":
+            return self.api_studio_post()
+        if path == "/api/studio/upload":
+            return self.api_studio_upload()
+        if path == "/api/studio/image/remove":
+            return self.api_studio_image_remove()
         if path == "/api/commands":
             return self.api_commands()
         if path == "/api/asks":

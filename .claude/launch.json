@@ -51,6 +51,14 @@
         "HUB_BIND=127.0.0.1 HUB_DEV_USER=dev@local HUB_ALLOWED_EMAILS=dev@local PORT=8771 exec python3 hub_server/server.py"
       ],
       "port": 8771
+    },
+    {
+      "name": "studio-mock",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "live/studio_mock.py"
+      ],
+      "port": 8772
     }
   ]
 }
