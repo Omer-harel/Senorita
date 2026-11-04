@@ -46,12 +46,19 @@ BIG_FILE_BYTES = 500 * 1024                  # אזהרה על קובץ מפור
 RESERVED_SLUGS = {"public", "_static", "dist", "build", "index.html", "404.html", "robots.txt"}
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 PIXEL_PLACEHOLDER = "__META_PIXEL_ID__"
+# רישום פניות (docs/leads.md): lead.js המשותף יושב ב-clients/<לקוח>/landing-shared/ ומועתק לכל דף;
+# __LEAD_ENDPOINT__ מוחלף בכתובת שרת ה-hub מ-.env (LEAD_ENDPOINT) - לא סודית, אבל משתנה עד שהדומיין יעלה.
+LEAD_PLACEHOLDER = "__LEAD_ENDPOINT__"
+LEAD_DEFAULT = "https://hub.madpesa.co.il/api/lead"
+SHARED_DIR_NAME = "landing-shared"
 
 REF_RE = re.compile(r"""(?:src|href)\s*=\s*["']([^"']+)["']""", re.I)
 URL_RE = re.compile(r"""url\(\s*["']?([^"')]+)["']?\s*\)""", re.I)
 OG_IMAGE_RE = re.compile(r"""<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']""", re.I)
 PIXEL_INIT_RE = re.compile(r"""fbq\(\s*['"]init['"]\s*,\s*['"]([^'"]+)['"]""")
 LEAD_RE = re.compile(r"""fbq\(\s*['"]track['"]\s*,\s*['"]Lead['"]""")
+LEAD_JS_RE = re.compile(r"""<script[^>]+src=["']lead\.js["']""", re.I)
+LEAD_CALL_RE = re.compile(r"""window\.madpesaLead""")   # הדפים שומרים אותו במשתנה (var L = window.madpesaLead) ואז קוראים
 NOINDEX_RE = re.compile(r"""<meta\s+name=["']robots["'][^>]*noindex""", re.I)
 
 
@@ -184,8 +191,13 @@ def build(src_dir, slug, env, Image, work, base_url):
 
     for ref in refs:
         p = src_dir / ref
+        shared = False
+        if ref == "lead.js" and not p.is_file():
+            # החריג היחיד ל"רק מתוך landing/": הסניפט המשותף של כל הדפים (clients/<לקוח>/landing-shared/lead.js)
+            p, shared = src_dir.parents[2] / SHARED_DIR_NAME / "lead.js", True
         try:
-            p.resolve().relative_to(src_dir.resolve())     # אסור לצאת מ-landing/
+            if not shared:
+                p.resolve().relative_to(src_dir.resolve())     # אסור לצאת מ-landing/
         except ValueError:
             warnings.append(f"הפניה מחוץ ל-landing/ דולגה: {ref}")
             continue
@@ -197,7 +209,7 @@ def build(src_dir, slug, env, Image, work, base_url):
             warnings.append(f"סוג קובץ לא מורשה לפרסום, דולג: {ref}")
             continue
         size = p.stat().st_size
-        out_rel, action, after = ref, "העתקה", size
+        out_rel, action, after = ref, ("משותף" if shared else "העתקה"), size
         if ext in CONVERT_EXT and size >= CONVERT_MIN_BYTES:
             if Image is None:
                 warnings.append(f"Pillow לא מותקן - {ref} ({fmt_size(size)}) מועתק בלי כיווץ (pip install pillow)")
@@ -208,7 +220,7 @@ def build(src_dir, slug, env, Image, work, base_url):
                 to_webp(Image, p, outp)
                 after, action = outp.stat().st_size, "→ WebP"
                 rename[ref] = out_rel
-        if action == "העתקה":
+        if action in ("העתקה", "משותף"):
             outp = work / out_rel
             outp.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, outp)
@@ -228,6 +240,11 @@ def build(src_dir, slug, env, Image, work, base_url):
     status, pixel_warn = pixel_status(new_html, env)
     if PIXEL_PLACEHOLDER in new_html and env.get("META_PIXEL_ID"):
         new_html = new_html.replace(PIXEL_PLACEHOLDER, env["META_PIXEL_ID"])
+    lead_endpoint = (env.get("LEAD_ENDPOINT") or "").strip() or LEAD_DEFAULT
+    if LEAD_PLACEHOLDER in new_html:
+        if not env.get("LEAD_ENDPOINT"):
+            warnings.append(f"LEAD_ENDPOINT חסר ב-.env - הלידים יישלחו ל-{LEAD_DEFAULT} (הדומיין hub.madpesa.co.il כבר פעיל?)")
+        new_html = new_html.replace(LEAD_PLACEHOLDER, lead_endpoint)
     if base_url != CANONICAL_URL:
         # הדומיין הקבוע עוד לא פעיל: og:url / og:image בעותק המפורסם מצביעים לכתובת שבאמת עובדת.
         new_html = new_html.replace(f"{CANONICAL_URL}/{slug}/", f"{base_url}/{slug}/")
@@ -240,6 +257,10 @@ def build(src_dir, slug, env, Image, work, base_url):
         warnings.append(f"פיקסל Meta: {status} - בלי פיקסל Meta לא תמטב ולא תייחס לידים")
     if not LEAD_RE.search(new_html):
         warnings.append("אין אירוע fbq('track', 'Lead') - הקליק לוואטסאפ/הטופס לא יירשם כליד")
+    if not LEAD_JS_RE.search(new_html):
+        warnings.append("אין lead.js - הפניות לא יירשמו בטאב הלידים של חדר הצוות (docs/leads.md)")
+    elif not LEAD_CALL_RE.search(new_html):
+        warnings.append("lead.js נטען אבל הדף לא קורא ל-madpesaLead לפני פתיחת וואטסאפ - הפניות לא יירשמו")
     if not NOINDEX_RE.search(new_html):
         warnings.append("אין <meta name=\"robots\" content=\"noindex\"> - דף קמפיין לא אמור להיות באינדקס של גוגל")
     if not OG_IMAGE_RE.search(new_html):
@@ -250,7 +271,7 @@ def build(src_dir, slug, env, Image, work, base_url):
 
     skipped = sorted(p.name for p in src_dir.iterdir()
                      if p.is_file() and p.name != "index.html" and p.name not in published_names)
-    return rows, warnings, skipped, status
+    return rows, warnings, skipped, status, lead_endpoint
 
 
 def sha256(path):
@@ -298,7 +319,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="publish-landing-") as tmp:
         work = Path(tmp) / slug
         work.mkdir()
-        rows, warnings, skipped, status = build(src_dir, slug, env, Image, work, base_url)
+        rows, warnings, skipped, status, lead_endpoint = build(src_dir, slug, env, Image, work, base_url)
         if base_url != CANONICAL_URL:
             warnings.append(f"מפורסם בכתובת זמנית ({base_url}). כשהדומיין {CANONICAL_URL} יהיה ACTIVE - לפרסם שוב בלי --base-url")
         before, after = sum(r["before"] for r in rows), sum(r["after"] for r in rows)
@@ -313,6 +334,7 @@ def main():
         if skipped:
             print(f"  דולג (לא מוזכר בדף או סוג לא מורשה): {', '.join(skipped)}")
         print(f"  פיקסל Meta: {status}")
+        print(f"  לידים: נשלחים ל-{lead_endpoint}")
 
         diff = diff_existing(dst, work)
         if diff:

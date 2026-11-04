@@ -28,7 +28,8 @@
 
 ## הדפים באתר
 - `/hub/` - דף הבית (קמפיינים, אורגני, דוחות, הוצאות).
-- `/hub/team.html` - חדר הצוות (המשרד, הלוח, קו הייצור, תיבת כתיבה).
+- `/hub/team.html` - חדר הצוות (המשרד, הלוח, קו הייצור, **לידים** - רק אונליין, תיבת כתיבה).
+- `POST /api/lead` - הנתיב הציבורי היחיד, בלי כניסה: דפי הנחיתה רושמים דרכו פניות (`docs/leads.md`). שאר ה-API מאחורי הכניסה.
 - `/hub/subscriptions.html` - **המנויים** (מ-04/11/2026): כל השירותים, מה עולה כמה, יתרות, תוקף טוקנים. הנתונים מ-`subscriptions.py` ו-`config/subscriptions.json`; פרטים בסקיל `campaign-hub`.
 - `/hub/control.html` - **מרכז הבקרה** (מ-03/11/2026): עלויות AI לפי יום, סוכן וקמפיין, תקרות החודש, עלויות קבועות, תקלות ובריאות המערכת. הנתונים מ-`.claude/skills/campaign-hub/control.py`, הדף מ-`control_page.py` (סקיצה א׳ "דוח החודש").
 
@@ -76,6 +77,7 @@ DigitalOcean → Apps → `madpesa-hub` → Settings → `hub` → Environment V
 - `HUB_ALLOWED_EMAILS` = המייל של מתן. כמה מיילים - מופרדים בפסיק.
 - `GITHUB_TOKEN` = הטוקן משלב א׳, עם **Encrypt**.
 - `SUPABASE_URL` ו-`SUPABASE_SERVICE_KEY` (עם **Encrypt**) = חדר הצוות החי, אותם ערכים כמו ב-`.env` במק. בלעדיהם הדף נשאר סטטי. פרטים: `live/README.md`.
+- `LEAD_ALLOWED_ORIGINS` (אופציונלי, לא סודי) = מי רשאי לשלוח לידים ל-`/api/lead`, מופרד בפסיק. ברירת המחדל: `go.madpesa.co.il` והכתובת הזמנית של `madpesa-go`. פרטים: `docs/leads.md`.
 
 אחרי השמירה DigitalOcean פורס מחדש.
 

@@ -31,8 +31,12 @@
    **אף פעם לא `git add -A`** — בעץ העבודה יש לפעמים עבודה לא-שמורה של סשנים אחרים.
 5. הקמפיינר שם את הכתובת ב-`link_url` של `plan.json`.
 
-הכלי לא עושה commit/push ולא נוגע ב-DO. הערך היחיד מ-`.env` שנכנס לדף הוא `META_PIXEL_ID`
-(מחליף את `__META_PIXEL_ID__` רק בעותק המפורסם; הכלי לא מדפיס אותו).
+הכלי לא עושה commit/push ולא נוגע ב-DO. הערכים היחידים מ-`.env` שנכנסים לדף הם `META_PIXEL_ID`
+(מחליף את `__META_PIXEL_ID__` רק בעותק המפורסם; הכלי לא מדפיס אותו) ו-`LEAD_ENDPOINT` (לא סודי,
+כתובת שרת ה-hub שמחליפה את `__LEAD_ENDPOINT__`).
+- **רישום פניות (מ-04/11/2026, `docs/leads.md`):** כל דף טוען את `lead.js` המשותף
+  (`clients/Madpesa/landing-shared/lead.js`), והכלי מעתיק אותו לדף בפרסום (שורת "משותף lead.js" ב-dry-run).
+  dry-run מזהיר כשחסר `lead.js` או כשהדף לא קורא ל-`madpesaLead` לפני הוואטסאפ.
 
 ## בינתיים - בלי הדומיין (הכתובת הזמנית של DO)
 כל עוד `go.madpesa.co.il` לא ACTIVE (ה-CNAME ב-Box עוד לא הוסף), הדף מוגש ב-**`https://madpesa-go-8mwnt.ondigitalocean.app/<slug>/`** - HTTPS תקין, בלי מגבלת ה-HSTS (לא תחת madpesa.co.il), ואפשר להשתמש בה כ-`link_url` במודעה. כדי שהתצוגה המקדימה בוואטסאפ/פייסבוק תעבוד, מפרסמים עם הדגל:

@@ -8,10 +8,12 @@
                  runner במק ───┘  (לוקח משימות מהתור, מריץ את הסוכן, שומר תשובה)
 ```
 
-- **`schema.sql`:** שלוש טבלאות.
+- **`schema.sql`:** חמש טבלאות.
   - `agents`: המצב הנוכחי של כל סוכן.
   - `agent_events`: לוג האירועים.
   - `commands`: תור המשימות.
+  - `asks`: בקשות של סוכנים למתן ("מחכה לך").
+  - `leads`: פניות מדפי הנחיתה והזנה ידנית (ראו `docs/leads.md`, הסכמה ב-`schema_leads.sql`, כלי קריאה `leads.py`).
   - על כל הטבלאות מופעל RLS בלי policies. רק service key עובד מולן, ו-anon לא רואה כלום.
 - **`../.claude/hooks/live_report.py`:** ה-hook שמדווח על כל התחלה, כלי, בקשת אישור וסיום.
   - הוא אף פעם לא מעכב סוכן: יוצא מיד, ותמיד עם 0.
@@ -72,7 +74,7 @@
      SUPABASE_SERVICE_KEY=<service_role / secret key>
      ```
    - **בדשבורד של DigitalOcean:** באפליקציה madpesa-hub, ב-Settings → Environment Variables, מזינים את אותם שני ערכים. ליד `SUPABASE_SERVICE_KEY` מסמנים Encrypt.
-3. **בדיקה:** `python3 live/check.py` אמור להראות שלוש טבלאות.
+3. **בדיקה:** `python3 live/check.py` אמור להראות חמש טבלאות.
    - כדי לבדוק גם את החסימה: `SUPABASE_ANON_KEY=<anon key> python3 live/check.py`.
 4. **חיבור Claude בטרמינל:** פותחים Terminal, מריצים `claude`, ואז `/login` עם המנוי.
 5. **התקנה:** כל פקודה רצה קודם בלי `--confirm` ומראה מה ישתנה. רק אחרי שבודקים מריצים עם `--confirm`.

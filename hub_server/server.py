@@ -16,6 +16,10 @@
 #   - חדר הצוות החי (live/): GET /api/live - מצב הסוכנים, אירועים ומשימות מ-Supabase;
 #     POST /api/commands - משימה לביצוע ← טבלת commands, וה-runner במק מריץ את הסוכן (בלי פעולות בתשלום).
 #     ה-service key נשאר כאן בשרת - הדפדפן לא מדבר עם Supabase בכלל.
+#   - לידים (docs/leads.md): POST /api/lead - הנתיב הציבורי היחיד. דפי הנחיתה (go.madpesa.co.il) שולחים אליו
+#     כל פנייה (טופס / וואטסאפ / טלפון) עם מקור הקמפיין ← טבלת leads. מוגן ב-Origin מורשה בלבד, 4KB, רשימת שדות
+#     סגורה, honeypot והגבלת קצב לפי IP (נשמר רק hash יומי). לא מחזיר שום דבר מהקלט.
+#     מאחורי הכניסה: GET /api/leads (רשימה), POST /api/leads/update (מצב/הערה/סכום), POST /api/leads/add (ליד ידני).
 #
 # משתני סביבה (ב-DigitalOcean; מתן מזין בעצמו, לעולם לא בקובץ):
 #   HUB_USER            שם המשתמש לכניסה עם סיסמה
@@ -24,6 +28,7 @@
 #   GITHUB_TOKEN        טוקן fine-grained: הריפו הזה בלבד, Issues קריאה וכתיבה (רק לתיבה)
 #   GITHUB_REPO         ברירת מחדל MatanNavon2024/Marketing-For-Madpesa
 #   SUPABASE_URL, SUPABASE_SERVICE_KEY  חדר הצוות החי (SECRET). בלי שניהם - /api/live מחזיר 503 והדף נשאר סטטי
+#   LEAD_ALLOWED_ORIGINS  מי רשאי לשלוח לידים, מופרד בפסיק (לא סודי). ברירת מחדל: go.madpesa.co.il + הכתובת הזמנית של madpesa-go
 #   HUB_PUBLIC_URL      ברירת מחדל https://hub.madpesa.co.il
 #   MADPESA_APP_URL     ברירת מחדל https://app.madpesa.co.il
 #   PORT                ברירת מחדל 8080
@@ -40,6 +45,7 @@ import json
 import mimetypes
 import os
 import re
+import secrets
 import sys
 import threading
 import time
@@ -72,6 +78,22 @@ TASK_TEXT_MAX = 2000
 COMMAND_MAX = 4000
 RUNNER_ONLINE_SECONDS = 60
 
+# לידים מדפי הנחיתה (docs/leads.md)
+LEAD_ORIGINS = {o.strip().rstrip("/").lower() for o in os.environ.get(
+    "LEAD_ALLOWED_ORIGINS", "https://go.madpesa.co.il,https://madpesa-go-8mwnt.ondigitalocean.app").split(",") if o.strip()}
+LEAD_MAX_BODY = 4 * 1024
+LEAD_KINDS = ("form", "whatsapp", "phone")
+LEAD_STATUSES = ("new", "replied", "quote", "won", "lost")
+LEAD_FIELDS = {"code": 8, "slug": 60, "campaign": 200, "utm_source": 200, "utm_medium": 200, "utm_content": 200,
+               "utm_term": 200, "fbclid": 300, "referrer": 500, "name": 120, "phone": 40, "email": 120, "message": 1000}
+LEAD_RATE_MAX, LEAD_RATE_WINDOW = 10, 600          # עד 10 לידים לכתובת IP ב-10 דקות
+LEAD_CODE_RE = re.compile(r"[A-Z0-9]{4,8}")
+LEAD_SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,60}")
+LEAD_FILTER_RE = re.compile(r"[\w.-]{1,200}")
+LEAD_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"      # בלי 0/O ו-1/I/L - קוד שקוראים בקול בטלפון
+LEAD_PUBLIC = ("id,code,created_at,kind,slug,campaign,utm_source,utm_medium,utm_content,utm_term,fbclid,referrer,"
+               "name,phone,email,message,status,note,deal_value_ils,status_changed_at,updated_at")
+
 LOGIN_USER = os.environ.get("HUB_USER", "").strip()
 LOGIN_PASS = os.environ.get("HUB_PASSWORD", "")
 HUB_COOKIE = "hub_session"
@@ -87,6 +109,8 @@ _fails = {}          # ip -> [ניסיונות, זמן תחילת הנעילה]
 _fails_lock = threading.Lock()
 _live = {"at": 0.0, "data": None}
 _live_lock = threading.Lock()
+_lead_hits = {}      # ip_hash -> [זמני שליחה בחלון האחרון]
+_lead_lock = threading.Lock()
 
 
 def github_issue(kind, to, text, email):
@@ -133,6 +157,87 @@ def ask_prompt(ask, decision, note, answers):
             "\nלעדכן את הקובץ לפי התשובות ולהמשיך. מהממשק - בלי שום פעולה בתשלום או בפרסום.")
 
 
+def now_iso():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+# ---------- לידים ----------
+
+def lead_origin_ok(origin):
+    """רק דפי הנחיתה שלנו. בבדיקה מקומית (HUB_DEV_USER) גם localhost."""
+    o = (origin or "").strip().rstrip("/").lower()
+    if not o:
+        return False
+    if o in LEAD_ORIGINS:
+        return True
+    if DEV_USER:
+        return urllib.parse.urlsplit(o).hostname in ("127.0.0.1", "localhost")
+    return False
+
+
+def lead_ip_hash(ip):
+    """hash יומי של ה-IP, עם מלח שנגזר ממפתח ה-service ולא יוצא מהשרת. ה-IP עצמו לא נשמר."""
+    cfg = supa.config()
+    salt = hashlib.sha256(("madpesa-lead|" + (cfg[1] if cfg else "")).encode("utf-8")).hexdigest()
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    return hashlib.sha256(f"{day}|{ip}|{salt}".encode("utf-8")).hexdigest()[:32]
+
+
+def lead_rate_ok(h):
+    now = time.time()
+    with _lead_lock:
+        if len(_lead_hits) > 2000:
+            for k in [k for k, v in _lead_hits.items() if not v or v[-1] < now - LEAD_RATE_WINDOW]:
+                _lead_hits.pop(k, None)
+        hits = [t for t in _lead_hits.get(h, []) if t > now - LEAD_RATE_WINDOW]
+        ok = len(hits) < LEAD_RATE_MAX
+        if ok:
+            hits.append(now)
+        _lead_hits[h] = hits
+        return ok
+
+
+def clean_lead(d):
+    """רק השדות המוכרים, קצוצים. מחזיר None כשהקלט לא תקין או שה-honeypot מלא (בוט) - ואז שותקים."""
+    if not isinstance(d, dict) or str(d.get("website") or "").strip():
+        return None
+    kind = str(d.get("kind") or "")
+    if kind not in LEAD_KINDS:
+        return None
+    row = {}
+    for k, n in LEAD_FIELDS.items():
+        v = d.get(k)
+        if v is None or isinstance(v, (dict, list)):
+            continue
+        v = str(v).strip()[:n]
+        if v:
+            row[k] = v
+    code = (row.get("code") or "").upper()
+    if not LEAD_CODE_RE.fullmatch(code) or not LEAD_SLUG_RE.fullmatch(row.get("slug") or ""):
+        return None
+    row.update(kind=kind, code=code)
+    return row
+
+
+def insert_lead(row, prefer="return=minimal"):
+    """הכנסה ל-leads. הקוד ייחודי - בהתנגשות (1 ל-28 מיליון) ניסיון שני עם ספרה נוספת."""
+    try:
+        return supa.rest("POST", "leads", None, row, prefer)
+    except supa.SupaError as e:
+        if not str(e).startswith("409"):
+            raise
+        sys.stderr.write("lead code collision\n")
+        return supa.rest("POST", "leads", None, dict(row, code=(row["code"] + "2")[:8]), prefer)
+
+
+def new_lead_code():
+    return "".join(secrets.choice(LEAD_ALPHABET) for _ in range(5))
+
+
+def lead_public(row):
+    return {k: v for k, v in row.items() if k not in ("ip_hash", "user_agent")}
+
+
 def live_snapshot():
     """מצב חדר הצוות החי מ-Supabase. cache של שנייה - כמה טאבים פתוחים לא מכפילים קריאות."""
     with _live_lock:
@@ -152,6 +257,10 @@ def live_snapshot():
                                          "order": "created_at.desc", "limit": "20"})
     except supa.SupaError:
         asks = []          # הטבלה עוד לא נוצרה - שאר הדף ממשיך לעבוד
+    try:
+        leads_new = len(supa.rest("GET", "leads", {"select": "id", "status": "eq.new", "limit": "500"}))
+    except supa.SupaError:
+        leads_new = None   # טבלת הלידים עוד לא נוצרה - התג לא מוצג
     runner = next((a for a in agents if a["name"] == "runner"), None)
     online = False
     if runner and runner.get("status") != "offline":
@@ -163,6 +272,7 @@ def live_snapshot():
     for c in commands:
         c["result"] = (c.get("result") or "")[:1500]
     data = {"agents": [a for a in agents if a["name"] != "runner"], "events": events, "commands": commands, "asks": asks,
+            "leads_new": leads_new,
             "runner": {"online": online, "updated_at": runner and runner.get("updated_at"),
                        "busy": runner and runner.get("current_task")},
             "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
@@ -465,6 +575,10 @@ class Hub(BaseHTTPRequestHandler):
             return self.api_live()
         if path == "/api/thread":
             return self.api_thread()
+        if path == "/api/leads":
+            return self.api_leads()
+        if path == "/api/lead":
+            return self.send(405, b'{"error":"method"}', "application/json")
         if self.gate() is None:
             return
         if not path.endswith("/") and self.is_folder(path):
@@ -646,6 +760,165 @@ class Hub(BaseHTTPRequestHandler):
             _live["data"] = None
         self.send_json(200, {"ok": True, "open_left": len(todo)})
 
+    # ---------- לידים ----------
+
+    def cors_headers(self, origin):
+        return {"Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "POST, OPTIONS",
+                "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400", "Vary": "Origin"}
+
+    def do_OPTIONS(self):
+        path = urllib.parse.urlsplit(self.path).path
+        origin = self.headers.get("Origin", "")
+        if path != "/api/lead":
+            return self.send(404, b'{"error":"not found"}', "application/json")
+        if not lead_origin_ok(origin):
+            return self.send(403, b'{"error":"origin"}', "application/json")
+        self.send(204, headers=self.cors_headers(origin))
+
+    def api_lead(self):
+        """ציבורי: פנייה מדף נחיתה. בלי כניסה, בלי read_json_body (הוא דורש Origin=Host). לא מחזיר כלום מהקלט."""
+        origin = self.headers.get("Origin", "")
+        if not lead_origin_ok(origin):
+            return self.send(403, b'{"error":"origin"}', "application/json")
+        cors = self.cors_headers(origin)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        if not 0 < n <= LEAD_MAX_BODY:
+            return self.send(413, b'{"error":"too big"}', "application/json", cors)
+        ctype = self.headers.get("Content-Type", "")
+        if "text/plain" not in ctype and "application/json" not in ctype:   # sendBeacon שולח text/plain (בלי preflight)
+            return self.send(415, b'{"error":"type"}', "application/json", cors)
+        try:
+            d = json.loads(self.rfile.read(n).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return self.send(400, b'{"error":"bad json"}', "application/json", cors)
+        h = lead_ip_hash(self.client_ip())
+        if not lead_rate_ok(h):
+            return self.send(429, b'{"error":"slow down"}', "application/json", cors)
+        row = clean_lead(d)
+        if row is None:
+            return self.send(204, headers=cors)      # בוט או קלט פסול - שותקים
+        row.update(ip_hash=h, user_agent=(self.headers.get("User-Agent") or "")[:300])
+        if not supa.config():
+            return self.send(503, b'{"error":"not connected"}', "application/json", cors)
+        try:
+            insert_lead(row)
+        except supa.SupaError:
+            sys.stderr.write("lead insert failed\n")
+            return self.send(502, b'{"error":"storage"}', "application/json", cors)
+        with _live_lock:
+            _live["data"] = None
+        self.send(204, headers=cors)
+
+    def api_leads(self):
+        """רשימת הלידים לטאב בחדר הצוות. מאחורי כניסה. בלי ip_hash ו-user_agent."""
+        if self.api_user() is None:
+            return
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        g = lambda k: (q.get(k) or [""])[0].strip()
+        status, campaign, slug = g("status"), g("campaign"), g("slug")
+        if status and status not in LEAD_STATUSES:
+            return self.send_json(400, {"error": "מצב לא מוכר"})
+        if (campaign and not LEAD_FILTER_RE.fullmatch(campaign)) or (slug and not LEAD_SLUG_RE.fullmatch(slug)):
+            return self.send_json(400, {"error": "סינון לא תקין"})
+        try:
+            since = max(1, min(365, int(g("since") or 90)))
+            limit = max(1, min(300, int(g("limit") or 150)))
+        except ValueError:
+            return self.send_json(400, {"error": "פרמטר לא תקין"})
+        query = {"select": LEAD_PUBLIC, "order": "created_at.desc", "limit": str(limit),
+                 "created_at": "gte." + time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - since * 86400))}
+        if status:
+            query["status"] = f"eq.{status}"
+        if campaign:
+            query["campaign"] = f"eq.{campaign}"
+        if slug:
+            query["slug"] = f"eq.{slug}"
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        try:
+            rows = supa.rest("GET", "leads", query)
+        except supa.SupaError as e:
+            if str(e).startswith("404"):
+                return self.send_json(503, {"error": "טבלת הלידים עוד לא נוצרה (live/schema_leads.sql)"})
+            sys.stderr.write("supabase leads read failed\n")
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        self.send_json(200, {"items": rows, "now": now_iso()})
+
+    def api_leads_update(self):
+        """מתן מעדכן ליד מהטאב: מצב, הערה, סכום עסקה. מאחורי כניסה (read_json_body)."""
+        got = self.read_json_body()
+        if got is None:
+            return
+        _, d = got
+        try:
+            lid = int(d.get("id"))
+        except (TypeError, ValueError):
+            return self.send_json(400, {"error": "ליד לא תקין"})
+        body = {}
+        if "status" in d:
+            if d.get("status") not in LEAD_STATUSES:
+                return self.send_json(400, {"error": "מצב לא מוכר"})
+            body.update(status=d["status"], status_changed_at=now_iso())
+        if "note" in d:
+            body["note"] = str(d.get("note") or "").strip()[:1000] or None
+        if "deal_value_ils" in d:
+            v = d.get("deal_value_ils")
+            if v in (None, ""):
+                body["deal_value_ils"] = None
+            else:
+                try:
+                    f = float(v)
+                except (TypeError, ValueError):
+                    return self.send_json(400, {"error": "סכום לא תקין"})
+                if not 0 <= f <= 10_000_000:
+                    return self.send_json(400, {"error": "סכום לא תקין"})
+                body["deal_value_ils"] = round(f, 2)
+        if not body:
+            return self.send_json(400, {"error": "אין מה לעדכן"})
+        body["updated_at"] = now_iso()
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        try:
+            rows = supa.rest("PATCH", "leads", {"id": f"eq.{lid}", "select": LEAD_PUBLIC}, body, "return=representation")
+        except supa.SupaError:
+            sys.stderr.write("supabase lead update failed\n")
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        if not rows:
+            return self.send_json(404, {"error": "הליד לא נמצא"})
+        with _live_lock:
+            _live["data"] = None
+        self.send_json(200, {"ok": True, "item": lead_public(rows[0])})
+
+    def api_leads_add(self):
+        """ליד ידני - פנייה שהגיעה ישר לוואטסאפ או לטלפון בלי דף נחיתה. מאחורי כניסה."""
+        got = self.read_json_body()
+        if got is None:
+            return
+        _, d = got
+        name = str(d.get("name") or "").strip()[:120]
+        phone = str(d.get("phone") or "").strip()[:40]
+        campaign = str(d.get("campaign") or "").strip()[:200]
+        note = str(d.get("note") or "").strip()[:1000]
+        if not (name or phone):
+            return self.send_json(400, {"error": "צריך לפחות שם או טלפון"})
+        if campaign and not LEAD_FILTER_RE.fullmatch(campaign):
+            return self.send_json(400, {"error": "שם קמפיין לא תקין (אותיות, ספרות, מקף)"})
+        row = {"code": new_lead_code(), "kind": "manual", "slug": "manual", "utm_source": "manual",
+               "campaign": campaign or None, "name": name or None, "phone": phone or None, "note": note or None}
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        try:
+            rows = insert_lead(row, "return=representation")
+        except supa.SupaError:
+            sys.stderr.write("supabase lead add failed\n")
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        with _live_lock:
+            _live["data"] = None
+        self.send_json(201, {"ok": True, "item": lead_public(rows[0])})
+
     def do_POST(self):
         path = urllib.parse.urlsplit(self.path).path
         if path == "/login":
@@ -654,6 +927,12 @@ class Hub(BaseHTTPRequestHandler):
             return self.api_commands()
         if path == "/api/asks":
             return self.api_asks()
+        if path == "/api/lead":
+            return self.api_lead()
+        if path == "/api/leads/update":
+            return self.api_leads_update()
+        if path == "/api/leads/add":
+            return self.api_leads_add()
         if path != "/api/tasks":
             return self.send(404, b'{"error":"not found"}', "application/json")
         got = self.read_json_body()

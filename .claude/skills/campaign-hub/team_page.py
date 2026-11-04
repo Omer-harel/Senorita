@@ -392,6 +392,30 @@ def composer(d):
 </form>"""
 
 
+LEAD_STATUS = {"new": "חדש", "replied": "נענה", "quote": "הצעה", "won": "נסגר", "lost": "לא רלוונטי"}
+
+
+def view_leads():
+    """טאב "לידים" (docs/leads.md): פניות מדפי הנחיתה ומהזנה ידנית. המילוי מהשכבה החיה (GET /api/leads) - מהקובץ אין מה להראות."""
+    chips = '<button type="button" class="chip" data-status="" aria-pressed="true">הכל</button>' + "".join(
+        f'<button type="button" class="chip" data-status="{k}" aria-pressed="false">{v}</button>' for k, v in LEAD_STATUS.items())
+    return f"""<div class="wrap ld-body">
+<p class="note" data-live-off>הלידים מוצגים רק אונליין (hub.madpesa.co.il), אחרי כניסה. כאן, מהקובץ, אין מה להראות.</p>
+<div class="ld-live" data-live-only hidden>
+<details class="ld-add-wrap"><summary>להוסיף פנייה ידנית (הגיעה ישר לוואטסאפ או לטלפון, בלי דף נחיתה)</summary>
+<form class="ld-add" id="ld-add"><label>שם<input type="text" id="ld-name" autocomplete="off"></label>
+<label>טלפון<input type="tel" id="ld-phone" dir="ltr" inputmode="tel" autocomplete="off"></label>
+<label>קמפיין<input type="text" id="ld-camp" list="ld-camps" dir="ltr" placeholder="למשל hitech-tshirts-a" autocomplete="off"><datalist id="ld-camps"></datalist></label>
+<label>הערה<input type="text" id="ld-note"></label><button type="submit" class="btn"><svg aria-hidden="true"><use href="#i-leads"/></svg>הוספה</button></form>
+<p class="hint" id="ld-add-msg" role="status"></p></details>
+<div class="ld-filters"><div class="chips" id="ld-status" role="group" aria-label="סינון לפי מצב">{chips}</div>
+<label class="to">קמפיין <select id="ld-campaign"><option value="">כל הקמפיינים</option></select></label></div>
+<p class="ld-sum" id="ld-sum" role="status"></p>
+<div class="ld-list" id="ld-list" aria-live="polite"></div>
+<p class="note">קוד הפנייה מופיע בסוף הודעת הוואטסאפ של הלקוח - ככה מתאימים שיחה לכרטיס. סכומי עסקאות נשארים כאן בלבד, מאחורי הכניסה.</p>
+</div></div>"""
+
+
 # =====================================================================
 CSS = """
 :root{--brand:#13ABBD;--b600:#0098A8;--b700:#007D8C;--b800:#066573;--b50:#E6F9FB;--b100:#C2F0F4;
@@ -604,6 +628,27 @@ display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:h
 .cmds .pr{font-size:14px;color:var(--soft)}.cmds details summary{cursor:pointer;font-size:14px;color:var(--b700)}
 .cmds pre{white-space:pre-wrap;font:inherit;font-size:14px;margin-block-start:6px}
 .cmds .more{justify-self:start;background:none;border:0;color:var(--b700);font-weight:700;cursor:pointer;padding:4px 0;min-block-size:36px}
+/* ---- לידים (04/11, docs/leads.md) ---- */
+.ld-body{padding-block:22px 8px;display:grid;gap:14px}.ld-body .note{font-size:14px;color:var(--muted)}
+.ld-add-wrap{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.ld-add-wrap summary{cursor:pointer;font-weight:700;color:var(--b800);min-block-size:32px;display:flex;align-items:center}
+.ld-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;margin-block-start:12px}
+.ld-add label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.ld-add input{border:1px solid #AEB7BD;border-radius:10px;padding:9px 12px;min-block-size:44px;background:#fff;font:inherit}.ld-add input:focus{border-color:var(--b700);outline:none}
+.ld-filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.ld-sum{font-size:15px;color:var(--soft);min-block-size:1.5em}
+.ld-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.ld-empty{color:var(--muted);grid-column:1/-1;padding-block:20px;text-align:center}
+.lead{border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.lead.st-new{border-color:#F8C9B0;background:var(--a50)}.lead.st-won{border-color:var(--b100);background:var(--b50)}.lead.st-lost{opacity:.65}
+.lead .hd{display:flex;gap:8px 10px;align-items:baseline;flex-wrap:wrap}.lead .hd b{font-size:17px}
+.lead code{font:inherit;font-weight:800;color:var(--b800);background:#fff;border:1px solid var(--b100);padding:1px 8px;border-radius:8px}
+.lead .kd{font-size:13px;color:var(--soft);background:var(--surface);border-radius:999px;padding:2px 10px}.lead .hd time{margin-inline-start:auto;font-size:12.5px;color:var(--muted)}
+.lead .src{font-size:13px;color:var(--muted);text-align:end}.lead .ct{font-size:15px}.lead .ct a{color:var(--b800);font-weight:700}
+.lead .ms{font-size:14px;color:var(--soft);white-space:pre-line}
+.lead .chips .chip{min-block-size:36px;padding:0 12px;font-size:14px}.lead .row{display:flex;gap:8px;flex-wrap:wrap}
+.lead input{flex:1;min-inline-size:120px;border:1px solid #AEB7BD;border-radius:10px;padding:8px 12px;min-block-size:44px;background:#fff;font:inherit}.lead input:focus{border-color:var(--b700);outline:none}
+.lead .msg{font-size:14px;color:var(--b700)}.lead .msg.err{color:var(--a700)}.hint.ok{color:var(--b800)}.hint.err{color:var(--a700)}
+.badge{min-inline-size:22px;block-size:22px;padding:0 7px;border-radius:999px;background:var(--accent);color:#fff;font-size:13px;font-weight:800;display:inline-grid;place-items:center;margin-inline-start:6px}
+@media (max-width:980px){.ld-list{grid-template-columns:1fr}}
 /* ---- מסכים צרים ---- */
 @media (max-width:980px){
 .o-grid{grid-template-columns:1fr}.o-stage{border:0;padding:8px 8px 14px}.o-roster{display:block}.o-help{display:none}
@@ -717,7 +762,7 @@ function setChip(c,stt){var o=origOf(c),sm=c.classList.contains('sm');c.classNam
 c.innerHTML=stt===o?c.dataset.html:'<svg aria-hidden="true"><use href="#i-'+stt+'"/></svg>'+e(LBL[stt]);}
 function live(a,now){if(a.status==='working')return now-T(a.updated_at)<STALE?'working':'';
 if(a.status==='waiting_approval')return 'waiting';if(a.status==='error')return 'failed';return 'idle';}
-function apply(d){var now=T(d.now);runnerOn=!!(d.runner&&d.runner.online);var by=renderAsks(d,now),rows={};postStatus(d);
+function apply(d){var now=T(d.now);runnerOn=!!(d.runner&&d.runner.online);leadsTick(d);var by=renderAsks(d,now),rows={};postStatus(d);
 d.agents.forEach(function(r){rows[r.name]=r;});
 D.agents.map(function(x){return rows[x.id]||{name:x.id,status:'',updated_at:d.now};}).forEach(function(a){if(!A[a.name])return;var s=a.status?live(a,now):'';
 if(by[a.name]&&s!=='working')s='waiting';
@@ -788,6 +833,7 @@ else{card.querySelectorAll('button').forEach(function(x){x.disabled=false;});msg
 .catch(function(){card.querySelectorAll('button').forEach(function(x){x.disabled=false;});msg.className='msg err';msg.textContent='אין חיבור. נסו שוב.';});});
 function ready(){if(window.teamLive)return;window.teamLive=true;rw.hidden=false;
 document.querySelectorAll('[data-live-only]').forEach(function(x){x.hidden=false;});
+document.querySelectorAll('[data-live-off]').forEach(function(x){x.hidden=true;});
 send.lastChild.textContent='שליחה לביצוע';
 st.textContent='המשימה נשלחת לסוכן ורצה במק. סוכן שמופעל מכאן לא מבצע שום דבר שעולה כסף או מפרסם - כשצריך אישור, הוא עוצר ומחכה לך בסשן במק.';}
 function poll(){if(stopped)return;clearTimeout(timer);
@@ -856,6 +902,58 @@ tx.value='';rs.checked=false;tx.placeholder='למשל: תכינו פוסט על 
 else if(res.status===401){st.textContent='צריך להתחבר מחדש - רעננו את הדף.';}
 else{st.textContent='לא נשלח: '+(res.j.error||('שגיאה '+res.status))+'.';}})
 .catch(function(){btn.disabled=false;st.textContent='אין חיבור. נסו שוב בעוד רגע.';});};
+/* ---- לידים (docs/leads.md): נטען כשהטאב נבחר, ואז כל 15 שניות כל עוד הוא גלוי; התג מ-/api/live ---- */
+var LST={new:'חדש',replied:'נענה',quote:'הצעה',won:'נסגר',lost:'לא רלוונטי'},LKD={form:'טופס',whatsapp:'וואטסאפ',phone:'טלפון',manual:'ידני'},
+ldL=document.getElementById('ld-list'),ldSum=document.getElementById('ld-sum'),ldSel=document.getElementById('ld-campaign'),ldSt=document.getElementById('ld-status'),
+ldP=document.getElementById('p-leads'),ldB=document.getElementById('leads-badge'),ldAdd=document.getElementById('ld-add'),ldF={status:'',campaign:''},ldSig='',ldTimer=null,ldNew=null;
+function ldVis(){return !!ldP&&!ldP.hidden&&document.visibilityState!=='hidden';}
+function leadCard(l,now){var who=l.name||('פנייה ב'+(LKD[l.kind]||l.kind)),src=[l.slug!=='manual'?l.slug:'',l.campaign,l.utm_content].filter(Boolean).join(' · ');
+var h='<article class="lead st-'+e(l.status)+'" data-lead="'+l.id+'"><div class="hd"><b>'+e(who)+'</b><code dir="ltr">'+e(l.code)+'</code><span class="kd">'+e(LKD[l.kind]||l.kind)+'</span><time datetime="'+e(l.created_at)+'">'+ago(l.created_at,now)+'</time></div>';
+if(src)h+='<p class="src" dir="ltr">'+e(src)+'</p>';
+var c=[];if(l.phone)c.push('<a href="tel:'+e(l.phone)+'" dir="ltr">'+e(l.phone)+'</a>');if(l.email)c.push('<a href="mailto:'+e(l.email)+'" dir="ltr">'+e(l.email)+'</a>');
+if(c.length)h+='<p class="ct">'+c.join(' · ')+'</p>';if(l.message)h+='<p class="ms">'+e(l.message)+'</p>';
+h+='<div class="chips">'+Object.keys(LST).map(function(k){return '<button type="button" class="chip" data-status="'+k+'" aria-pressed="'+(l.status===k)+'">'+LST[k]+'</button>';}).join('')+'</div>';
+var money=l.status==='quote'||l.status==='won';
+h+='<div class="row"><input type="text" data-note value="'+e(l.note||'')+'" placeholder="הערה"><input type="number" inputmode="decimal" min="0" step="1" data-value value="'+e(l.deal_value_ils==null?'':l.deal_value_ils)+'" placeholder="סכום העסקה (₪)"'+(money?'':' hidden')+'><button type="button" class="btn ghost" data-save>שמירה</button></div><p class="msg" data-msg hidden></p></article>';return h;}
+function ldRender(items,now){var sg=items.map(function(l){return l.id+l.status+(l.updated_at||'');}).join('|')+'#'+ldF.status+ldF.campaign;if(sg===ldSig)return;ldSig=sg;
+ldL.innerHTML=items.length?items.map(function(l){return leadCard(l,now);}).join(''):'<p class="ld-empty">אין לידים '+(ldF.status||ldF.campaign?'בסינון הזה':'עדיין')+'.</p>';}
+function ldCampaigns(all){var seen={};all.forEach(function(l){if(l.campaign)seen[l.campaign]=1;});var ks=Object.keys(seen).sort(),sg=ks.join('|');
+if(sg===ldSel.dataset.sig)return;ldSel.dataset.sig=sg;var cur=ldSel.value;
+ldSel.innerHTML='<option value="">כל הקמפיינים</option>'+ks.map(function(k){return '<option value="'+e(k)+'">'+e(k)+'</option>';}).join('');ldSel.value=cur;
+var dl=document.getElementById('ld-camps');if(dl)dl.innerHTML=ks.map(function(k){return '<option value="'+e(k)+'">';}).join('');}
+function loadLeads(){clearTimeout(ldTimer);if(!ldVis())return;
+fetch('/api/leads?since=90&limit=300',{credentials:'same-origin',cache:'no-store'}).then(function(r){
+if(r.status===401){ldSum.textContent='צריך להתחבר מחדש - רעננו את הדף.';return null;}
+return r.json().catch(function(){return {};}).then(function(j){return r.ok?j:{error:j.error||('שגיאה '+r.status)};});})
+.then(function(d){if(!d)return;if(d.error){ldSum.textContent=d.error;return;}var now=T(d.now),all=d.items||[];ldCampaigns(all);
+var items=all.filter(function(l){return (!ldF.status||l.status===ldF.status)&&(!ldF.campaign||l.campaign===ldF.campaign);});
+var nw=0,won=0;items.forEach(function(l){if(l.status==='new')nw++;if(l.status==='won')won++;});
+ldSum.textContent=items.length?items.length+' לידים · '+nw+' חדשים · '+won+' נסגרו':'';ldRender(items,now);})
+.catch(function(){ldSum.textContent='אין חיבור לשרת - מנסה שוב.';}).then(function(){if(ldVis())ldTimer=setTimeout(loadLeads,15000);});}
+function leadsTick(d){if(ldB){ldB.hidden=!d.leads_new;ldB.textContent=d.leads_new||'';}if(d.leads_new!==ldNew){ldNew=d.leads_new;loadLeads();}}
+var ldTab=document.getElementById('t-leads');if(ldTab)ldTab.addEventListener('click',function(){setTimeout(loadLeads,0);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')loadLeads();});
+if(ldSt)ldSt.addEventListener('click',function(ev){var c=ev.target.closest('.chip');if(!c)return;ldSt.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed','false');});
+c.setAttribute('aria-pressed','true');ldF.status=c.dataset.status||'';loadLeads();});
+if(ldSel)ldSel.addEventListener('change',function(){ldF.campaign=ldSel.value;loadLeads();});
+function ldSay(card,t,err){var m=card.querySelector('[data-msg]');m.hidden=!t;m.className='msg'+(err?' err':'');m.textContent=t;}
+function saveLead(card,body){body.id=+card.dataset.lead;card.querySelectorAll('button').forEach(function(x){x.disabled=true;});ldSay(card,'שומר...');
+fetch('/api/leads/update',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
+.then(function(res){if(res.ok){var x=document.createElement('div');x.innerHTML=leadCard(res.j.item,new Date());card.parentNode.replaceChild(x.firstChild,card);ldSig='';loadLeads();poll();}
+else{card.querySelectorAll('button').forEach(function(x){x.disabled=false;});ldSay(card,res.status===401?'צריך להתחבר מחדש - רעננו את הדף.':'לא נשמר: '+(res.j.error||('שגיאה '+res.status)),true);}})
+.catch(function(){card.querySelectorAll('button').forEach(function(x){x.disabled=false;});ldSay(card,'אין חיבור. נסו שוב.',true);});}
+if(ldL)ldL.addEventListener('click',function(ev){var card=ev.target.closest('.lead');if(!card)return;var c=ev.target.closest('.chip[data-status]');
+if(c){if(c.getAttribute('aria-pressed')==='true')return;saveLead(card,{status:c.dataset.status});return;}
+if(ev.target.closest('[data-save]')){var v=card.querySelector('[data-value]').value.trim();saveLead(card,{note:card.querySelector('[data-note]').value,deal_value_ils:v===''?null:v});}});
+if(ldAdd)ldAdd.addEventListener('submit',function(ev){ev.preventDefault();var b=ldAdd.querySelector('button[type=submit]'),m=document.getElementById('ld-add-msg'),g=function(i){return document.getElementById(i).value.trim();};
+var body={name:g('ld-name'),phone:g('ld-phone'),campaign:g('ld-camp'),note:g('ld-note')};
+if(!body.name&&!body.phone){m.textContent='צריך לפחות שם או טלפון.';m.className='hint err';return;}b.disabled=true;m.textContent='שומר...';m.className='hint';
+fetch('/api/leads/add',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
+.then(function(res){b.disabled=false;if(res.ok){ldAdd.reset();m.textContent='נוסף. קוד הפנייה: '+res.j.item.code;m.className='hint ok';ldSig='';loadLeads();poll();}
+else{m.textContent=res.status===401?'צריך להתחבר מחדש - רעננו את הדף.':'לא נשמר: '+(res.j.error||('שגיאה '+res.status))+'.';m.className='hint err';}})
+.catch(function(){b.disabled=false;m.textContent='אין חיבור. נסו שוב.';m.className='hint err';});});
 poll();
 })();
 </script>"""
@@ -868,8 +966,8 @@ def agents_json(d):
 def render(d, client_dir, hub_dir, thumb):
     w, k, t = len(d["waiting"]), sum(a["state"] == "working" for a in d["agents"]), today_count(d)
     u = d["updated"]
-    tab = lambda key, label: (f'<button type="button" role="tab" id="t-{key}" aria-controls="p-{key}" aria-selected="false" tabindex="-1">'
-                              f'<svg aria-hidden="true"><use href="#i-{key}"/></svg>{label}</button>')
+    tab = lambda key, label, extra="": (f'<button type="button" role="tab" id="t-{key}" aria-controls="p-{key}" aria-selected="false" tabindex="-1">'
+                                        f'<svg aria-hidden="true"><use href="#i-{key}"/></svg>{label}{extra}</button>')
     return f"""<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -888,11 +986,12 @@ def render(d, client_dir, hub_dir, thumb):
 <span class="upd">עודכן: {u.day}/{u.month} {u:%H:%M}</span><a class="home" href="index.html">דף הבית</a></header>
 <p class="wrap live-bar" id="live-bar" role="status" hidden></p>
 {post_box(d)}
-<nav class="wrap tabs" role="tablist" aria-label="תצוגות של חדר הצוות">{tab("office", "המשרד")}{tab("board", "הלוח")}{tab("line", "קו הייצור")}</nav>
+<nav class="wrap tabs" role="tablist" aria-label="תצוגות של חדר הצוות">{tab("office", "המשרד")}{tab("board", "הלוח")}{tab("line", "קו הייצור")}{tab("leads", "לידים", '<span class="badge" id="leads-badge" hidden></span>')}</nav>
 <main id="main">
 <section id="p-office" role="tabpanel" aria-labelledby="t-office">{view_office(d)}</section>
 <section id="p-board" role="tabpanel" aria-labelledby="t-board" hidden>{view_board(d, hub_dir, thumb)}</section>
 <section id="p-line" role="tabpanel" aria-labelledby="t-line" hidden>{view_line(d, client_dir)}</section>
+<section id="p-leads" role="tabpanel" aria-labelledby="t-leads" hidden>{view_leads()}</section>
 <div class="wrap hq-bottom"><section aria-labelledby="fd"><h2 id="fd">מה קרה לאחרונה</h2><div id="live-feed-wrap" hidden><h3>בזמן אמת</h3><ol class="feed" id="live-feed"></ol><h3>מהקבצים</h3></div>{feed_html(d)}</section>{composer(d)}</div>
 </main>
 {drawer(d)}

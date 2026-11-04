@@ -241,7 +241,14 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
+  
+    /* רישום פניות (lead.js): honeypot שאדם לא רואה, ושורת פרטיות */
+    .hp { position: absolute; inset-inline-start: -9999px; inline-size: 1px; block-size: 1px; overflow: hidden; }
+    .privacy { font-size: 13.5px; color: var(--muted, #687077); margin-block-start: 10px; line-height: 1.5; }
+    .site-footer .privacy-note { font-size: 13px; opacity: .75; font-weight: 400; }
   </style>
+  <!-- רישום פניות בחדר הצוות (docs/leads.md). הקובץ המשותף מ-landing-shared/, הכתובת מוזרקת בפרסום -->
+  <script src="lead.js" defer data-endpoint="__LEAD_ENDPOINT__" data-slug="rikma-reel"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
@@ -388,7 +395,8 @@
       <div class="contact">
         וואטסאפ / טלפון: <a href="tel:0502327660" dir="ltr">050-2327660</a><br />
         <a href="https://www.madpesa.co.il" target="_blank" rel="noopener" dir="ltr">www.madpesa.co.il</a><br />
-        <a href="/accessibility/">הצהרת נגישות</a>
+        <a href="/accessibility/">הצהרת נגישות</a><br />
+        <span class="privacy-note">פנייה דרך הדף נשמרת אצלנו עם מקור הקמפיין, רק כדי לחזור אליכם.</span>
       </div>
     </div>
   </footer>
@@ -407,7 +415,10 @@
     function openWA() {
       // הקליק לוואטסאפ הוא הליד - האד-סט ממוטב לאירוע Lead. נשלח לפני הפתיחה; הדף נשאר פתוח.
       if (window.fbq) { fbq("track", "Lead", { content_name: "rikma-reel" }); }
-      var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(WA_MSG);
+      // רישום הפנייה בחדר הצוות (lead.js) וקוד פנייה בסוף ההודעה. בלי lead.js - הוואטסאפ נפתח כרגיל.
+      var L = window.madpesaLead, msg = WA_MSG;
+      if (L) { msg = L.withCode(msg, L({ kind: "whatsapp" })); }
+      var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
       window.open(url, "_blank");
     }
 

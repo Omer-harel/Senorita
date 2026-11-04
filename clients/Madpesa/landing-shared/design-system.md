@@ -112,7 +112,7 @@
 
 ## מה כל דף חייב (העיצוב לא נוגע בזה)
 
-`lang="he" dir="rtl"` · `<meta name="robots" content="noindex, nofollow">` · OG tags עם `og:image` PNG/JPG בכתובת מלאה · פיקסל Meta עם `__META_PIXEL_ID__` · אירוע `Lead` לפני כל פתיחת וואטסאפ / שליחת טופס · קישור "דלג לתוכן הראשי" ← `<main id="main">` · `alt` עברי ממשי · היררכיית כותרות בלי דילוג · קישור "הצהרת נגישות" לפוטר (`/accessibility/`) · CSS לוגי בלבד · בלי ספריות חיצוניות מלבד Google Fonts. הפירוט המלא ב-`.claude/agents/landing-builder.md`.
+`lang="he" dir="rtl"` · `<meta name="robots" content="noindex, nofollow">` · OG tags עם `og:image` PNG/JPG בכתובת מלאה · פיקסל Meta עם `__META_PIXEL_ID__` · אירוע `Lead` לפני כל פתיחת וואטסאפ / שליחת טופס · `lead.js` המשותף + `madpesaLead` לפני כל וואטסאפ/טופס, עם קוד הפנייה בהודעה (`docs/leads.md`) · שורת פרטיות ליד הטופס ובפוטר · קישור "דלג לתוכן הראשי" ← `<main id="main">` · `alt` עברי ממשי · היררכיית כותרות בלי דילוג · קישור "הצהרת נגישות" לפוטר (`/accessibility/`) · CSS לוגי בלבד · בלי ספריות חיצוניות מלבד Google Fonts. הפירוט המלא ב-`.claude/agents/landing-builder.md`.
 
 ## תבנית ל-`design-plan.md` של קמפיין
 

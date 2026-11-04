@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>הסטודיו - סקיצה - מדפסה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#13ABBD;--b600:#0098A8;--b700:#007D8C;--b800:#066573;--b50:#E6F9FB;--b100:#C2F0F4;
+--accent:#EA591B;--a700:#C44000;--a50:#FFF3EB;--ink:#181B1E;--soft:#3B4146;--muted:#687077;--line:#DDE3E6;--surface:#F5F7F8;--white:#fff;
+--fb:#1877F2;--ig:#C13584}
+*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:light}
+body{font-family:"Heebo","Assistant",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;color:var(--ink);background:var(--surface);-webkit-font-smoothing:antialiased}
+.wrap{max-inline-size:1180px;margin-inline:auto;padding-inline:16px}
+svg.i{inline-size:18px;block-size:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* ---- ראש ---- */
+.top{background:var(--white);border-block-end:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:14px}
+.top h1{font-size:26px;font-weight:900;line-height:1.1}
+.top .sub{font-size:14px;color:var(--muted);flex-basis:100%}
+.top .home{margin-inline-start:auto;font-size:14px;color:var(--b700);font-weight:700;text-decoration:none}
+.sketch{background:var(--a50);color:var(--a700);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
+/* ---- שורת השבוע ---- */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:16px 8px}
+.week{display:inline-flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:4px 6px}
+.week b{padding:0 8px;font-size:15px}.week button{inline-size:36px;block-size:36px;border:0;background:var(--surface);border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--soft)}
+.stats{display:flex;gap:14px;font-size:14px;color:var(--soft)}.stats b{font-size:18px;color:var(--ink);margin-inline-end:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding:0 18px;border-radius:10px;border:0;background:var(--b700);color:#fff;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--b700);border:1px solid var(--line)}.btn.warm{background:var(--accent)}.btn.sm{min-block-size:36px;padding:0 12px;font-size:14px}
+.bar .btn{margin-inline-start:auto}
+/* ---- פריסה ---- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;padding-block:8px 48px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.bar .btn{margin-inline-start:0}}
+h2{font-size:17px;font-weight:800;margin-block:14px 8px;color:var(--soft)}
+/* ---- הלוח ---- */
+.day{margin-block-end:18px}
+.day h3{font-size:15px;font-weight:800;display:flex;align-items:baseline;gap:8px;margin-block-end:8px}.day h3 span{font-weight:500;color:var(--muted);font-size:13px}
+.day h3.today b{color:var(--accent)}
+.post{display:grid;grid-template-columns:72px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-block-end:10px}
+.post .th{inline-size:72px;block-size:90px;border-radius:10px;object-fit:cover;background:var(--surface)}
+.post .th.empty{display:grid;place-items:center;color:var(--muted);border:1px dashed #AEB7BD}
+.post .bd{display:grid;gap:6px;min-inline-size:0}
+.post .hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.post .hd b{font-size:16px}
+.post .tx{font-size:14px;color:var(--soft);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.post .ft{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--muted)}
+.post .ft .btn{margin-inline-start:auto}
+.net{display:inline-flex;gap:4px;align-items:center}.net i{inline-size:22px;block-size:22px;border-radius:6px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;font-weight:900}
+.net .f{background:var(--fb)}.net .g{background:var(--ig)}.net i.off{background:var(--line);color:var(--muted)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--surface);color:var(--soft)}
+.st::before{content:"";inline-size:8px;block-size:8px;border-radius:50%;background:currentColor}
+.st.sched{background:var(--b50);color:var(--b800)}.st.pub{background:#E8F5EC;color:#1E6B3A}.st.draft{background:var(--surface);color:var(--muted)}
+.st.wait{background:var(--a50);color:var(--a700)}.st.miss{background:#FBE9E7;color:#B3261E}
+.who{font-size:12.5px;color:var(--muted)}.who b{color:var(--soft);font-weight:700}
+.post.mine{border-color:#F8C9B0;background:#FFFBF8}
+/* ---- המלחין ---- */
+.comp{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px;position:sticky;inset-block-start:16px;box-shadow:0 6px 24px rgba(24,27,30,.07)}
+.comp h2{margin:0;color:var(--ink);font-size:19px;display:flex;align-items:center;gap:8px}
+.comp h2 small{font-size:13px;font-weight:500;color:var(--muted);margin-inline-start:auto}
+.photos{display:flex;gap:8px;overflow-x:auto;padding-block-end:4px}
+.photos img{inline-size:78px;block-size:98px;object-fit:cover;border-radius:10px;flex:none;border:1px solid var(--line)}
+.photos .add{inline-size:78px;block-size:98px;border-radius:10px;border:2px dashed var(--b700);color:var(--b700);display:grid;place-items:center;gap:2px;font-size:12px;font-weight:700;text-align:center;flex:none;background:var(--b50);cursor:pointer}
+.photos .add svg.i{inline-size:22px;block-size:22px}
+.note{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:4px;border-block-end:1px solid var(--line)}
+.tabs button{min-block-size:40px;padding:0 12px;border:0;background:none;font-weight:700;color:var(--muted);cursor:pointer;border-block-end:3px solid transparent;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+textarea,input[type=text],input[type=datetime-local]{inline-size:100%;border:1px solid #AEB7BD;border-radius:10px;padding:10px 12px;font:inherit;background:#fff;min-block-size:44px}
+textarea{min-block-size:130px;resize:vertical;line-height:1.5}
+.counts{display:flex;gap:14px;font-size:12.5px;color:var(--muted)}.counts .ok{color:var(--b800)}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--soft);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-block-size:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--b50);border-color:var(--b700);color:var(--b800);font-weight:700}
+.chip.off{opacity:.55;cursor:default}
+.tog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.tog i{inline-size:40px;block-size:24px;border-radius:999px;background:var(--line);position:relative;flex:none}
+.tog i::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;inline-size:18px;block-size:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tog.on i{background:var(--b700)}.tog.on i::after{inset-inline-start:19px}
+.tog small{color:var(--muted);font-size:12px}
+.help{display:flex;gap:8px;flex-wrap:wrap}.help .btn{flex:1;justify-content:center}
+.actions{display:flex;gap:8px}.actions .btn{flex:1;justify-content:center}
+/* ---- ה-dry-run ---- */
+.check{border:1px solid #F8C9B0;background:var(--a50);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.check h3{font-size:15px;font-weight:800;color:var(--a700)}
+.check ul{list-style:none;display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.check li{display:flex;gap:8px;align-items:center}.check li svg.i{color:#1E6B3A;inline-size:16px;block-size:16px}
+.check li.warn svg.i{color:var(--a700)}
+.check p{font-size:13.5px;color:var(--ink)}.check p b{color:var(--a700)}
+/* ---- מקרא ---- */
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--muted);padding-block:10px 0}
+footer{font-size:13px;color:var(--muted);padding-block:0 30px}
+.fab{display:none}
+@media (max-width:900px){
+.comp{position:static}
+.fab{display:inline-flex;position:fixed;inset-block-end:18px;inset-inline-end:18px;z-index:9;border-radius:999px;min-block-size:52px;padding:0 20px;box-shadow:0 8px 22px rgba(24,27,30,.25)}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>הסטודיו</h1><span class="sketch">סקיצה - לא מחובר</span>
+<a class="home" href="../team.html">חדר הצוות</a>
+<p class="sub">הפוסטים של מדפסה בפייסבוק ובאינסטגרם - של הצוות ושלך - במקום אחד, בלי להיכנס לממשק של Meta.</p>
+</div></header>
+
+<main class="wrap">
+<div class="bar">
+<div class="week"><button type="button" aria-label="שבוע קודם"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><b>שבוע 15-21/11</b><button type="button" aria-label="שבוע הבא"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
+<div class="stats"><span><b>3</b>מתוזמנים</span><span><b>1</b>מחכה למק</span><span><b>1</b>טיוטה</span><span><b>2</b>פורסמו</span></div>
+<a class="btn warm" href="#composer"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>פוסט חדש</a>
+</div>
+
+<div class="grid">
+<section aria-labelledby="board-t">
+<h2 id="board-t">הלוח</h2>
+
+<div class="day"><h3 class="today"><b>ראשון 15/11</b><span>היום · מדפסת ה-DTF מגיעה</span></h3>
+<article class="post">
+<img class="th" src="../../organic/2026-11-15/post-thermos.jpg" alt="">
+<div class="bd"><div class="hd"><b>תרמוס לגיבוש</b><span class="net"><i class="f">f</i><i class="g">ig</i></span><span class="st pub">פורסם 08:30</span></div>
+<p class="tx">שבע וחצי בבוקר, שולחן פיקניק, והקפה עוד חם. ככה נפתח יום גיבוש כשיש לכל אחד תרמוס משלו...</p>
+<div class="ft"><span class="who">הכינה <b>מאיה</b> · קרוסלה, 4 תמונות</span><span>חשיפה 1,240 · 31 לייקים · 4 תגובות</span><a class="btn ghost sm" href="#">לפוסט</a></div></div>
+</article>
+<article class="post mine">
+<img class="th" src="../../organic/2026-11-15/post-brewing.jpg" alt="">
+<div class="bd"><div class="hd"><b>הגיעה! (unboxing מהסדנה)</b><span class="net"><i class="f">f</i><i class="g">ig</i></span><span class="st wait">מחכה למק</span></div>
+<p class="tx">ארבע שנים חיכינו לארגז הזה. מדפסת DTF חדשה, ישר מהמשאית לסדנה. מחר ההדפסה הראשונה...</p>
+<div class="ft"><span class="who">כתבת <b>אתה</b>, מהטלפון · 17/11 12:30</span><span>dry-run: תקין, 3 תמונות חתוכות ל-4:5</span><button class="btn ghost sm" type="button">פתיחה</button></div></div>
+</article>
+</div>
+
+<div class="day"><h3><b>שני 16/11</b><span>יום בן-גוריון - אין פוסט</span></h3></div>
+
+<div class="day"><h3><b>שלישי 17/11</b></h3>
+<article class="post">
+<img class="th" src="../../organic/2026-11-15/post-coffee-kit.jpg" alt="">
+<div class="bd"><div class="hd"><b>unboxing מדפסת DTF</b><span class="net"><i class="f">f</i><i class="g">ig</i></span><span class="st sched">מתוזמן 12:30</span></div>
+<p class="tx">מתי התרגשתם מארגז בפעם האחרונה? אצלנו היום. מדפסת DTF חדשה, ועד הערב - ההדפסה הראשונה...</p>
+<div class="ft"><span class="who">הכינה <b>מאיה</b> · גרסה 2 שבחרת 4/11</span><span>פייסבוק: ב-Meta · אינסטגרם: בתור</span><button class="btn ghost sm" type="button">ביטול באינסטגרם</button></div></div>
+</article>
+</div>
+
+<div class="day"><h3><b>חמישי 19/11</b></h3>
+<article class="post">
+<img class="th" src="../../organic/2026-11-15/post-event-shirt.jpg" alt="">
+<div class="bd"><div class="hd"><b>חולצה לאירוע סוף השנה</b><span class="net"><i class="f">f</i><i class="g">ig</i></span><span class="st sched">מתוזמן 12:30</span></div>
+<p class="tx">יום ראשון אחרי האירוע. מי עוד לובש את החולצה? אם התשובה היא "כולם", המיתוג עבד...</p>
+<div class="ft"><span class="who">הכינה <b>מאיה</b> · גרסה 1 שבחרת 4/11</span><span>סטורי 9:16 מוכן - תזמון ידני (שלב ב׳)</span><button class="btn ghost sm" type="button">פתיחה</button></div></div>
+</article>
+<article class="post mine">
+<div class="th empty"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
+<div class="bd"><div class="hd"><b>בלי כותרת עדיין</b><span class="net"><i class="f">f</i><i class="g off">ig</i></span><span class="st draft">טיוטה</span></div>
+<p class="tx">תודה לצוות של אקמה על הביקור בסדנה היום...</p>
+<div class="ft"><span class="who">כתבת <b>אתה</b> · בלי תמונה ובלי שעה</span><button class="btn ghost sm" type="button">להמשיך לכתוב</button></div></div>
+</article>
+</div>
+
+<div class="day"><h3><b>שבוע שעבר</b><span>8-12/11</span></h3>
+<article class="post">
+<img class="th" src="../../organic/2026-11-15/post-backgammon.jpg" alt="">
+<div class="bd"><div class="hd"><b>המטבחון</b><span class="net"><i class="f">f</i><i class="g">ig</i></span><span class="st miss">אינסטגרם פוספס</span></div>
+<p class="tx">השעון בענן איחר ב-3 שעות (1/11). פייסבוק פורסם בזמן.</p>
+<div class="ft"><span class="who">הכינה <b>מאיה</b></span><button class="btn ghost sm" type="button">לתזמן מחדש</button></div></div>
+</article>
+</div>
+
+<p class="legend"><span class="st draft">טיוטה</span><span class="st wait">מחכה למק</span><span class="st sched">מתוזמן</span><span class="st pub">פורסם</span><span class="st miss">פוספס</span><span>· כרטיס כתום = שלך</span></p>
+</section>
+
+<section class="comp" id="composer" aria-labelledby="comp-t">
+<h2 id="comp-t"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>פוסט חדש<small>שלך, מהטלפון</small></h2>
+
+<div class="photos">
+<img src="../../organic/2026-11-15/post-brewing.jpg" alt="">
+<img src="../../organic/2026-11-15/post-coffee-kit.jpg" alt="">
+<img src="../../organic/2026-11-15/post-thermos.jpg" alt="">
+<div class="add"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>מהגלריה</div>
+</div>
+<p class="note">3 תמונות = קרוסלה. המק חותך ל-4:5 ומוסיף את מגירת הלוגו לבד. הראשונה היא זו שתופסת את העין.</p>
+
+<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true"><span class="net"><i class="f">f</i></span>פייסבוק</button><button type="button" role="tab" aria-selected="false"><span class="net"><i class="g">ig</i></span>אינסטגרם</button></div>
+<textarea aria-label="הכיתוב לפייסבוק">ארבע שנים חיכינו לארגז הזה. מדפסת DTF חדשה, ישר מהמשאית לסדנה. מחר ההדפסה הראשונה - ואנחנו כבר יודעים על איזו חולצה.
+
+יש לכם לוגו? שלחו לנו אותו בוואטסאפ ונחזור עם הדמיה: https://wa.me/972502327660</textarea>
+<div class="counts"><span class="ok">216 תווים</span><span>בלי האשטגים (פייסבוק)</span><span>קישור וואטסאפ נמצא</span></div>
+<label class="tog on"><i></i>נוסח נפרד לאינסטגרם <small>(בלי קישור, עם 3-6 האשטגים)</small></label>
+
+<label class="f">רשתות
+<div class="chips"><button type="button" class="chip" aria-pressed="true"><span class="net"><i class="f">f</i></span>פייסבוק</button><button type="button" class="chip" aria-pressed="true"><span class="net"><i class="g">ig</i></span>אינסטגרם</button></div></label>
+
+<label class="f">מתי
+<input type="datetime-local" value="2026-11-17T12:30" aria-label="תאריך ושעה">
+<div class="chips"><button type="button" class="chip">מחר 08:30</button><button type="button" class="chip" aria-pressed="true">שלישי 12:30</button><button type="button" class="chip">חמישי 12:30</button></div></label>
+<p class="note">לפחות שעה קדימה, עד 30 יום, עד 3 פוסטים ביום. אין "פרסם עכשיו" - בכוונה.</p>
+
+<label class="tog"><i></i>סטורי 9:16 מאותה תמונה <small>(שלב ב׳)</small></label>
+
+<div class="help"><button type="button" class="btn ghost sm"><svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l1.9-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>לנועה לליטוש</button><button type="button" class="btn ghost sm"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>ליעל לתמונה</button></div>
+
+<div class="check">
+<h3>לפני התזמון המכונה בודקת</h3>
+<ul>
+<li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>שלישי 12:30 - יותר משעה קדימה</li>
+<li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>פוסט שני ביום שלישי (מותר עד 3)</li>
+<li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>אין פוסט עם אותו כיתוב</li>
+<li class="warn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>באותו יום יש כבר פוסט של מאיה על המדפסת - לשים את שלך ביום אחר?</li>
+</ul>
+<p><b>הלחיצה על "לתזמון" היא ה"כן" שלך.</b> המק מתזמן תוך דקה: פייסבוק ב-Meta, אינסטגרם בתור והשעון בענן מפרסם בשעה. ביטול: אינסטגרם מכאן, פייסבוק ב-Business Suite.</p>
+</div>
+
+<div class="actions"><button type="button" class="btn ghost">שמירה כטיוטה</button><button type="button" class="btn warm"><svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>לתזמון</button></div>
+</section>
+</div>
+
+<a class="btn warm fab" href="#composer"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>פוסט חדש</a>
+</main>
+<footer class="wrap">סקיצה בלבד - שום כפתור לא מחובר. התוכנית: <span dir="ltr">docs/organic-studio-plan.md</span>. התמונות מהחבילה של שבוע 15/11.</footer>
+</body>
+</html>

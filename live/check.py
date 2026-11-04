@@ -24,8 +24,12 @@ def check():
     cfg = supa.config()
     if not cfg:
         sys.exit("חסרים SUPABASE_URL / SUPABASE_SERVICE_KEY ב-.env")
-    for t in ("agents", "agent_events", "commands"):
-        rows = supa.rest("GET", t, {"select": "*", "limit": "1000"})
+    for t in ("agents", "agent_events", "commands", "asks", "leads"):
+        try:
+            rows = supa.rest("GET", t, {"select": "id", "limit": "1000"})
+        except supa.SupaError as e:
+            print(f"⚠️ {t}: הטבלה עוד לא קיימת? ({str(e)[:60]}) - להריץ live/schema_{t}.sql ב-SQL Editor")
+            continue
         print(f"✅ {t}: {len(rows)} שורות")
     anon = os.environ.get("SUPABASE_ANON_KEY")
     if not anon:

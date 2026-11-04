@@ -240,7 +240,14 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
+  
+    /* רישום פניות (lead.js): honeypot שאדם לא רואה, ושורת פרטיות */
+    .hp { position: absolute; inset-inline-start: -9999px; inline-size: 1px; block-size: 1px; overflow: hidden; }
+    .privacy { font-size: 13.5px; color: var(--muted, #687077); margin-block-start: 10px; line-height: 1.5; }
+    .site-footer .privacy-note { font-size: 13px; opacity: .75; font-weight: 400; }
   </style>
+  <!-- רישום פניות בחדר הצוות (docs/leads.md). הקובץ המשותף מ-landing-shared/, הכתובת מוזרקת בפרסום -->
+  <script src="lead.js" defer data-endpoint="__LEAD_ENDPOINT__" data-slug="hitech-tshirts"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
@@ -402,6 +409,10 @@
             <label for="email">אימייל</label>
             <input type="email" id="email" name="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="name@company.co.il" required />
           </div>
+          <div class="hp" aria-hidden="true">
+            <label for="website">אתר</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
           <div class="form-actions">
             <button type="submit" class="btn btn-form">שלחו לנו וניצור קשר</button>
             <a class="btn" href="#wa" onclick="openWA('היי מדפסה, יש לנו לוגו ונשמח לראות הדמיה של חולצה לצוות שלנו'); return false;">
@@ -410,6 +421,7 @@
             </a>
             <a class="site-link" href="https://madpesa.co.il/marketplace/shirts" target="_blank" rel="noopener">בקשת הצעת מחיר ישירות מהאתר</a>
           </div>
+          <p class="privacy">הפרטים שתשאירו נשמרים אצלנו רק כדי לחזור אליכם, ולא מועברים לאף גורם אחר.</p>
         </form>
       </div>
     </section>
@@ -422,7 +434,8 @@
       <div class="contact">
         וואטסאפ / טלפון: <a href="tel:0502327660" dir="ltr">050-2327660</a><br />
         <a href="https://www.madpesa.co.il" target="_blank" rel="noopener" dir="ltr">www.madpesa.co.il</a><br />
-        <a href="/accessibility/">הצהרת נגישות</a>
+        <a href="/accessibility/">הצהרת נגישות</a><br />
+        <span class="privacy-note">פנייה דרך הדף נשמרת אצלנו עם מקור הקמפיין, רק כדי לחזור אליכם.</span>
       </div>
     </div>
   </footer>
@@ -437,9 +450,12 @@
   <script>
     var WA_NUMBER = "972502327660"; // 050-2327660
 
-    function openWA(text) {
+    function openWA(text, code) {
       // הקליק לוואטסאפ הוא הליד - האד-סט ממוטב לאירוע Lead. נשלח לפני הפתיחה; הדף נשאר פתוח.
       if (window.fbq) { fbq("track", "Lead", { content_name: "hitech-tshirts" }); }
+      // רישום הפנייה בחדר הצוות (lead.js) וקוד פנייה בסוף ההודעה. בלי lead.js - הוואטסאפ נפתח כרגיל.
+      var L = window.madpesaLead;
+      if (L) { code = code || L({ kind: "whatsapp" }); text = L.withCode(text, code); }
       var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
       window.open(url, "_blank");
     }
@@ -453,8 +469,11 @@
                 "שם: " + name + "\n" +
                 "טלפון: " + phone + "\n" +
                 "אימייל: " + email;
+      // הטופס נרשם פעם אחת כ"טופס" (עם הפרטים), והקוד עובר לוואטסאפ - לא נרשם ליד שני.
+      var L = window.madpesaLead;
+      var code = L ? L({ kind: "form", name: name, phone: phone, email: email, website: document.getElementById("website").value }) : "";
       document.getElementById("formOk").style.display = "block";
-      openWA(msg);
+      openWA(msg, code);
     }
 
     // הכפתור הדביק מופיע רק כשלא רואים כפתור וואטסאפ אחר: לא במסך הפתיחה ולא בסיום

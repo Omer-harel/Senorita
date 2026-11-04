@@ -7,6 +7,7 @@
 # משתני הסביבה הסודיים לא כתובים כאן: מתן מזין בדשבורד של DO (App → Settings → hub → Environment Variables):
 #   HUB_USER + HUB_PASSWORD (Encrypt) - כניסה עם סיסמה, עובד גם בכתובת הזמנית
 #   HUB_ALLOWED_EMAILS (כניסת Google של מדפסה, רק ב-hub.madpesa.co.il)   GITHUB_TOKEN (Encrypt; Issues של הריפו בלבד)
+#   LEAD_ALLOWED_ORIGINS (לא סודי, אופציונלי) - מי רשאי לשלוח לידים ל-/api/lead. ברירת מחדל: go.madpesa.co.il + הכתובת הזמנית של madpesa-go (docs/leads.md)
 name: madpesa-hub
 region: fra
 services:
