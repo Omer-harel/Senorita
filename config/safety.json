@@ -5,7 +5,7 @@
   "allowedCountries": ["IL"],
   "maxImagesPerRun": 4,
   "maxImageCostUsd": 1.0,
-  "maxVideoSecondsPerRun": 60,
+  "maxVideoSecondsPerRun": 90,
   "maxVideosPerRun": 3,
   "maxVideoCostUsd": 3.0,
   "maxClipSeconds": 10,
