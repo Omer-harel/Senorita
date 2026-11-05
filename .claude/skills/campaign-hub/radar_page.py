@@ -264,7 +264,7 @@ def render(d, week, prefix=""):
 <body>
 {team_art.sprite(["analyst"])}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<nav class="wrap nav" aria-label="ניווט"><b>רדאר המתחרים ועונתיות</b><a href="{prefix}index.html">דף הבית</a><a href="{prefix}team.html">חדר הצוות</a><a href="{prefix}control.html">מרכז הבקרה</a>
+<nav class="wrap nav" aria-label="ניווט"><b>רדאר המתחרים ועונתיות</b><a href="/">דף השער</a><a href="{prefix}index.html">דף הבית</a><a href="{prefix}team.html">חדר הצוות</a><a href="{prefix}control.html">מרכז הבקרה</a>
 <span>עודכן {now.day}/{now.month} {now:%H:%M}</span></nav>
 <header class="wrap top">{old}<p class="kicker">רדאר של {esc(day)} · בשורה אחת</p><h1 class="say">{md_inline(cur["line"])}</h1>{src}</header>
 <main id="main" class="wrap grid">

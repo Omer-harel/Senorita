@@ -1080,7 +1080,7 @@ def render(data, hub_dir):
 <body>
 {ICONS}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="team.html">חדר הצוות</a> · <a href="studio.html">הסטודיו</a> · <a href="radar.html">הרדאר</a> · <a href="control.html">מרכז הבקרה</a> · <a href="subscriptions.html">המנויים</a></p></header>
+<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="/">דף השער</a> · <a href="team.html">חדר הצוות</a> · <a href="studio.html">הסטודיו</a> · <a href="radar.html">הרדאר</a> · <a href="control.html">מרכז הבקרה</a> · <a href="subscriptions.html">המנויים</a></p></header>
 <main id="main">
 {now_html}
 {week_html}
@@ -1142,6 +1142,9 @@ def main():
     import radar_page
     rout, rd = radar_page.build(CLIENTS / client, hub_dir)
     print(f"✅ {rout.relative_to(ROOT)} · " + (f"רדאר של {rd['cur']['date']}, {len(rd['weeks'])} שבועות" if rd else "אין עדיין בריף"))
+    # דף השער (portal_page.py) - ציבורי בשורש של hub.madpesa.co.il, הכרטיסים נעולים עד הכניסה.
+    import portal_page
+    print(f"✅ {portal_page.build(CLIENTS / client, hub_dir).relative_to(ROOT)} · דף השער")
 
 
 if __name__ == "__main__":

@@ -161,7 +161,7 @@ def shell():
 <body>
 <header class="top"><div class="wrap">
 <h1>הסטודיו</h1><span class="mac" id="mac">מתחבר</span>
-<nav class="links"><a href="team.html">חדר הצוות</a><a href="index.html">דף הבית</a></nav>
+<nav class="links"><a href="/">דף השער</a><a href="team.html">חדר הצוות</a><a href="index.html">דף הבית</a></nav>
 </div></header>
 
 <main class="wrap">

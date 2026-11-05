@@ -545,39 +545,41 @@ def _build_login_page():
         team = '<div class="team" aria-hidden="true">' + "".join(f'<svg><use href="#av-{a}"/></svg>' for a in agents) + "</div>"
     except Exception:   # בלי הדמויות הדף עדיין עובד
         pass
-    css = """*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:light}
-body{font-family:"Heebo",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;color:#181B1E;background:#F5F7F8;
+    # כהה כמו דף השער (הכרעת מתן 05/11/2026): אותו רקע, אותם צבעי מותג על כהה, בלי תמונה - הדף לא טוען קבצים לפני הכניסה.
+    css = """*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:dark}
+body{font-family:"Heebo",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;color:#F5F7F8;background:#0F1316;
+background-image:radial-gradient(60% 50% at 85% 0%,rgba(19,171,189,.22),transparent 62%),radial-gradient(50% 45% at 8% 100%,rgba(234,89,27,.2),transparent 62%);
 -webkit-font-smoothing:antialiased;min-height:100dvh;display:grid;place-items:center;padding:28px 16px}
 main{inline-size:100%;max-inline-size:420px}
-.logo{display:block;inline-size:44%;block-size:auto;margin:0 auto 26px}.logo-text{text-align:center;font-weight:900;font-size:28px;color:#007D8C;margin-bottom:26px}
+.logo{display:block;inline-size:44%;block-size:auto;margin:0 auto 26px}.logo-text{text-align:center;font-weight:900;font-size:28px;color:#13ABBD;margin-bottom:26px}
 .team{display:flex;justify-content:center;margin-block-end:-23px;position:relative;z-index:1}
-.team svg{inline-size:46px;block-size:46px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #F5F7F8;margin-inline-start:-9px;flex:none}
+.team svg{inline-size:46px;block-size:46px;border-radius:50%;background:#22272B;box-shadow:0 0 0 3px #0F1316;margin-inline-start:-9px;flex:none}
 .team svg:first-child{margin-inline-start:0}
-.card{background:#fff;border-radius:20px;padding:44px 24px 26px;box-shadow:0 0 0 1px #DDE3E6}
+.card{background:rgba(24,27,30,.88);border-radius:20px;padding:44px 24px 26px;box-shadow:inset 0 0 0 1px rgba(19,171,189,.35),0 24px 60px rgba(0,0,0,.45)}
 h1{font-size:24px;font-weight:900;text-align:center;letter-spacing:-.01em}
-.sub{text-align:center;color:#3B4146;font-size:15px;margin-block-start:4px}
+.sub{text-align:center;color:#C9D1D6;font-size:15px;margin-block-start:4px}
 label{display:block;font-size:15px;font-weight:700;margin:16px 0 6px}
-input{inline-size:100%;min-block-size:48px;padding:0 14px;font:inherit;font-size:17px;border-radius:12px;background:#fff;border:1.5px solid #AEB7BD;color:#181B1E}
-input:focus{outline:3px solid #13ABBD;outline-offset:1px;border-color:#007D8C}
-.go{margin-block-start:20px;inline-size:100%;min-block-size:52px;border:0;border-radius:12px;font:inherit;font-size:17px;font-weight:800;
-cursor:pointer;background:#007D8C;color:#fff;transition:background .15s}.go:hover{background:#066573}
-.or{display:flex;align-items:center;gap:12px;margin:22px 0 14px;font-size:14px;color:#687077}
-.or::before,.or::after{content:"";flex:1;border-block-start:1px solid #DDE3E6}
+input{inline-size:100%;min-block-size:48px;padding:0 14px;font:inherit;font-size:17px;border-radius:12px;background:#0F1316;border:1.5px solid #3B4146;color:#F5F7F8}
+input:focus{outline:3px solid #13ABBD;outline-offset:1px;border-color:#13ABBD}
+.go{margin-block-start:20px;inline-size:100%;min-block-size:52px;border:0;border-radius:999px;font:inherit;font-size:17px;font-weight:800;
+cursor:pointer;background:#EA591B;color:#fff;box-shadow:0 10px 36px rgba(234,89,27,.3);transition:background .15s}.go:hover{background:#F0682B}
+.or{display:flex;align-items:center;gap:12px;margin:22px 0 14px;font-size:14px;color:#8B959C}
+.or::before,.or::after{content:"";flex:1;border-block-start:1px solid rgba(255,255,255,.14)}
 .google{display:flex;align-items:center;justify-content:center;gap:10px;min-block-size:50px;border-radius:12px;font-weight:700;
-text-decoration:none;font-size:15px;border:1.5px solid #DDE3E6;color:#181B1E;background:#fff;transition:background .15s}.google:hover{background:#F5F7F8}
+text-decoration:none;font-size:15px;border:1.5px solid rgba(255,255,255,.18);color:#F5F7F8;background:#181B1E;transition:background .15s}.google:hover{background:#22272B}
 .google svg{inline-size:20px;block-size:20px}
-.err{margin-block-start:18px;padding:10px 14px;border-radius:10px;background:#FFF3EB;color:#C44000;font-weight:700;font-size:15px;border-inline-start:3px solid #EA591B}
-.note{margin-block-start:18px;color:#3B4146;font-size:15px}
-.foot{text-align:center;color:#687077;font-size:13px;margin-block-start:16px}
-:focus-visible{outline:3px solid #13ABBD;outline-offset:2px}
+.err{margin-block-start:18px;padding:10px 14px;border-radius:10px;background:rgba(234,89,27,.14);color:#FFB08A;font-weight:700;font-size:15px;border-inline-start:3px solid #EA591B}
+.note{margin-block-start:18px;color:#C9D1D6;font-size:15px}
+.foot{text-align:center;color:#8B959C;font-size:13px;margin-block-start:16px}.foot a{color:#C9D1D6}
+:focus-visible{outline:3px solid #EA591B;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}"""
     return f"""<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow"><title>כניסה - חדר הצוות של מדפסה</title>
+<meta name="robots" content="noindex, nofollow"><title>כניסה - סטודיו השיווק של מדפסה</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>{css}</style></head><body>{sprite}
-<main>{logo_html}{team}<div class="card"><h1>הצוות מחכה לך</h1><p class="sub">כניסה לחדר הצוות של מכונת הקמפיינים</p>
-__FORM__</div><p class="foot">למורשים בלבד</p></main></body></html>"""
+<main>{logo_html}{team}<div class="card"><h1>הצוות מחכה לך</h1><p class="sub">כניסה לסטודיו השיווק של מדפסה</p>
+__FORM__</div><p class="foot">למורשים בלבד · <a href="/">לדף השער</a></p></main></body></html>"""
 
 
 GOOGLE_G = ('<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>'
@@ -677,6 +679,9 @@ class Hub(BaseHTTPRequestHandler):
         if path == "/healthz":
             return self.send(200, b"ok", "text/plain; charset=utf-8")
         if path in ("", "/"):
+            # דף השער (hub/portal.html, מ-portal_page.py) - ציבורי: מעטפת בלי נתונים, הכרטיסים נעולים עד הכניסה.
+            if (ROOT / "hub" / "portal.html").is_file():
+                return self.serve_file("/hub/portal.html")
             return self.redirect("/hub/")
         if path == "/login":
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
@@ -685,7 +690,7 @@ class Hub(BaseHTTPRequestHandler):
                 return self.redirect(nxt)
             return self.login_page(nxt)
         if path == "/logout":
-            return self.send(302, b"", headers={"Location": "/login",
+            return self.send(302, b"", headers={"Location": "/",
                                                 "Set-Cookie": f"{HUB_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"
                                                               + ("; Secure" if self.is_https() else "")})
         if path == "/api/live":
@@ -700,10 +705,20 @@ class Hub(BaseHTTPRequestHandler):
             return self.api_studio()
         if path == "/api/studio/file":
             return self.api_studio_file()
+        if path == "/api/me":
+            # דף השער שואל "מחובר?" - 200 פותח את הכרטיסים, 401 משאיר אותם נעולים. בלי שום נתון מעבר לזה.
+            if self.api_user() is not None:
+                self.send_json(200, {"ok": True})
+            return
+        if path == "/hub/portal.html" or path.startswith("/hub/assets/portal-"):
+            return self.serve_file(path)   # דף השער ותמונות הרקע שלו - ציבוריים (בלי נתונים)
         if self.gate() is None:
             return
         if not path.endswith("/") and self.is_folder(path):
             return self.redirect(urllib.parse.quote(path) + "/")
+        self.serve_file(path)
+
+    def serve_file(self, path):
         target = self.resolve(path)
         if target is None:
             return self.send(404, page("לא נמצא", "<p>הקובץ הזה לא נמצא אונליין. תמונות מלאות והתיבה נשארות רק במק.</p>"

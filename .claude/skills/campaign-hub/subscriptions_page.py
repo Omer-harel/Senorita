@@ -361,7 +361,7 @@ def render(d):
 <body>
 {team_art.sprite(agents)}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<nav class="wrap nav" aria-label="ניווט"><b>המנויים - על מה אנחנו משלמים</b><a href="index.html">דף הבית</a><a href="team.html">חדר הצוות</a><a href="control.html">מרכז הבקרה</a>
+<nav class="wrap nav" aria-label="ניווט"><b>המנויים - על מה אנחנו משלמים</b><a href="/">דף השער</a><a href="index.html">דף הבית</a><a href="team.html">חדר הצוות</a><a href="control.html">מרכז הבקרה</a>
 <span>{esc(fresh)}</span></nav>
 <header class="wrap top"><h1 class="say">{say}</h1><p class="lead">{" ".join(sub)}</p>{alert}</header>
 <main id="main" class="wrap">

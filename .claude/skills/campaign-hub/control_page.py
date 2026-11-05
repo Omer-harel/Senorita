@@ -218,7 +218,7 @@ def render(d):
 <body>
 {team_art.sprite(["creative", "video"])}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<nav class="wrap nav" aria-label="ניווט"><b>מרכז הבקרה - עלויות ותקלות</b><a href="index.html">דף הבית</a><a href="team.html">חדר הצוות</a><a href="subscriptions.html">המנויים</a>
+<nav class="wrap nav" aria-label="ניווט"><b>מרכז הבקרה - עלויות ותקלות</b><a href="/">דף השער</a><a href="index.html">דף הבית</a><a href="team.html">חדר הצוות</a><a href="subscriptions.html">המנויים</a>
 <span>עודכן {now.day}/{now.month} {now:%H:%M}</span></nav>
 <header class="wrap top"><h1 class="say">{say}</h1>{alert}</header>
 <main id="main" class="wrap grid">

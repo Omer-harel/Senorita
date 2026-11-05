@@ -1055,7 +1055,7 @@ def render(d, client_dir, hub_dir, thumb):
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
 <header class="wrap hq-top"><h1>חדר הצוות</h1>
 <p class="pulse"><button type="button" class="w need-open" data-open-asks=""><b id="pulse-w">{w}</b>מחכים לך</button><span><b id="pulse-k">{k}</b>עובדים עכשיו</span><span><b>{t}</b>עבדו היום</span></p>
-<span class="upd">עודכן: {u.day}/{u.month} {u:%H:%M}</span><a class="home" href="studio.html">הסטודיו</a><a class="home" href="index.html">דף הבית</a>
+<span class="upd">עודכן: {u.day}/{u.month} {u:%H:%M}</span><a class="home" href="/">דף השער</a><a class="home" href="studio.html">הסטודיו</a><a class="home" href="index.html">דף הבית</a>
 <button type="button" class="bell" id="bell" aria-label="מה קרה לאחרונה"><svg aria-hidden="true"><use href="#i-waiting"/></svg><span class="badge" id="bell-n" hidden></span></button></header>
 <p class="wrap live-bar" id="live-bar" role="status" hidden></p>
 {post_box(d)}

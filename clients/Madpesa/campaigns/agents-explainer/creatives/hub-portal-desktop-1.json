@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-11-05T13:45:19.482703+00:00",
+  "client": "Madpesa",
+  "campaign": "agents-explainer",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Cinematic wide shot of a modern dark tech office at dusk. A cute friendly white rounded robot with a glossy dark visor face, two glowing cyan eyes and a soft smile, wearing round headphones with a glowing orange ring, sits at a dark desk typing on a laptop. In the blurred background two or three similar smaller robots work at other desks. Lighting: deep charcoal and teal-blue ambient tones, a long curved warm orange neon light strip sweeping across the ceiling, subtle orange light under the desk edge, a few green plants, floor-to-ceiling windows with a bokeh city skyline. The robot and desk occupy the LEFT 45 percent of the frame; the RIGHT 55 percent is dark, calm and nearly empty (dark wall and shadow) to leave room for headline text. No text, no letters, no logos, no signs, no screens with readable content, the laptop lid is plain. Photorealistic 3D render, soft volumetric light, shallow depth of field, 8k.",
+  "size": "1536x1024",
+  "quality": "high",
+  "endpoint": "images/generations",
+  "references": [],
+  "output_tokens_total": 1372,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}
