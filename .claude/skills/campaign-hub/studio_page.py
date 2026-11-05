@@ -298,7 +298,11 @@ var ICO={img:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" 
 function blank(){return {id:null,title:'',caption_facebook:'',caption_instagram:'',same_caption:true,platforms:['facebook','instagram'],time:'',alt_text:'',images:[],status:'draft',check:null,result:null,error:null}}
 function editable(){return !!state.open&&(state.open.status==='draft'||state.open.status==='failed')}
 function openPost(p){state.open=p?JSON.parse(JSON.stringify(p)):blank();state.dirty=false;setMsg('');fill();document.body.dataset.view='compose';$('#comp').scrollTop=0;if(!p)setTimeout(function(){$('#title').focus()},50)}
-function closeComp(){if(state.dirty&&!confirm('יש שינויים שלא נשמרו. לסגור בלי לשמור?'))return;state.open=null;state.dirty=false;setMsg('');delete document.body.dataset.view;fill()}
+function closeComp(){if(state.dirty&&!confirm('יש שינויים שלא נשמרו. לסגור בלי לשמור?'))return;setMsg('');delete document.body.dataset.view;idle()}
+// במחשב הטופס תמיד גלוי בצד, אז "אין פוסט פתוח" הוא פוסט חדש ריק: אפשר להקליד, להעלות ולשמור מיד (תוקן 06/11/2026 - קודם
+// הטופס נראה פתוח אבל בלי כפתור תמונות, והשמירה לא עשתה כלום עד לחיצה על "פוסט חדש"). בטלפון הטופס נסגר ונשאר null.
+function isDesk(){return !window.matchMedia('(max-width:900px)').matches}
+function idle(){state.open=isDesk()?blank():null;state.dirty=false;fill()}
 function fill(){var p=state.open||blank(),ed=editable();
  $('#comp-title').textContent=p.id?(ed?'עריכה':'הפוסט')+(p.title?': '+p.title:' #'+p.id):'פוסט חדש';$('#comp-sub').textContent=p.id?'':'שלך, מהטלפון';
  $('#title').value=p.title||'';$('#cap-fb').value=p.caption_facebook||'';$('#cap-ig').value=p.caption_instagram||'';$('#alt').value=p.alt_text||'';$('#time').value=p.time||'';
@@ -375,7 +379,7 @@ function act(a){if(!state.open)return;
   return save('ready').then(function(){setMsg('נשלח. המק מתזמן תוך דקה.',true);load()}).catch(function(e){setMsg(e.message)})}
  if(a==='unready')return save('unready').then(function(){setMsg('חזר לטיוטה.',true);load()}).catch(function(e){setMsg(e.message)});
  if(a==='cancel'){if(!confirm('לבטל את הפוסט?\nאינסטגרם: המק מוציא מהתור. פייסבוק: אם כבר תוזמן ב-Meta, מבטלים ב-Business Suite (הכלי לא מוחק).'))return;return save('cancel').then(function(){setMsg('הביטול נרשם.',true);load()}).catch(function(e){setMsg(e.message)})}
- if(a==='delete'){if(!confirm('למחוק את הפוסט ואת התמונות שלו?'))return;return api(API+'/post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:state.open.id,action:'delete'})}).then(function(){state.open=null;state.dirty=false;delete document.body.dataset.view;fill();load()}).catch(function(e){setMsg(e.message)})}}
+ if(a==='delete'){if(!confirm('למחוק את הפוסט ואת התמונות שלו?'))return;return api(API+'/post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:state.open.id,action:'delete'})}).then(function(){delete document.body.dataset.view;idle();load()}).catch(function(e){setMsg(e.message)})}}
 
 // ---- אירועים ----
 document.addEventListener('click',function(e){if(e.target.closest('#same-tog')){e.preventDefault();if(!editable())return;var tg=$('#same-tog');tg.classList.toggle('on');$('#tab-ig').hidden=!tg.classList.contains('on');selectCap(tg.classList.contains('on')?'instagram':'facebook');markDirty();return}
@@ -399,7 +403,7 @@ $('#time').addEventListener('change',function(){renderTimeChips();markDirty()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.dataset.view==='compose')closeComp()});
 window.addEventListener('beforeunload',function(e){if(state.dirty){e.preventDefault();e.returnValue=''}});
 function tick(){if(document.hidden)return;load()}
-load();state.timer=setInterval(tick,10000);document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+idle();load();state.timer=setInterval(tick,10000);document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
 })();
 </script>"""
 
