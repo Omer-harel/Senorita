@@ -1,57 +1,66 @@
 # דף השער - clients/<לקוח>/hub/portal.html. נבנה מ-build_hub.py לצד שאר דפי ההאב, ומוגש בשורש (/) של hub.madpesa.co.il
-# *בלי* שער: זו מעטפת סטטית בלי שום נתון - רק שם המערכת, תמונת רקע וכרטיסי ניווט לכל דף. הכרטיסים נעולים
-# (מובילים ל-/login?next=<הדף>) עד שהשרת עונה 200 ל-GET /api/me, ואז הם נפתחים לקישור ישיר.
-# עיצוב (הכרעת מתן 05/11/2026, לפי שני רפרנסים): דף כהה מלא - החריגה היחידה מהמאסטר הבהיר (docs/design-skills.md,
-# סעיף "דף השער"). צבעי המותג בלבד על כהה, Heebo, אייקוני SVG בסגנון Lucide, בלי מילה צבועה בכותרת.
-# שלוש סקיצות (א׳/ב׳/ג׳) יושבות באותו קובץ כדי שהמנצחת תהפוך לדף בלי שכתוב: python3 portal_page.py --sketches
-# תמונות הרקע: hub/assets/portal-hero-desktop.jpg (צוות הרובוטים - תמונה של מתן, הוגדלה פי 2 ב-Runway 05/11/2026,
-# המקור ב-campaigns/agents-explainer/footage/ai/) ו-portal-hero-mobile.jpg (חיתוך של אותה תמונה סביב הרובוטים, כמעט ריבועי).
-# הרובוט הבודד שנוצר ב-generate-image (05/11/2026, ~$0.08 כל תמונה) נשאר ב-campaigns/agents-explainer/creatives/ כגיבוי.
+# *בלי* שער: זו מעטפת סטטית בלי שום נתון - לוגו, תמונת רקע, כותרת ושבעה כרטיסים לכל דף. הכרטיסים "כבויים" (אפורים, מנעול)
+# עד שהשרת עונה 200 ל-GET /api/me, ואז הם נפתחים לקישור ישיר. לחיצה על "כניסה למערכת" או על כרטיס כבוי פותחת את
+# טופס הכניסה כחלון מודאלי (<dialog>) שמגיש POST /login עם next=<הדף>; בלי JS הקישורים מובילים ל-/login כרגיל.
+#
+# העיצוב (05/11/2026, הגרסה השנייה): מתן שלח קומפוננטת Next.js (madpesa-studio-home.zip - StudioHome.tsx + module.css)
+# וביקש לא לשנות את העיצוב, רק להתאים נתיבים, לשים את לוגו מדפסה במקום הכיתוב, ולפתוח את הכניסה כמודאל.
+# הקובץ הזה הוא ההעברה אחד-לאחד של הקומפוננטה ל-HTML+CSS רגיל (השרת שלנו הוא פייתון, בלי React): אותם ערכים,
+# אותן נקודות שבירה (1100 / 760), מסך אחד בלי גלילה (100dvh). הצבעים כאן (#2EC4C9 / #FF9F1C) הם של העיצוב שמתן שלח.
+# תמונות הרקע: hub/assets/portal-hero-{desktop,mobile}.jpg - מהזיפ (bg-desktop / bg-mobile). ציבוריות בשרת.
+# הגרסה הראשונה (רובוט בודד / צוות רובוטים, שלוש סקיצות) - בהיסטוריית git ובסקיצות hub/sketches/portal-*.
 
 import argparse
 import base64
 import sys
 from pathlib import Path
 
-TITLE = "סטודיו השיווק של מדפסה"
-TITLE_2L = "סטודיו השיווק<br>של מדפסה"      # שבירה מכוונת בכותרת גדולה (א׳, ג׳) - לא "של" לבד בשורה
-SUB = "קמפיינים, סושיאל, לידים ותוצאות - הכל ממקום אחד"
-EYEBROW = "MADPESA MARKETING STUDIO"
-MINI = ["קמפיינים", "סושיאל", "לידים", "תוצאות"]
+TITLE = "מדפסה סטודיו סושיאל"
+EYEBROW = "MADPESA SOCIAL STUDIO"
+TAGS = ["תוכן", "קמפיינים", "ניהול סושיאל", "תוצאות"]
 
-# שבעת הדפים: (מזהה, שם, דף, אייקון, שורת הסבר קצרה)
-CARDS = [
-    ("campaigns", "קמפיינים", "/hub/index.html", "calendar", "הקמפיין הפעיל, הלוח האורגני, הדוחות וההוצאות"),
-    ("team", "חדר הצוות", "/hub/team.html", "bot", "מי עושה מה עכשיו, משימות ושאלות לצוות"),
-    ("leads", "לידים", "/hub/team.html#leads", "funnel", "הפניות מדפי הנחיתה - חדש, נענה, עסקה"),
-    ("studio", "הסטודיו", "/hub/studio.html", "layers", "הפוסטים שלך לפייסבוק ולאינסטגרם, מהטלפון"),
-    ("control", "מרכז הבקרה", "/hub/control.html", "chart", "עלויות AI, תקרות ותקלות"),
-    ("subscriptions", "המנויים", "/hub/subscriptions.html", "card", "כל השירותים, היתרות והטוקנים"),
-    ("radar", "הרדאר", "/hub/radar.html", "radar", "מה המתחרים מריצים ומה מתקרב בלוח"),
+# קישורים חיצוניים (כפתורים עגולים בכותרת) - כתובות העמודים של מדפסה (נשלפו מ-Meta 05/11/2026)
+EXTERNAL = [
+    ("פייסבוק של מדפסה", "פייסבוק", "https://www.facebook.com/madpesail", "facebook"),
+    ("אינסטגרם של מדפסה", "אינסטגרם", "https://www.instagram.com/madpesa_workshop/", "instagram"),
+    ("Meta Business Suite", "Meta Business", "https://business.facebook.com/", "business"),
+    ("האתר של מדפסה", "madpesa.co.il", "https://madpesa.co.il", "globe"),
+]
+
+# שבעת הדפים: (שם, דף, גוון, אייקון, רחב במובייל)
+PAGES = [
+    ("קמפיינים", "/hub/index.html", "teal", "calendar", False),
+    ("חדר הצוות", "/hub/team.html", "orange", "bot", False),
+    ("לידים", "/hub/team.html#leads", "teal", "funnel", False),
+    ("הסטודיו", "/hub/studio.html", "orange", "layers", False),
+    ("מרכז הבקרה", "/hub/control.html", "teal", "bars", False),
+    ("המנויים", "/hub/subscriptions.html", "orange", "card", False),
+    ("הרדאר", "/hub/radar.html", "teal", "radar", True),
 ]
 
 ICONS = {
-    "calendar": '<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-    "bot": '<rect x="4" y="7" width="16" height="13" rx="5"/><path d="M12 7V3M9 3h6"/><circle cx="9" cy="13" r="1" fill="currentColor"/>'
-           '<circle cx="15" cy="13" r="1" fill="currentColor"/><path d="M9.5 16.5q2.5 1.6 5 0"/>',
-    "funnel": '<path d="M3 4h18l-7 8.5V20l-4-2v-5.5L3 4z"/>',
-    "layers": '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
-    "chart": '<path d="M4 20h16M7 20v-7M12 20V8M17 20V4"/>',
-    "card": '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
-    "radar": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18.5 5.5M12 3v2M3 12h2"/>'
-             '<circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    "calendar": '<rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+    "bot": '<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M10 3h4"/><circle cx="9" cy="12.5" r="1.3" fill="currentColor"/>'
+           '<circle cx="15" cy="12.5" r="1.3" fill="currentColor"/><path d="M9.5 16.2c1.4 1 3.6 1 5 0"/>',
+    "funnel": '<path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z"/>',
+    "layers": '<path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5M3 17l9 5 9-5"/>',
+    "bars": '<path d="M4 21h16M7 21v-6M12 21V9M17 21V4"/>',
+    "card": '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>',
+    "radar": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><path d="m12 12 5.5-5.5"/>',
+    "facebook": '<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15Z"/>',
+    "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/>',
+    "business": '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 3.6 9A14 14 0 0 1 12 21a14 14 0 0 1-3.6-9A14 14 0 0 1 12 3Z"/>',
+    "arrow": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     "lock": '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-    "unlock": '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
-    "arrow": '<path d="M19 12H5M12 19l-7-7 7-7"/>',
-    "home": '<path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9z"/>',
-    "fb": '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',
-    "ig": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
-    "wa": '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.3-1.3-1.8-1.1-1 .8a4 4 0 0 1-2.4-2.4l.8-1L10.3 8.2 9 9.5z"/>',
+    "close": '<path d="M6 6l12 12M18 6 6 18"/>',
 }
 
 
-def icon(name, cls="i"):
-    return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
+def icon(name, cls=""):
+    c = f' class="{cls}"' if cls else ""
+    return (f'<svg{c} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>')
 
 
 def logo_data(client_dir):
@@ -61,271 +70,195 @@ def logo_data(client_dir):
         return ""
 
 
-def card_html(c, with_desc=False):
-    cid, name, page, ic, desc = c
-    login = "/login?next=" + page.replace("#", "%23")
-    d = f'<span class="d">{desc}</span>' if with_desc else ""
-    return (f'<a class="card c-{cid}" href="{login}" data-page="{page}">{icon(ic, "ic")}<span class="n">{name}</span>{d}'
-            f'<span class="lk" aria-label="נעול עד הכניסה">{icon("lock", "lki")}</span></a>')
+GOOGLE_G = ('<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>'
+            '<path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>'
+            '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>'
+            '<path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>')
 
-
-def hud():
-    bars = "".join(f'<i style="--h:{h}%"></i>' for h in (28, 42, 36, 58, 72, 92))
-    return (f'<div class="hud" aria-hidden="true"><div class="bars">{bars}</div>'
-            f'<div class="soc">{icon("fb")}{icon("ig")}{icon("wa")}</div></div>')
-
-
-BASE_CSS = """
-:root{--brand:#13ABBD;--b700:#007D8C;--accent:#EA591B;--a700:#C44000;--bg:#0F1316;--bg2:#181B1E;--ink:#F5F7F8;--soft:#C9D1D6;--muted:#8B959C;
---glass:rgba(24,27,30,.68);--edge:rgba(19,171,189,.32);--edge2:rgba(234,89,27,.35)}
-*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:dark;scroll-behavior:smooth}
-body{font-family:"Heebo","Assistant",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;min-height:100dvh}
-a{color:inherit}
-svg.i,svg.ic,svg.lki{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-svg.i{inline-size:20px;block-size:20px}svg.ic{inline-size:34px;block-size:34px}svg.lki{inline-size:13px;block-size:13px}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+CSS = """
+:root{--bg:#0b1418;--text:#eef4f5;--muted:#c9d6d9;--teal:#2ec4c9;--orange:#ff9f1c;--on-orange:#1b1206;--pad:56px}
+*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:dark}
+body{font-family:"Heebo","Assistant",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+svg{flex:none}
 .skip{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
-.skip:focus{inline-size:auto;block-size:auto;clip-path:none;inset-inline-start:16px;inset-block-start:12px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;z-index:50}
-body{overflow-x:clip}
-.wrap{max-inline-size:1240px;margin-inline:auto;padding-inline:20px}
-.logo{display:block;block-size:auto}
-.eyebrow{font-size:12px;letter-spacing:.32em;color:var(--soft);font-weight:500;margin-inline-start:.32em}
-h1{font-weight:900;line-height:1.08;letter-spacing:-.01em;font-size:clamp(34px,7.2vw,72px)}
-.sub{color:var(--soft);font-size:clamp(16px,2vw,19px);max-inline-size:36ch}
-.mini{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--soft);font-size:15px;font-weight:500}
-.mini span+span::before{content:"";display:inline-block;inline-size:1px;block-size:14px;background:var(--muted);margin-inline-end:14px;vertical-align:-2px}
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-block-size:56px;padding:0 30px;border-radius:999px;background:var(--accent);color:#fff;
-font-weight:800;font-size:18px;text-decoration:none;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 10px 40px rgba(234,89,27,.35);transition:background .18s,transform .18s}
-.cta:hover{background:#F0682B;transform:translateY(-1px)}.cta.sm{min-block-size:44px;padding:0 18px;font-size:15px;box-shadow:none;gap:8px}
-.cta.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}.cta.ghost:hover{background:rgba(255,255,255,.08)}
-.card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-decoration:none;
-min-block-size:118px;padding:18px 12px;border-radius:16px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-box-shadow:inset 0 0 0 1px var(--edge);transition:box-shadow .2s,transform .2s,background .2s}
-.card .ic{color:var(--brand)}.card:nth-child(2n) .ic{color:var(--accent)}
-.card .n{font-weight:700;font-size:17px}.card .d{font-size:13.5px;color:var(--soft);line-height:1.4}
-.card .lk{position:absolute;inset-block-start:9px;inset-inline-start:9px;color:var(--muted);display:grid;place-items:center;inline-size:22px;block-size:22px;border-radius:50%;background:rgba(255,255,255,.07)}
-.card:hover{background:rgba(24,27,30,.9);box-shadow:inset 0 0 0 1px var(--brand);transform:translateY(-3px)}
-.card:nth-child(2n):hover{box-shadow:inset 0 0 0 1px var(--accent)}
-html.open .card .lk{display:none}
-html.open .card{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-/* לפני הכניסה הכרטיסים "כבויים": אפורים, בלי צבע באייקון, עם מנעול */
-html:not(.open) .card{background:rgba(24,27,30,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-html:not(.open) .card .ic,html:not(.open) .card:nth-child(2n) .ic{color:#55606A}
-html:not(.open) .card .n{color:var(--muted)}html:not(.open) .card .d{color:#6C767E}
-html:not(.open) .card:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);transform:none}
-html:not(.open) .card:hover .lk{color:var(--accent)}
-.out{display:none;color:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.skip:focus{inline-size:auto;block-size:auto;clip-path:none;inset-inline-start:16px;inset-block-start:12px;background:var(--orange);color:var(--on-orange);padding:8px 14px;border-radius:8px;z-index:50}
+.root{position:relative;height:100vh;height:100dvh;min-height:620px;overflow:hidden;display:flex;flex-direction:column;isolation:isolate;
+background:var(--bg) url(__ASSETS__portal-hero-desktop.jpg) left center/cover no-repeat}
+.root::before,.root::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.root::before{background:linear-gradient(to left,rgba(11,20,24,.7) 0%,rgba(11,20,24,.35) 34%,rgba(11,20,24,0) 52%)}
+.root::after{background:linear-gradient(to bottom,rgba(11,20,24,.55) 0%,rgba(11,20,24,0) 13%,rgba(11,20,24,0) 70%,rgba(11,20,24,.55) 90%)}
+/* כותרת */
+.header{height:104px;flex:none;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{height:58px;width:auto;display:block;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+.headerEnd{display:flex;align-items:center;gap:28px}
+.social{display:flex;align-items:center;gap:12px}
+.socialBtn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(46,196,201,.45);
+background:rgba(11,20,24,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:border-color .2s,box-shadow .2s}
+.socialBtn svg{width:22px;height:22px}.socialBtn:hover{border-color:var(--teal);box-shadow:0 0 18px rgba(46,196,201,.45)}
+.headerCta{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 26px;border-radius:999px;border:1.5px solid rgba(46,196,201,.6);
+background:rgba(11,20,24,.6);font-size:17px;font-weight:500;transition:border-color .2s,box-shadow .2s;cursor:pointer}
+.headerCta svg,.cta svg{width:20px;height:20px;stroke-width:2.2}
+.headerCta:hover{border-color:var(--teal);box-shadow:0 0 18px rgba(46,196,201,.35)}
+.out{display:none;font-size:15px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 html.open .out{display:inline}
-.hud{position:absolute;display:grid;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(16,22,26,.55);backdrop-filter:blur(8px);
-box-shadow:inset 0 0 0 1px rgba(19,171,189,.55),0 0 36px rgba(19,171,189,.25);inline-size:clamp(150px,20vw,230px)}
-.hud .bars{display:flex;align-items:flex-end;gap:7px;block-size:56px;padding-block-end:2px;border-block-end:1px solid rgba(255,255,255,.14)}
-.hud .bars i{flex:1;block-size:var(--h);border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,var(--accent),#F9A066)}
-.hud .bars i:nth-child(odd){background:linear-gradient(180deg,var(--brand),#5FD9E6)}
-.hud .soc{display:flex;gap:8px}.hud .soc svg{inline-size:28px;block-size:28px;padding:5px;border-radius:7px;background:rgba(255,255,255,.1);color:var(--ink)}
-.foot{color:var(--muted);font-size:13px;text-align:center;padding-block:20px 28px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-"""
-
-# ---------- א׳ - נאמן לרפרנס: תפריט עליון, התמונה ברקע, הכותרת בצד הכהה, שורת 7 כרטיסים למטה ----------
-CSS_A = """
-.top{position:absolute;inset:0 0 auto 0;z-index:3}
-.top .wrap{display:flex;align-items:center;gap:22px;padding-block:20px}
-.top .logo{inline-size:132px}
-.top .cta{margin-inline-start:auto}
-.hero{position:relative;display:grid;align-content:start;overflow:hidden;isolation:isolate}
-.hero>.wrap{inline-size:100%}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url(__ASSETS__portal-hero-mobile.jpg) center 110px/100% auto no-repeat}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,19,22,.7) 0%,rgba(15,19,22,.25) 30%,rgba(15,19,22,0) 45%,rgba(15,19,22,0) 60%,var(--bg) 80%)}
-.text{display:grid;gap:12px;padding-block:84px 0;justify-items:center;text-align:center}
-.text .sub{max-inline-size:30ch}.text .mini{display:none}.text .cta{margin-block-start:8px}
-.hud{inset-block-start:calc(110px + 50vw);inset-inline-start:auto;right:2%;inline-size:124px}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding-block:0 28px;margin-block-start:calc(104vw - 135px)}
-.dock{display:flex;justify-content:center;gap:4px;margin:18px auto 0;padding:8px 12px;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);inline-size:max-content}
-.dock a{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:50%;color:var(--soft)}
-.dock a:hover{background:rgba(255,255,255,.08);color:var(--ink)}
-@media (min-width:760px){.cards{grid-template-columns:repeat(4,1fr)}.text .mini{display:flex}
-.hero::before{background-size:cover;background-position:center 30%}.cards{margin-block-start:min(42vw,420px)}}
-@media (min-width:1060px){
-.hero{min-block-size:100dvh;align-content:stretch;grid-template-rows:1fr auto}
-.hero>.text{align-self:center}
-.hero::before{background-image:url(__ASSETS__portal-hero-desktop.jpg);background-size:cover;background-position:left 20% center}
-.hero::after{background:linear-gradient(270deg,rgba(15,19,22,.55) 0%,rgba(15,19,22,.1) 45%,rgba(15,19,22,0) 60%),linear-gradient(180deg,rgba(15,19,22,.35),rgba(15,19,22,0) 30%,rgba(15,19,22,0) 70%,var(--bg) 100%)}
-.text{padding-block:96px 24px;gap:16px;grid-template-columns:38%;justify-content:start;justify-items:center;text-align:center}
-.text h1{font-size:clamp(40px,4.5vw,66px)}
-.text .mini{justify-content:center}.text .cta{display:none}
-.hud{inset-block-start:14%;right:auto;left:27%;inline-size:300px;padding:16px 18px;gap:14px;transform:perspective(900px) rotateY(-9deg)}
-.hud .bars{block-size:84px;gap:9px}.hud .soc{gap:10px}.hud .soc svg{inline-size:34px;block-size:34px;padding:7px}
-.hero>.wide{max-inline-size:1400px}
-.cards{grid-template-columns:repeat(7,1fr);gap:18px;padding-block:56px 44px;margin-block-start:0}
-.card{min-block-size:150px;gap:14px}.card .ic{inline-size:40px;block-size:40px}.card .n{font-size:18px}
-.dock{display:none}
+/* גיבור */
+.hero{flex:1;min-height:0;padding:0 var(--pad);display:flex;align-items:center}
+.heroText{width:min(560px,42vw);display:flex;flex-direction:column;gap:26px;text-shadow:0 2px 18px rgba(11,20,24,.6)}
+.eyebrow{font-size:15px;font-weight:500;letter-spacing:6px;color:var(--muted);text-align:right}
+.title{font-size:clamp(40px,4.45vw,64px);line-height:1.1;font-weight:800;letter-spacing:-1.3px}
+.accent{color:var(--orange)}
+.tags{display:flex;flex-wrap:wrap;gap:16px;font-size:19px}.tags span[aria-hidden]{color:#4e666c}
+.cta{align-self:flex-start;margin-top:6px;display:inline-flex;align-items:center;gap:22px;min-height:64px;padding:0 40px;border-radius:999px;background:var(--orange);
+color:var(--on-orange);font-size:21px;font-weight:700;text-shadow:none;box-shadow:0 12px 44px rgba(255,159,28,.32);transition:transform .2s,box-shadow .2s;cursor:pointer}
+.cta:hover{transform:translateY(-2px);box-shadow:0 14px 52px rgba(255,159,28,.45)}
+/* אריחי הדפים (זכוכית) */
+.tiles{flex:none;padding:0 var(--pad) 52px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:18px}
+.tile{position:relative;overflow:hidden;height:clamp(104px,14.5vh,132px);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025) 45%,rgba(255,255,255,.04));-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.35);
+transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease,background .25s ease,opacity .25s ease}
+.tile>*{position:relative;z-index:1}
+.tile::after{content:"";position:absolute;z-index:0;width:75%;height:90%;bottom:-55%;border-radius:50%;filter:blur(22px);opacity:.35;pointer-events:none;transition:opacity .25s ease}
+.teal::after{left:-28%;background:rgba(46,196,201,.7)}.orange::after{right:-28%;background:rgba(255,159,28,.7)}
+.tileIcon{width:clamp(32px,3vw,46px);height:clamp(32px,3vw,46px);transition:filter .25s ease}
+.teal .tileIcon{color:var(--teal)}.orange .tileIcon{color:var(--orange)}
+.tileLabel{font-size:clamp(15px,1.45vw,21px);font-weight:700;white-space:nowrap}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(255,255,255,.06));outline:none}
+.tile:hover::after,.tile:focus-visible::after{opacity:.9}
+.teal:hover,.teal:focus-visible{border-color:rgba(46,196,201,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(46,196,201,.35),0 0 30px rgba(46,196,201,.5),0 16px 40px rgba(0,0,0,.4)}
+.orange:hover,.orange:focus-visible{border-color:rgba(255,159,28,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(255,159,28,.35),0 0 30px rgba(255,159,28,.45),0 16px 40px rgba(0,0,0,.4)}
+.teal:hover .tileIcon,.teal:focus-visible .tileIcon{filter:drop-shadow(0 0 8px rgba(46,196,201,.85))}
+.orange:hover .tileIcon,.orange:focus-visible .tileIcon{filter:drop-shadow(0 0 8px rgba(255,159,28,.85))}
+/* לפני הכניסה: האריחים כבויים - אפורים, בלי זוהר, עם מנעול. אחרי /api/me = 200 הם נדלקים. */
+.lk{position:absolute;top:10px;left:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#8fa0a5}
+.lk svg{width:12px;height:12px}
+html.open .lk{display:none}
+html:not(.open) .tile{opacity:.72}
+html:not(.open) .tile .tileIcon{color:#7d8f94;filter:none}
+html:not(.open) .tile .tileLabel{color:#b9c6ca}
+html:not(.open) .tile::after{opacity:.12}
+html:not(.open) .tile:hover{border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.35);opacity:.9}
+html:not(.open) .tile:hover .lk{color:var(--orange)}
+/* חלון הכניסה (מודאל) */
+.login{border:0;padding:0;background:transparent;color:var(--text);max-width:min(440px,calc(100vw - 32px));width:100%;margin:auto}
+.login::backdrop{background:rgba(5,10,12,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.login .box{position:relative;background:rgba(11,20,24,.92);border:1px solid rgba(46,196,201,.4);border-radius:24px;padding:40px 28px 26px;
+box-shadow:0 0 0 1px rgba(46,196,201,.12),0 0 50px rgba(46,196,201,.18),0 30px 80px rgba(0,0,0,.6)}
+.login .x{position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.login .x svg{width:18px;height:18px}.login .x:hover{border-color:var(--teal);color:var(--text)}
+.login h2{font-size:26px;font-weight:800;text-align:center;letter-spacing:-.3px}
+.login .sub{text-align:center;color:var(--muted);font-size:15px;margin-top:4px}
+.login label{display:block;font-size:15px;font-weight:700;margin:18px 0 6px}
+.login input{width:100%;min-height:50px;padding:0 14px;font:inherit;font-size:17px;border-radius:12px;background:#0b1418;border:1.5px solid rgba(201,214,217,.35);color:var(--text)}
+.login input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.login .go{margin-top:22px;width:100%;min-height:54px;border:0;border-radius:999px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--orange);color:var(--on-orange);
+box-shadow:0 10px 36px rgba(255,159,28,.3);transition:transform .2s,box-shadow .2s}.login .go:hover{transform:translateY(-1px);box-shadow:0 14px 44px rgba(255,159,28,.42)}
+.login .or{display:none;align-items:center;gap:12px;margin:20px 0 12px;font-size:14px;color:#8fa0a5}.login .or::before,.login .or::after{content:"";flex:1;border-top:1px solid rgba(255,255,255,.14)}
+.login .google{display:none;align-items:center;justify-content:center;gap:10px;min-height:50px;border-radius:12px;font-weight:700;font-size:15px;border:1.5px solid rgba(255,255,255,.18);background:#101c21}
+.login .google svg{width:20px;height:20px}.login .google:hover{background:#15242a}
+html.madpesa .login .or{display:flex}html.madpesa .login .google{display:flex}
+.login .foot{text-align:center;color:#8fa0a5;font-size:13px;margin-top:16px}
+/* טאבלט */
+@media (max-width:1100px){:root{--pad:32px}.headerCta{display:none}.tiles{gap:12px}}
+/* מובייל */
+@media (max-width:760px){
+:root{--pad:16px}
+.root{min-height:0;background:var(--bg) url(__ASSETS__portal-hero-mobile.jpg) center top/100% auto no-repeat}
+.root::before{background:none}
+.root::after{background:linear-gradient(to bottom,rgba(11,20,24,.75) 0%,rgba(11,20,24,0) 9%,rgba(11,20,24,0) 56%,rgba(11,20,24,.82) 66%,rgba(11,20,24,.7) 82%)}
+.header{height:68px;gap:8px}.logo{height:36px}
+.social{gap:6px}.socialBtn{width:44px;height:44px}.socialBtn svg{width:19px;height:19px}
+.hero{align-items:flex-end;padding-bottom:14px}.heroText{width:100%;gap:14px}
+.eyebrow,.tags,.brDesktop{display:none}
+.title{font-size:27px;line-height:1.15;letter-spacing:-.4px}
+.cta{align-self:stretch;justify-content:center;gap:12px;min-height:48px;padding:0 20px;margin-top:0;font-size:17px}.cta svg{width:17px;height:17px}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.tile{height:58px;border-radius:14px;gap:3px}.tile::after{height:110%;bottom:-70%;filter:blur(16px)}
+.tile:hover,.tile:focus-visible{transform:none}
+.tileIcon{width:22px;height:22px}.tileLabel{font-size:13px}
+.lk{top:6px;left:6px;width:18px;height:18px}.lk svg{width:10px;height:10px}
+.wide{grid-column:span 3;height:52px;flex-direction:row;gap:10px}.wide .tileLabel{font-size:15px}
+.login .box{padding:34px 20px 22px}
 }
+@media (prefers-reduced-motion:reduce){.tile,.cta,.tileIcon,.headerCta,.login .go{transition:none}.tile:hover,.cta:hover,.login .go:hover{transform:none}}
 """
-
-
-def body_a(ctx):
-    cards = "".join(card_html(c) for c in CARDS)
-    dock = "".join(f'<a href="/login?next={c[2].replace("#", "%23")}" data-page="{c[2]}" aria-label="{c[1]}">{icon(c[3])}</a>' for c in CARDS)
-    return f"""<header class="top"><div class="wrap"><img class="logo" src="{ctx['logo']}" alt="מדפסה" width="1461" height="430">{ctx['cta']}</div></header>
-<main id="main" class="hero"><div class="wrap text"><p class="eyebrow">{EYEBROW}</p><h1>{TITLE_2L}</h1><p class="sub">{SUB}</p>
-<p class="mini">{"".join(f"<span>{m}</span>" for m in MINI)}</p>{ctx['out']}</div>
-{hud()}<div class="wrap wide"><nav class="cards" aria-label="דפי המערכת">{cards}</nav><nav class="dock" aria-label="קיצורים">{dock}</nav></div></main>
-<p class="foot">למורשים בלבד</p>"""
-
-
-# ---------- ב׳ - הכרטיסים הם הגיבור: רקע מלא מוחשך, כותרת קטנה, רשת בנטו עם שורת הסבר בכל כרטיס ----------
-CSS_B = """
-body{background:var(--bg) url(__ASSETS__portal-hero-mobile.jpg) center top/100% auto no-repeat}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,19,22,.55),rgba(15,19,22,.86) 55%,var(--bg) 100%)}
-.top .wrap{display:flex;align-items:center;gap:16px;padding-block:18px}
-.top .logo{inline-size:120px}.top .cta{margin-inline-start:auto}
-.head{display:grid;gap:10px;padding-block:28px 22px;justify-items:start}
-.head h1{font-size:clamp(30px,5vw,48px)}
-.hud{position:static;inline-size:auto;grid-auto-flow:column;align-items:center;gap:14px;padding:10px 14px;margin-block-start:8px}
-.hud .bars{block-size:34px;inline-size:110px;border:0}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding-block:6px 20px}
-.card{align-items:flex-start;text-align:start;justify-content:flex-start;min-block-size:150px;padding:20px 18px}
-.card .lk{inset-inline-start:auto;inset-inline-end:12px;inset-block-start:12px}
-.c-campaigns{grid-column:1/-1;min-block-size:170px;background:linear-gradient(135deg,rgba(234,89,27,.25),var(--glass) 60%)}
-.c-campaigns .ic{color:var(--accent)}.c-campaigns .n{font-size:22px}
-@media (min-width:760px){
-body{background-image:url(__ASSETS__portal-hero-desktop.jpg);background-size:cover;background-attachment:fixed;background-position:left top}
-.cards{grid-template-columns:repeat(4,1fr);gap:16px}
-.c-campaigns{grid-column:span 2}
-}
-"""
-
-
-def body_b(ctx):
-    cards = "".join(card_html(c, with_desc=True) for c in CARDS)
-    return f"""<header class="top"><div class="wrap"><img class="logo" src="{ctx['logo']}" alt="מדפסה" width="1461" height="430">{ctx['cta']}</div></header>
-<main id="main"><div class="wrap head"><p class="eyebrow">{EYEBROW}</p><h1>{TITLE}</h1><p class="sub">{SUB}</p>{hud()}{ctx['out']}</div>
-<div class="wrap"><nav class="cards" aria-label="דפי המערכת">{cards}</nav></div></main>
-<p class="foot">למורשים בלבד</p>"""
-
-
-# ---------- ג׳ - השולחן: כותרת במרכז מעל התמונה, "דוק" צף של 7 אייקונים, ומתחת אריחים גדולים ----------
-CSS_C = """
-.hero{position:relative;min-block-size:88dvh;display:grid;align-content:start;text-align:center;overflow:hidden;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url(__ASSETS__portal-hero-mobile.jpg) center 30%/cover no-repeat}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,19,22,.9) 0%,rgba(15,19,22,.55) 30%,rgba(15,19,22,0) 55%,var(--bg) 100%)}
-.hero .logo{inline-size:150px;margin:26px auto 0}
-.text{display:grid;gap:12px;justify-items:center;padding-block:30px 0}
-.text .cta{margin-block-start:6px}
-.hud{inset-block-start:58%;right:4%}
-.dock{position:relative;z-index:2;display:flex;gap:6px;margin:-34px auto 0;padding:10px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-box-shadow:inset 0 0 0 1px var(--edge),0 20px 50px rgba(0,0,0,.5);inline-size:max-content;max-inline-size:calc(100% - 40px);overflow-x:auto;scrollbar-width:none}
-.dock a{display:grid;place-items:center;gap:3px;inline-size:64px;padding-block:8px;border-radius:999px;text-decoration:none;color:var(--soft);font-size:12px;font-weight:700;flex:none}
-.dock a svg{inline-size:24px;block-size:24px}
-.dock a:hover,.dock a.on{background:rgba(255,255,255,.1);color:var(--ink)}
-.cards{display:grid;grid-template-columns:1fr;gap:14px;padding-block:40px 20px}
-.card{flex-direction:row;justify-content:flex-start;text-align:start;gap:16px;padding:20px 22px;min-block-size:0}
-.card .ic{inline-size:40px;block-size:40px}.card .n{display:block;font-size:19px}.card .d{display:block}
-.card .lk{inset-inline-start:auto;inset-inline-end:14px}
-.card .tx{display:grid;gap:2px}
-@media (min-width:700px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1060px){
-.hero::before{background-image:url(__ASSETS__portal-hero-desktop.jpg);background-position:left 35%}
-.hero::after{background:linear-gradient(180deg,rgba(15,19,22,.82) 0%,rgba(15,19,22,.35) 40%,rgba(15,19,22,0) 60%,var(--bg) 100%)}
-.text{padding-block:40px 0}.hud{inset-block-start:62%;right:auto;left:47%;inline-size:240px}
-.cards{grid-template-columns:repeat(3,1fr);gap:16px}.c-campaigns{grid-column:span 2}
-}
-"""
-
-
-def body_c(ctx):
-    cards = "".join(
-        f'<a class="card c-{cid}" href="/login?next={page.replace("#", "%23")}" data-page="{page}">{icon(ic, "ic")}'
-        f'<span class="tx"><span class="n">{name}</span><span class="d">{desc}</span></span>'
-        f'<span class="lk" aria-label="נעול עד הכניסה">{icon("lock", "lki")}</span></a>' for cid, name, page, ic, desc in CARDS)
-    dock = "".join(f'<a href="/login?next={c[2].replace("#", "%23")}" data-page="{c[2]}">{icon(c[3])}{c[1]}</a>' for c in CARDS)
-    return f"""<main id="main"><div class="hero"><img class="logo" src="{ctx['logo']}" alt="מדפסה" width="1461" height="430">
-<div class="wrap text"><p class="eyebrow">{EYEBROW}</p><h1>{TITLE_2L}</h1><p class="sub">{SUB}</p>{ctx['cta_big']}{ctx['out']}</div>{hud()}</div>
-<nav class="dock" aria-label="קיצורים">{dock}</nav>
-<div class="wrap"><nav class="cards" aria-label="דפי המערכת">{cards}</nav></div></main>
-<p class="foot">למורשים בלבד</p>"""
-
-
-VARIANTS = {"a": (CSS_A, body_a), "b": (CSS_B, body_b), "c": (CSS_C, body_c)}
 
 JS = """
-(function(){var h=document.documentElement;function open(){h.classList.add('open');
-document.querySelectorAll('[data-page]').forEach(function(a){a.href=a.dataset.page});
-document.querySelectorAll('.cta.in').forEach(function(a){a.href='/hub/';a.lastChild.textContent='לדף הבית'});}
+(function(){
+var h=document.documentElement,dlg=document.getElementById('login'),nextInput=document.getElementById('login-next');
+if(/\\.madpesa\\.co\\.il$/.test(location.hostname)){h.classList.add('madpesa');
+  var g=document.getElementById('login-google');if(g){g.href=g.dataset.app+'/auth/signin?callbackUrl='+encodeURIComponent(location.origin+'/');}}
+function openLogin(next){if(!dlg||!dlg.showModal)return false;nextInput.value=next||'/';dlg.showModal();
+  var u=document.getElementById('login-user');if(u)setTimeout(function(){u.focus();},50);return true;}
+function open(){h.classList.add('open');
+  document.querySelectorAll('.tile[data-page]').forEach(function(a){a.href=a.dataset.page;});
+  document.querySelectorAll('.in').forEach(function(a){a.href='/hub/';a.firstChild.textContent='לדף הבית ';});}
+document.addEventListener('click',function(e){
+  if(h.classList.contains('open'))return;
+  var a=e.target.closest('a.in, a.tile[data-page]');if(!a)return;
+  var next=a.classList.contains('tile')?a.dataset.page:'/';
+  if(openLogin(next))e.preventDefault();});
+var x=document.getElementById('login-close');if(x)x.addEventListener('click',function(){dlg.close();});
+if(dlg)dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
 if(location.search.indexOf('open=1')>-1){open();return;}
-fetch('/api/me',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.ok)open();}).catch(function(){});})();
+fetch('/api/me',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.ok)open();}).catch(function(){});
+})();
 """
 
 
-def render(variant, logo, assets="assets/"):
-    css, body = VARIANTS[variant]
-    cta = f'<a class="cta sm in" href="/login?next=/">{icon("unlock")}<span>כניסה למערכת</span></a>'
-    cta_big = f'<a class="cta in" href="/login?next=/">{icon("unlock")}<span>כניסה למערכת</span></a>'
-    out = '<a class="out" href="/logout">יציאה מהמערכת</a>'
-    html = body({"logo": logo, "cta": cta, "cta_big": cta_big, "out": out})
+def tile(name, page, tone, ic, wide):
+    login = "/login?next=" + page.replace("#", "%23")
+    return (f'<a class="tile {tone}{" wide" if wide else ""}" href="{login}" data-page="{page}">{icon(ic, "tileIcon")}'
+            f'<span class="tileLabel">{name}</span><span class="lk" aria-label="נעול עד הכניסה">{icon("lock")}</span></a>')
+
+
+def render(logo, assets="/hub/assets/", app_url="https://app.madpesa.co.il"):
+    social = "".join(f'<a href="{href}" target="_blank" rel="noopener noreferrer" aria-label="{label}" title="{title}" class="socialBtn">{icon(ic)}</a>'
+                     for label, title, href, ic in EXTERNAL)
+    tags = '<span aria-hidden="true">|</span>'.join(f"<span>{t}</span>" for t in TAGS)
+    tiles = "".join(tile(*p) for p in PAGES)
+    logo_html = (f'<img class="logo" src="{logo}" alt="מדפסה" width="1461" height="430">' if logo else '<span class="logoText">מדפסה</span>')
     return f"""<!DOCTYPE html>
-<html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow"><title>{TITLE}</title>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<style>{BASE_CSS}{css.replace("__ASSETS__", assets)}</style></head>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>{CSS.replace("__ASSETS__", assets)}</style></head>
 <body><a class="skip" href="#main">דילוג לתוכן</a>
-{html}
+<div class="root">
+<header class="header"><a href="/" class="brand" aria-label="מדפסה סטודיו סושיאל, בית">{logo_html}</a>
+<div class="headerEnd"><nav aria-label="קישורים חיצוניים" class="social">{social}</nav>
+<a href="/login?next=/" class="headerCta in">כניסה למערכת {icon("arrow")}</a><a class="out" href="/logout">יציאה</a></div></header>
+<main id="main" class="hero"><div class="heroText"><p class="eyebrow" dir="ltr">{EYEBROW}</p>
+<h1 class="title">סטודיו שיווק <br class="brDesktop">וסושיאל חכם,<br>לעסק <span class="accent">מדפסה.</span></h1>
+<p class="tags">{tags}</p>
+<a href="/login?next=/" class="cta in">כניסה למערכת {icon("arrow")}</a></div></main>
+<nav aria-label="דפי המערכת" class="tiles">{tiles}</nav>
+</div>
+<dialog id="login" class="login" aria-labelledby="login-title"><div class="box">
+<button type="button" class="x" id="login-close" aria-label="סגירה">{icon("close")}</button>
+<h2 id="login-title">הצוות מחכה לך</h2><p class="sub">כניסה למדפסה סטודיו סושיאל</p>
+<form method="post" action="/login"><input type="hidden" name="next" id="login-next" value="/">
+<label for="login-user">שם משתמש</label><input id="login-user" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required dir="ltr">
+<label for="login-pass">סיסמה</label><input id="login-pass" name="password" type="password" autocomplete="current-password" required dir="ltr">
+<button type="submit" class="go">כניסה</button></form>
+<p class="or"><span>או</span></p><a class="google" id="login-google" data-app="{app_url}" href="/login?next=/">{GOOGLE_G}כניסה עם Google של מערכת מדפסה</a>
+<p class="foot">למורשים בלבד</p></div></dialog>
 <script>{JS}</script></body></html>"""
 
 
-def build(client_dir, hub_dir, variant="a"):
+def build(client_dir, hub_dir, variant=None):
     out = hub_dir / "portal.html"
-    # הדף מוגש בשורש (/), לכן הנתיב לתמונות מוחלט - /hub/assets/ (ציבורי בשרת, בלי שער)
-    out.write_text(render(variant, logo_data(client_dir), assets="/hub/assets/"), encoding="utf-8")
+    out.write_text(render(logo_data(client_dir)), encoding="utf-8")
     return out
 
 
-SKETCH_NOTES = {
-    "a": ("א׳ - נאמן לרפרנס", "תפריט עליון, הרובוט ברקע, הכותרת בצד הכהה, ושורת שבעה כרטיסים למטה. במובייל: סרגל קיצורים עגול."),
-    "b": ("ב׳ - הכרטיסים הם הגיבור", "התמונה מוחשכת מאחור, כותרת קטנה, ורשת בנטו: קמפיינים רחב, חדר הצוות גבוה, ושורת הסבר בכל כרטיס."),
-    "c": ("ג׳ - השולחן", "כותרת במרכז מעל הרובוט, \"דוק\" צף של שבעת האייקונים על קצה התמונה, ומתחת אריחים גדולים עם הסבר."),
-}
-
-
-def build_sketches(client_dir, hub_dir):
-    sk = hub_dir / "sketches"
-    sk.mkdir(exist_ok=True)
-    logo = logo_data(client_dir)
-    for v in VARIANTS:
-        (sk / f"portal-{v}.html").write_text(render(v, logo, assets="../assets/"), encoding="utf-8")
-    head = """<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow"><title>דף השער - שלוש סקיצות</title>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Heebo,Arial,sans-serif;background:#ECEFF1;color:#181B1E;padding:16px}
-h1{font-size:22px;font-weight:900;margin-block-end:4px}p.hint{color:#687077;margin-block-end:16px;font-size:14px}
-.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.phone{inline-size:375px;block-size:812px;overflow:hidden;border-radius:24px;box-shadow:0 0 0 1px #DDE3E6;background:#0F1316;position:relative}
-.phone iframe{position:absolute;top:0;right:0;inline-size:375px;block-size:812px;border:0}
-.desk{display:grid;gap:22px;margin-block-start:28px}.desk img{inline-size:100%;display:block;border-radius:10px;box-shadow:0 0 0 1px #DDE3E6}
-figcaption{inline-size:375px;margin-block-start:8px;font-size:14px;line-height:1.45}figcaption b{display:block;font-size:16px}
-.desk figcaption{inline-size:auto}a{color:inherit}</style></head><body>"""
-    phones = "".join(f'<figure><div class="phone"><iframe src="portal-{v}.html" title="{name}"></iframe></div><figcaption><b>{name}</b>{note}</figcaption></figure>'
-                     for v, (name, note) in SKETCH_NOTES.items())
-    desk = "".join(f'<figure><a href="portal-{v}.html" target="_blank"><img src="portal-{v}-desktop.jpg" alt="{name} - מחשב"></a><figcaption><b>{name} - במחשב</b></figcaption></figure>'
-                   for v, (name, _) in SKETCH_NOTES.items())
-    # דף הטלפונים לבד - לצילום מסך של שלושת המובייל זה לצד זה (Chrome לא יורד מתחת לרוחב 500, אז iframe ברוחב 375)
-    (sk / "portal-phones.html").write_text(head + f'<div class="row">{phones}</div></body></html>', encoding="utf-8")
-    (sk / "portal-index.html").write_text(head + f"""<h1>דף השער - שלוש סקיצות</h1><p class="hint">למעלה: המובייל חי (אפשר לגלול בתוך כל טלפון). למטה: המחשב. לחיצה על תמונת מחשב פותחת את הסקיצה. הוסיפו <code dir="ltr">?open=1</code> לכתובת כדי לראות את המצב הפתוח (אחרי כניסה).</p>
-<div class="row">{phones}</div><div class="desk">{desk}</div></body></html>""", encoding="utf-8")
-    return sk
-
-
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="בונה את דף השער (או את שלוש הסקיצות שלו)")
+    ap = argparse.ArgumentParser(description="בונה את דף השער")
     ap.add_argument("--client", default="Madpesa")
-    ap.add_argument("--variant", default="a", choices=sorted(VARIANTS))
-    ap.add_argument("--sketches", action="store_true", help="לכתוב את portal-a/b/c.html + portal-index.html ב-hub/sketches/")
     a = ap.parse_args()
     root = Path(__file__).resolve().parents[3]
     cdir = root / "clients" / a.client
-    hub = cdir / "hub"
-    if a.sketches:
-        print("✅", build_sketches(cdir, hub).relative_to(root))
-    else:
-        print("✅", build(cdir, hub, a.variant).relative_to(root))
+    print("✅", build(cdir, cdir / "hub").relative_to(root))
     sys.exit(0)
