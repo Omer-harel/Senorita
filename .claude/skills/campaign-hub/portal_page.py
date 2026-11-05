@@ -54,6 +54,7 @@ ICONS = {
     "arrow": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     "lock": '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     "close": '<path d="M6 6l12 12M18 6 6 18"/>',
+    "logout": '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
 }
 
 
@@ -101,8 +102,11 @@ background:rgba(11,20,24,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter
 background:rgba(11,20,24,.6);font-size:17px;font-weight:500;transition:border-color .2s,box-shadow .2s;cursor:pointer}
 .headerCta svg,.cta svg{width:20px;height:20px;stroke-width:2.2}
 .headerCta:hover{border-color:var(--teal);box-shadow:0 0 18px rgba(46,196,201,.35)}
-.out{display:none;font-size:15px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
-html.open .out{display:inline}
+/* מחוברים (מתן 06/11/2026): דף השער הוא דף הבית - בלי כפתורי "לדף הבית"; "יציאה" בסגנון הכפתור העליון */
+html.open .in{display:none}
+.out{display:none;align-items:center;gap:12px;min-height:52px;padding:0 26px;border-radius:999px;border:1.5px solid rgba(46,196,201,.6);background:rgba(11,20,24,.6);font-size:17px;font-weight:500;color:var(--text);text-decoration:none;transition:border-color .2s,box-shadow .2s;cursor:pointer}
+.out svg{width:20px;height:20px;stroke-width:2.2}.out:hover{border-color:var(--teal);box-shadow:0 0 18px rgba(46,196,201,.35)}
+html.open .out-h{display:inline-flex}
 /* גיבור */
 .hero{flex:1;min-height:0;padding:0 var(--pad);display:flex;align-items:center}
 .heroText{width:min(560px,42vw);display:flex;flex-direction:column;gap:26px;text-shadow:0 2px 18px rgba(11,20,24,.6)}
@@ -161,7 +165,8 @@ box-shadow:0 10px 36px rgba(255,159,28,.3);transition:transform .2s,box-shadow .
 html.madpesa .login .or{display:flex}html.madpesa .login .google{display:flex}
 .login .foot{text-align:center;color:#8fa0a5;font-size:13px;margin-top:16px}
 /* טאבלט */
-@media (max-width:1100px){:root{--pad:32px}.headerCta{display:none}.tiles{gap:12px}}
+@media (max-width:1100px){:root{--pad:32px}.headerCta{display:none}.tiles{gap:12px}
+html.open .out-h{display:none}html.open .out-m{display:inline-flex;align-self:flex-start;text-shadow:none}}
 /* מובייל */
 @media (max-width:760px){
 :root{--pad:16px}
@@ -173,7 +178,7 @@ html.madpesa .login .or{display:flex}html.madpesa .login .google{display:flex}
 .hero{align-items:flex-end;padding-bottom:14px}.heroText{width:100%;gap:14px}
 .eyebrow,.tags,.brDesktop{display:none}
 .title{font-size:27px;line-height:1.15;letter-spacing:-.4px}
-.cta{align-self:stretch;justify-content:center;gap:12px;min-height:48px;padding:0 20px;margin-top:0;font-size:17px}.cta svg{width:17px;height:17px}
+.cta,html.open .out-m{align-self:stretch;justify-content:center;gap:12px;min-height:48px;padding:0 20px;margin-top:0;font-size:17px}.cta svg{width:17px;height:17px}
 .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
 .tile{height:58px;border-radius:14px;gap:3px}.tile::after{height:110%;bottom:-70%;filter:blur(16px)}
 .tile:hover,.tile:focus-visible{transform:none}
@@ -194,7 +199,7 @@ function openLogin(next){if(!dlg||!dlg.showModal)return false;nextInput.value=ne
   var u=document.getElementById('login-user');if(u)setTimeout(function(){u.focus();},50);return true;}
 function open(){h.classList.add('open');
   document.querySelectorAll('.tile[data-page]').forEach(function(a){a.href=a.dataset.page;});
-  document.querySelectorAll('.in').forEach(function(a){a.href='/hub/';a.firstChild.textContent='לדף הבית ';});}
+}
 document.addEventListener('click',function(e){
   if(h.classList.contains('open'))return;
   var a=e.target.closest('a.in, a.tile[data-page]');if(!a)return;
@@ -229,11 +234,11 @@ def render(logo, assets="/hub/assets/", app_url="https://app.madpesa.co.il"):
 <div class="root">
 <header class="header"><a href="/" class="brand" aria-label="מדפסה סטודיו סושיאל, בית">{logo_html}</a>
 <div class="headerEnd"><nav aria-label="קישורים חיצוניים" class="social">{social}</nav>
-<a href="/login?next=/" class="headerCta in">כניסה למערכת {icon("arrow")}</a><a class="out" href="/logout">יציאה</a></div></header>
+<a href="/login?next=/" class="headerCta in">כניסה למערכת {icon("arrow")}</a><a class="out out-h" href="/logout">יציאה {icon("logout")}</a></div></header>
 <main id="main" class="hero"><div class="heroText"><p class="eyebrow" dir="ltr">{EYEBROW}</p>
 <h1 class="title">סטודיו שיווק <br class="brDesktop">וסושיאל חכם,<br>לעסק <span class="accent">מדפסה.</span></h1>
 <p class="tags">{tags}</p>
-<a href="/login?next=/" class="cta in">כניסה למערכת {icon("arrow")}</a></div></main>
+<a href="/login?next=/" class="cta in">כניסה למערכת {icon("arrow")}</a><a class="out out-m" href="/logout">יציאה {icon("logout")}</a></div></main>
 <nav aria-label="דפי המערכת" class="tiles">{tiles}</nav>
 </div>
 <dialog id="login" class="login" aria-labelledby="login-title"><div class="box">
