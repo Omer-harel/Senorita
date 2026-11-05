@@ -87,10 +87,10 @@ def _page(active):
 
 def nav_html(active, updated, logo_src, back="/"):
     """הפס העליון של כל דף פנימי (הכרעת מתן 05/11/2026): בלי קישורים לדפים אחרים - רק הלוגו, שם הדף הנוכחי,
-    מתי עודכן, וכפתור אחד חזרה לדף הראשי (דף השער, /). המעבר בין דפים הוא תמיד דרך דף השער."""
+    מתי עודכן (updated=None - בלי, למשל בדף חי כמו הסטודיו), וכפתור אחד חזרה לדף הראשי (דף השער, /). המעבר בין דפים הוא תמיד דרך דף השער."""
     name, ic = _page(active)
     return (f'<header class="topbar"><div class="in">'
             f'<a class="brand" href="{back}" aria-label="מדפסה - לדף הראשי"><img src="{logo_src}" alt="מדפסה" width="96" height="30"></a>'
             f'<span class="here">{_icon(ic)}<span>{name}</span></span>'
-            f'<span class="upd">עודכן {updated.day}/{updated.month} {updated:%H:%M}</span>'
-            f'<a class="back" href="{back}">{_icon("back")}<span>לדף הראשי</span></a></div></header>')
+            + (f'<span class="upd">עודכן {updated.day}/{updated.month} {updated:%H:%M}</span>' if updated else '<span class="upd"></span>')
+            + f'<a class="back" href="{back}">{_icon("back")}<span>לדף הראשי</span></a></div></header>')
