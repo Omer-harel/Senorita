@@ -1,12 +1,14 @@
 # דף המנויים - clients/<לקוח>/hub/subscriptions.html: כל השירותים שהמכונה מחוברת אליהם, מה עולה כמה,
 # יתרות, טוקנים ומה דורש תשומת לב. נבנה מ-build_hub.py, ואונליין ב-hub.madpesa.co.il.
-# עיצוב: אותה שפה כמו מרכז הבקרה (control_page.py) - אותם צבעים, תגיות מצב ומדי תקרה.
+# עיצוב: "קוקפיט" כהה כמו מרכז הבקרה (05/11/2026) - שורת מדדים, Meta בפאנל רחב, שירות לכל כרטיס זכוכית.
+# השכבה המשותפת (צבעים, רקע הסוכנים, הפס העליון עם חזרה לדף הראשי בלבד) - hub_theme.py; תגיות מצב ומדים - control_page.CSS.
 # הנתונים: subscriptions.py. מה שלא נבדק נאמר במפורש בדף, ומחיר לא ידוע מוצג כ"לא ידוע" - לא מנחשים.
 
 import datetime as dt
 import html
 
 import control_page
+import hub_theme
 import subscriptions
 import team_art
 
@@ -134,7 +136,7 @@ def meta_html(d):
     prev = HEB_M[(d["updated"].month - 2) % 12]
     st = a.get("status")
     acc_state = "ok" if st == 1 else "problem"
-    big = (f'<div class="kpis">'
+    big = (f'<div class="mstats">'
            f'<div><span>הוצאה ב{month}</span><b class="num">{cur(sp.get("this_month", {}).get("spend", 0))}</b></div>'
            f'<div><span>ב{prev}</span><b class="num">{cur(sp.get("last_month", {}).get("spend", 0))}</b></div>'
            f'<div><span>מאז שנפתח החשבון</span><b class="num">{cur(a.get("spent_total", 0))}</b></div>'
@@ -202,7 +204,7 @@ def services_html(d):
         dl = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in rows)
         notes = "".join(f"<li>{esc(n)}</li>" for n in s.get("notes", []))
         link = (f'<a href="{esc(s["console"])}" target="_blank" rel="noopener">לחשבון</a>') if s.get("console") else ""
-        out += (f'<article class="svc s-{state}" aria-labelledby="sv-{s["id"]}">'
+        out += (f'<article class="panel svc s-{state}" aria-labelledby="sv-{s["id"]}">'
                 f'<header><h3 id="sv-{s["id"]}">{esc(s["name"])}</h3>{chip(state)}'
                 f'<span class="price num">{esc(price_text(s))}</span></header>'
                 f'<p class="what">{esc(s["what"])}</p>'
@@ -297,49 +299,53 @@ def attention(d):
 
 
 CSS = control_page.CSS + """
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-block:1px solid var(--line);margin-block-end:18px}
-.kpis div{padding:12px 14px;border-inline-start:1px solid var(--line)}.kpis div:first-child{border-inline-start:0;padding-inline-start:0}
-.kpis span{display:block;font-size:13px;color:var(--muted)}.kpis b{display:block;font-size:26px;font-weight:900;line-height:1.2}
+.mstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-block:4px 18px}
+.mstats div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.mstats span{display:block;font-size:13px;color:var(--muted)}.mstats b{display:block;font-size:24px;font-weight:900;line-height:1.25}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:14.5px;margin-block:8px}
-dt{color:var(--muted)}dd{color:var(--ink)}
-.toks{list-style:none;display:grid;gap:8px}.toks li{padding:10px 0;border-block-end:1px solid var(--line)}
+dt{color:var(--muted)}dd{color:var(--ink);min-inline-size:0;overflow-wrap:anywhere}
+.toks{list-style:none;display:grid;gap:4px}.toks li{padding:10px 0;border-block-end:1px solid var(--line)}.toks li:last-child{border:0}
 .trow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.trow code{font-weight:700}
-code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--surface);padding:1px 6px;border-radius:5px}
-.scopes{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:6px}details summary{cursor:pointer;color:var(--b700);font-size:14px;font-weight:700}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:rgba(255,255,255,.08);color:var(--soft);padding:1px 6px;border-radius:5px}
+.scopes{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:6px}details summary{cursor:pointer;color:var(--brand);font-size:14px;font-weight:700}
 .notes{font-size:14px;color:var(--soft);padding-inline-start:18px;margin-block:8px}
-.featured{border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-block-end:36px}
-.featured h2{display:flex;gap:10px;align-items:center;font-size:22px}
-.svcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
-.svc{padding-block:18px;border-block-start:1px solid var(--line)}
+.meta h2{font-size:21px}.what{color:var(--soft);margin-block:2px 10px}
+.svcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.svc{display:flex;flex-direction:column;gap:2px}
 .svc header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.svc h3{font-size:18px;font-weight:800}
-.svc .price{margin-inline-start:auto;font-weight:800}.svc .what{color:var(--soft);margin-block:4px 2px}
+.svc .price{margin-inline-start:auto;font-weight:800}.svc .what{margin-block:6px 0;font-size:15px}
 .svc .plan{font-size:14px;color:var(--muted)}.svc .why{font-size:14px;color:var(--a700);font-weight:700;margin-block-start:6px}
-.svc.s-problem{border-block-start:3px solid var(--a700)}
-.svc footer{display:flex;align-items:center;gap:12px;font-size:14px;margin-block-start:6px}
+.svc.s-problem{border-color:rgba(255,159,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 24px rgba(255,159,28,.18),0 14px 40px rgba(0,0,0,.35)}
+.svc footer{display:flex;align-items:center;gap:12px;font-size:14px;margin-block-start:auto;padding-block-start:10px}
 .faces{display:inline-flex;gap:2px;vertical-align:middle}
-.lead{font-size:17px;color:var(--soft);margin-block:-6px 18px;max-inline-size:60ch}
+.lead{font-size:16px;color:var(--soft);max-inline-size:70ch;margin-block-end:14px}
 .fixed .sum{font-weight:800;border-block-end:0}
-.attn{list-style:none;display:grid;gap:8px;margin-block-end:28px}.attn li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.attn{list-style:none;display:grid;gap:8px;margin-block-end:16px}.attn li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .keys thead th{font-size:13px;color:var(--muted);font-weight:500}
-@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}.kpis div:nth-child(3){border-inline-start:0;padding-inline-start:0}
-.two,.svcs{grid-template-columns:1fr}.featured{padding:16px}.keys td.muted{display:block}}"""
+.duo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;margin-block-start:16px}
+.block{margin-block-start:16px}.block>h2{margin-block-end:12px}
+.duo>*{min-inline-size:0}.keys code{white-space:normal;overflow-wrap:anywhere}.keys th{min-inline-size:0}
+@media (max-width:1100px){.svcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){dl{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.mstats{grid-template-columns:1fr 1fr}.two,.svcs,.duo{grid-template-columns:1fr}.keys td.muted{display:block}}"""
 
 
-def render(d):
+def logo_src(client_dir):
+    return control_page.logo_src(client_dir)
+
+
+def render(d, logo=""):
     now = d["updated"]
     total, unknown, fixed = fixed_html(d)
     m = d["live"].get("meta") or {}
     spend = (m.get("spend") or {}).get("this_month", {}).get("spend")
     month = HEB_M[now.month - 1]
     prev_spend = (m.get("spend") or {}).get("last_month", {}).get("spend")
-    say = f'{len(d["services"])} שירותים מחוברים, <span class="num">{usd(total)}</span> בחודש קבוע'
     sub = []
     if unknown:
-        sub.append(f'לא כולל {" ו".join(unknown)} - המחיר לא רשום אצלנו.')
-    if spend is not None:
-        sub.append(f'פרסום ב-Meta ב{month} עד עכשיו: <span class="num">{ils(spend)}</span>'
-                   + (f' (ב{HEB_M[(now.month - 2) % 12]}: <span class="num">{ils(prev_spend)}</span>).' if prev_spend is not None else "."))
+        sub.append(f'העלות הקבועה לא כוללת את {" ו".join(unknown)} - המחיר לא רשום אצלנו.')
+    if prev_spend is not None:
+        sub.append(f'פרסום ב-Meta ב{HEB_M[(now.month - 2) % 12]}: <span class="num">{ils(prev_spend)}</span>.')
     att = attention(d)
     if att:
         alert = '<ul class="attn">' + "".join(f"<li>{chip(s)}<span>{esc(t)}</span></li>" for s, t in att) + "</ul>"
@@ -348,6 +354,17 @@ def render(d):
     age = d["live_age"]
     fresh = "עוד לא נשלפו נתונים חיים" if age is None else f'הנתונים החיים נשלפו {when(d["live"].get("refreshed_at"), True)}'
     agents = sorted({a for s in d["services"] for a in s.get("agents", [])})
+    probs = sum(1 for s, _ in att if s == "problem")
+    kpis = (f'<div class="kpis">'
+            f'<div class="panel kpi"><span class="l">עלות קבועה לחודש</span><span class="v num">{usd(total)}</span>'
+            f'<span class="note" style="margin:0">{"בלי " + str(len(unknown)) + " שמחירם לא ידוע" if unknown else "כל המחירים ידועים"}</span></div>'
+            f'<div class="panel kpi"><span class="l">שירותים מחוברים</span><span class="v num">{len(d["services"])}</span>'
+            f'<span class="note" style="margin:0">כולל Meta</span></div>'
+            f'<div class="panel kpi{" hot" if att else ""}"><span class="l">דורשים תשומת לב</span><span class="v num">{len(att)}</span>'
+            f'<span class="note" style="margin:0">{(str(probs) + " מהם תקלה") if probs else ("הכל תקין" if not att else "בלי תקלות")}</span></div>'
+            f'<div class="panel kpi hot"><span class="l">פרסום ב-Meta ב{month}</span>'
+            f'<span class="v num">{ils(spend) if spend is not None else "-"}</span><span class="note" style="margin:0">עד עכשיו</span></div></div>')
+    meta_state = "ok" if (m.get("account") or {}).get("status") == 1 else ("unknown" if not m else "problem")
     return f"""<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -356,21 +373,23 @@ def render(d):
 <meta name="robots" content="noindex, nofollow">
 <title>המנויים - מדפסה</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<style>{CSS}</style>
+<style>{hub_theme.BASE_CSS}{CSS}</style>
 </head>
 <body>
 {team_art.sprite(agents)}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<nav class="wrap nav" aria-label="ניווט"><b>המנויים - על מה אנחנו משלמים</b><a href="/">דף השער</a><a href="index.html">דף הבית</a><a href="team.html">חדר הצוות</a><a href="control.html">מרכז הבקרה</a>
-<span>{esc(fresh)}</span></nav>
-<header class="wrap top"><h1 class="say">{say}</h1><p class="lead">{" ".join(sub)}</p>{alert}</header>
+{hub_theme.bg_html("image")}
+{hub_theme.nav_html("subscriptions", now, logo)}
+<header class="wrap head"><h1>המנויים</h1><span class="muted" style="font-size:14px">{esc(fresh)}</span></header>
 <main id="main" class="wrap">
-<section class="featured" aria-labelledby="h-meta"><h2 id="h-meta">Meta {chip("ok" if (m.get("account") or {}).get("status") == 1 else ("unknown" if not m else "problem"))}</h2>
+{kpis}
+{f'<p class="lead">{" ".join(sub)}</p>' if sub else ""}{alert}
+<section class="panel meta" aria-labelledby="h-meta"><h2 id="h-meta">Meta {chip(meta_state)}</h2>
 <p class="what">פרסום ממומן בפייסבוק ובאינסטגרם, ותזמון פוסטים אורגניים. משלמים רק על מודעות שרצות.</p>{meta_html(d)}</section>
-<section aria-labelledby="h-all"><h2 id="h-all">שאר השירותים</h2><div class="svcs">{services_html(d)}</div></section>
-<div class="grid">
-<section aria-labelledby="h-keys"><h2 id="h-keys">טוקנים ומפתחות</h2>{keys_html(d)}</section>
-<section aria-labelledby="h-fix"><h2 id="h-fix">עלות קבועה לחודש</h2>{fixed}</section>
+<section class="block" aria-labelledby="h-all"><h2 id="h-all">שאר השירותים</h2><div class="svcs">{services_html(d)}</div></section>
+<div class="duo">
+<section class="panel" aria-labelledby="h-keys"><h2 id="h-keys">טוקנים ומפתחות</h2>{keys_html(d)}</section>
+<section class="panel" aria-labelledby="h-fix"><h2 id="h-fix">עלות קבועה לחודש</h2>{fixed}</section>
 </div>
 <p class="note">לא נבדק מכאן: היתרה בחשבון OpenAI (חוק 8), היתרה בחשבון ElevenLabs (אין כלי לזה במחבר - הצריכה מהיומן של השער), החשבונית של DigitalOcean (הטוקן בלי הרשאת חיוב), ומחיר המנוי של Claude והדומיין ב-Box.</p>
 </main>
@@ -383,5 +402,5 @@ def render(d):
 def build(client_dir, hub_dir):
     d = subscriptions.collect(client_dir)
     out = hub_dir / "subscriptions.html"
-    out.write_text(render(d), encoding="utf-8")
+    out.write_text(render(d, logo_src(client_dir)), encoding="utf-8")
     return out, d
