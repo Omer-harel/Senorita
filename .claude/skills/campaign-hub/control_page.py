@@ -1,16 +1,19 @@
 # מרכז הבקרה - clients/<לקוח>/hub/control.html: עלויות ותקלות. נבנה מ-build_hub.py, ואונליין ב-hub.madpesa.co.il.
-# עיצוב: סקיצה א׳ "דוח החודש" (hub/sketches/control-a.html), מתן בחר 03/11/2026.
+# עיצוב: "קוקפיט" כהה (hub/sketches/control-dark-b.html), מתן בחר 05/11/2026 - שורת מדדים, לוח פאנלים, בריאות כאריחים.
+# השכבה המשותפת (צבעים, זכוכית, רקע הסוכנים, הפס העליון עם חזרה לדף הראשי בלבד) - hub_theme.py.
+# הגרסה הבהירה הקודמת (סקיצה א׳ "דוח החודש", 03/11/2026) - בהיסטוריית git.
 # הנתונים: control.py. רק מה שבאמת נמדד; מה שלא נמדד נאמר במפורש בדף.
-# גרף: צבעי המותג שעברו את בודק הצבעים של הסקיל dataviz - #0098A8 (תשלום ישיר) ו-#EA591B (מתוך המנויים).
+# גרף על כהה: #2EC4C9 (תשלום ישיר) ו-#FF9F1C (מתוך המנויים) - אותם צבעים כמו דף השער.
 
 import html
 
 import control
+import hub_theme
 import team_art
 
 esc = lambda s: html.escape(str(s or ""), quote=True)
 usd = lambda v: f"${v:,.2f}"
-PAID, PRE = "#0098A8", "#EA591B"
+PAID, PRE = "#2EC4C9", "#FF9F1C"
 AG = {"creative": ("יעל", "קריאייטיב"), "video": ("עומר", "וידאו")}
 REST = "איתן, מאיה, נועה, טל, דניאל, רועי"
 HEB_M = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
@@ -57,11 +60,11 @@ def chart(d, h=190, w=720):
         if hq:
             g += f'<rect x="{cx:.1f}" y="{y - hq:.1f}" width="{bw:.1f}" height="{max(hq, 2):.1f}" rx="3" fill="{PRE}"/>'
         bars += g + "</g>"
-    ticks = "".join(f'<text x="{k * step + step / 2:.1f}" y="{h - 5}" text-anchor="middle" font-size="11" fill="#687077">'
+    ticks = "".join(f'<text x="{k * step + step / 2:.1f}" y="{h - 5}" text-anchor="middle" font-size="11" fill="#8B959C">'
                     f'{days[k]["day"].day}/{days[k]["day"].month}</text>' for k in (0, 10, 20, len(days) - 1))
-    grid = (f'<line x1="0" x2="{w}" y1="{plot}" y2="{plot}" stroke="#DDE3E6"/>'
-            f'<line x1="0" x2="{w}" y1="6" y2="6" stroke="#EDF1F2" stroke-dasharray="3 4"/>'
-            f'<text x="0" y="16" font-size="11" fill="#687077">{usd(top)}</text>')
+    grid = (f'<line x1="0" x2="{w}" y1="{plot}" y2="{plot}" stroke="rgba(255,255,255,.16)"/>'
+            f'<line x1="0" x2="{w}" y1="6" y2="6" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>'
+            f'<text x="0" y="16" font-size="11" fill="#8B959C">{usd(top)}</text>')
     total = sum(x["paid"] + x["prepaid"] for x in days)
     rows = "".join(f'<tr><td>{x["day"].day}/{x["day"].month}</td><td class="num">{usd(x["paid"])}</td>'
                    f'<td class="num">{usd(x["prepaid"])}</td></tr>' for x in reversed(days) if x["paid"] or x["prepaid"])
@@ -87,16 +90,6 @@ def agent_bars(summary):
             f'<p class="note">שאר הצוות עובד בטקסט - זה כלול במנוי של Claude, ולא נמדד כאן.</p>')
 
 
-def caps_html(d, month):
-    out = ""
-    for c in d["caps"]:
-        st = "problem" if c["pct"] >= 95 else ("warning" if c["pct"] >= 80 else "ok")
-        out += (f'<div class="cap"><div class="capt"><b>{esc(c["name"])}</b>'
-                f'<span class="num muted">{c["used"]:,.0f} / {c["cap"]:,} קרדיטים</span></div>'
-                f'<div class="meter m-{st}" role="img" aria-label="{c["pct"]:.0f}% מהתקרה"><i style="inline-size:{max(c["pct"], 0.5):.1f}%"></i></div>'
-                f'<span class="note">{c["pct"]:.0f}% מהתקרה של {esc(month)}</span></div>')
-    return out
-
 
 def incidents_html(d):
     open_ = [i for i in d["incidents"] if i["severity"] != "resolved"]
@@ -118,62 +111,68 @@ def incidents_html(d):
     return out + "</ul>" + res
 
 
-def health_html(d):
-    rows = "".join(f'<tr><th scope="row">{esc(h["system"])}<small>{esc(h["what"])}</small></th>'
-                   f'<td>{chip(h["state"])}</td><td class="muted">{esc(h["detail"])}</td></tr>' for h in d["health"])
-    return f'<table class="health"><tbody>{rows}</tbody></table>'
 
-
-CSS = """:root{--b600:#0098A8;--b700:#007D8C;--b800:#066573;--b50:#E6F9FB;--b100:#C2F0F4;--accent:#EA591B;--a700:#C44000;--a50:#FFF3EB;
---ink:#181B1E;--soft:#3B4146;--muted:#687077;--line:#DDE3E6;--surface:#F5F7F8}
-*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:light}
-body{font-family:"Heebo","Assistant",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
-a{color:var(--b700)}:focus-visible{outline:3px solid var(--b700);outline-offset:2px;border-radius:6px}
-.skip-link{position:absolute;inset-inline-start:16px;top:-60px;background:#fff;padding:8px 12px;z-index:9;border-radius:8px}.skip-link:focus{top:12px}
-.wrap{max-inline-size:1240px;margin-inline:auto;padding-inline:24px}
-.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;padding:5px 9px 5px 11px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+CSS = """
+.wrap{max-inline-size:1320px;margin-inline:auto;padding-inline:24px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;padding:6px 10px 6px 12px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
 .st svg{inline-size:14px;block-size:14px;flex:none}
-.st-ok{background:#fff;color:var(--b700);border-color:var(--line)}.st-warning{background:var(--a50);color:var(--a700);border-color:#F8C9B0}
-.st-problem{background:var(--a700);color:#fff}.st-unknown{background:#fff;color:var(--muted);border:1px dashed #AEB7BD}
-.num{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.note{font-size:13px;color:var(--muted);margin-block-start:6px}
-.av{border-radius:50%;background:var(--surface);flex:none}
-.nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding-block:18px 0;font-size:15px}
-.nav b{font-weight:800;color:var(--b700);margin-inline-end:auto}.nav span{color:var(--muted);font-size:13px}
-.top{padding-block:6px 4px}
-.say{font-size:34px;font-weight:900;line-height:1.2;letter-spacing:-.015em;max-inline-size:26ch;margin-block:4px 16px}
-.alert{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px;border-radius:12px;background:var(--a50);border:1px solid #F8C9B0;margin-block-end:28px}
-.alert.calm{background:var(--b50);border-color:var(--b100)}
-.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:44px;padding-block-end:24px}
-h2{font-size:18px;font-weight:800;margin-block-end:12px}section{margin-block-end:32px}
+.st-ok,.st-resolved{background:rgba(46,196,201,.12);color:#7FE3E6;border-color:rgba(46,196,201,.35)}
+.st-warning{background:rgba(255,159,28,.14);color:#FFC170;border-color:rgba(255,159,28,.45)}
+.st-problem{background:var(--accent);color:var(--on-accent)}.st-unknown{color:var(--soft);border:1px dashed rgba(255,255,255,.28)}
+.note{font-size:13px;color:var(--muted);margin-block-start:8px}
+.av{border-radius:50%;background:rgba(255,255,255,.9);flex:none}
+h1.say{font-size:clamp(28px,3.4vw,44px);font-weight:900;line-height:1.15;letter-spacing:-.015em;max-inline-size:24ch}
+h2{font-size:17px;font-weight:800;margin-block-end:14px;display:flex;align-items:center;gap:8px}
+.alert{display:inline-flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 16px;border-radius:14px;border:1px solid rgba(255,159,28,.45);background:rgba(255,159,28,.08)}
+.alert.calm{border-color:rgba(46,196,201,.35);background:rgba(46,196,201,.07)}
 .chartbox{position:relative}.chart{display:block;inline-size:100%;block-size:auto;margin-block-end:8px;overflow:visible}
-.chart .day{cursor:pointer;outline:none}.chart .day:hover rect:not(.hit),.chart .day:focus rect:not(.hit){filter:brightness(.88)}
-.chart .day:focus .hit{fill:rgba(0,125,140,.08)}
-.tip{position:absolute;top:18px;transform:translateX(-50%);direction:rtl;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.chart .day{cursor:pointer;outline:none}.chart .day:hover rect:not(.hit),.chart .day:focus rect:not(.hit){filter:brightness(1.25) drop-shadow(0 0 6px currentColor)}
+.chart .day:focus .hit{fill:rgba(46,196,201,.08)}
+.tip{position:absolute;top:18px;transform:translateX(-50%);direction:rtl;background:#F5F7F8;color:#0B1418;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft)}
 .key i{display:inline-block;inline-size:12px;block-size:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
-.tbl{margin-block-start:10px;font-size:14px}.tbl summary{cursor:pointer;color:var(--b700);font-weight:700}
+.tbl{margin-block-start:10px;font-size:14px}.tbl summary{cursor:pointer;color:var(--brand);font-weight:700}
 .tbl table{border-collapse:collapse;margin-block-start:8px;min-inline-size:280px}.tbl th,.tbl td{padding:5px 10px;border-block-end:1px solid var(--line);text-align:start}
 .tbl th{font-weight:500;color:var(--muted);font-size:13px}.tbl td.num{text-align:end}
 .agents,.camps,.fixed{list-style:none}
-.agents li{display:grid;grid-template-columns:36px 150px 1fr 76px;gap:12px;align-items:center;padding-block:8px;border-block-end:1px solid var(--line)}
+.agents li{display:grid;grid-template-columns:36px 130px 1fr 70px;gap:12px;align-items:center;padding-block:9px;border-block-end:1px solid var(--line)}
+.agents li:last-child,.camps li:last-child,.fixed li:last-child{border:0}
 .agents .who b{display:block;font-weight:800;line-height:1.2}.agents .who small{color:var(--muted);font-size:13px}
-.agents .bar{block-size:10px;background:var(--surface);border-radius:4px;overflow:hidden}.agents .bar i{display:block;block-size:100%;background:var(--b600);border-radius:4px}
-.agents .rest{grid-template-columns:1fr 76px}.agents .num{text-align:end;font-weight:700}
-.camps li,.fixed li{display:flex;justify-content:space-between;gap:12px;padding-block:7px;border-block-end:1px solid var(--line);font-size:15px}
+.agents .bar{block-size:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}.agents .bar i{display:block;block-size:100%;background:var(--brand);border-radius:4px;box-shadow:0 0 12px rgba(46,196,201,.6)}
+.agents .rest{grid-template-columns:1fr 70px}.agents .num{text-align:end;font-weight:700}
+.camps li,.fixed li{display:flex;justify-content:space-between;gap:12px;padding-block:8px;border-block-end:1px solid var(--line);font-size:15px}
 .fixed small{font-size:12.5px}
-.cap{margin-block-end:14px}.capt{display:flex;justify-content:space-between;gap:10px;font-size:15px}
-.meter{block-size:10px;background:var(--surface);border-radius:4px;overflow:hidden;margin-block:6px 2px}.meter i{display:block;block-size:100%;background:var(--b600);border-radius:4px}
-.meter.m-warning i{background:var(--accent)}.meter.m-problem i{background:var(--a700)}
-.incs{list-style:none;display:grid;gap:10px}.incs li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
-.incs li.problem{border-color:#F8C9B0}.incs.done li{background:var(--surface);border-color:transparent}.incs.done b{font-weight:500;color:var(--soft)}
-.sub{font-size:15px;font-weight:700;margin-block:18px 8px;color:var(--soft)}
-.calm{margin-block-end:4px}.incs b{display:block}.incs span{display:block;font-size:14px;color:var(--soft)}.incs .fix{color:var(--b800);margin-block-start:2px}
-.health{inline-size:100%;border-collapse:collapse;font-size:15px}.health th,.health td{padding:9px 6px;border-block-end:1px solid var(--line);text-align:start;vertical-align:middle}
+.cap{margin-block-end:16px}.capt{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.meter{block-size:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;margin-block:7px 2px}
+.meter i{display:block;block-size:100%;background:var(--brand);border-radius:4px;box-shadow:0 0 12px rgba(46,196,201,.6)}
+.meter.m-warning i{background:var(--accent);box-shadow:0 0 12px rgba(255,159,28,.6)}.meter.m-problem i{background:#FF6B3D}
+.incs{list-style:none;display:grid;gap:10px}.incs li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.incs li.problem{border-color:rgba(255,159,28,.5)}.incs.done b{font-weight:500;color:var(--soft)}
+.sub{font-size:14px;font-weight:700;margin-block:18px 8px;color:var(--soft)}
+.incs b{display:block}.incs span{display:block;font-size:14px;color:var(--soft)}.incs .fix{color:var(--brand);margin-block-start:2px}
+.health{inline-size:100%;border-collapse:collapse;font-size:15px}.health th,.health td{padding:10px 6px;border-block-end:1px solid var(--line);text-align:start;vertical-align:middle}
+.health tr:last-child th,.health tr:last-child td{border:0}
 .health th small{display:block;font-weight:400;color:var(--muted);font-size:13px}
-footer{font-size:13px;color:var(--muted);padding-block:8px 32px;border-block-start:1px solid var(--line)}
-@media (max-width:900px){.grid{grid-template-columns:1fr;gap:8px}.say{font-size:27px}.agents li{grid-template-columns:36px 1fr 70px}.agents .bar{display:none}
+footer{font-size:13px;color:var(--muted);padding-block:18px 32px}
+@media (max-width:900px){.agents li{grid-template-columns:36px 1fr 64px}.agents .bar{display:none}
 .health td.muted{display:block;padding-block-start:0;border:0}.health tr{display:grid;grid-template-columns:1fr auto;border-block-end:1px solid var(--line)}.health th,.health td{border:0}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}"""
+
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:30px 20px}
+.head h1{font-size:30px;font-weight:900}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-block-end:16px}
+.kpi{padding:18px 20px;display:grid;gap:4px}
+.kpi .l{font-size:14px;color:var(--soft)}.kpi .v{font-size:34px;font-weight:900;line-height:1.1;letter-spacing:-.01em}
+.kpi.hot .v{color:var(--accent)}.kpi .meter{margin-block:8px 0}
+.kpi::after{content:"";position:absolute;inset-inline-end:-30%;bottom:-60%;inline-size:70%;block-size:100%;border-radius:50%;filter:blur(26px);background:rgba(46,196,201,.35);opacity:.45;pointer-events:none}
+.kpi.hot::after{background:rgba(255,159,28,.4)}
+.kpi{overflow:hidden}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.span2{grid-column:span 2}.span3{grid-column:1/-1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.ht{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.035);display:grid;gap:6px}
+.ht b{font-size:15px}.ht small{font-size:13px;color:var(--muted)}.ht .d{font-size:13px;color:var(--soft)}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:1fr}.span2{grid-column:auto}.kpi .v{font-size:28px}}
+"""
 
 JS = """<script>
 (function(){var box=document.querySelector('.chartbox');if(!box)return;var tip=box.querySelector('.tip'),svg=box.querySelector('svg');
@@ -186,13 +185,19 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});})
 </script>"""
 
 
-def render(d):
+def kpi_cap(c):
+    st = "problem" if c["pct"] >= 95 else ("warning" if c["pct"] >= 80 else "ok")
+    return (f'<div class="panel kpi{" hot" if st != "ok" else ""}"><span class="l">{esc(c["name"])} - מהתקרה</span>'
+            f'<span class="v num">{c["pct"]:.0f}%</span><div class="meter m-{st}" role="img" aria-label="{c["pct"]:.0f}% מהתקרה">'
+            f'<i style="inline-size:{max(c["pct"], .5):.1f}%"></i></div>'
+            f'<span class="note num" style="margin:0">{c["used"]:,.0f} / {c["cap"]:,} קרדיטים</span></div>')
+
+
+def render(d, logo=""):
     now = d["updated"]
     month, prev = HEB_M[now.month - 1], HEB_M[(now.month - 2) % 12]
     probs = [i for i in d["incidents"] if i["severity"] == "problem"]
     warns = [i for i in d["incidents"] if i["severity"] == "warning"]
-    say = (f'ב{month} עד עכשיו: <span class="num">{usd(d["month"]["total"])}</span> על AI. '
-           f'ב{prev}: <span class="num">{usd(d["prev_month"]["total"])}</span>.')
     if probs:
         alert = (f'<div class="alert">{chip("problem")}<span><b>{len(probs)} {"תקלה פתוחה" if len(probs) == 1 else "תקלות פתוחות"}:</b> '
                  f'{esc(probs[0]["title"])}</span></div>')
@@ -205,6 +210,13 @@ def render(d):
                     f'<span class="num">{usd(f["usd_month"])} לחודש</span></li>' for f in d["fixed"])
     camps = "".join(f'<li><span>{esc(c)}</span><span class="num">{usd(v)}</span></li>' for c, v in d["all"]["by_campaign"])
     since = f'{d["first"].day}/{d["first"].month}' if d.get("first") else ""
+    kpis = (f'<div class="kpis"><div class="panel kpi hot"><span class="l">{month} עד עכשיו</span>'
+            f'<span class="v num">{usd(d["month"]["total"])}</span><span class="note" style="margin:0">עלויות AI</span></div>'
+            f'<div class="panel kpi"><span class="l">{prev}</span><span class="v num">{usd(d["prev_month"]["total"])}</span>'
+            f'<span class="note" style="margin:0">חודש שלם</span></div>' + "".join(kpi_cap(c) for c in d["caps"][:2]) + '</div>')
+    tiles = "".join(f'<div class="ht"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">'
+                    f'<b>{esc(h["system"])}</b>{chip(h["state"])}</div><small>{esc(h["what"])}</small>'
+                    f'<span class="d">{esc(h["detail"])}</span></div>' for h in d["health"])
     return f"""<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -213,28 +225,25 @@ def render(d):
 <meta name="robots" content="noindex, nofollow">
 <title>מרכז הבקרה - מדפסה</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<style>{CSS}</style>
+<style>{hub_theme.BASE_CSS}{CSS}</style>
 </head>
 <body>
 {team_art.sprite(["creative", "video"])}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<nav class="wrap nav" aria-label="ניווט"><b>מרכז הבקרה - עלויות ותקלות</b><a href="/">דף השער</a><a href="index.html">דף הבית</a><a href="team.html">חדר הצוות</a><a href="subscriptions.html">המנויים</a>
-<span>עודכן {now.day}/{now.month} {now:%H:%M}</span></nav>
-<header class="wrap top"><h1 class="say">{say}</h1>{alert}</header>
-<main id="main" class="wrap grid">
-<div>
-<section aria-labelledby="h-daily"><h2 id="h-daily">עלות יומית - 30 הימים האחרונים</h2>{chart(d)}</section>
-<section aria-labelledby="h-who"><h2 id="h-who">מי הוציא - מההתחלה{(" (" + since + ")") if since else ""}: {usd(d["all"]["total"])}</h2>{agent_bars(d["all"])}</section>
-<section aria-labelledby="h-inc"><h2 id="h-inc">תקלות ומה שמחכה לטיפול</h2>{incidents_html(d)}</section>
+{hub_theme.bg_html("image")}
+{hub_theme.nav_html("control", now, logo)}
+<header class="wrap head"><h1>מרכז הבקרה</h1>{alert}</header>
+<main id="main" class="wrap">{kpis}
+<div class="board">
+<section class="panel span2" aria-labelledby="h-daily"><h2 id="h-daily">עלות יומית - 30 הימים האחרונים</h2>{chart(d)}</section>
+<section class="panel" aria-labelledby="h-inc"><h2 id="h-inc">תקלות ומה שמחכה לטיפול</h2>{incidents_html(d)}</section>
+<section class="panel" aria-labelledby="h-who"><h2 id="h-who">מי הוציא - מההתחלה{(" (" + since + ")") if since else ""}: {usd(d["all"]["total"])}</h2>{agent_bars(d["all"])}</section>
+<section class="panel" aria-labelledby="h-camp"><h2 id="h-camp">לפי קמפיין</h2><ul class="camps">{camps}</ul></section>
+<section class="panel" aria-labelledby="h-fix"><h2 id="h-fix">עלויות קבועות</h2><ul class="fixed">{fixed}</ul></section>
+<section class="panel span3" aria-labelledby="h-health"><h2 id="h-health">בריאות המערכת</h2><div class="tiles">{tiles}</div></section>
 </div>
-<div>
-<section aria-labelledby="h-caps"><h2 id="h-caps">תקרות החודש</h2>{caps_html(d, month)}</section>
-<section aria-labelledby="h-camp"><h2 id="h-camp">לפי קמפיין</h2><ul class="camps">{camps}</ul></section>
-<section aria-labelledby="h-fix"><h2 id="h-fix">עלויות קבועות</h2><ul class="fixed">{fixed}</ul></section>
-<section aria-labelledby="h-health"><h2 id="h-health">בריאות המערכת</h2>{health_html(d)}</section>
 <p class="note">לא נמדד כאן: השימוש ב-Claude (כלול במנוי), ותקציב הפרסום ב-Meta - הוא בדוחות של רועי, ונשאר נפרד מעלויות ה-AI.
 וידאו וקול של Runway ו-ElevenLabs הם צריכה מתוך מנוי ששולם מראש; השווי בדולרים הוא הערכה לפי תעריף הקרדיט.</p>
-</div>
 </main>
 <footer class="wrap">דף פנימי - לא לפרסום. נבנה ע"י build_hub.py מתוך control.py: קבצי העלות, יומני המדיה והאורגני, דיווחי הסוכנים ובדיקות חיים.</footer>
 {JS}
@@ -243,8 +252,16 @@ def render(d):
 """
 
 
+def logo_src(client_dir):
+    import base64
+    try:
+        return "data:image/png;base64," + base64.b64encode((client_dir / "assets" / "logo.png").read_bytes()).decode("ascii")
+    except OSError:
+        return ""
+
+
 def build(client_dir, hub_dir):
     d = control.collect(client_dir)
     out = hub_dir / "control.html"
-    out.write_text(render(d), encoding="utf-8")
+    out.write_text(render(d, logo_src(client_dir)), encoding="utf-8")
     return out, d
