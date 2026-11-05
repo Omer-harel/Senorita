@@ -419,12 +419,12 @@ def view_leads():
 <label>קמפיין<input type="text" id="ld-camp" list="ld-camps" dir="ltr" placeholder="למשל hitech-tshirts-a" autocomplete="off"><datalist id="ld-camps"></datalist></label>
 <label>הערה<input type="text" id="ld-note"></label><button type="submit" class="btn"><svg aria-hidden="true"><use href="#i-leads"/></svg>הוספה</button></form>
 <p class="hint" id="ld-add-msg" role="status"></p></details>
-<div class="ld-filters"><div class="chips" id="ld-status" role="group" aria-label="סינון לפי מצב">{chips}</div>
+<div class="ld-filters"><div class="seg" id="ld-view" role="group" aria-label="תצוגה"><button type="button" data-view="board" aria-pressed="false"><svg aria-hidden="true"><use href="#i-board"/></svg>לוח</button><button type="button" data-view="list" aria-pressed="true"><svg aria-hidden="true"><use href="#i-list"/></svg>רשימה</button></div><div class="chips" id="ld-status" role="group" aria-label="סינון לפי מצב">{chips}</div>
 <label class="to">קמפיין <select id="ld-campaign"><option value="">כל הקמפיינים</option></select></label></div>
 <p class="ld-sum" id="ld-sum" role="status"></p>
 <div class="ld-list" id="ld-list" aria-live="polite"></div>
 <button type="button" class="btn ghost ld-more" id="ld-more" hidden>להציג עוד</button>
-<p class="note">קוד הפנייה מופיע בסוף הודעת הוואטסאפ של הלקוח - ככה מתאימים שיחה לכרטיס. סכומי עסקאות נשארים כאן בלבד, מאחורי הכניסה.</p>
+<p class="note">בלוח: במחשב גוררים כרטיס לעמודה, בטלפון מחליקים בין העמודות ובוחרים "העברה" בכרטיס. קוד הפנייה מופיע בסוף הודעת הוואטסאפ של הלקוח - ככה מתאימים שיחה לכרטיס. סכומי עסקאות נשארים כאן בלבד, מאחורי הכניסה.</p>
 </div></div>"""
 
 
@@ -649,7 +649,7 @@ display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:h
 .cmds pre{white-space:pre-wrap;font:inherit;font-size:14px;margin-block-start:6px}
 .cmds .more{justify-self:start;background:none;border:0;color:var(--b700);font-weight:700;cursor:pointer;padding:4px 0;min-block-size:36px}
 /* ---- לידים (04/11, docs/leads.md) ---- */
-.ld-body{padding-block:22px 8px;display:grid;gap:14px}.ld-body .note{font-size:14px;color:var(--muted)}
+.ld-body{padding-block:22px 8px;display:grid;gap:14px}.ld-live{min-inline-size:0}   /* שהלוח הרחב לא ימתח את הדף */.ld-body .note{font-size:14px;color:var(--muted)}
 .ld-add-wrap{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--surface)}
 .ld-add-wrap summary{cursor:pointer;font-weight:700;color:var(--b800);min-block-size:32px;display:flex;align-items:center}
 .ld-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;margin-block-start:12px}
@@ -670,7 +670,15 @@ display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:h
 .lead .nt{font-size:14px;color:var(--ink);background:var(--surface);border-radius:8px;padding:6px 10px}.lead .ld-edit{justify-self:start;font-size:13.5px}
 .ld-more{justify-self:center;margin-block-start:4px}.hint.ok{color:var(--b800)}.hint.err{color:var(--a700)}
 .badge{min-inline-size:22px;block-size:22px;padding:0 7px;border-radius:999px;background:var(--accent);color:#fff;font-size:13px;font-weight:800;display:inline-grid;place-items:center;margin-inline-start:6px}
-@media (max-width:980px){.ld-list{grid-template-columns:1fr}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#fff}.seg button{display:inline-flex;align-items:center;gap:6px;min-block-size:34px;padding:0 14px;border:0;border-radius:999px;background:none;cursor:pointer;font-size:14.5px;font-weight:600;color:var(--soft)}.seg button svg{inline-size:16px;block-size:16px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ld-list.kb{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max(230px,calc((100% - 48px) / 5));gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-block-end:8px;align-items:start}
+.kb-col{min-inline-size:0;background:var(--surface);border-radius:16px;padding:10px;display:grid;gap:10px;align-content:start;min-block-size:220px;scroll-snap-align:start;transition:box-shadow .15s,background .15s}
+.kb-col.c-new{background:var(--a50)}.kb-col.c-won{background:var(--b50)}.kb-col.over{box-shadow:inset 0 0 0 2px var(--b700);background:var(--b100)}
+.kb-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;padding-inline:4px}.kb-h .n{margin-inline-start:auto;font-size:13px;font-weight:700;color:var(--soft);background:#fff;border-radius:999px;padding:1px 9px;border:1px solid var(--line)}
+.kb .lead{min-inline-size:0;padding:12px 13px;gap:8px;cursor:grab}.kb .lead .src,.kb .lead .ct{overflow-wrap:anywhere}.kb .lead.st-new,.kb .lead.st-won{background:#fff}.kb .lead.dragging{opacity:.4}.kb .lead .chips{display:none}
+.lead .mv{display:none;align-items:center;gap:8px;font-size:14px;color:var(--soft)}.kb .lead .mv{display:flex}.lead .mv select{flex:1;min-block-size:40px;border:1px solid #AEB7BD;border-radius:10px;padding:0 10px;background:#fff;font:inherit}
+.kb-empty{font-size:13.5px;color:var(--muted);text-align:center;padding-block:14px}.kb-more{justify-self:center;min-block-size:40px}
+@media (max-width:980px){.ld-list{grid-template-columns:1fr}.ld-list.kb{grid-auto-columns:86vw;scroll-snap-type:x mandatory;margin-inline:-24px;padding-inline:24px;scroll-padding-inline:24px}.kb .lead{cursor:default}}
 /* ---- מסכים צרים ---- */
 @media (max-width:980px){
 .o-grid{grid-template-columns:1fr}.o-stage{border:0;padding:8px 8px 14px}.o-roster{display:block}.o-help{display:none}
@@ -939,23 +947,34 @@ else{st.textContent='לא נשלח: '+(res.j.error||('שגיאה '+res.status))+
 var LST={new:'חדש',replied:'נענה',quote:'הצעה',won:'נסגר',lost:'לא רלוונטי'},LKD={form:'טופס',whatsapp:'וואטסאפ',phone:'טלפון',manual:'ידני'},
 ldL=document.getElementById('ld-list'),ldSum=document.getElementById('ld-sum'),ldSel=document.getElementById('ld-campaign'),ldSt=document.getElementById('ld-status'),
 ldP=document.getElementById('p-leads'),ldB=document.getElementById('leads-badge'),ldAdd=document.getElementById('ld-add'),ldMore=document.getElementById('ld-more'),
-ldF={status:'open',campaign:''},ldSig='',ldTimer=null,ldNew=null,ldPage=1,ldLast=null,LD_PAGE=30,LD_OPEN=['new','replied','quote'];
+ldF={status:'open',campaign:''},ldSig='',ldTimer=null,ldNew=null,ldPage=1,ldLast=null,LD_PAGE=30,LD_OPEN=['new','replied','quote'],
+ldViewEl=document.getElementById('ld-view'),ldColPage={},LD_COL=25,ldDrag=null,
+ldView=(function(){try{var v=localStorage.getItem('ld-view');if(v==='board'||v==='list')return v;}catch(x){}return window.matchMedia&&matchMedia('(min-width:981px)').matches?'board':'list';})();   /* ברירת מחדל: לוח במחשב, רשימה בטלפון; הבחירה נשמרת */
 function ldVis(){return !!ldP&&!ldP.hidden&&document.visibilityState!=='hidden';}
 function leadCard(l,now){var who=l.name||('פנייה ב'+(LKD[l.kind]||l.kind)),src=[l.slug!=='manual'?l.slug:'',l.campaign,l.utm_content].filter(Boolean).join(' · ');
-var h='<article class="lead st-'+e(l.status)+'" data-lead="'+l.id+'"><div class="hd"><b>'+e(who)+'</b><code dir="ltr">'+e(l.code)+'</code><span class="kd">'+e(LKD[l.kind]||l.kind)+'</span><time datetime="'+e(l.created_at)+'">'+ago(l.created_at,now)+'</time></div>';
+var h='<article class="lead st-'+e(l.status)+'" data-lead="'+l.id+'" draggable="true"><div class="hd"><b>'+e(who)+'</b><code dir="ltr">'+e(l.code)+'</code><span class="kd">'+e(LKD[l.kind]||l.kind)+'</span><time datetime="'+e(l.created_at)+'">'+ago(l.created_at,now)+'</time></div>';
 if(src)h+='<p class="src" dir="ltr">'+e(src)+'</p>';
 var c=[];if(l.phone)c.push('<a href="tel:'+e(l.phone)+'" dir="ltr">'+e(l.phone)+'</a>');if(l.email)c.push('<a href="mailto:'+e(l.email)+'" dir="ltr">'+e(l.email)+'</a>');
 if(c.length)h+='<p class="ct">'+c.join(' · ')+'</p>';if(l.message)h+='<p class="ms">'+e(l.message)+'</p>';
 h+='<div class="chips">'+Object.keys(LST).map(function(k){return '<button type="button" class="chip" data-status="'+k+'" aria-pressed="'+(l.status===k)+'">'+LST[k]+'</button>';}).join('')+'</div>';
+h+='<label class="mv">העברה<select data-move aria-label="העברה למצב"><option value="">למצב...</option>'+Object.keys(LST).filter(function(k){return k!==l.status;}).map(function(k){return '<option value="'+k+'">'+LST[k]+'</option>';}).join('')+'</select></label>';
 var money=l.status==='quote'||l.status==='won',has=l.note||l.deal_value_ils!=null;
 if(l.note)h+='<p class="nt">'+e(l.note)+'</p>';
 h+='<button type="button" class="linkbtn ld-edit" data-edit>'+(has?'עריכת ההערה':'הערה')+(money?' והסכום':'')+'</button>';
 h+='<div class="row" data-fields hidden><input type="text" data-note value="'+e(l.note||'')+'" placeholder="הערה"><input type="number" inputmode="decimal" min="0" step="1" data-value value="'+e(l.deal_value_ils==null?'':l.deal_value_ils)+'" placeholder="סכום העסקה (₪)"'+(money?'':' hidden')+'><button type="button" class="btn ghost" data-save>שמירה</button></div><p class="msg" data-msg hidden></p></article>';return h;}
-function ldRender(items,now){var sg=items.map(function(l){return l.id+l.status+(l.updated_at||'');}).join('|')+'#'+ldF.status+ldF.campaign+ldPage;if(sg===ldSig)return;ldSig=sg;
+function ldBoard(items,now){var h='';Object.keys(LST).forEach(function(k){var col=items.filter(function(l){return l.status===k;}),shown=col.slice(0,LD_COL*(ldColPage[k]||1));
+h+='<section class="kb-col c-'+k+'" data-status="'+k+'" aria-label="'+LST[k]+'"><h3 class="kb-h">'+LST[k]+'<span class="n">'+col.length+'</span></h3>'+(shown.length?shown.map(function(l){return leadCard(l,now);}).join(''):'<p class="kb-empty">ריק</p>')+(shown.length<col.length?'<button type="button" class="btn ghost kb-more" data-col="'+k+'">עוד '+(col.length-shown.length)+'</button>':'')+'</section>';});
+ldL.innerHTML=h;ldMore.hidden=true;}
+function ldRender(items,now){var sg=items.map(function(l){return l.id+l.status+(l.updated_at||'');}).join('|')+'#'+ldView+ldF.status+ldF.campaign+ldPage+JSON.stringify(ldColPage);if(sg===ldSig)return;ldSig=sg;
+if(ldView==='board'){ldBoard(items,now);return;}
 var shown=items.slice(0,LD_PAGE*ldPage);
 ldL.innerHTML=shown.length?shown.map(function(l){return leadCard(l,now);}).join(''):'<p class="ld-empty">אין לידים '+(ldF.status==='open'?'פתוחים':ldF.status||ldF.campaign?'בסינון הזה':'עדיין')+'.</p>';
 ldMore.hidden=shown.length>=items.length;ldMore.textContent='להציג עוד ('+(items.length-shown.length)+' נוספים)';}
-function ldMatch(l){return (ldF.status===''||(ldF.status==='open'?LD_OPEN.indexOf(l.status)>=0:l.status===ldF.status))&&(!ldF.campaign||l.campaign===ldF.campaign);}
+function ldMatch(l){var st=ldView==='board'?'':ldF.status;   /* בלוח כל העמודות - הסינון לפי מצב לא רלוונטי */
+return (st===''||(st==='open'?LD_OPEN.indexOf(l.status)>=0:l.status===st))&&(!ldF.campaign||l.campaign===ldF.campaign);}
+function ldSetView(v,save){ldView=v;if(save){try{localStorage.setItem('ld-view',v);}catch(x){}}if(ldViewEl)ldViewEl.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.view===v));});
+if(ldSt)ldSt.hidden=v==='board';if(ldL)ldL.classList.toggle('kb',v==='board');ldSig='';ldDraw();}
+if(ldViewEl)ldViewEl.addEventListener('click',function(ev){var b=ev.target.closest('button[data-view]');if(b&&b.dataset.view!==ldView)ldSetView(b.dataset.view,true);});
 function ldDraw(){if(!ldLast)return;var now=T(ldLast.now),all=ldLast.items||[];ldCampaigns(all);var items=all.filter(ldMatch),nw=0,won=0;
 all.forEach(function(l){if(l.status==='new')nw++;if(l.status==='won')won++;});
 ldSum.textContent=all.length?items.length+' מוצגים · '+nw+' חדשים · '+won+' נסגרו · '+all.length+' סה"כ ב-90 הימים האחרונים':'עוד אין לידים.';ldRender(items,now);}
@@ -976,18 +995,31 @@ if(ldSt)ldSt.addEventListener('click',function(ev){var c=ev.target.closest('.chi
 c.setAttribute('aria-pressed','true');ldF.status=c.dataset.status||'';ldPage=1;ldDraw();});
 if(ldSel)ldSel.addEventListener('change',function(){ldF.campaign=ldSel.value;ldPage=1;ldDraw();});
 if(ldMore)ldMore.addEventListener('click',function(){ldPage++;ldDraw();});
+if(ldL)ldSetView(ldView);
 function ldSay(card,t,err){var m=card.querySelector('[data-msg]');m.hidden=!t;m.className='msg'+(err?' err':'');m.textContent=t;}
 function saveLead(card,body){body.id=+card.dataset.lead;card.querySelectorAll('button').forEach(function(x){x.disabled=true;});ldSay(card,'שומר...');
 fetch('/api/leads/update',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
 .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
-.then(function(res){if(res.ok){var x=document.createElement('div');x.innerHTML=leadCard(res.j.item,new Date());card.parentNode.replaceChild(x.firstChild,card);ldSig='';loadLeads();poll();}
-else{card.querySelectorAll('button').forEach(function(x){x.disabled=false;});ldSay(card,res.status===401?'צריך להתחבר מחדש - רעננו את הדף.':'לא נשמר: '+(res.j.error||('שגיאה '+res.status)),true);}})
-.catch(function(){card.querySelectorAll('button').forEach(function(x){x.disabled=false;});ldSay(card,'אין חיבור. נסו שוב.',true);});}
-if(ldL)ldL.addEventListener('click',function(ev){var card=ev.target.closest('.lead');if(!card)return;
+.then(function(res){if(res.ok){var it=res.j.item;if(ldLast&&ldLast.items){var k=-1;ldLast.items.forEach(function(x,i){if(x.id===it.id)k=i;});if(k>=0)ldLast.items[k]=it;else ldLast.items.unshift(it);ldSig='';ldDraw();}
+else{var x=document.createElement('div');x.innerHTML=leadCard(it,new Date());card.parentNode.replaceChild(x.firstChild,card);ldSig='';}loadLeads();poll();}
+else{ldFail(card,res.status===401?'צריך להתחבר מחדש - רעננו את הדף.':'לא נשמר: '+(res.j.error||('שגיאה '+res.status)));}})
+.catch(function(){ldFail(card,'אין חיבור. נסו שוב.');});}
+function ldFail(card,t){card.querySelectorAll('button').forEach(function(x){x.disabled=false;});ldSay(card,t,true);if(ldView==='board')setTimeout(function(){ldSig='';ldDraw();},4000);}   /* בלוח: הכרטיס חוזר לעמודה שלו */
+if(ldL)ldL.addEventListener('click',function(ev){var mr=ev.target.closest('.kb-more');if(mr){ldColPage[mr.dataset.col]=(ldColPage[mr.dataset.col]||1)+1;ldDraw();return;}
+var card=ev.target.closest('.lead');if(!card)return;
 var ed=ev.target.closest('[data-edit]');if(ed){var f=card.querySelector('[data-fields]');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus();return;}
 var c=ev.target.closest('.chip[data-status]');
 if(c){if(c.getAttribute('aria-pressed')==='true')return;saveLead(card,{status:c.dataset.status});return;}
 if(ev.target.closest('[data-save]')){var v=card.querySelector('[data-value]').value.trim();saveLead(card,{note:card.querySelector('[data-note]').value,deal_value_ils:v===''?null:v});}});
+if(ldL){ldL.addEventListener('change',function(ev){var s=ev.target.closest('[data-move]');if(!s||!s.value)return;saveLead(s.closest('.lead'),{status:s.value});});
+/* גרירה בין עמודות (עכבר במחשב) */
+ldL.addEventListener('dragstart',function(ev){var c=ev.target.closest('.lead');if(!c||ldView!=='board'){ev.preventDefault();return;}ldDrag=c;c.classList.add('dragging');try{ev.dataTransfer.setData('text/plain',c.dataset.lead);ev.dataTransfer.effectAllowed='move';}catch(x){}});
+ldL.addEventListener('dragend',function(){if(ldDrag)ldDrag.classList.remove('dragging');ldDrag=null;ldL.querySelectorAll('.kb-col.over').forEach(function(c){c.classList.remove('over');});});
+ldL.addEventListener('dragover',function(ev){var col=ev.target.closest('.kb-col');if(!col||!ldDrag)return;ev.preventDefault();try{ev.dataTransfer.dropEffect='move';}catch(x){}
+if(!col.classList.contains('over')){ldL.querySelectorAll('.kb-col.over').forEach(function(c){c.classList.remove('over');});col.classList.add('over');}});
+ldL.addEventListener('dragleave',function(ev){var col=ev.target.closest('.kb-col');if(col&&!col.contains(ev.relatedTarget))col.classList.remove('over');});
+ldL.addEventListener('drop',function(ev){var col=ev.target.closest('.kb-col');if(!col||!ldDrag)return;ev.preventDefault();var card=ldDrag;ldDrag=null;col.classList.remove('over');card.classList.remove('dragging');
+if(card.closest('.kb-col')===col)return;col.querySelector('.kb-h').insertAdjacentElement('afterend',card);saveLead(card,{status:col.dataset.status});});}
 if(ldAdd)ldAdd.addEventListener('submit',function(ev){ev.preventDefault();var b=ldAdd.querySelector('button[type=submit]'),m=document.getElementById('ld-add-msg'),g=function(i){return document.getElementById(i).value.trim();};
 var body={name:g('ld-name'),phone:g('ld-phone'),campaign:g('ld-camp'),note:g('ld-note')};
 if(!body.name&&!body.phone){m.textContent='צריך לפחות שם או טלפון.';m.className='hint err';return;}b.disabled=true;m.textContent='שומר...';m.className='hint';
