@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # בונה את דף הבית של מכונת הקמפיינים: clients/<לקוח>/hub/index.html - מקומי בלבד, לעולם לא ב-public/.
-# עיצוב: סקיצה א׳ "עכשיו" (hub/sketches/a-now.html), שמתן בחר ב-30/10/2026; התוכנית האורגנית -
-# סקיצה ב׳ "הפיד של החודש" (hub/sketches/plan-b.html), 31/10/2026.
+# עיצוב: "קוקפיט" כהה כמו מרכז הבקרה (06/11/2026) - שורת מדדים, הקמפיין הפעיל ותוכניות החודש בפאנלי זכוכית.
+# השכבה המשותפת והפס העליון (רק "לדף הראשי", בלי קישורים לדפי ההאב האחרים - הכרעת מתן) - hub_theme.py.
+# המבנה המקורי: סקיצה א׳ "עכשיו" (30/10/2026) והפיד של החודש, סקיצה ב׳ (31/10/2026) - בהיסטוריית git.
 #
 # קורא: campaigns/*/campaign.json (רק קמפיין עם הקובץ הזה מוצג), public/<slug>/ (מה חי),
 # reports/*.html, organic/posts.md, organic/plan-YYYY-MM.md (תוכניות מאיה), inbox/ (תיבת החומרים), קבצי ה-JSON שליד הקריאייטיבים (עלויות), logs/media-ledger.jsonl
@@ -543,74 +544,53 @@ fetch('../organic/queue.json',{credentials:'same-origin',cache:'no-store'}).then
 # ---------- תצוגה (סקיצה א׳ - "עכשיו") ----------
 
 CSS = """
-:root{--brand:#13ABBD;--brand-700:#007D8C;--brand-50:#E6F9FB;--accent:#EA591B;--ink:#181B1E;--ink-soft:#3B4146;
---muted:#687077;--line:#DDE3E6;--surface:#F5F7F8;--white:#FFFFFF;--gutter:20px}
-*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:light}
-body{font-family:"Heebo","Assistant",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.6;color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased}
 img{display:block;max-inline-size:100%}
-a{color:var(--brand-700);font-weight:700;text-underline-offset:3px}
-a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:3px}
-.skip-link{position:absolute;inset-inline-start:0;inset-block-start:0;transform:translateY(-200%);background:var(--ink);color:var(--white);padding:8px 14px}
-.skip-link:focus{transform:none}
-.wrap{max-inline-size:1120px;margin-inline:auto;padding-inline:var(--gutter)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;border-block-end:1px solid var(--line)}
-.top h1{font-size:17px;font-weight:900;letter-spacing:-.2px}
-.top p{font-size:14px;color:var(--muted);white-space:nowrap}
-.now-shot{margin-inline:calc(-1*var(--gutter))}
-.now-shot img{inline-size:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 45%}
-.now-body{padding-block:18px 8px}
-.now+.now{border-block-start:1px solid var(--line)}
-.status{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--ink-soft)}
+a{font-weight:700;text-underline-offset:3px}
+summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:3px}
+.sec{margin-block-start:16px}
+.now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;padding:20px}
+.now-shot img{inline-size:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 45%;border-radius:14px}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--soft)}
 .status::before{content:"";inline-size:10px;block-size:10px;border-radius:50%;background:var(--muted)}
-.status.on{color:var(--brand-700)}.status.on::before{background:var(--brand)}
-.now-body h2{margin-block-start:4px;font-size:30px;line-height:1.08;font-weight:900;letter-spacing:-.6px;max-inline-size:14ch}
-.meta{margin-block-start:6px;font-size:15px;color:var(--ink-soft)}
-.posts{display:grid;grid-template-columns:repeat(3,1fr);margin-block-start:16px;border-block:1px solid var(--line)}
-.posts li{list-style:none;padding-block:10px;padding-inline-end:8px}
-.posts li+li{border-inline-start:1px solid var(--line);padding-inline-start:10px}
+.status.on{color:var(--b700)}.status.on::before{background:var(--brand);box-shadow:0 0 10px var(--brand)}
+.now-body h2{margin-block-start:4px;font-size:40px;line-height:1.08;font-weight:900;letter-spacing:-.6px;max-inline-size:16ch}
+.now .meta{margin-block-start:8px;font-size:15px;color:var(--soft)}
+.posts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-block-start:16px}
+.posts li{list-style:none;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .posts b{display:block;font-size:22px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
-.posts span{display:block;font-size:13.5px;color:var(--ink-soft);line-height:1.35}
-.state,.posts .state{display:block;font-size:12.5px;font-weight:700;color:var(--brand-700);margin-block-start:4px}
+.posts span{display:block;font-size:13.5px;color:var(--soft);line-height:1.35}
+.state,.posts .state{display:block;font-size:12.5px;font-weight:700;color:var(--b700);margin-block-start:6px}
 .state.warn,.posts .state.warn{color:var(--accent)}
-.next{margin-block-start:14px;font-size:15.5px}.next strong{font-weight:700}
+.next{margin-block-start:14px;font-size:15.5px;color:var(--soft)}.next strong{font-weight:700;color:var(--ink)}
 .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-block-start:10px;font-size:15px}
 .links a,.links span{padding-block:6px}.links span{color:var(--muted)}
-.off{margin-block-start:28px;padding-block:20px 32px;background:var(--surface)}
-.block h2,.off h2{font-size:20px;font-weight:900}
-.block h2+p,.off h2+p{font-size:14.5px;color:var(--muted)}
-.rows{list-style:none;margin-block-start:12px}
-.rows li{display:grid;grid-template-columns:72px 1fr;gap:12px;padding-block:12px;border-block-start:1px solid var(--line)}
-.rows img{inline-size:72px;block-size:72px;object-fit:cover;border-radius:8px}
+.block h2,.off h2{font-size:19px;font-weight:900}
+.block h2+p,.off h2+p{font-size:14.5px;color:var(--muted);margin-block-end:4px}
+.rows{list-style:none;margin-block-start:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rows li{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.rows img{inline-size:72px;block-size:72px;object-fit:cover;border-radius:10px}
 .rows h3{font-size:16.5px;font-weight:700;line-height:1.3}
-.rows p{font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.rows p{font-size:14.5px;line-height:1.45;color:var(--soft)}
 .rows .links{margin-block-start:2px;font-size:14px;gap:0 14px}
 .rows .links a,.rows .links span{padding-block:4px}
-.block{padding-block:28px 8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-block-start:16px;align-items:start}
 .list{list-style:none;margin-block-start:10px}
 .list li{display:flex;justify-content:space-between;gap:16px;padding-block:10px;border-block-start:1px solid var(--line);font-size:15px}
-.list li span:last-child{color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.list li span:last-child{color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
 .list li.total{font-weight:900}
-.bar{block-size:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-block-start:6px}
-.bar span{display:block;block-size:100%;background:var(--brand)}
+.bar{block-size:8px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;margin-block-start:6px}
+.bar span{display:block;block-size:100%;background:var(--brand);box-shadow:0 0 10px rgba(46,196,201,.6)}
 .credit{padding-block:10px;border-block-start:1px solid var(--line);font-size:15px}
 .team{list-style:none;margin-block-start:10px}
-.team li{padding-block:8px;border-block-start:1px solid var(--line);font-size:15px;color:var(--ink-soft)}
+.team li{padding-block:8px;border-block-start:1px solid var(--line);font-size:15px;color:var(--soft)}
 .team b{color:var(--ink)}
-.asks{margin-block-start:12px;font-size:15px;color:var(--ink-soft)}
-code{font-size:14px;background:var(--surface);padding:1px 6px;border-radius:4px}
-details{margin-block:28px 8px;border-block:1px solid var(--line);padding-block:12px}
+.asks{margin-block-start:12px;font-size:15px;color:var(--soft)}
+code{font-size:14px;background:rgba(255,255,255,.08);color:var(--soft);padding:1px 6px;border-radius:4px}
+details.arch{margin-block-start:16px;padding-block:14px}
 summary{cursor:pointer;font-weight:700}
-details ul{margin-block-start:8px;padding-inline-start:20px;color:var(--ink-soft)}
-footer{padding-block:28px 40px;font-size:13.5px;color:var(--muted)}
-@media(min-width:900px){
-.top h1{font-size:20px}
-.now{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding-block:32px}
-.now-shot{margin-inline:0}.now-shot img{aspect-ratio:1/1;border-radius:16px}
-.now-body h2{font-size:44px}
-.off{margin-block-start:0}
-.rows{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.rows li{border:0}
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
-}
+details ul{margin-block-start:8px;padding-inline-start:20px;color:var(--soft)}
+@media(max-width:900px){.now{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px}.now-shot img{aspect-ratio:16/10}
+.now-body h2{font-size:30px}.rows,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 """
 
@@ -671,7 +651,7 @@ ICONS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true
 <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
 <symbol id="ic-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></symbol>
 <symbol id="ic-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-<symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" style="fill:var(--brand)"/><path d="M6.5 12.5l3.8 3.8L17.5 8.8" style="fill:none;stroke:var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" style="fill:var(--brand)"/><path d="M6.5 12.5l3.8 3.8L17.5 8.8" style="fill:none;stroke:#0B1418" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="aud-gen" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="aud-big" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" fill="currentColor"/></symbol>
 <symbol id="aud-small" viewBox="0 0 12 12"><path d="M6 .5 11.5 6 6 11.5.5 6z" fill="currentColor"/></symbol>
@@ -687,84 +667,71 @@ AUD_GLYPHS = (("כללי", "aud-gen"), ("גדולות", "aud-big"), ("קטנים
               ("רשויות", "aud-gov"), ("ציבור", "aud-gov"), ("מילואי", "aud-res"), ("מכללות", "aud-edu"),
               ("אוניברסיט", "aud-edu"), ("ביטחון", "aud-sec"))
 PLAN_CSS = """
-:root{--brand-800:#066573;--accent-700:#C44000}
 .sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.i{inline-size:20px;block-size:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 svg.g{inline-size:11px;block-size:11px;flex:none}
-.plan{scroll-margin-block-start:12px}
-.band{padding-block:20px 18px;border-block-end:1px solid var(--line)}
-.band.hot{background:var(--brand);border:0}
-.band h2{display:flex;align-items:center;gap:10px;font-size:26px;line-height:1.12;font-weight:900;letter-spacing:-.5px}
-.band.hot h2{display:block;font-size:30px;max-inline-size:13ch}
+.plan{scroll-margin-block-start:80px;margin-block-start:16px}
+.band{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 40px}
+.band.hot{border-color:rgba(255,159,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 30px rgba(255,159,28,.2),0 14px 40px rgba(0,0,0,.35)}
+.band h2{display:flex;align-items:center;gap:10px;font-size:28px;line-height:1.12;font-weight:900;letter-spacing:-.5px}
+.band.hot h2{color:var(--accent)}
 .band h2 svg{inline-size:28px;block-size:28px;flex:none}
-.band p{margin-block-start:8px;font-size:16px;max-inline-size:40ch;color:var(--ink-soft)}
-.band.hot p,.band.hot a{color:var(--ink)}
-.band .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-block-start:8px;font-size:15px;max-inline-size:none}
-.feed{padding-block:6px 8px}
-.week{margin-block-start:18px}
+.band p{margin-block-start:8px;font-size:16px;max-inline-size:52ch;color:var(--soft)}
+.band .links{flex:none;max-inline-size:44%;justify-content:end;margin:0}
+.body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;margin-block-start:16px}
+.feed{padding:4px 20px 20px}
+.week{margin-block-start:16px}
 .week h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:17px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
-.week h3 span{font-size:14.5px;font-weight:500;color:var(--ink-soft)}
-.tiles{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-block-start:8px}
-.tile{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px;background:var(--brand-50)}
-.tile .when{font-size:13px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
-.tile .what{display:block;font-size:15px;font-weight:900;line-height:1.12;letter-spacing:-.2px;color:inherit;text-decoration:none}
-.tile .aud{display:flex;align-items:center;gap:5px;margin-block-start:4px;font-size:13px;color:var(--ink-soft);line-height:1.2}
-.tile .src{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--brand-800);line-height:1.2}
-.tile .due{display:block;font-size:13px;font-weight:700;color:var(--accent-700);font-variant-numeric:tabular-nums}
-.tile.need{background:var(--white);border:2px dashed var(--accent-700)}
-.tile.need .src{color:var(--accent-700)}
-.tile.maybe{background:var(--surface)}
-.tile.maybe .src{color:var(--ink-soft)}
-.tile.got{background:var(--white);border:2px solid var(--brand-700)}
-.tile.img{padding:0;background:var(--ink);color:var(--white)}
+.week h3 span{font-size:14.5px;font-weight:500;color:var(--soft)}
+.tiles{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block-start:8px}
+.tile{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:12px;
+background:rgba(46,196,201,.10);border:1px solid rgba(46,196,201,.28)}
+.tile .when{font-size:14px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--soft)}
+.tile .what{display:block;font-size:19px;font-weight:900;line-height:1.12;letter-spacing:-.2px;color:var(--ink);text-decoration:none}
+.tile .aud{display:flex;align-items:center;gap:5px;margin-block-start:4px;font-size:14px;color:var(--soft);line-height:1.2}
+.tile .src{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:var(--b700);line-height:1.2}
+.tile .due{display:block;font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.tile.need{background:rgba(255,159,28,.05);border:2px dashed rgba(255,159,28,.75)}
+.tile.need .src{color:var(--accent)}
+.tile.maybe{background:rgba(255,255,255,.04);border-color:var(--line)}
+.tile.maybe .src{color:var(--soft)}
+.tile.got{background:rgba(46,196,201,.06);border:2px solid var(--brand);box-shadow:0 0 16px rgba(46,196,201,.2)}
+.tile.img{padding:0;background:#000;border-color:var(--line);color:#fff}
 .tile.img img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 85%}
-.tile.img .over{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px;
-background:linear-gradient(to bottom,rgba(24,27,30,.6),rgba(24,27,30,0) 32%,rgba(24,27,30,0) 46%,rgba(24,27,30,.86))}
-.tile.img .aud,.tile.img .src{color:var(--white)}
-@media(max-width:899px){.tile.img .src{display:none}}
-.tile .st{align-self:flex-start;margin-block-start:6px;padding:2px 8px;border-radius:999px;background:var(--white);color:var(--brand-800);font-size:13px;font-weight:700;line-height:1.35}
-.tile .st.warn{color:var(--accent-700)}
+.tile.img .over{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:12px;
+background:linear-gradient(to bottom,rgba(11,20,24,.65),rgba(11,20,24,0) 32%,rgba(11,20,24,0) 46%,rgba(11,20,24,.9))}
+.tile.img .when,.tile.img .aud,.tile.img .src{color:#fff}
+.tile .st{align-self:flex-start;margin-block-start:6px;padding:3px 9px;border-radius:999px;background:rgba(11,20,24,.82);border:1px solid rgba(46,196,201,.5);color:var(--b700);font-size:13px;font-weight:700;line-height:1.35}
+.tile .st.warn{color:var(--accent);border-color:rgba(255,159,28,.6)}
 .tile a.what::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .tile a.what:focus-visible{outline:none}
 .tile a.what:focus-visible::after{outline:3px solid var(--accent);outline-offset:-3px}
 .tile a.what:hover{text-decoration:underline}
-.queued{margin-block-start:22px;padding-block:14px;border-block:1px solid var(--line)}
+.side h3,.side .split{font-size:16px}
+.queued{padding-block-end:14px;margin-block-end:4px;border-block-end:1px solid var(--line)}
 .queued h3{font-size:16px;font-weight:900}
-.queued h3 span{font-size:14px;font-weight:400;color:var(--ink-soft)}
-.mini{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-block-start:8px}
-.mini a{display:block;color:var(--ink-soft);font-weight:400;text-decoration:none}
-.mini img{inline-size:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:var(--surface)}
-.mini span{display:block;margin-block-start:2px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
-.mini span.warn{color:var(--accent-700);font-weight:700}
-.split{margin-block-start:18px;font-size:15px;color:var(--ink-soft)}
+.queued h3 span{font-size:14px;font-weight:400;color:var(--soft)}
+.mini{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block-start:10px}
+.mini a{display:block;color:var(--soft);font-weight:400;text-decoration:none}
+.mini img{inline-size:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.05)}
+.mini span{display:block;margin-block-start:3px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+.mini span.warn{color:var(--accent);font-weight:700}
+.split{margin-block-start:14px;font-size:15px;color:var(--soft)}
 .split b{color:var(--ink)}
-.key{list-style:none;display:flex;flex-wrap:wrap;gap:2px 14px;margin-block-start:4px;font-size:14px;color:var(--ink-soft)}
-.key li{display:flex;align-items:center;gap:6px}
-.plan details{margin-block:18px 0;border-block:1px solid var(--line);padding-block:12px}
-.plan details+details{margin-block-start:0;border-block-start:0}
+.side .key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin-block-start:6px;font-size:14px;color:var(--soft)}
+.side .key li{display:flex;align-items:center;gap:6px}
+.plan details{margin-block:14px 0;border-block-start:1px solid var(--line);padding-block:12px 0}
 .plan summary{font-size:17px;font-weight:900}
 .plan summary span{font-size:14px;font-weight:400;color:var(--muted)}
-.plan details ol,.plan details ul{margin-block-start:8px;padding-inline-start:22px;font-size:15px;color:var(--ink-soft)}
+.plan details ol,.plan details ul{margin-block-start:8px;padding-inline-start:22px;font-size:15px;color:var(--soft)}
 .plan details ul{list-style:none;padding-inline-start:0}
 .plan details li{padding-block:5px}
 .plan details li b{color:var(--ink)}
-.note{margin-block-start:16px;font-size:15px;color:var(--ink-soft)}
-@media(min-width:900px){
-.band{padding-block:26px}
-.band .wrap{display:flex;align-items:end;justify-content:space-between;gap:40px}
-.band.hot h2{font-size:42px;max-inline-size:none}
-.band h2{font-size:30px}
-.band .links{flex:none;max-inline-size:44%;justify-content:end}
-.body{display:grid;grid-template-columns:1.6fr 1fr;gap:48px;align-items:start}
-.feed{max-inline-size:600px}
-.tiles{gap:10px}
-.tile{padding:12px;border-radius:12px}
-.tile.img{padding:0}.tile.img .over{padding:12px}
-.tile .when{font-size:14px}
-.tile .what{font-size:19px}
-.tile .aud,.tile .src,.tile .due,.tile .st{font-size:14px}
-.plan details{margin-block-start:24px}
-}
+.plan .note{margin-block-start:14px;font-size:15px;color:var(--soft)}
+@media(max-width:900px){.band{display:block}.band h2{font-size:24px}.band .links{max-inline-size:none;justify-content:start;margin-block-start:8px}
+.body{grid-template-columns:minmax(0,1fr)}.feed{padding:2px 12px 14px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:8px;border-radius:10px}
+.tile.img{padding:0}.tile.img .over{padding:8px}.tile .what{font-size:15px}.tile .when,.tile .aud,.tile .src,.tile .due,.tile .st{font-size:12.5px}
+.tile.img .src{display:none}}
 """
 
 
@@ -888,7 +855,7 @@ def render_organic(data, hub_dir):
     if radar:
         d = dt.date.fromisoformat(radar["date"])
         title = f' title="{esc(radar["line"])}"' if radar["line"] else ""
-        radar_link = f'<a href="radar.html"{title}>רדאר המתחרים: {d.day}/{d.month}</a>'
+        radar_link = ""  # הכרעת מתן 06/11/2026: בלי קישורים לדפים אחרים בתוך התוכן - המעבר רק דרך הדף הראשי
 
 
     today = dt.date.today()
@@ -921,7 +888,7 @@ def render_organic(data, hub_dir):
 
     if not plans:
         links = f'<p class="links">{inbox_link}{radar_link}</p>' if (inbox_link or radar_link) else ""
-        return (f'<section class="plan" aria-labelledby="plan-none"><div class="band"><div class="wrap"><div>'
+        return (f'<section class="plan" aria-labelledby="plan-none"><div class="wrap"><div class="panel band"><div>'
                 f'<h2 id="plan-none">התוכנית האורגנית</h2>{missing_html}</div>{links}</div></div>'
                 f'<div class="wrap">{queued_html}</div></section>')
 
@@ -946,7 +913,7 @@ def render_organic(data, hub_dir):
             links.append(radar_link)
         summary = plan_summary(pl)
         summary = f"<p>{esc(summary)}</p>" if summary else ""
-        band = (f'<div class="band{" hot" if hot else ""}"><div class="wrap"><div>'
+        band = (f'<div class="wrap"><div class="panel band{" hot" if hot else ""}"><div>'
                 f'<h2 id="{pid}-t">{title}</h2>{summary}</div>'
                 f'<p class="links">{"".join(links)}</p></div></div>')
 
@@ -985,8 +952,8 @@ def render_organic(data, hub_dir):
 
         aside = (queued_html if i == 0 else "") + key + qs + mats + (missing_html if i == len(plans) - 1 else "")
         out += (f'<section class="plan" id="{pid}" aria-labelledby="{pid}-t">{band}'
-                f'<div class="wrap body"><div class="feed">{feed}</div>'
-                f'<aside aria-label="פרטי התוכנית ל{esc(mname)}">{aside}</aside></div></section>')
+                f'<div class="wrap body"><div class="panel feed">{feed}</div>'
+                f'<aside class="panel side" aria-label="פרטי התוכנית ל{esc(mname)}">{aside}</aside></div></section>')
     return out
 
 
@@ -1009,7 +976,7 @@ def render(data, hub_dir):
         hid = f"now-{i}"
         shot = f'<div class="now-shot"><img src="{esc(img)}" alt="{esc(alt)}"></div>' if img else ""
         now_html += f"""
-<section class="wrap now" aria-labelledby="{hid}">{shot}
+<div class="wrap sec"><section class="panel now" aria-labelledby="{hid}">{shot}
 <div class="now-body">
 <span class="status on">{esc(c.get('status_label'))}</span>
 <h2 id="{hid}">{esc(c.get('name'))}</h2>
@@ -1017,9 +984,9 @@ def render(data, hub_dir):
 {posts_html}
 <p class="next"><strong>הצעד הבא:</strong> {esc(c.get('next_step'))}</p>
 <p class="links">{campaign_links(c, hub_dir)}</p>
-</div></section>"""
+</div></section></div>"""
     if not active:
-        now_html = '<section class="wrap now"><div class="now-body"><h2>אין קמפיין פעיל כרגע</h2></div></section>'
+        now_html = '<div class="wrap sec"><section class="panel now"><div class="now-body"><h2>אין קמפיין פעיל כרגע</h2></div></section></div>'
 
     rows = ""
     for c in off:
@@ -1031,10 +998,10 @@ def render(data, hub_dir):
                  f'<p class="links">{campaign_links(c, hub_dir, compact=True)}</p></div></li>')
     week_html = render_organic(data, hub_dir)
 
-    off_html = (f'<section class="off" aria-labelledby="off-title"><div class="wrap">'
+    off_html = (f'<div class="wrap sec"><section class="panel off" aria-labelledby="off-title">'
                 f'<h2 id="off-title">כבויים - מוכנים להדלקה</h2>'
                 f'<p>ההדלקה ידנית ב-Ads Manager. הפרטים והצעד הבא - בקובץ campaign.json של כל קמפיין.</p>'
-                f'<ul class="rows">{rows}</ul></div></section>') if off else ""
+                f'<ul class="rows">{rows}</ul></section></div>') if off else ""
 
     rep = "".join(f'<li><a href="../reports/{esc(r["file"])}">{esc(r["title"])}</a><span>{esc(r["date"])}</span></li>'
                   for r in data["reports"]) or "<li><span>אין דוחות עדיין</span></li>"
@@ -1066,6 +1033,18 @@ def render(data, hub_dir):
     team = "".join(f'<li><b>{esc(t["hebrew"])}</b> - {esc(t["desc"])}</li>' for t in data["team"])
     archive = "".join(f"<li>{esc(a)}</li>" for a in data["archive"])
     u = data["updated"]
+    import control_page
+    import hub_theme
+    desk = data["desk"]
+    kpis = (f'<div class="kpis">'
+            f'<div class="panel kpi"><span class="l">קמפיינים פעילים</span><span class="v num">{len(active)}</span>'
+            f'<span class="note" style="margin:0">{len(off)} כבויים, מוכנים להדלקה</span></div>'
+            f'<div class="panel kpi"><span class="l">פוסטים בתור</span><span class="v num">{len(desk["queued"])}</span>'
+            f'<span class="note" style="margin:0">מתוזמנים לפרסום</span></div>'
+            f'<div class="panel kpi{" hot" if desk["inbox"] else ""}"><span class="l">חומרים בתיבה</span><span class="v num">{desk["inbox"]}</span>'
+            f'<span class="note" style="margin:0">{"מחכים לטיפול" if desk["inbox"] else "התיבה ריקה"}</span></div>'
+            f'<div class="panel kpi"><span class="l">תמונות ווידאו AI</span><span class="v num">${total:.2f}</span>'
+            f'<span class="note" style="margin:0">מההתחלה</span></div></div>')
 
     return f"""<!DOCTYPE html>
 <html lang="he" dir="rtl">
@@ -1074,27 +1053,30 @@ def render(data, hub_dir):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>מכונת הקמפיינים - מדפסה</title>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>{CSS}{PLAN_CSS}</style>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>{hub_theme.BASE_CSS}{control_page.CSS}{CSS}{PLAN_CSS}</style>
 </head>
 <body>
 {ICONS}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="/">דף השער</a> · <a href="team.html">חדר הצוות</a> · <a href="studio.html">הסטודיו</a> · <a href="radar.html">הרדאר</a> · <a href="control.html">מרכז הבקרה</a> · <a href="subscriptions.html">המנויים</a></p></header>
+{hub_theme.bg_html("image")}
+{hub_theme.nav_html("campaigns", u, control_page.logo_src(hub_dir.parent))}
+<header class="wrap head"><h1>קמפיינים</h1><span class="muted" style="font-size:14px">הקמפיין הפעיל, הלוח האורגני, הדוחות וההוצאות</span></header>
 <main id="main">
+<div class="wrap">{kpis}</div>
 {now_html}
 {week_html}
 {off_html}
 <div class="wrap cols">
-<section class="block" aria-labelledby="rep-title"><h2 id="rep-title">דוחות</h2>
+<section class="panel block" aria-labelledby="rep-title"><h2 id="rep-title">דוחות</h2>
 <p>דוח חדש: לבקש מקלוד "תכין דוח".</p><ul class="list">{rep}</ul></section>
-<section class="block" aria-labelledby="cost-title"><h2 id="cost-title">הוצאות ותקרות</h2>
+<section class="panel block" aria-labelledby="cost-title"><h2 id="cost-title">הוצאות ותקרות</h2>
 <p>מחושב מקבצי העלות של כל קריאייטיב.</p><ul class="list">{cost}</ul>{credits}</section>
-<section class="block" aria-labelledby="team-title"><h2 id="team-title">הצוות</h2>
-<p>מבקשים בעברית - קלוד מנתב לסוכן הנכון. מה כל אחד עושה עכשיו, ותיבה לכתוב להם: <a href="team.html">חדר הצוות</a>.</p><ul class="team">{team}</ul>
+<section class="panel block" aria-labelledby="team-title"><h2 id="team-title">הצוות</h2>
+<p>מבקשים בעברית - קלוד מנתב לסוכן הנכון. מה כל אחד עושה עכשיו, ותיבה לכתוב להם - בחדר הצוות.</p><ul class="team">{team}</ul>
 <p class="asks">"קמפיין חדש ל...", "תכין דוח", "תעדכן את דף הבית". בדיקת חיבורים: <code dir="ltr">npm run doctor</code></p></section>
 </div>
-<div class="wrap"><details><summary>ארכיון ({len(data['archive'])})</summary><ul>{archive}</ul></details></div>
+<div class="wrap"><details class="panel arch"><summary>ארכיון ({len(data['archive'])})</summary><ul>{archive}</ul></details></div>
 </main>
 <footer class="wrap">דף פנימי - לא לפרסום. נבנה ע"י build_hub.py מתוך campaign.json בכל קמפיין.</footer>
 {LIVE_JS}
