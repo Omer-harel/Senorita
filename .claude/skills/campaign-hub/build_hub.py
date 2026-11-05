@@ -455,6 +455,24 @@ def collect_archive(client_dir):
     return out
 
 
+def collect_radar(client_dir):
+    """הבריף האחרון של רדאר המתחרים (סקיל competitor-radar): תאריך, נתיב, ו"בשורה אחת"."""
+    briefs = sorted(glob.glob(str(client_dir / "radar" / "20*" / "brief.md")))
+    if not briefs:
+        return None
+    path = Path(briefs[-1])
+    line, grab = "", False
+    for l in path.read_text(encoding="utf-8").splitlines():
+        if l.startswith("## "):
+            if grab:
+                break
+            grab = "בשורה אחת" in l
+        elif grab and l.strip():
+            line = l.strip()
+            break
+    return {"date": path.parent.name, "path": path, "line": line}
+
+
 def collect(client):
     client_dir = CLIENTS / client
     campaigns = collect_campaigns(client_dir)
@@ -465,6 +483,7 @@ def collect(client):
         "campaigns": campaigns,
         "organic": organic,
         "desk": collect_organic_desk(client_dir, organic),
+        "radar": collect_radar(client_dir),
         "reports": collect_reports(client_dir),
         "costs": collect_costs(client_dir),
         "credits": collect_credits(),
@@ -864,6 +883,13 @@ def render_organic(data, hub_dir):
         inbox_txt += ", " + heb_count(desk["refs"], "רפרנס אחד", "רפרנסים")
     inbox_link = (f'<a href="{esc(inbox_rel)}">תיבת החומרים: {esc(inbox_txt)}</a>'
                   if desk["inbox_dir"].exists() else "")
+    radar = data.get("radar")
+    radar_link = ""
+    if radar:
+        d = dt.date.fromisoformat(radar["date"])
+        title = f' title="{esc(radar["line"])}"' if radar["line"] else ""
+        radar_link = (f'<a href="{esc(os.path.relpath(radar["path"], hub_dir))}"{title}>'
+                      f'רדאר המתחרים: {d.day}/{d.month}</a>')
 
     today = dt.date.today()
     queued_html = ""
@@ -894,7 +920,7 @@ def render_organic(data, hub_dir):
                         f'מבקשים ממאיה: "תכיני תוכנית ל{esc(m)}".</p>')
 
     if not plans:
-        links = f'<p class="links">{inbox_link}</p>' if inbox_link else ""
+        links = f'<p class="links">{inbox_link}{radar_link}</p>' if (inbox_link or radar_link) else ""
         return (f'<section class="plan" aria-labelledby="plan-none"><div class="band"><div class="wrap"><div>'
                 f'<h2 id="plan-none">התוכנית האורגנית</h2>{missing_html}</div>{links}</div></div>'
                 f'<div class="wrap">{queued_html}</div></section>')
@@ -916,6 +942,8 @@ def render_organic(data, hub_dir):
         links += [f'<a href="#plan-{o["ym"]}">{esc(o["month_name"])}</a>' for o in plans if o is not pl]
         if i == 0 and inbox_link:
             links.append(inbox_link)
+        if i == 0 and radar_link:
+            links.append(radar_link)
         summary = plan_summary(pl)
         summary = f"<p>{esc(summary)}</p>" if summary else ""
         band = (f'<div class="band{" hot" if hot else ""}"><div class="wrap"><div>'

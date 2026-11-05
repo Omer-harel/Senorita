@@ -66,7 +66,8 @@
       "extra": [
         "Bash(node tools/meta-report.js*)",
         "Bash(python3 tools/meta-adset-report.py*)",
-        "Bash(python3 live/leads.py *)"
+        "Bash(python3 live/leads.py *)",
+        "Bash(python3 .claude/skills/competitor-radar/radar_scan.py *)"
       ]
     }
   }
