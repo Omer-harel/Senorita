@@ -125,6 +125,8 @@ def attach_states(posts, client_dir):
             if p["date"] and p["time"] else None
         sp = next((s for s in sched.get("posts", []) if s.get("time") == when), None)
         st = states.get(f"{week}#{sp['id']}", {}) if sp else {}
+        p["key"] = f"{week}#{sp['id']}" if sp else None   # לעדכון החי מהתור אונליין (LIVE_JS)
+        p["fb"] = bool(st.get("fb"))
         parts = (["פייסבוק מתוזמן"] if st.get("fb") else []) + ([IG_LABELS.get(st["ig"], st["ig"])] if st.get("ig") else [])
         p["state"] = " · ".join(parts) if parts else ("מוכן לתזמון" if sp else "")
         p["state_warn"] = st.get("ig") in ("missed", "blocked")
@@ -490,6 +492,35 @@ def make_thumb(src, out_dir, name, width):
     return os.path.relpath(src, out_dir)
 
 
+# ---------- עדכון חי אונליין ----------
+# שעון האינסטגרם בענן משנה את organic/queue.json ב-GitHub, ו-DigitalOcean פורס מחדש - אבל הדף הזה נבנה רק במק.
+# לכן אונליין הדף טוען את queue.json (מוגש אחרי כניסה, באותו שרת) ומעדכן לבד את מצב האינסטגרם של כל פוסט:
+# בתור / פורסם (עם קישור) / פוספס. מצב הפייסבוק (data-fb) נקבע במק מהיומן - הוא לא משתנה בענן. בקובץ מקומי: כלום.
+LIVE_JS = """<script>
+(function(){
+if(location.protocol.indexOf('http')!==0)return;
+var L={pending:'אינסטגרם בתור',published:'אינסטגרם פורסם',missed:'אינסטגרם פוספס',cancelled:'אינסטגרם בוטל',blocked:'אינסטגרם נחסם'};
+fetch('../organic/queue.json',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){
+ if(!q||!q.items)return;var m={};q.items.forEach(function(it){if(it.key)m[it.key]={st:it.status,link:it.permalink||''}});
+ document.querySelectorAll('[data-key]').forEach(function(el){
+  var it=m[el.getAttribute('data-key')];if(!it)return;
+  var warn=it.st==='missed'||it.st==='blocked';el.classList.toggle('warn',warn);
+  if(!el.hasAttribute('data-label'))return;
+  var parts=[];if(el.getAttribute('data-fb')==='1')parts.push('פייסבוק מתוזמן');if(L[it.st])parts.push(L[it.st]);
+  if(parts.length)el.textContent=parts.join(' · ');
+  if(it.link&&el.tagName!=='A'){var a=document.createElement('a');a.className=el.className;a.href=it.link;a.textContent=el.textContent;el.replaceWith(a)}
+  else if(it.link)el.href=it.link;
+ });
+ var h=document.querySelector('.queued h3 span[data-range]');
+ if(h){var li=document.querySelectorAll('.queued .mini span[data-key]'),n=li.length,fb=0,ig=0;
+  li.forEach(function(s){var it=m[s.getAttribute('data-key')];if(s.getAttribute('data-fb')==='1')fb++;if(it&&it.st==='pending')ig++});
+  var bits=[h.getAttribute('data-range')];if(fb)bits.push(fb<n?'פייסבוק מתוזמן ל-'+fb:'פייסבוק מתוזמן');if(ig)bits.push(ig<n?'אינסטגרם בתור ל-'+ig:'אינסטגרם בתור');
+  h.textContent=bits.join(', ')}
+}).catch(function(){});
+})();
+</script>"""
+
+
 # ---------- תצוגה (סקיצה א׳ - "עכשיו") ----------
 
 CSS = """
@@ -578,9 +609,17 @@ def state_html(p):
     if not p.get("state"):
         return ""
     cls = "state warn" if p.get("state_warn") else "state"
+    live = live_attrs(p, label=True)
     if p.get("link"):
-        return f'<a class="{cls}" href="{esc(p["link"])}">{esc(p["state"])}</a>'
-    return f'<span class="{cls}">{esc(p["state"])}</span>'
+        return f'<a class="{cls}"{live} href="{esc(p["link"])}">{esc(p["state"])}</a>'
+    return f'<span class="{cls}"{live}>{esc(p["state"])}</span>'
+
+
+def live_attrs(p, label=False):
+    """תכונות לעדכון החי אונליין: הדף טוען את organic/queue.json ומעדכן את מצב האינסטגרם לבד (LIVE_JS)."""
+    if not p.get("key"):
+        return ""
+    return f' data-key="{esc(p["key"])}" data-fb="{int(bool(p.get("fb")))}"' + (" data-label" if label else "")
 
 
 def campaign_links(c, hub_dir, compact=False):
@@ -739,7 +778,7 @@ def tile_html(t, hub_dir, ym):
         img = make_thumb(post["image"], hub_dir, name, 480) if post.get("image") else None
         href = post.get("link") or os.path.relpath(post["dir"] / "posts.md", hub_dir)
         st = post.get("state") or "הפוסט מוכן"
-        st_html = f'<span class="st{" warn" if post.get("state_warn") else ""}">{esc(st)}</span>'
+        st_html = f'<span class="st{" warn" if post.get("state_warn") else ""}"{live_attrs(post, label=True)}>{esc(st)}</span>'
         if img:
             return (f'<li class="tile img"><img src="{esc(img)}" alt="{esc(post.get("alt") or "")}" loading="lazy">'
                     f'<div class="over">{when}<div>{what(href)}{aud}{st_html}</div></div></li>')
@@ -836,7 +875,7 @@ def render_organic(data, hub_dir):
             pic = f'<img src="{esc(img)}" alt="{esc(p.get("alt") or p["title"])}" loading="lazy">' if img else ""
             href = p.get("link") or os.path.relpath(p["dir"] / "posts.md", hub_dir)
             warn = ' class="warn"' if p.get("state_warn") else ""
-            items += (f'<li><a href="{esc(href)}">{pic}<span{warn}>{esc(p["dm"])}</span>'
+            items += (f'<li><a href="{esc(href)}">{pic}<span{warn}{live_attrs(p)}>{esc(p["dm"])}</span>'
                       f'{"" if img else "<span>" + esc(p["title"]) + "</span>"}</a></li>')
         fb = sum(1 for p in q if "פייסבוק מתוזמן" in (p.get("state") or ""))
         ig = sum(1 for p in q if "אינסטגרם בתור" in (p.get("state") or ""))
@@ -845,7 +884,7 @@ def render_organic(data, hub_dir):
             bits.append(f"פייסבוק מתוזמן ל-{fb}" if fb < len(q) else "פייסבוק מתוזמן")
         if ig:
             bits.append(f"אינסטגרם בתור ל-{ig}" if ig < len(q) else "אינסטגרם בתור")
-        queued_html = (f'<div class="queued"><h3>כבר בתור <span>{esc(", ".join(bits))}</span></h3>'
+        queued_html = (f'<div class="queued"><h3>כבר בתור <span data-range="{esc(bits[0])}">{esc(", ".join(bits))}</span></h3>'
                        f'<ul class="mini">{items}</ul></div>')
 
     missing_html = ""
@@ -1030,6 +1069,7 @@ def render(data, hub_dir):
 <div class="wrap"><details><summary>ארכיון ({len(data['archive'])})</summary><ul>{archive}</ul></details></div>
 </main>
 <footer class="wrap">דף פנימי - לא לפרסום. נבנה ע"י build_hub.py מתוך campaign.json בכל קמפיין.</footer>
+{LIVE_JS}
 </body>
 </html>
 """
