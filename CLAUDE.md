@@ -39,7 +39,7 @@
 ## תהליך העבודה של קמפיין
 
 1. הסוכנים מייצרים תוצרים לתוך `clients/<לקוח>/campaigns/<קמפיין>/`: קופי (`copy.md`), קריאייטיבים - תמונות וסרטונים (`creatives/`), ותוכנית (`plan.json`). חומרי גלם שהמשתמש מעלה לעריכת וידאו - ב-`footage/`, קליפים וסאונד שנוצרו במחברים - ב-`footage/ai/` וב-`footage/audio/`, ה-specs של הסרטונים - ב-`video/`.
-   **דף נחיתה** (כשהיעד הוא אתר): `landing/` בתיקיית הקמפיין, ופרסום ל-`go.madpesa.co.il` עם `python3 tools/publish-landing.py <קמפיין>` - dry-run, "כן", `--confirm`, ואז commit של `public/<slug>` ו-push (ראה `docs/landing-hosting.md`). **כל דף טוען את `lead.js` וקורא ל-`madpesaLead` לפני פתיחת וואטסאפ** - הפניות נרשמות בטאב "לידים" בחדר הצוות עם קוד פנייה בהודעת הוואטסאפ (`docs/leads.md`).
+   **דף נחיתה** (כשהיעד הוא אתר): `landing/` בתיקיית הקמפיין, ופרסום ל-`go.madpesa.co.il` עם `python3 tools/publish-landing.py <קמפיין>` - dry-run, "כן", `--confirm`, ואז commit של `public/<slug>` ו-push (ראה `docs/landing-hosting.md`). **כל דף טוען את `lead.js` וקורא ל-`madpesaLead` לפני פתיחת וואטסאפ** - הפניות נרשמות בדף הלידים (`hub/leads.html`) עם קוד פנייה בהודעת הוואטסאפ (`docs/leads.md`).
 2. `node tools/meta-upload.js <נתיב-קמפיין>` - dry-run שמראה מה ייווצר.
 3. אחרי אישור המשתמש: אותה פקודה עם `--confirm` - יוצר הכל ב-PAUSED.
 4. דוחות: `node tools/meta-report.js` (נתונים לאנליסט, רמת קמפיין - לידים מטופס/אתר). לקמפיין וואטסאפ/הודעות עם A/B: `python3 tools/meta-adset-report.py` (קריאה בלבד, רמת אד-סט + מדדי וואטסאפ). **לידים אמיתיים** (פניות שנרשמו מדפי הנחיתה ועסקאות שמתן סימן): `python3 live/leads.py stats --since N --json` (קריאה בלבד) - האנליסט מצרף אותם להוצאה לפי שם הקמפיין ב-Meta; סכומי עסקאות רק בדוח ה-HTML, לא בצ'אט.

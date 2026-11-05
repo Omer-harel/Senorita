@@ -42,7 +42,7 @@ FRESH_DONE_DAYS = 3      # "סיים" נשאר מוצג כמה ימים, אחר 
 # סדר התצוגה = סדר העבודה בקמפיין (manager.md): איתן מנתב, מאיה ונועה כותבות, יעל ועומר מייצרים, טל ודניאל מעלים, רועי מודד.
 ORDER = ["manager", "social", "copywriter", "creative", "video", "landing-builder", "campaigner", "analyst"]
 # התפקיד שמוצג מתחת לשם בכל מקום בחדר הצוות (מתן ביקש 03/11: תפקיד מתחת לכל שם)
-ROLES = {"manager": "המנכ\"ל", "social": "סוכנת הסושיאל", "copywriter": "קופירייטרית", "creative": "קריאייטיבית - תמונות",
+ROLES = {"manager": "המנכ\"ל", "social": "סוכנת הסושיאל", "copywriter": "קופירייטרית", "creative": "קריאייטיבית",
          "video": "מפיק הווידאו", "landing-builder": "בונה דפי נחיתה", "campaigner": "מנהל הקמפיינים", "analyst": "האנליסט"}
 
 

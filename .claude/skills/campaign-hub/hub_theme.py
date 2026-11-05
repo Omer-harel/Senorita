@@ -9,7 +9,7 @@
 PAGES = [
     ("campaigns", "קמפיינים", "index.html", "calendar"),
     ("team", "חדר הצוות", "team.html", "bot"),
-    ("leads", "לידים", "team.html#leads", "funnel"),
+    ("leads", "לידים", "leads.html", "funnel"),
     ("studio", "הסטודיו", "studio.html", "layers"),
     ("control", "מרכז הבקרה", "control.html", "bars"),
     ("subscriptions", "המנויים", "subscriptions.html", "card"),

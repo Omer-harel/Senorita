@@ -1107,6 +1107,9 @@ def main():
     opened = sum(1 for t in td["tasks"] if t.get("status") != "done")
     print(f"✅ {tout.relative_to(ROOT)} · {len(td['agents'])} סוכנים · {len(td['waiting'])} מחכים למתן · "
           f"{opened} משימות פתוחות בתיבה" + (f" (הועברו {td['moved']} מההורדות)" if td["moved"] else ""))
+    # הלידים (leads_page.py) - דף בפני עצמו מ-06/11/2026 (קודם טאב בחדר הצוות); הנתונים חיים מ-/api/leads אחרי כניסה.
+    import leads_page
+    print(f"✅ {leads_page.build(CLIENTS / client, hub_dir).relative_to(ROOT)} · הלידים (חי רק אונליין)")
     # מרכז הבקרה (control_page.py) - עלויות ותקלות. כולל בדיקות חיים לאתרים (בלי רשת: "לא עונה").
     import control_page
     cout, cd = control_page.build(CLIENTS / client, hub_dir)

@@ -31,7 +31,7 @@ EXTERNAL = [
 PAGES = [
     ("קמפיינים", "/hub/index.html", "teal", "calendar", False),
     ("חדר הצוות", "/hub/team.html", "orange", "bot", False),
-    ("לידים", "/hub/team.html#leads", "teal", "funnel", False),
+    ("לידים", "/hub/leads.html", "teal", "funnel", False),
     ("הסטודיו", "/hub/studio.html", "orange", "layers", False),
     ("מרכז הבקרה", "/hub/control.html", "teal", "bars", False),
     ("המנויים", "/hub/subscriptions.html", "orange", "card", False),
