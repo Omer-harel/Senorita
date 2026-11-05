@@ -888,8 +888,8 @@ def render_organic(data, hub_dir):
     if radar:
         d = dt.date.fromisoformat(radar["date"])
         title = f' title="{esc(radar["line"])}"' if radar["line"] else ""
-        radar_link = (f'<a href="{esc(os.path.relpath(radar["path"], hub_dir))}"{title}>'
-                      f'רדאר המתחרים: {d.day}/{d.month}</a>')
+        radar_link = f'<a href="radar.html"{title}>רדאר המתחרים: {d.day}/{d.month}</a>'
+
 
     today = dt.date.today()
     queued_html = ""
@@ -1080,7 +1080,7 @@ def render(data, hub_dir):
 <body>
 {ICONS}
 <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
-<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="team.html">חדר הצוות</a> · <a href="studio.html">הסטודיו</a> · <a href="control.html">מרכז הבקרה</a> · <a href="subscriptions.html">המנויים</a></p></header>
+<header class="wrap top"><h1>מכונת הקמפיינים - מדפסה</h1><p>עודכן: {u.day}/{u.month}/{u.year} {u:%H:%M} · <a href="team.html">חדר הצוות</a> · <a href="studio.html">הסטודיו</a> · <a href="radar.html">הרדאר</a> · <a href="control.html">מרכז הבקרה</a> · <a href="subscriptions.html">המנויים</a></p></header>
 <main id="main">
 {now_html}
 {week_html}
@@ -1138,6 +1138,10 @@ def main():
     # הסטודיו (studio_page.py) - מעטפת סטטית; הנתונים חיים מ-/api/studio אחרי כניסה.
     import studio_page
     print(f"✅ {studio_page.build(hub_dir).relative_to(ROOT)} · הסטודיו (חי רק אונליין)")
+    # הרדאר (radar_page.py) - הבריף השבועי של רועי כדף קריא.
+    import radar_page
+    rout, rd = radar_page.build(CLIENTS / client, hub_dir)
+    print(f"✅ {rout.relative_to(ROOT)} · " + (f"רדאר של {rd['cur']['date']}, {len(rd['weeks'])} שבועות" if rd else "אין עדיין בריף"))
 
 
 if __name__ == "__main__":
