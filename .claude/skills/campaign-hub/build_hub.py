@@ -622,24 +622,13 @@ def live_attrs(p, label=False):
 
 
 def campaign_links(c, hub_dir, compact=False):
-    rel = os.path.relpath(c["dir"], hub_dir)
+    """רק מה שנפתח מהאינטרנט: דף הנחיתה החי. בלי קישורים לקבצים במק (copy.md, posts.md, creatives/) - הכרעת מתן 06/11/2026:
+    הם לא עולים לאוויר ממילא, ובדף הם רק רעש."""
     out = []
     if c.get("live_url"):
         out.append(f'<a href="{esc(c["live_url"])}" target="_blank" rel="noopener">דף נחיתה</a>')
-    elif c.get("has_draft_landing"):
-        out.append(f'<a href="{esc(rel)}/landing/index.html">דף נחיתה (טיוטה)</a>')
     elif c.get("destination") == "whatsapp":
         out.append("<span>יעד וואטסאפ</span>")
-    out.append(f'<a href="{esc(rel)}/{esc(c.get("copy", "copy.md"))}">קופי</a>')
-    if c.get("organic"):
-        out.append(f'<a href="{esc(rel)}/{esc(c["organic"])}">פוסטים</a>')
-    if c.get("organic_guide") and not compact:
-        out.append(f'<a href="{esc(rel)}/{esc(c["organic_guide"])}">מדריך פרסום</a>')
-    video = next((x.get("video") for x in c.get("final_creatives", []) if x.get("video")), None)
-    if video:
-        out.append(f'<a href="{esc(rel)}/{esc(video)}">ריל</a>')
-    else:
-        out.append(f'<a href="{esc(rel)}/creatives/">קריאייטיב</a>')
     return "".join(out)
 
 
@@ -712,7 +701,7 @@ background:linear-gradient(to bottom,rgba(11,20,24,.65),rgba(11,20,24,0) 32%,rgb
 .queued h3{font-size:16px;font-weight:900}
 .queued h3 span{font-size:14px;font-weight:400;color:var(--soft)}
 .mini{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block-start:10px}
-.mini a{display:block;color:var(--soft);font-weight:400;text-decoration:none}
+.mini a,.mini .q{display:block;color:var(--soft);font-weight:400;text-decoration:none}
 .mini img{inline-size:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.05)}
 .mini span{display:block;margin-block-start:3px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
 .mini span.warn{color:var(--accent);font-weight:700}
@@ -762,7 +751,7 @@ def tile_html(t, hub_dir, ym):
     name = f"plan-{ym}-{t['dm'].replace('/', '-')}"
     if post:
         img = make_thumb(post["image"], hub_dir, name, 480) if post.get("image") else None
-        href = post.get("link") or os.path.relpath(post["dir"] / "posts.md", hub_dir)
+        href = post.get("link")   # רק קישור לפוסט שפורסם; בלי posts.md
         st = post.get("state") or "הפוסט מוכן"
         st_html = f'<span class="st{" warn" if post.get("state_warn") else ""}"{live_attrs(post, label=True)}>{esc(st)}</span>'
         if img:
@@ -772,13 +761,12 @@ def tile_html(t, hub_dir, ym):
     if box and box["files"]:
         n = heb_count(box["files"], "קובץ אחד", "קבצים")
         return (f'<li class="tile got">{when}<div>{label("check", "הגיע חומר")}<span class="aud">{esc(n)}</span>'
-                f'{what(os.path.relpath(box["dir"], hub_dir))}{aud}</div></li>')
+                f'{what()}{aud}</div></li>')
     kind = src.get("kind")
     if kind == "need":
         late = t["date"] and t["due"] and _due_passed(t)
         due = f'<span class="due">{"עבר היעד, " if late else ""}עד {esc(t["due"])}</span>' if t["due"] else ""
-        href = os.path.relpath(box["dir"], hub_dir) if box else None
-        return f'<li class="tile need">{when}<div>{label("cam", src["label"], due)}{what(href)}{aud}</div></li>'
+        return f'<li class="tile need">{when}<div>{label("cam", src["label"], due)}{what()}{aud}</div></li>'
     if kind == "old" and src.get("image"):
         img = make_thumb(src["image"], hub_dir, name, 480)
         return (f'<li class="tile img"><img src="{esc(img)}" alt="" loading="lazy"><div class="over">{when}'
@@ -844,12 +832,10 @@ def plan_summary(pl):
 def render_organic(data, hub_dir):
     desk = data["desk"]
     plans = desk["plans"]
-    inbox_rel = os.path.relpath(desk["inbox_dir"], hub_dir)
     inbox_txt = f'{desk["inbox"]} {"חומר מחכה" if desk["inbox"] == 1 else "חומרים מחכים"}' if desk["inbox"] else "ריקה"
     if desk["refs"]:
         inbox_txt += ", " + heb_count(desk["refs"], "רפרנס אחד", "רפרנסים")
-    inbox_link = (f'<a href="{esc(inbox_rel)}">תיבת החומרים: {esc(inbox_txt)}</a>'
-                  if desk["inbox_dir"].exists() else "")
+    inbox_link = f'<span>תיבת החומרים: {esc(inbox_txt)}</span>' if desk["inbox_dir"].exists() else ""
     radar = data.get("radar")
     radar_link = ""
     if radar:
@@ -866,10 +852,11 @@ def render_organic(data, hub_dir):
         for i, p in enumerate(q):
             img = make_thumb(p["image"], hub_dir, f"queued-{p['date']}-{i}", 200) if p.get("image") else None
             pic = f'<img src="{esc(img)}" alt="{esc(p.get("alt") or p["title"])}" loading="lazy">' if img else ""
-            href = p.get("link") or os.path.relpath(p["dir"] / "posts.md", hub_dir)
+            href = p.get("link")   # רק הפוסט שפורסם; בלי posts.md
             warn = ' class="warn"' if p.get("state_warn") else ""
-            items += (f'<li><a href="{esc(href)}">{pic}<span{warn}{live_attrs(p)}>{esc(p["dm"])}</span>'
-                      f'{"" if img else "<span>" + esc(p["title"]) + "</span>"}</a></li>')
+            inner = (f'{pic}<span{warn}{live_attrs(p)}>{esc(p["dm"])}</span>'
+                     f'{"" if img else "<span>" + esc(p["title"]) + "</span>"}')
+            items += (f'<li><a href="{esc(href)}">{inner}</a></li>' if href else f'<li><span class="q">{inner}</span></li>')
         fb = sum(1 for p in q if "פייסבוק מתוזמן" in (p.get("state") or ""))
         ig = sum(1 for p in q if "אינסטגרם בתור" in (p.get("state") or ""))
         bits = [span_txt(q[0]["date"], q[-1]["date"])]
@@ -905,8 +892,7 @@ def render_organic(data, hub_dir):
             title = f'{esc(mname)} מחכה ל"כן" שלך'
         else:
             title = f"התוכנית ל{esc(mname)}, טיוטה"
-        links = [f'<a href="{esc(os.path.relpath(pl["path"], hub_dir))}">התוכנית המלאה</a>']
-        links += [f'<a href="#plan-{o["ym"]}">{esc(o["month_name"])}</a>' for o in plans if o is not pl]
+        links = [f'<a href="#plan-{o["ym"]}">{esc(o["month_name"])}</a>' for o in plans if o is not pl]
         if i == 0 and inbox_link:
             links.append(inbox_link)
         if i == 0 and radar_link:
