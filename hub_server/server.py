@@ -516,10 +516,11 @@ def check_user(cookie_header):
 PAGE = """<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
 <title>{title} - מכונת הקמפיינים</title>
-<style>body{{font-family:Heebo,-apple-system,"Segoe UI",Arial,sans-serif;color:#181B1E;background:#F5F7F8;margin:0;
-display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box}}main{{background:#fff;border-radius:20px;
-padding:32px;max-width:440px;box-shadow:0 0 0 1px #DDE3E6}}h1{{font-size:24px;margin:0 0 8px}}p{{line-height:1.6;color:#3B4146}}
-a{{color:#007D8C;font-weight:700}}</style></head><body><main><h1>{title}</h1>{body}</main></body></html>"""
+<style>html{{color-scheme:dark}}body{{font-family:Heebo,-apple-system,"Segoe UI",Arial,sans-serif;color:#EEF4F5;background:#0B1418;margin:0;
+background-image:radial-gradient(60% 50% at 85% 0%,rgba(46,196,201,.18),transparent 62%),radial-gradient(50% 45% at 8% 100%,rgba(255,159,28,.14),transparent 62%);
+display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box}}main{{background:rgba(17,30,35,.85);border:1px solid rgba(255,255,255,.12);border-radius:20px;
+padding:32px;max-width:440px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 40px rgba(0,0,0,.35)}}h1{{font-size:24px;margin:0 0 8px}}p{{line-height:1.6;color:#C9D1D6}}
+a{{color:#2EC4C9;font-weight:700}}b{{color:#EEF4F5}}</style></head><body><main><h1>{title}</h1>{body}</main></body></html>"""
 
 
 def page(title, body):
@@ -545,33 +546,34 @@ def _build_login_page():
         team = '<div class="team" aria-hidden="true">' + "".join(f'<svg><use href="#av-{a}"/></svg>' for a in agents) + "</div>"
     except Exception:   # בלי הדמויות הדף עדיין עובד
         pass
-    # כהה כמו דף השער (הכרעת מתן 05/11/2026): אותו רקע, אותם צבעי מותג על כהה, בלי תמונה - הדף לא טוען קבצים לפני הכניסה.
+    # כהה כמו דף השער (הכרעת מתן 05/11/2026), ומ-06/11 באותה שפה כמו כל ההאב (hub_theme.py): טורקיז #2EC4C9, כתום #FF9F1C,
+    # רקע #0B1418, כרטיס זכוכית. בלי תמונה - הדף לא טוען קבצים לפני הכניסה.
     css = """*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:dark}
-body{font-family:"Heebo",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;color:#F5F7F8;background:#0F1316;
-background-image:radial-gradient(60% 50% at 85% 0%,rgba(19,171,189,.22),transparent 62%),radial-gradient(50% 45% at 8% 100%,rgba(234,89,27,.2),transparent 62%);
+body{font-family:"Heebo",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;color:#EEF4F5;background:#0B1418;
+background-image:radial-gradient(60% 50% at 85% 0%,rgba(46,196,201,.2),transparent 62%),radial-gradient(50% 45% at 8% 100%,rgba(255,159,28,.16),transparent 62%);
 -webkit-font-smoothing:antialiased;min-height:100dvh;display:grid;place-items:center;padding:28px 16px}
 main{inline-size:100%;max-inline-size:420px}
-.logo{display:block;inline-size:44%;block-size:auto;margin:0 auto 26px}.logo-text{text-align:center;font-weight:900;font-size:28px;color:#13ABBD;margin-bottom:26px}
+.logo{display:block;inline-size:44%;block-size:auto;margin:0 auto 26px}.logo-text{text-align:center;font-weight:900;font-size:28px;color:#2EC4C9;margin-bottom:26px}
 .team{display:flex;justify-content:center;margin-block-end:-23px;position:relative;z-index:1}
-.team svg{inline-size:46px;block-size:46px;border-radius:50%;background:#22272B;box-shadow:0 0 0 3px #0F1316;margin-inline-start:-9px;flex:none}
+.team svg{inline-size:46px;block-size:46px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 3px #0B1418;margin-inline-start:-9px;flex:none}
 .team svg:first-child{margin-inline-start:0}
-.card{background:rgba(24,27,30,.88);border-radius:20px;padding:44px 24px 26px;box-shadow:inset 0 0 0 1px rgba(19,171,189,.35),0 24px 60px rgba(0,0,0,.45)}
+.card{background:rgba(17,30,35,.85);border:1px solid rgba(46,196,201,.4);border-radius:24px;padding:44px 24px 26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 h1{font-size:24px;font-weight:900;text-align:center;letter-spacing:-.01em}
 .sub{text-align:center;color:#C9D1D6;font-size:15px;margin-block-start:4px}
 label{display:block;font-size:15px;font-weight:700;margin:16px 0 6px}
-input{inline-size:100%;min-block-size:48px;padding:0 14px;font:inherit;font-size:17px;border-radius:12px;background:#0F1316;border:1.5px solid #3B4146;color:#F5F7F8}
-input:focus{outline:3px solid #13ABBD;outline-offset:1px;border-color:#13ABBD}
+input{inline-size:100%;min-block-size:48px;padding:0 14px;font:inherit;font-size:17px;border-radius:12px;background:rgba(11,20,24,.7);border:1.5px solid rgba(255,255,255,.2);color:#EEF4F5}
+input:focus{outline:none;border-color:#2EC4C9;box-shadow:0 0 0 3px rgba(46,196,201,.25)}
 .go{margin-block-start:20px;inline-size:100%;min-block-size:52px;border:0;border-radius:999px;font:inherit;font-size:17px;font-weight:800;
-cursor:pointer;background:#EA591B;color:#fff;box-shadow:0 10px 36px rgba(234,89,27,.3);transition:background .15s}.go:hover{background:#F0682B}
+cursor:pointer;background:#FF9F1C;color:#1B1206;box-shadow:0 10px 36px rgba(255,159,28,.3);transition:box-shadow .15s}.go:hover{box-shadow:0 10px 40px rgba(255,159,28,.5)}
 .or{display:flex;align-items:center;gap:12px;margin:22px 0 14px;font-size:14px;color:#8B959C}
 .or::before,.or::after{content:"";flex:1;border-block-start:1px solid rgba(255,255,255,.14)}
 .google{display:flex;align-items:center;justify-content:center;gap:10px;min-block-size:50px;border-radius:12px;font-weight:700;
-text-decoration:none;font-size:15px;border:1.5px solid rgba(255,255,255,.18);color:#F5F7F8;background:#181B1E;transition:background .15s}.google:hover{background:#22272B}
+text-decoration:none;font-size:15px;border:1.5px solid rgba(46,196,201,.45);color:#EEF4F5;background:rgba(11,20,24,.5);transition:box-shadow .15s}.google:hover{box-shadow:0 0 18px rgba(46,196,201,.35)}
 .google svg{inline-size:20px;block-size:20px}
-.err{margin-block-start:18px;padding:10px 14px;border-radius:10px;background:rgba(234,89,27,.14);color:#FFB08A;font-weight:700;font-size:15px;border-inline-start:3px solid #EA591B}
+.err{margin-block-start:18px;padding:10px 14px;border-radius:12px;background:rgba(255,159,28,.12);color:#FFC170;font-weight:700;font-size:15px;border:1px solid rgba(255,159,28,.45)}
 .note{margin-block-start:18px;color:#C9D1D6;font-size:15px}
 .foot{text-align:center;color:#8B959C;font-size:13px;margin-block-start:16px}.foot a{color:#C9D1D6}
-:focus-visible{outline:3px solid #EA591B;outline-offset:2px}
+:focus-visible{outline:3px solid #FF9F1C;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}"""
     return f"""<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
