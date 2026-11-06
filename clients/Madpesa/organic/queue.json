@@ -177,6 +177,24 @@
       "confirmed_at": "2026-11-03T18:47:43+02:00"
     },
     {
+      "key": "organic/studio/p1#p1",
+      "week": "organic/studio/p1",
+      "post": "p1",
+      "name": "פוסט ניסיון - הסטודיו",
+      "platform": "instagram",
+      "kind": "post",
+      "time": "2026-11-14T09:00",
+      "images": [
+        "clients/Madpesa/organic/studio/p1/post-b20c962061e3.jpg"
+      ],
+      "caption": "פוסט ניסיון של הסטודיו - לא לפרסום. בודקים שהמכונה חותכת תמונה ומריצה בדיקה.\n#מדפסה",
+      "alt_text": [
+        "תרמוס ממותג על שולחן עץ"
+      ],
+      "status": "pending",
+      "confirmed_at": "2026-11-06T05:42:46+02:00"
+    },
+    {
       "key": "organic/2026-11-15#thermos-gibush",
       "week": "organic/2026-11-15",
       "post": "thermos-gibush",
