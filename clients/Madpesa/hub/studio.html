@@ -114,7 +114,7 @@ position:sticky;inset-block-start:82px;box-shadow:inset 0 1px 0 rgba(255,255,255
 .add{inline-size:78px;block-size:98px;border-radius:10px;border:2px dashed rgba(46,196,201,.7);color:var(--b700);display:grid;place-items:center;align-content:center;gap:2px;font-size:12px;font-weight:700;text-align:center;flex:none;background:rgba(46,196,201,.08);cursor:pointer}
 .add:hover{background:rgba(46,196,201,.15);box-shadow:0 0 14px rgba(46,196,201,.3)}
 .add svg.i{inline-size:22px;block-size:22px}
-.photos.tall .ph img,.photos.tall .add{block-size:150px;inline-size:84px}.photos.tall{block-size:164px}
+.photos.tall .ph img,.photos.tall .add{block-size:150px;inline-size:92px}.photos.tall{block-size:164px}.photos.tall .add{font-size:11px;padding-inline:4px}
 .ph .vid{position:absolute;inset-block-end:4px;inset-inline-end:4px;inline-size:26px;block-size:26px;border-radius:50%;background:rgba(255,255,255,.92);color:#0B1418;display:grid;place-items:center}
 .ph .vid svg{inline-size:13px;block-size:13px;fill:#0B1418;stroke:none}
 .ph .dur{position:absolute;inset-block-end:4px;inset-inline-start:4px;font-size:10.5px;font-weight:700;background:rgba(11,20,24,.85);border-radius:6px;padding:1px 6px;color:#fff}
@@ -269,7 +269,7 @@ function ago(iso){if(!iso)return '';var s=(Date.now()-new Date(iso).getTime())/1
 
 // ---- שרת ----
 function api(path,opts){opts=opts||{};opts.credentials='same-origin';opts.cache='no-store';return fetch(path,opts).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok){var e=new Error(d.error||('שגיאה '+r.status));e.status=r.status;e.data=d;throw e}return d})})}
-function load(){return api(API).then(function(d){state.posts=d.posts||[];state.board=d.board||{};state.nowIL=d.now_il;state.runner=d.runner;state.limits=d.limits||{};state.boardAt=d.board_at;state.failed=0;
+function load(){return api(API).then(function(d){state.posts=d.posts||[];state.board=d.board||{};state.nowIL=d.now_il;state.runner=d.runner;state.limits=d.limits||{};state.boardAt=d.board_at;state.legacy=!!d.legacy;state.failed=0;
  $('#offline').hidden=true;$('#app').hidden=false;if(!state.week)state.week=weekStart(dayOf(state.nowIL));renderAll();
  if(state.open&&state.open.id){var fresh=state.posts.filter(function(p){return p.id===state.open.id})[0];if(fresh)refreshOpen(fresh)}
 }).catch(function(e){state.failed++;if(e.status===401||e.status===403){$('#offline').innerHTML='<b>צריך להיכנס.</b> <a href="/login?next=/hub/studio.html">לדף הכניסה</a>';$('#offline').hidden=false}
@@ -328,7 +328,7 @@ var ICO={img:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" 
 function blank(){return {id:null,kind:'post',cta:'שלחו לנו הודעה',video:null,title:'',caption_facebook:'',caption_instagram:'',same_caption:true,platforms:['facebook','instagram'],time:'',alt_text:'',images:[],status:'draft',check:null,result:null,error:null}}
 function curKind(){var b=document.querySelector('[data-kind][aria-pressed=true]');return b?b.dataset.kind:'post'}
 function curCta(){var b=document.querySelector('[data-cta][aria-pressed=true]');return b?b.dataset.cta:''}
-function applyKind(k){var ed=editable();document.querySelectorAll('[data-kind]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.kind===k));b.disabled=!ed});
+function applyKind(k){var ed=editable();if(state.legacy)k='post';$('#kinds').hidden=state.legacy;document.querySelectorAll('[data-kind]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.kind===k));b.disabled=!ed});
  $('#caps').hidden=k==='story';$('#cta-f').hidden=k!=='story';$('#alt-f').hidden=k!=='post';$('#photos-note').textContent=KNOTE[k];
  var kn=$('#kind-note');kn.hidden=!KINFO[k];kn.textContent=KINFO[k]||'';$('#file').accept=k==='post'?'image/*':(k==='reel'?'video/mp4,video/quicktime,video/*':'image/*,video/mp4,video/quicktime,video/*');$('#file').multiple=k==='post';
  $('#comp-title').textContent=state.open&&state.open.id?$('#comp-title').textContent:(k==='post'?'פוסט חדש':k==='story'?'סטורי חדש':'ריל חדש');
