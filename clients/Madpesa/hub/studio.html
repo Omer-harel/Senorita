@@ -127,7 +127,8 @@ position:sticky;inset-block-start:82px;box-shadow:inset 0 1px 0 rgba(255,255,255
 .kind[aria-pressed=true] svg,.kind[aria-pressed=true] small{color:var(--b700)}
 .kind:disabled{opacity:.6;cursor:default}
 .kchip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(46,196,201,.14);color:var(--b700);border:1px solid rgba(46,196,201,.35)}
-.kchip svg.i{inline-size:14px;block-size:14px}.kchip.reel{background:rgba(255,159,28,.14);color:var(--a700);border-color:rgba(255,159,28,.35)}
+.kchip svg.i{inline-size:14px;block-size:14px}.chip.now{border-color:rgba(255,159,28,.55)}.chip.now[aria-pressed=true]{background:var(--warm);color:#1a1208;border-color:var(--warm)}.chip.now svg{inline-size:14px;block-size:14px;margin-inline-end:4px;vertical-align:-2px}
+.kchip.reel{background:rgba(255,159,28,.14);color:var(--a700);border-color:rgba(255,159,28,.35)}
 .note{font-size:13px;color:var(--muted)}
 .tabs{display:flex;gap:4px;border-block-end:1px solid var(--line)}
 .tabs button{min-block-size:40px;padding:0 12px;border:0;background:none;font-weight:700;color:var(--muted);cursor:pointer;border-block-end:3px solid transparent;font-size:15px;display:inline-flex;align-items:center;gap:6px}
@@ -226,7 +227,7 @@ body[data-view=compose] .fab{display:none}
 <label class="f">מתי (שעון ישראל)
 <input type="datetime-local" id="time" step="300">
 <div class="chips" id="time-chips"></div></label>
-<p class="note">לפחות שעה קדימה, עד 30 יום, עד 3 פוסטים ביום. אין "פרסם עכשיו" - בכוונה.</p>
+<p class="note" id="time-note">לפחות שעה קדימה, עד 30 יום, עד 3 פוסטים ביום. או "עכשיו": מתפרסם מיד אחרי הלחיצה, בלי אפשרות לבטל.</p>
 <label class="f" id="alt-f">טקסט חלופי לתמונה (נגישות, לא חובה)<input type="text" id="alt" maxlength="300" placeholder="מה רואים בתמונה, במשפט" autocomplete="off"></label>
 <div class="check" id="check"></div>
 <p class="msg" id="msg" aria-live="polite"></p>
@@ -286,14 +287,17 @@ function renderWeek(){var a=state.week,b=addDays(a,6);$('#w-label').textContent=
  var s='';var lab={scheduled:'מתוזמנים שלך',ready:'מחכים למק',draft:'טיוטות',failed:'נכשלו'};['scheduled','ready','draft','failed'].forEach(function(k){if(c[k])s+='<span><b>'+c[k]+'</b>'+lab[k]+'</span>'});
  s+='<span><b>'+team+'</b>של הצוות</span>';$('#stats').innerHTML=s}
 function netHtml(plats){plats=plats||[];return '<span class="net"><i class="f'+(plats.indexOf('facebook')<0?' off':'')+'">f</i><i class="g'+(plats.indexOf('instagram')<0?' off':'')+'">ig</i></span>'}
-function statusPill(p){var st=ST[p.status]||['draft',p.status];var t=st[1];if(p.status==='scheduled'&&p.time)t='מתוזמן '+hm(p.time);if(p.status==='scheduled'&&p.cancel_requested)t='מבטל...';return '<span class="st '+st[0]+'">'+esc(t)+'</span>'}
+function statusPill(p){var st=ST[p.status]||['draft',p.status];var t=st[1],cls=st[0];var r=p.result||{};if(p.status==='scheduled'&&p.time)t='מתוזמן '+hm(p.time);if(p.status==='scheduled'&&r.now){t='פורסם'+(p.time?' '+hm(p.time):'');cls='pub'}if(p.status==='scheduled'&&p.cancel_requested)t='מבטל...';if(p.status==='ready'&&p.publish_now)t='מתפרסם...';return '<span class="st '+cls+'">'+esc(t)+'</span>'}
 function kindOf(p){return p.kind||'post'}
+var nowSel=false;   // "עכשיו" בכרטיס הפתוח (06/11/2026): במקום שעה - המק מפרסם מיד אחרי הלחיצה
+function setNow(on){nowSel=!!on&&!state.legacy;$('#time').hidden=nowSel;$('#time-note').textContent=nowSel?'מתפרסם מיד אחרי הלחיצה, ברשתות שנבחרו. אי אפשר לבטל אחר כך - רק למחוק בפייסבוק ובאינסטגרם עצמם.':'לפחות שעה קדימה, עד 30 יום, עד 3 פוסטים ביום. או "עכשיו": מתפרסם מיד אחרי הלחיצה, בלי אפשרות לבטל.'}
 function kindChip(k){return k&&k!=='post'?'<span class="kchip '+k+'">'+ICO[k]+KIND[k]+'</span>':''}
 function thumbOf(p){var v=p.video||{};if(v.cover)return API+'/file?p='+encodeURIComponent(v.cover);var im=(p.images||[])[0];if(!im)return '';return API+'/file?p='+encodeURIComponent(im.processed||im.path)}
 function mediaLabel(p){var n=(p.images||[]).length,v=p.video;if(v)return 'סרטון'+(v.duration?' '+Math.round(v.duration)+' שניות':'');return n===1?'תמונה אחת':n?n+' תמונות':(kindOf(p)==='post'?'בלי תמונה':'בלי תמונה או סרטון')}
 function mineCard(p){var th=thumbOf(p);var k=kindOf(p);var cap=k==='story'?'':(p.caption_facebook||p.caption_instagram||'').trim();var r=p.result||{},chk=p.check||{};
  var foot='<span class="who">כתבת <b>אתה</b> · '+mediaLabel(p)+(p.time?' · '+wd(dayOf(p.time))+' '+dmy(p.time)+' '+hm(p.time):' · בלי שעה')+'</span>';
- if(p.status==='scheduled'){var parts=[];if(r.fb)parts.push('פייסבוק: ב-Meta');if(r.fb_queue)parts.push(r.pushed?'פייסבוק: בתור':'פייסבוק: מחכה ל-push');if(r.ig)parts.push(r.pushed?'אינסטגרם: בתור':'אינסטגרם: מחכה ל-push');foot+='<span>'+parts.join(' · ')+'</span>'}
+ if(p.status==='scheduled'&&r.now){var pn=[];if(r.fb||r.fb_queue)pn.push('פייסבוק: פורסם');if(r.ig)pn.push('אינסטגרם: פורסם');foot+='<span>'+pn.join(' · ')+'</span>'}
+ else if(p.status==='scheduled'){var parts=[];if(r.fb)parts.push('פייסבוק: ב-Meta');if(r.fb_queue)parts.push(r.pushed?'פייסבוק: בתור':'פייסבוק: מחכה ל-push');if(r.ig)parts.push(r.pushed?'אינסטגרם: בתור':'אינסטגרם: מחכה ל-push');foot+='<span>'+parts.join(' · ')+'</span>'}
  else if(p.status==='draft'&&chk.at)foot+='<span>'+(chk.ok?'בדיקה: תקין':'בדיקה: '+esc((chk.errors||[])[0]||''))+'</span>';
  var err=p.error?'<p class="err">'+esc(p.error)+'</p>':'';
  var btn=p.status==='scheduled'||p.status==='cancelled'||p.status==='working'?'לפתוח':(p.status==='ready'?'לפתוח':'להמשיך לכתוב');
@@ -325,7 +329,7 @@ var ICO={img:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" 
  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
  story:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" stroke-dasharray="3 2"/><rect x="8.5" y="5" width="7" height="11" rx="1.2"/></svg>',
  reel:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="m10.5 9 4.5 3-4.5 3z"/></svg>'};
-function blank(){return {id:null,kind:'post',cta:'שלחו לנו הודעה',video:null,title:'',caption_facebook:'',caption_instagram:'',same_caption:true,platforms:['facebook','instagram'],time:'',alt_text:'',images:[],status:'draft',check:null,result:null,error:null}}
+function blank(){return {id:null,kind:'post',cta:'שלחו לנו הודעה',video:null,publish_now:false,title:'',caption_facebook:'',caption_instagram:'',same_caption:true,platforms:['facebook','instagram'],time:'',alt_text:'',images:[],status:'draft',check:null,result:null,error:null}}
 function curKind(){var b=document.querySelector('[data-kind][aria-pressed=true]');return b?b.dataset.kind:'post'}
 function curCta(){var b=document.querySelector('[data-cta][aria-pressed=true]');return b?b.dataset.cta:''}
 function applyKind(k){var ed=editable();if(state.legacy)k='post';$('#kinds').hidden=state.legacy;document.querySelectorAll('[data-kind]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.kind===k));b.disabled=!ed});
@@ -342,13 +346,13 @@ function isDesk(){return !window.matchMedia('(max-width:900px)').matches}
 function idle(){state.open=isDesk()?blank():null;state.dirty=false;fill()}
 function fill(){var p=state.open||blank(),ed=editable();
  $('#comp-title').textContent=p.id?(ed?'עריכה':KIND[kindOf(p)]==='פוסט'?'הפוסט':'ה'+KIND[kindOf(p)])+(p.title?': '+p.title:' #'+p.id):'פוסט חדש';$('#comp-sub').textContent=p.id?'':'שלך, מהטלפון';
- $('#title').value=p.title||'';$('#cap-fb').value=p.caption_facebook||'';$('#cap-ig').value=p.caption_instagram||'';$('#alt').value=p.alt_text||'';$('#time').value=p.time||'';
+ $('#title').value=p.title||'';$('#cap-fb').value=p.caption_facebook||'';$('#cap-ig').value=p.caption_instagram||'';$('#alt').value=p.alt_text||'';$('#time').value=p.time||'';setNow(p.publish_now);
  $('#same-tog').classList.toggle('on',p.same_caption===false);$('#tab-ig').hidden=p.same_caption!==false;
  var cta=p.cta==null?'שלחו לנו הודעה':p.cta;document.querySelectorAll('[data-cta]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.cta===cta))});
  if(!document.querySelector('[data-cta][aria-pressed=true]'))document.querySelector('[data-cta=""]').setAttribute('aria-pressed','true');
  document.querySelectorAll('[data-plat]').forEach(function(b){b.setAttribute('aria-pressed',String((p.platforms||[]).indexOf(b.dataset.plat)>=0))});
  ['#title','#cap-fb','#cap-ig','#alt','#time'].forEach(function(s){$(s).disabled=!ed});document.querySelectorAll('[data-plat],#time-chips .chip').forEach(function(b){b.disabled=!ed});
- var ro=$('#ro'),rr=p.result||{};if(state.open&&state.open.id&&!ed){ro.hidden=false;ro.textContent=p.status==='ready'?'מחכה למק: ברגע שהמק מחובר הוא מתזמן דרך הכלי הנעול (עד דקה'+(p.video?', סרטון - קצת יותר':'')+').':p.status==='working'?'המק עובד על זה עכשיו.':p.status==='scheduled'?'תוזמן. '+(rr.fb?'פייסבוק מופיע ב-Business Suite תחת מתוזמנים'+(rr.kind==='reel'?' (רילים)':'')+'. ':'')+(rr.fb_queue?'פייסבוק בתור, והשעון בענן מעלה בשעה. ':'')+(rr.ig?'אינסטגרם בתור, והשעון בענן מפרסם בשעה.':''):p.status==='cancelled'?'בוטל. '+esc(rr.cancel||''):''}else ro.hidden=true;
+ var ro=$('#ro'),rr=p.result||{};if(state.open&&state.open.id&&!ed){ro.hidden=false;ro.textContent=p.status==='ready'?'מחכה למק: ברגע שהמק מחובר הוא מתזמן דרך הכלי הנעול (עד דקה'+(p.video?', סרטון - קצת יותר':'')+').':p.status==='working'?'המק עובד על זה עכשיו.':p.status==='scheduled'&&rr.now?'פורסם עכשיו'+(p.time?' ('+hm(p.time)+' שעון ישראל)':'')+'. '+esc(rr.cancel||'אין מה לבטל - מחיקה בפייסבוק ובאינסטגרם עצמם.'):p.status==='scheduled'?'תוזמן. '+(rr.fb?'פייסבוק מופיע ב-Business Suite תחת מתוזמנים'+(rr.kind==='reel'?' (רילים)':'')+'. ':'')+(rr.fb_queue?'פייסבוק בתור, והשעון בענן מעלה בשעה. ':'')+(rr.ig?'אינסטגרם בתור, והשעון בענן מפרסם בשעה.':''):p.status==='cancelled'?'בוטל. '+esc(rr.cancel||''):''}else ro.hidden=true;
  applyKind(kindOf(p));selectCap('facebook');renderPhotos();renderCounts();renderCheck();renderActions()}
 function selectCap(which){document.querySelectorAll('#cap-tabs [role=tab]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.cap===which))});$('#cap-fb').hidden=which!=='facebook';$('#cap-ig').hidden=which!=='instagram'}
 function renderPhotos(){var p=state.open||blank(),ed=editable(),k=curKind(),h='';var want=k==='story'?'story:'+curCta():'post';
@@ -372,8 +376,9 @@ function localCheck(){var p=current(),errs=[],warns=[];var plats=p.platforms;if(
  if(v&&v.error)errs.push(v.error);else if(v&&!v.processed&&k!=='post')warns.push('המק עוד ממיר את הסרטון');
  var want=k==='story'?'story:'+p.cta:'post';if(imgs.some(function(i){return !i.processed||(k!=='reel'&&(i.fmt||'post')!==want)}))warns.push(state.dirty?'אחרי שמירה המק יעבד את התמונה לפורמט הזה':'המק עוד לא עיבד את כל התמונות');
  if(k!=='story'){if(plats.indexOf('facebook')>=0&&!p.caption_facebook)errs.push('חסר כיתוב לפייסבוק');if(plats.indexOf('instagram')>=0&&!(p.same_caption?p.caption_facebook:p.caption_instagram))errs.push('חסר כיתוב לאינסטגרם')}
- if(!p.time)errs.push('חסרים תאריך ושעה');else{var t=parseT(p.time),now=parseT(state.nowIL);if(t<now+(state.limits.min_lead_min||60)*6e4)errs.push('השעה צריכה להיות לפחות שעה קדימה (עכשיו בישראל '+hm(state.nowIL)+')');if(t>now+(state.limits.max_ahead_days||30)*864e5)errs.push('עד 30 יום קדימה');
-  var same=state.posts.filter(function(q){return q.id!==(state.open||{}).id&&kindOf(q)===k&&q.time&&dayOf(q.time)===dayOf(p.time)&&['ready','working','scheduled'].indexOf(q.status)>=0}).length+(state.board.posts||[]).filter(function(q){return q.date===dayOf(p.time)&&(q.kind||'post')===k}).length;
+ var dayP=p.publish_now?dayOf(state.nowIL):dayOf(p.time);
+ if(!p.publish_now&&!p.time)errs.push('חסרים תאריך ושעה');else{if(!p.publish_now){var t=parseT(p.time),now=parseT(state.nowIL);if(t<now+(state.limits.min_lead_min||60)*6e4)errs.push('השעה צריכה להיות לפחות שעה קדימה (עכשיו בישראל '+hm(state.nowIL)+')');if(t>now+(state.limits.max_ahead_days||30)*864e5)errs.push('עד 30 יום קדימה')}
+  var same=state.posts.filter(function(q){return q.id!==(state.open||{}).id&&kindOf(q)===k&&q.time&&dayOf(q.time)===dayP&&['ready','working','scheduled'].indexOf(q.status)>=0}).length+(state.board.posts||[]).filter(function(q){return q.date===dayP&&(q.kind||'post')===k}).length;
   if(same)warns.push('באותו יום יש כבר '+same+' '+(k==='post'?(same>1?'פוסטים':'פוסט'):k==='story'?(same>1?'סטוריז':'סטורי'):(same>1?'רילים':'ריל'))+' - '+(same>=3?'הכלי מרשה עד 3 ביום מכל סוג':'שלך יהיה נוסף'))}
  return {errs:errs,warns:warns}}
 function renderCheck(){var c=$('#check'),p=state.open;if(!p){c.innerHTML='';return}var lc=localCheck(),mac=p.check||null,h='',cls='',items=[];
@@ -382,24 +387,25 @@ function renderCheck(){var c=$('#check'),p=state.open;if(!p){c.innerHTML='';retu
   else if(!lc.errs.length&&p.id)items.push('<li class="warn">'+ICO.warn+(state.dirty?'אחרי שמירה המק יבדוק מול Meta':(state.runner||{}).online?'המק בודק מול Meta תוך דקה...':'המק לא מחובר - הבדיקה מול Meta תיעשה כשיתחבר')+'</li>');
   if(!lc.errs.length&&lc.warns.length===0&&items.length===0)items.push('<li>'+ICO.ok+'הכל במקום</li>');
   cls=lc.errs.length||(mac&&mac.errors&&mac.errors.length)?'bad':(items.some(function(i){return i.indexOf('class="warn"')>=0})?'':'ok');
-  var k=curKind();h='<h3>לפני התזמון המכונה בודקת</h3><ul>'+items.join('')+'</ul><p><b>הלחיצה על "לתזמון" היא ה"כן" שלך.</b> המק מתזמן תוך דקה: '+(k==='story'?'שתי הרשתות בתור, והשעון בענן מעלה את הסטורי בשעה.':'פייסבוק ב-Meta, אינסטגרם בתור והשעון בענן מפרסם בשעה.')+'</p>'}
+  var k=curKind();h='<h3>לפני '+(nowSel?'הפרסום':'התזמון')+' המכונה בודקת</h3><ul>'+items.join('')+'</ul><p>'+(nowSel?'<b>הלחיצה על "לפרסם עכשיו" היא ה"כן" שלך.</b> המק מפרסם מיד דרך הכלי הנעול, ברשתות שנבחרו'+(k==='post'?' (סרטון - כמה דקות)':'')+'. אי אפשר לבטל אחר כך.':'<b>הלחיצה על "לתזמון" היא ה"כן" שלך.</b> המק מתזמן תוך דקה: '+(k==='story'?'שתי הרשתות בתור, והשעון בענן מעלה את הסטורי בשעה.':'פייסבוק ב-Meta, אינסטגרם בתור והשעון בענן מפרסם בשעה.'))+'</p>'}
  else{var r=p.result||{};if(mac&&mac.at){(mac.errors||[]).forEach(function(e){items.push('<li class="err">'+ICO.warn+esc(e)+'</li>')});(mac.warnings||[]).forEach(function(w){items.push('<li class="warn">'+ICO.warn+esc(w)+'</li>')})}
   (r.lines||[]).forEach(function(l){if(/^[✅❌⚠️🧪📌]/.test(l))items.push('<li class="'+(l[0]==='❌'?'err':(l[0]==='⚠'?'warn':''))+'">'+(l[0]==='✅'?ICO.ok:ICO.warn)+esc(l.replace(/^[✅❌⚠️🧪📌]\s*/,''))+'</li>')});
   if(p.error)items.push('<li class="err">'+ICO.warn+esc(p.error)+'</li>');cls=p.status==='scheduled'?'ok':(p.status==='failed'?'bad':'');
   h=items.length?'<h3>'+(p.status==='scheduled'?'תוזמן':p.status==='failed'?'לא תוזמן':'מצב')+'</h3><ul>'+items.join('')+'</ul>':''}
  c.className='check '+cls;c.innerHTML=h;c.hidden=!h}
 function renderActions(){var a=$('#actions'),p=state.open;if(!p){a.innerHTML='<button type="button" class="btn warm" id="new-act">'+ICO.plus+'פוסט חדש</button>';return}
- var h='';if(editable()){h+='<button type="button" class="btn ghost" data-act="save">שמירה כטיוטה</button><button type="button" class="btn warm" data-act="ready">'+ICO.send+'לתזמון</button>';if(p.id)h+='<button type="button" class="btn danger sm" data-act="delete" style="flex:0 0 auto">מחיקה</button>'}
+ var h='';if(editable()){h+='<button type="button" class="btn ghost" data-act="save">שמירה כטיוטה</button><button type="button" class="btn warm" data-act="ready">'+ICO.send+(nowSel?'לפרסם עכשיו':'לתזמון')+'</button>';if(p.id)h+='<button type="button" class="btn danger sm" data-act="delete" style="flex:0 0 auto">מחיקה</button>'}
  else if(p.status==='ready')h+='<button type="button" class="btn ghost" data-act="unready">להחזיר לטיוטה</button><button type="button" class="btn ghost" data-act="close">סגירה</button>';
- else if(p.status==='scheduled')h+=(p.cancel_requested?'':'<button type="button" class="btn danger" data-act="cancel">ביטול</button>')+'<button type="button" class="btn ghost" data-act="close">סגירה</button>';
+ else if(p.status==='scheduled')h+=(p.cancel_requested||(p.result||{}).now?'':'<button type="button" class="btn danger" data-act="cancel">ביטול</button>')+'<button type="button" class="btn ghost" data-act="close">סגירה</button>';
  else if(p.status==='cancelled')h+='<button type="button" class="btn danger sm" data-act="delete">מחיקה</button><button type="button" class="btn ghost" data-act="close">סגירה</button>';
  else h+='<button type="button" class="btn ghost" data-act="close">סגירה</button>';a.innerHTML=h}
 function renderTimeChips(){var now=parseT(state.nowIL),c=$('#time-chips'),chips=[];if(isNaN(now))return;var d0=dayOf(state.nowIL);
+ var dis=editable()||!state.open?'':' disabled';var nowChip=state.legacy?'':'<button type="button" class="chip now" data-now="1" aria-pressed="'+String(nowSel)+'"'+dis+'>'+ICO.bolt+'עכשיו</button>';
  chips.push([addDays(d0,1)+'T08:30','מחר 08:30']);chips.push([addDays(d0,1)+'T12:30','מחר 12:30']);chips.push([addDays(d0,2)+'T12:30',wd(addDays(d0,2))+' 12:30']);
  var sun=addDays(weekStart(d0),7);chips.push([sun+'T08:30','ראשון '+dmy(sun)+' 08:30']);
- c.innerHTML=chips.map(function(x){return '<button type="button" class="chip" data-time="'+x[0]+'" aria-pressed="'+String($('#time').value===x[0])+'"'+(editable()||!state.open?'':' disabled')+'>'+esc(x[1])+'</button>'}).join('')}
+ c.innerHTML=nowChip+chips.map(function(x){return '<button type="button" class="chip" data-time="'+x[0]+'" aria-pressed="'+String(!nowSel&&$('#time').value===x[0])+'"'+dis+'>'+esc(x[1])+'</button>'}).join('')}
 function current(){var plats=[];document.querySelectorAll('[data-plat][aria-pressed=true]').forEach(function(b){plats.push(b.dataset.plat)});var k=curKind();
- return {kind:k,cta:k==='story'?curCta():'',title:$('#title').value.trim(),caption_facebook:k==='story'?'':$('#cap-fb').value.trim(),caption_instagram:k==='story'?'':$('#cap-ig').value.trim(),same_caption:!$('#same-tog').classList.contains('on'),platforms:plats,time:$('#time').value?$('#time').value.slice(0,16):'',alt_text:k==='post'?$('#alt').value.trim():''}}
+ return {kind:k,cta:k==='story'?curCta():'',publish_now:nowSel,title:$('#title').value.trim(),caption_facebook:k==='story'?'':$('#cap-fb').value.trim(),caption_instagram:k==='story'?'':$('#cap-ig').value.trim(),same_caption:!$('#same-tog').classList.contains('on'),platforms:plats,time:$('#time').value?$('#time').value.slice(0,16):'',alt_text:k==='post'?$('#alt').value.trim():''}}
 function markDirty(){if(!state.open)return;state.dirty=true;renderCounts();renderCheck()}
 function refreshOpen(fresh){var o=state.open;if(o.updated_at===fresh.updated_at&&JSON.stringify(o.images)===JSON.stringify(fresh.images)&&JSON.stringify(o.video)===JSON.stringify(fresh.video)&&JSON.stringify(o.check)===JSON.stringify(fresh.check))return;
  var was=o.status;o.images=fresh.images;o.check=fresh.check;o.status=fresh.status;o.result=fresh.result;o.error=fresh.error;o.cancel_requested=fresh.cancel_requested;o.updated_at=fresh.updated_at;
@@ -426,9 +432,11 @@ function removeImage(path){if(!state.open||!state.open.id)return;var v=state.ope
 function act(a){if(!state.open)return;
  if(a==='close')return closeComp();
  if(a==='save')return save('save').then(function(){setMsg('נשמר כטיוטה. המק יבדוק מול Meta תוך דקה.',true);load()}).catch(function(e){setMsg(e.message)});
- if(a==='ready'){var lc=localCheck();if(lc.errs.length){setMsg('עוד לא אפשר לתזמן: '+lc.errs[0]);return}
-  var p=current();if(!confirm('לתזמן את ה'+KIND[p.kind]+' ל-'+wd(dayOf(p.time))+' '+dmy(p.time)+' בשעה '+hm(p.time)+' (שעון ישראל)?\n\nזה ה"כן" שלך: המק יתזמן תוך דקה דרך הכלי הנעול. ביטול אחר כך: '+(p.kind==='story'?'מכאן (שתי הרשתות בתור).':'אינסטגרם מכאן, פייסבוק ב-Business Suite.')))return;
-  return save('ready').then(function(){setMsg('נשלח. המק מתזמן תוך דקה.',true);load()}).catch(function(e){setMsg(e.message)})}
+ if(a==='ready'){var lc=localCheck();if(lc.errs.length){setMsg('עוד לא אפשר '+(nowSel?'לפרסם':'לתזמן')+': '+lc.errs[0]);return}
+  var p=current();var nets=p.platforms.map(function(x){return x==='facebook'?'פייסבוק':'אינסטגרם'}).join(' ו');
+  if(p.publish_now){if(!confirm('לפרסם את ה'+KIND[p.kind]+' עכשיו ב'+nets+'?\n\nזה ה"כן" שלך: המק מפרסם מיד דרך הכלי הנעול. אי אפשר לבטל אחר כך - רק למחוק בפייסבוק ובאינסטגרם עצמם.'))return}
+  else if(!confirm('לתזמן את ה'+KIND[p.kind]+' ל-'+wd(dayOf(p.time))+' '+dmy(p.time)+' בשעה '+hm(p.time)+' (שעון ישראל)?\n\nזה ה"כן" שלך: המק יתזמן תוך דקה דרך הכלי הנעול. ביטול אחר כך: '+(p.kind==='story'?'מכאן (שתי הרשתות בתור).':'אינסטגרם מכאן, פייסבוק ב-Business Suite.')))return;
+  return save('ready').then(function(){setMsg(p.publish_now?'נשלח. המק מפרסם תוך דקה'+(state.open&&state.open.video?' (סרטון - כמה דקות)':'')+'.':'נשלח. המק מתזמן תוך דקה.',true);load()}).catch(function(e){setMsg(e.message)})}
  if(a==='unready')return save('unready').then(function(){setMsg('חזר לטיוטה.',true);load()}).catch(function(e){setMsg(e.message)});
  if(a==='cancel'){var rr=state.open.result||{};if(!confirm('לבטל?\n'+(rr.fb?'פייסבוק: כבר תוזמן ב-Meta - מבטלים ב-Business Suite (הכלי לא מוחק). ':'')+((rr.ig||rr.fb_queue)?'מה שבתור - המק מוציא מהתור.':'')))return;return save('cancel').then(function(){setMsg('הביטול נרשם.',true);load()}).catch(function(e){setMsg(e.message)})}
  if(a==='delete'){if(!confirm('למחוק את הפוסט ואת התמונות שלו?'))return;return api(API+'/post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:state.open.id,action:'delete'})}).then(function(){delete document.body.dataset.view;idle();load()}).catch(function(e){setMsg(e.message)})}}
@@ -449,7 +457,8 @@ document.addEventListener('click',function(e){if(e.target.closest('#same-tog')){
  if(t.dataset.plat&&!t.disabled){t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));markDirty();return}
  if(t.dataset.kind&&!t.disabled){if(t.getAttribute('aria-pressed')==='true')return;applyKind(t.dataset.kind);markDirty();renderPhotos();return}
  if(t.dataset.cta!=null&&!t.disabled){document.querySelectorAll('[data-cta]').forEach(function(b){b.setAttribute('aria-pressed',String(b===t))});markDirty();renderPhotos();return}
- if(t.dataset.time&&!t.disabled){$('#time').value=t.dataset.time;renderTimeChips();markDirty();return}
+ if(t.dataset.now&&!t.disabled){setNow(!nowSel);renderTimeChips();markDirty();renderCheck();renderActions();return}
+ if(t.dataset.time&&!t.disabled){setNow(false);$('#time').value=t.dataset.time;renderTimeChips();markDirty();renderCheck();renderActions();return}
  if(t.dataset.act){act(t.dataset.act);return}});
 $('#file').addEventListener('change',function(){if(this.files&&this.files.length)upload(this.files)});
 ['#title','#cap-fb','#cap-ig','#alt'].forEach(function(s){$(s).addEventListener('input',markDirty)});
