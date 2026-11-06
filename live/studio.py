@@ -13,6 +13,11 @@
 #      אותה פקודה עם --confirm. פייסבוק מתוזמן ב-Meta, אינסטגרם נכנס ל-queue.json. ואז commit ו-push של התיקייה
 #      ושל queue.json (כמו publish_hub.py: על origin/main, בלי לגעת בעבודה פתוחה) - בלי זה השעון בענן לא רואה את התור.
 #   4. ביטול: אינסטגרם בתור - meta-organic.py cancel. פייסבוק שכבר ב-Meta - הכלי לא מוחק (בלם #1); מתן ב-Business Suite.
+#   5. (מ-06/11/2026) kind: story - תמונה אחת ← 9:16 עם מגירת הלוגו והקריאה לפעולה הצרובה (cta), או סרטון; בלי כיתוב.
+#      kind: reel - סרטון עם כיתוב. סרטון מהטלפון (mov/mp4, HEVC, 4K) מומר כאן ב-ffmpeg ל-1080×1920 H.264 עד 50MB
+#      (הדרישות של Meta: moov בהתחלה, 9:16, סטורי עד 60 שניות, ריל עד 90), ופריים לכריכה. ההמרה והכריכה עולות לדלי
+#      (הכרטיס מציג את הכריכה) ונכנסות לתיקייה שנדחפת ל-git - השעון בענן מעלה מהם. סטורי בשתי הרשתות וריל באינסטגרם
+#      הולכים לתור של השעון; ריל בפייסבוק מתוזמן ב-Meta. הביטול של סטורי (גם בפייסבוק) - דרך הכלי.
 #
 # הכלי הנעול לא משתנה. הסקריפט הזה לא מדבר עם Meta בכלל - רק מריץ אותו. --confirm רק לשורות ready של הסטודיו.
 
@@ -37,7 +42,13 @@ TOOL = ROOT / "tools" / "meta-organic.py"
 MAKE_IMAGE = ROOT / ".claude" / "skills" / "social-post" / "make_post_image.py"
 HUB_SKILL = ROOT / ".claude" / "skills" / "campaign-hub"
 FIELDS = ("id,created_at,updated_at,title,caption_facebook,caption_instagram,same_caption,platforms,time,alt_text,"
-          "images,status,ready_at,cancel_requested,check,result,error")
+          "images,status,ready_at,cancel_requested,check,result,error,kind,video,cta")
+FIELDS_V1 = FIELDS.replace(",kind,video,cta", "")     # לפני live/schema_studio_v2.sql - עובדים כמו קודם (רק פוסטים)
+LEGACY = [False]
+KIND_LABELS = {"post": "פוסט", "story": "סטורי", "reel": "ריל"}
+MAX_SECONDS = {"story": 60, "reel": 90}
+MIN_SECONDS = 3
+MAX_VIDEO_BYTES = 50 * 1024 * 1024
 PUSH_MSG = "הסטודיו: פוסט של מתן"
 changed = False
 
@@ -61,11 +72,43 @@ def folder_of(row):
     return client_dir() / "organic" / "studio" / f"p{row['id']}"
 
 
+def kind_of(row):
+    return row.get("kind") or "post"
+
+
+def image_fmt(row):
+    """איך צריך לעבד את התמונה לפוסט הזה: לסטורי 9:16 עם הקריאה לפעולה, אחרת 4:5. נשמר ב-im["fmt"] - שינוי סוג = עיבוד מחדש."""
+    if kind_of(row) == "story":
+        return "story:" + (row.get("cta") or "").strip()
+    return "post"
+
+
+def fields():
+    return FIELDS_V1 if LEGACY[0] else FIELDS
+
+
+def rows(method, query, body=None, prefer=None):
+    """studio_posts עם העמודות של הסטודיו. אם הטבלה עוד בלי kind/video/cta (schema_studio_v2.sql לא הורץ) - נופלים
+    לעמודות הישנות, הכל נחשב פוסט, ומזכירים בלוג פעם בסבב."""
+    q = dict(query, select=fields())
+    try:
+        return supa.rest(method, "studio_posts", q, body, prefer)
+    except supa.SupaError as e:
+        if not LEGACY[0] and str(e).startswith("400") and ("kind" in str(e) or "video" in str(e) or "cta" in str(e)):
+            LEGACY[0] = True
+            log("טבלת הסטודיו בלי העמודות של סטורי/ריל - להריץ live/schema_studio_v2.sql ב-SQL Editor. בינתיים פוסטים בלבד.")
+            q["select"] = fields()
+            return supa.rest(method, "studio_posts", q, body, prefer)
+        raise
+
+
 def patch(row, body, where=None):
-    q = {"id": f"eq.{row['id']}", "select": FIELDS}
+    q = {"id": f"eq.{row['id']}"}
     q.update(where or {})
-    rows = supa.rest("PATCH", "studio_posts", q, dict(body, updated_at=iso()), "return=representation")
-    return rows[0] if rows else None
+    if LEGACY[0]:
+        body = {k: v for k, v in body.items() if k not in ("kind", "video", "cta")}
+    got = rows("PATCH", q, dict(body, updated_at=iso()), "return=representation")
+    return got[0] if got else None
 
 
 def event(message):
@@ -93,7 +136,8 @@ def local_name(im, processed=True):
 def process_images(row):
     """לכל תמונה בלי גרסה מעובדת: הורדה ← 4:5 עם מגירת הלוגו ← העלאה לדלי. מחזיר את השורה המעודכנת."""
     images = list(row.get("images") or [])
-    todo = [i for i, im in enumerate(images) if not im.get("processed")]
+    fmt = image_fmt(row)
+    todo = [i for i, im in enumerate(images) if not im.get("processed") or im.get("fmt", "post") != fmt]
     if not todo:
         return row
     folder = folder_of(row)
@@ -114,7 +158,12 @@ def process_images(row):
                     src = jpg
             tok = Path(im["path"]).stem
             out = folder / f"post-{tok}.jpg"
-            code, text = run([sys.executable, str(MAKE_IMAGE), "--src", str(src), "--out", str(out), "--client", client_dir().name])
+            cmd = [sys.executable, str(MAKE_IMAGE), "--src", str(src), "--out", str(out), "--client", client_dir().name]
+            if fmt != "post":
+                cmd += ["--format", "story"]
+                if fmt[len("story:"):]:
+                    cmd += ["--cta", fmt[len("story:"):]]
+            code, text = run(cmd)
             if code != 0 or not out.exists():
                 log(f"#{row['id']}: עיבוד התמונה נכשל: {text[-200:]}")
                 images[i] = dict(im, error="עיבוד התמונה נכשל במק")
@@ -125,8 +174,120 @@ def process_images(row):
             except supa.SupaError as e:
                 log(f"#{row['id']}: העלאת התמונה המעובדת נכשלה ({str(e)[:60]})")
                 continue
-            images[i] = {k: v for k, v in dict(im, processed=ppath).items() if k != "error"}
+            images[i] = {k: v for k, v in dict(im, processed=ppath, fmt=fmt).items() if k != "error"}
     return patch(row, {"images": images}) or dict(row, images=images)
+
+
+# ---------- וידאו (סטורי / ריל) ----------
+
+def ffprobe(path):
+    """(משך בשניות, רוחב, גובה) או None אם ffprobe חסר או הקובץ לא נקרא."""
+    if not shutil.which("ffprobe"):
+        return None
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
+                        "-of", "json", str(path)], capture_output=True, text=True)
+    if r.returncode != 0:
+        return None
+    try:
+        d = json.loads(r.stdout)
+        st = (d.get("streams") or [{}])[0]
+        return float(d["format"]["duration"]), int(st.get("width") or 0), int(st.get("height") or 0)
+    except (KeyError, ValueError, TypeError):
+        return None
+
+
+def convert_video(src, out, seconds):
+    """ffmpeg: 9:16 (1080×1920, חיתוך למרכז), H.264 + AAC, moov בהתחלה, קצב סיביות לפי המשך כדי להישאר מתחת ל-50MB."""
+    vb = max(1500, min(8000, int(44 * 8 * 1024 / max(seconds, 1)) - 160))     # קילוביט לשנייה
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src),
+           "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30",
+           "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-pix_fmt", "yuv420p",
+           "-b:v", f"{vb}k", "-maxrate", f"{vb}k", "-bufsize", f"{2 * vb}k", "-g", "60",
+           "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-movflags", "+faststart", str(out)]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+    return r.returncode == 0 and out.exists(), (r.stderr or "").strip()[-300:]
+
+
+def process_video(row):
+    """הסרטון מהטלפון: הורדה ← ffprobe ← המרה ל-9:16 H.264 ← כריכה ← העלאה לדלי. השגיאות (ארוך מדי, לא נקרא) נשמרות
+    ב-video.error והכרטיס מציג אותן. מחזיר את השורה המעודכנת."""
+    vid = row.get("video")
+    if not vid or vid.get("processed") or vid.get("error"):
+        return row
+    kind = kind_of(row)
+    folder = folder_of(row)
+    folder.mkdir(parents=True, exist_ok=True)
+    tok = Path(vid["path"]).stem
+
+    def fail(msg):
+        v = dict(vid, error=msg)
+        log(f"#{row['id']}: וידאו - {msg}")
+        return patch(row, {"video": v}) or dict(row, video=v)
+
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        return fail("במק חסר ffmpeg - אי אפשר להמיר את הסרטון")
+    with tempfile.TemporaryDirectory() as t:
+        src = Path(t) / f"src.{vid.get('kind') or 'mp4'}"
+        try:
+            src.write_bytes(supa.storage("GET", f"studio/{vid['path']}", timeout=600))
+        except supa.SupaError as e:
+            log(f"#{row['id']}: הסרטון לא ירד ({str(e)[:60]})")
+            return row
+        info = ffprobe(src)
+        if not info:
+            return fail("הסרטון לא נקרא (לא MP4/MOV תקין)")
+        seconds, w, h = info
+        limit = MAX_SECONDS.get(kind, 90)
+        if seconds < MIN_SECONDS:
+            return fail(f"הסרטון קצר מ-{MIN_SECONDS} שניות")
+        if seconds > limit + 0.5:
+            return fail(f"{KIND_LABELS.get(kind, kind)}: עד {limit} שניות (הסרטון {seconds:.0f})")
+        if w and h and w > h:
+            log(f"#{row['id']}: סרטון רוחבי {w}×{h} - נחתך למרכז ל-9:16")
+        out = folder / f"video-{tok}.mp4"
+        ok, err = convert_video(src, out, seconds)
+        if not ok:
+            return fail("ההמרה נכשלה במק" + (f": {err[-120:]}" if err else ""))
+        if out.stat().st_size > MAX_VIDEO_BYTES:
+            out.unlink(missing_ok=True)
+            return fail("גם אחרי המרה הסרטון מעל 50MB - לקצר אותו")
+        cover = folder / f"cover-{tok}.jpg"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "1", "-i", str(out), "-frames:v", "1", "-q:v", "3", str(cover)],
+                       capture_output=True, text=True, timeout=120)
+        if not cover.exists():
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(out), "-frames:v", "1", "-q:v", "3", str(cover)],
+                           capture_output=True, text=True, timeout=120)
+    ppath, cpath = f"{row['id']}/p-{tok}.mp4", f"{row['id']}/p-{tok}-cover.jpg"
+    try:
+        supa.storage("POST", f"studio/{ppath}", out.read_bytes(), "video/mp4", timeout=900)
+        if cover.exists():
+            supa.storage("POST", f"studio/{cpath}", cover.read_bytes(), "image/jpeg")
+    except supa.SupaError as e:
+        log(f"#{row['id']}: העלאת הסרטון המומר נכשלה ({str(e)[:60]})")
+        return row
+    v = {k: x for k, x in dict(vid, processed=ppath, cover=cpath if cover.exists() else None, duration=round(seconds, 1),
+                                width=1080, height=1920, out_size=out.stat().st_size).items() if k != "error"}
+    log(f"#{row['id']}: הסרטון הומר ({seconds:.0f} שניות, {out.stat().st_size // 1024}KB)")
+    return patch(row, {"video": v}) or dict(row, video=v)
+
+
+def video_names(row):
+    """(שם הסרטון המומר, שם הכריכה) בתיקייה המקומית - מורידים מהדלי אם חסרים (מק אחר / תיקייה שנמחקה)."""
+    vid = row.get("video") or {}
+    if not vid.get("processed"):
+        return None, None
+    folder = folder_of(row)
+    folder.mkdir(parents=True, exist_ok=True)
+    tok = Path(vid["path"]).stem
+    v = folder / f"video-{tok}.mp4"
+    if not v.exists():
+        v.write_bytes(supa.storage("GET", f"studio/{vid['processed']}", timeout=600))
+    c = None
+    if vid.get("cover"):
+        c = folder / f"cover-{tok}.jpg"
+        if not c.exists():
+            c.write_bytes(supa.storage("GET", f"studio/{vid['cover']}"))
+    return v.name, (c.name if c else None)
 
 
 def ensure_local_images(row):
@@ -147,8 +308,11 @@ def ensure_local_images(row):
 # ---------- schedule.json ו-dry-run ----------
 
 def row_hash(row):
-    key = {k: row.get(k) for k in ("title", "caption_facebook", "caption_instagram", "same_caption", "platforms", "time", "alt_text")}
-    key["images"] = [(im.get("path"), im.get("processed")) for im in row.get("images") or []]
+    key = {k: row.get(k) for k in ("title", "caption_facebook", "caption_instagram", "same_caption", "platforms", "time", "alt_text",
+                                   "kind", "cta")}
+    key["images"] = [(im.get("path"), im.get("processed"), im.get("fmt")) for im in row.get("images") or []]
+    vid = row.get("video") or {}
+    key["video"] = (vid.get("path"), vid.get("processed"), vid.get("error"))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -158,31 +322,66 @@ def missing(row):
     plats = row.get("platforms") or []
     if not plats:
         errs.append("לא נבחרה רשת")
-    imgs = row.get("images") or []
-    if not imgs:
-        errs.append("אין תמונה")
-    elif any(not im.get("processed") for im in imgs):
-        errs.append("המק עוד מעבד את התמונות" if not any(im.get("error") for im in imgs) else "תמונה אחת לא עברה עיבוד - להסיר אותה")
+    kind = kind_of(row)
+    imgs, vid = row.get("images") or [], row.get("video") or {}
+    fmt = image_fmt(row)
+    unready = [im for im in imgs if not im.get("processed") or im.get("fmt", "post") != fmt]
+    if kind == "post":
+        if not imgs:
+            errs.append("אין תמונה")
+        if vid:
+            errs.append("לפוסט בפיד מעלים תמונות - להסיר את הסרטון, או להחליף לריל")
+    elif kind == "story":
+        if not imgs and not vid:
+            errs.append("לסטורי צריך תמונה אחת או סרטון")
+        if imgs and vid:
+            errs.append("סטורי: תמונה או סרטון, לא שניהם")
+        if len(imgs) > 1:
+            errs.append("סטורי: תמונה אחת בלבד")
+    else:
+        if not vid:
+            errs.append("לריל צריך סרטון")
+        if imgs:
+            errs.append("ריל: בלי תמונות - הכריכה נלקחת מהסרטון")
+    if unready:
+        errs.append("המק עוד מעבד את התמונות" if not any(im.get("error") for im in unready) else "תמונה אחת לא עברה עיבוד - להסיר אותה")
+    if vid and kind != "post":
+        if vid.get("error"):
+            errs.append(vid["error"])
+        elif not vid.get("processed"):
+            errs.append("המק עוד ממיר את הסרטון")
     fb = (row.get("caption_facebook") or "").strip()
     ig = fb if row.get("same_caption", True) else (row.get("caption_instagram") or "").strip()
-    if "facebook" in plats and not fb:
-        errs.append("חסר כיתוב לפייסבוק")
-    if "instagram" in plats and not ig:
-        errs.append("חסר כיתוב לאינסטגרם")
+    if kind != "story":
+        if "facebook" in plats and not fb:
+            errs.append("חסר כיתוב לפייסבוק")
+        if "instagram" in plats and not ig:
+            errs.append("חסר כיתוב לאינסטגרם")
     if not row.get("time"):
         errs.append("חסרים תאריך ושעה")
     return errs
 
 
-def write_schedule(row, names):
+def write_schedule(row, names, video=None, cover=None):
     folder = folder_of(row)
+    kind = kind_of(row)
     fb = (row.get("caption_facebook") or "").strip()
     ig = fb if row.get("same_caption", True) else (row.get("caption_instagram") or "").strip()
-    name = (row.get("title") or (fb.splitlines()[0] if fb else "") or f"פוסט {row['id']}")[:60]
-    post = {"id": f"p{row['id']}", "name": name, "time": row["time"], "platforms": row.get("platforms") or [],
-            "images": names, "caption_facebook": fb, "caption_instagram": ig}
-    if (row.get("alt_text") or "").strip():
-        post["alt_text"] = [row["alt_text"].strip()] * len(names)
+    name = (row.get("title") or (fb.splitlines()[0] if fb else "") or f"{KIND_LABELS[kind]} {row['id']}")[:60]
+    post = {"id": f"p{row['id']}", "kind": kind, "name": name, "time": row["time"], "platforms": row.get("platforms") or []}
+    if kind == "story":
+        if video:
+            post["video"] = video
+        else:
+            post["images"] = names[:1]
+    elif kind == "reel":
+        post.update(video=video, caption_facebook=fb, caption_instagram=ig)
+        if cover:
+            post["cover"] = cover
+    else:
+        post.update(images=names, caption_facebook=fb, caption_instagram=ig)
+        if (row.get("alt_text") or "").strip():
+            post["alt_text"] = [row["alt_text"].strip()] * len(names)
     data = {"_הסבר": "פוסט של מתן מהסטודיו (hub/studio.html). נכתב ע\"י live/studio.py - לא לערוך ידנית.",
             "title": f"הסטודיו: {name}", "source": "studio", "studio_id": row["id"], "posts": [post]}
     (folder / "schedule.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -201,7 +400,8 @@ def dry_run(row):
     if errs:
         return {"hash": row_hash(row), "ok": False, "errors": errs, "warnings": [], "at": iso(), "local": True}
     names = ensure_local_images(row)
-    write_schedule(row, names)
+    video, cover = video_names(row)
+    write_schedule(row, names, video, cover)
     code, text = run([sys.executable, str(TOOL), "schedule", str(folder_of(row))], timeout=300)
     errors, warns = parse_tool(text)
     if code != 0 and not errors:
@@ -285,9 +485,7 @@ def tick():
     global changed
     all_ids = {r["id"] for r in supa.rest("GET", "studio_posts", {"select": "id", "limit": "1000"})}
     cleanup(all_ids)
-    rows = supa.rest("GET", "studio_posts", {"select": FIELDS, "status": "in.(draft,ready,scheduled)",
-                                             "order": "id.asc", "limit": "100"})
-    for row in rows:
+    for row in rows("GET", {"status": "in.(draft,ready,scheduled)", "order": "id.asc", "limit": "100"}):
         try:
             if row["status"] == "draft":
                 handle_draft(row)
@@ -307,6 +505,7 @@ def tick():
 def handle_draft(row):
     global changed
     row = process_images(row)
+    row = process_video(row)
     h = row_hash(row)
     if (row.get("check") or {}).get("hash") == h:
         return
@@ -322,6 +521,7 @@ def handle_ready(row):
         return
     changed = True
     row = process_images(took)
+    row = process_video(row)
     check = dry_run(row)
     if not check["ok"]:
         patch(row, {"status": "failed", "check": check, "error": "; ".join(check["errors"])[:500]})
@@ -329,14 +529,18 @@ def handle_ready(row):
         event(f"הסטודיו: הפוסט \"{row.get('title') or row['id']}\" לא תוזמן - {check['errors'][0] if check['errors'] else '?'}")
         return
     plats = row.get("platforms") or []
-    if "instagram" in plats:
+    kind = kind_of(row)
+    if "instagram" in plats or kind == "story":
         refresh_queue()
     # ה"כן" של מתן: הלחיצה "לתזמון" מאחורי הכניסה (הכרעה 04/11/2026). רק כאן, ורק לשורה הזו.
     code, text = run([sys.executable, str(TOOL), "schedule", str(folder_of(row)), "--confirm"], timeout=600)
     errors, _ = parse_tool(text)
     key = f"organic/studio/p{row['id']}#p{row['id']}"
-    result = {"folder": f"organic/studio/p{row['id']}", "key": key,
-              "fb": "facebook" in plats and "✅ פייסבוק" in text, "ig": "instagram" in plats and "✅ אינסטגרם" in text,
+    fb_ok = "facebook" in plats and "✅ פייסבוק" in text
+    # fb = מתוזמן ב-Meta (פוסט/ריל - ביטול ב-Business Suite) · fb_queue = סטורי בפייסבוק בתור של השעון (ביטול דרך הכלי)
+    result = {"folder": f"organic/studio/p{row['id']}", "key": key, "kind": kind,
+              "fb": fb_ok and kind != "story", "fb_queue": fb_ok and kind == "story",
+              "ig": "instagram" in plats and "✅ אינסטגרם" in text,
               "confirmed_at": iso(), "lines": [l for l in text.splitlines() if l.strip()][-8:]}
     if code != 0:
         patch(row, {"status": "failed", "check": check, "result": result,
@@ -357,15 +561,16 @@ def handle_scheduled(row):
     if row.get("cancel_requested"):
         changed = True
         note = []
-        if res.get("ig"):
+        if res.get("ig") or res.get("fb_queue"):     # cancel בלי --platform = כל הממתינים של המפתח, בשתי הרשתות
             code, text = run([sys.executable, str(TOOL), "cancel", res.get("key", "")], timeout=120)
-            note.append("אינסטגרם בוטל" if code == 0 else f"ביטול אינסטגרם נכשל: {text[-150:]}")
+            what = "התור בוטל" if res.get("fb_queue") else "אינסטגרם בוטל"
+            note.append(what if code == 0 else f"הביטול בתור נכשל: {text[-150:]}")
             if code == 0:
                 ok, pn = push([push_paths(row)[1]], f"הסטודיו: ביטול - {row.get('title') or row['id']}")
                 if not ok:
                     note.append(pn)
         if res.get("fb"):
-            note.append("פייסבוק: מבטלים ב-Business Suite (תוכן ← מתוזמנים) - הכלי לא מוחק")
+            note.append("פייסבוק: מבטלים ב-Business Suite (תוכן ← מתוזמנים" + (", רילים" if res.get("kind") == "reel" else "") + ") - הכלי לא מוחק")
         patch(row, {"status": "cancelled", "cancel_requested": False, "result": dict(res, cancel=" · ".join(note))})
         log(f"#{row['id']}: ביטול - {' · '.join(note)}")
         return
@@ -390,10 +595,16 @@ def sync():
         # תמונה ממוזערת ב-hub/thumbs (publish_hub דוחף אותה עם הדפים) - הדף מציג יחסית לתיקיית hub
         date = p["date"].isoformat() if p.get("date") else None
         img = build_hub.make_thumb(p["image"], cdir / "hub", f"studio-team-{date or 'x'}-{i}", 480) if p.get("image") else None
-        posts.append({"date": date, "time": p.get("time") or "",
+        posts.append({"date": date, "time": p.get("time") or "", "kind": "post",
                       "title": p.get("title") or "", "week": p["dir"].relative_to(cdir).as_posix(),
                       "image": img if img and img.startswith("thumbs/") else None, "state": p.get("state") or "",
                       "warn": bool(p.get("state_warn")), "link": p.get("link"), "campaign": p.get("slug")})
+    for i, e in enumerate(build_hub.collect_extras(cdir, build_hub.collect_campaigns(cdir))):      # סטוריז ורילים של הצוות
+        date = e["date"].isoformat()
+        img = build_hub.make_thumb(e["image"], cdir / "hub", f"studio-extra-{date}-{i}", 480) if e.get("image") else None
+        posts.append({"date": date, "time": e["time"], "kind": e["kind"], "title": e["title"], "week": e["key"].split("#")[0],
+                      "image": img if img and img.startswith("thumbs/") else None, "state": e["state"], "warn": bool(e.get("state_warn")),
+                      "link": e.get("link"), "campaign": e.get("slug")})
     fb = []
     code, text = run([sys.executable, str(TOOL), "status"], timeout=120)
     if code == 0 and "📘" in text:
@@ -413,13 +624,14 @@ def sync():
 
 def status():
     labels = {"draft": "טיוטה", "ready": "מחכה למק", "working": "בעבודה", "scheduled": "תוזמן", "failed": "נכשל", "cancelled": "בוטל"}
-    rows = supa.rest("GET", "studio_posts", {"select": FIELDS, "order": "id.desc", "limit": "30"})
-    if not rows:
+    got = rows("GET", {"order": "id.desc", "limit": "30"})
+    if not got:
         print("אין פוסטים בסטודיו.")
-    for r in rows:
+    for r in got:
         n = len(r.get("images") or [])
-        print(f"#{r['id']:<4} {labels.get(r['status'], r['status']):<10} {r.get('time') or '(בלי שעה)':<17} "
-              f"{','.join(r.get('platforms') or []):<20} {n} תמונות  {(r.get('title') or '')[:40]}"
+        media = f"{n} תמונות" if not r.get("video") else "סרטון" + (" ✓" if (r.get("video") or {}).get("processed") else "")
+        print(f"#{r['id']:<4} {labels.get(r['status'], r['status']):<10} {KIND_LABELS.get(kind_of(r), '?'):<6} {r.get('time') or '(בלי שעה)':<17} "
+              f"{','.join(r.get('platforms') or []):<20} {media}  {(r.get('title') or '')[:40]}"
               + (f"  ⚠️ {r['error'][:80]}" if r.get("error") else ""))
 
 
