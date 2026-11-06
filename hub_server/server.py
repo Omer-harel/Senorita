@@ -115,8 +115,9 @@ STUDIO_MIN_LEAD_MIN, STUDIO_MAX_AHEAD_DAYS = 60, 30
 STUDIO_TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 STUDIO_PATH_RE = re.compile(r"\d{1,12}/[a-z0-9-]{1,40}\.(jpg|png|webp|heic|mp4|mov)")
 STUDIO_FIELDS = ("id,created_at,updated_at,title,caption_facebook,caption_instagram,same_caption,platforms,time,alt_text,"
-                 "images,status,ready_at,cancel_requested,check,result,error,kind,video,cta")
-STUDIO_FIELDS_V1 = STUDIO_FIELDS.replace(",kind,video,cta", "")
+                 "images,status,ready_at,cancel_requested,check,result,error,kind,video,cta,publish_now")
+STUDIO_NEW_COLS = ("kind", "video", "cta", "publish_now")     # live/schema_studio_v2.sql
+STUDIO_FIELDS_V1 = STUDIO_FIELDS.replace(",kind,video,cta,publish_now", "")
 STUDIO_EDITABLE = ("draft", "failed")
 _studio_probe = {"legacy": False, "at": 0.0}
 
@@ -128,7 +129,7 @@ def studio_fields():
     if now - _studio_probe["at"] > 300:
         _studio_probe["at"] = now
         try:
-            supa.rest("GET", "studio_posts", {"select": "kind", "limit": "1"})
+            supa.rest("GET", "studio_posts", {"select": ",".join(STUDIO_NEW_COLS), "limit": "1"})
             _studio_probe["legacy"] = False
         except supa.SupaError as e:
             if str(e).startswith("400"):
@@ -137,7 +138,7 @@ def studio_fields():
 
 
 def studio_body(body):
-    return {k: v for k, v in body.items() if k not in ("kind", "video", "cta")} if _studio_probe["legacy"] else body
+    return {k: v for k, v in body.items() if k not in STUDIO_NEW_COLS} if _studio_probe["legacy"] else body
 try:
     from zoneinfo import ZoneInfo
     TZ_IL = ZoneInfo("Asia/Jerusalem")
@@ -347,6 +348,8 @@ def studio_clean(d):
         if not isinstance(p, list) or any(x not in STUDIO_PLATFORMS for x in p):
             return None, "רשתות לא מוכרות"
         out["platforms"] = [x for x in STUDIO_PLATFORMS if x in p]
+    if "publish_now" in d:
+        out["publish_now"] = bool(d.get("publish_now"))     # "עכשיו" (06/11/2026): המק מפרסם מיד, בלי שעה
     if "time" in d:
         t = str(d.get("time") or "").strip()[:16] or None
         if t and not STUDIO_TIME_RE.fullmatch(t):
@@ -396,7 +399,9 @@ def studio_ready_errors(row):
         if "instagram" in plats and not (fb if row.get("same_caption", True) else ig):
             errs.append("חסר כיתוב לאינסטגרם")
     t = row.get("time")
-    if not t:
+    if row.get("publish_now"):
+        pass    # "עכשיו": הזמן לא נבדק - המק מפרסם מיד אחרי הלחיצה (time: "now" בכלי הנעול)
+    elif not t:
         errs.append("חסרים תאריך ושעה")
     else:
         when = dt.datetime.strptime(t, "%Y-%m-%dT%H:%M")

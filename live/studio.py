@@ -32,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -42,8 +43,10 @@ TOOL = ROOT / "tools" / "meta-organic.py"
 MAKE_IMAGE = ROOT / ".claude" / "skills" / "social-post" / "make_post_image.py"
 HUB_SKILL = ROOT / ".claude" / "skills" / "campaign-hub"
 FIELDS = ("id,created_at,updated_at,title,caption_facebook,caption_instagram,same_caption,platforms,time,alt_text,"
-          "images,status,ready_at,cancel_requested,check,result,error,kind,video,cta")
-FIELDS_V1 = FIELDS.replace(",kind,video,cta", "")     # לפני live/schema_studio_v2.sql - עובדים כמו קודם (רק פוסטים)
+          "images,status,ready_at,cancel_requested,check,result,error,kind,video,cta,publish_now")
+NEW_COLS = ("kind", "video", "cta", "publish_now")     # live/schema_studio_v2.sql
+FIELDS_V1 = FIELDS.replace(",kind,video,cta,publish_now", "")     # לפני ה-SQL - עובדים כמו קודם (רק פוסטים, רק תזמון)
+TZ_IL = ZoneInfo("Asia/Jerusalem")
 LEGACY = [False]
 KIND_LABELS = {"post": "פוסט", "story": "סטורי", "reel": "ריל"}
 MAX_SECONDS = {"story": 60, "reel": 90}
@@ -94,7 +97,7 @@ def rows(method, query, body=None, prefer=None):
     try:
         return supa.rest(method, "studio_posts", q, body, prefer)
     except supa.SupaError as e:
-        if not LEGACY[0] and str(e).startswith("400") and ("kind" in str(e) or "video" in str(e) or "cta" in str(e)):
+        if not LEGACY[0] and str(e).startswith("400") and any(c in str(e) for c in NEW_COLS):
             LEGACY[0] = True
             log("טבלת הסטודיו בלי העמודות של סטורי/ריל - להריץ live/schema_studio_v2.sql ב-SQL Editor. בינתיים פוסטים בלבד.")
             q["select"] = fields()
@@ -106,7 +109,7 @@ def patch(row, body, where=None):
     q = {"id": f"eq.{row['id']}"}
     q.update(where or {})
     if LEGACY[0]:
-        body = {k: v for k, v in body.items() if k not in ("kind", "video", "cta")}
+        body = {k: v for k, v in body.items() if k not in NEW_COLS}
     got = rows("PATCH", q, dict(body, updated_at=iso()), "return=representation")
     return got[0] if got else None
 
@@ -309,7 +312,7 @@ def ensure_local_images(row):
 
 def row_hash(row):
     key = {k: row.get(k) for k in ("title", "caption_facebook", "caption_instagram", "same_caption", "platforms", "time", "alt_text",
-                                   "kind", "cta")}
+                                   "kind", "cta", "publish_now")}
     key["images"] = [(im.get("path"), im.get("processed"), im.get("fmt")) for im in row.get("images") or []]
     vid = row.get("video") or {}
     key["video"] = (vid.get("path"), vid.get("processed"), vid.get("error"))
@@ -357,7 +360,7 @@ def missing(row):
             errs.append("חסר כיתוב לפייסבוק")
         if "instagram" in plats and not ig:
             errs.append("חסר כיתוב לאינסטגרם")
-    if not row.get("time"):
+    if not row.get("time") and not row.get("publish_now"):
         errs.append("חסרים תאריך ושעה")
     return errs
 
@@ -368,7 +371,9 @@ def write_schedule(row, names, video=None, cover=None):
     fb = (row.get("caption_facebook") or "").strip()
     ig = fb if row.get("same_caption", True) else (row.get("caption_instagram") or "").strip()
     name = (row.get("title") or (fb.splitlines()[0] if fb else "") or f"{KIND_LABELS[kind]} {row['id']}")[:60]
-    post = {"id": f"p{row['id']}", "kind": kind, "name": name, "time": row["time"], "platforms": row.get("platforms") or []}
+    # "עכשיו" (06/11/2026): time: "now" - הכלי הנעול מפרסם מיד ב---confirm. אחרי הפרסום הקובץ נכתב שוב עם השעה בפועל.
+    post = {"id": f"p{row['id']}", "kind": kind, "name": name, "time": "now" if row.get("publish_now") else row["time"],
+            "platforms": row.get("platforms") or []}
     if kind == "story":
         if video:
             post["video"] = video
@@ -532,32 +537,45 @@ def handle_ready(row):
     kind = kind_of(row)
     if "instagram" in plats or kind == "story":
         refresh_queue()
-    # ה"כן" של מתן: הלחיצה "לתזמון" מאחורי הכניסה (הכרעה 04/11/2026). רק כאן, ורק לשורה הזו.
-    code, text = run([sys.executable, str(TOOL), "schedule", str(folder_of(row)), "--confirm"], timeout=600)
+    # ה"כן" של מתן: הלחיצה "לתזמון" / "לפרסם עכשיו" מאחורי הכניסה (הכרעה 04/11/2026, "עכשיו" מ-06/11/2026). רק כאן, ורק לשורה הזו.
+    now = bool(row.get("publish_now"))
+    code, text = run([sys.executable, str(TOOL), "schedule", str(folder_of(row)), "--confirm"], timeout=900 if now else 600)
     errors, _ = parse_tool(text)
     key = f"organic/studio/p{row['id']}#p{row['id']}"
     fb_ok = "facebook" in plats and "✅ פייסבוק" in text
     # fb = מתוזמן ב-Meta (פוסט/ריל - ביטול ב-Business Suite) · fb_queue = סטורי בפייסבוק בתור של השעון (ביטול דרך הכלי)
-    result = {"folder": f"organic/studio/p{row['id']}", "key": key, "kind": kind,
+    # now = פורסם מיד (כל הרשתות) - אין מה לבטל
+    result = {"folder": f"organic/studio/p{row['id']}", "key": key, "kind": kind, "now": now,
               "fb": fb_ok and kind != "story", "fb_queue": fb_ok and kind == "story",
               "ig": "instagram" in plats and "✅ אינסטגרם" in text,
               "confirmed_at": iso(), "lines": [l for l in text.splitlines() if l.strip()][-8:]}
+    verb = "פורסם" if now else "תוזמן"
     if code != 0:
         patch(row, {"status": "failed", "check": check, "result": result,
                     "error": ("; ".join(errors) if errors else text[-300:])[:500]})
         log(f"#{row['id']}: --confirm נכשל")
-        event(f"הסטודיו: הפוסט \"{row.get('title') or row['id']}\" - התזמון נכשל")
+        event(f"הסטודיו: הפוסט \"{row.get('title') or row['id']}\" - {'הפרסום' if now else 'התזמון'} נכשל")
         return
+    body = {"status": "scheduled", "check": check, "result": result}
+    if now:     # השעה בפועל - לכרטיס, ללוח ולדף הבית (schedule.json נכתב שוב עם השעה במקום "now")
+        actual = dt.datetime.now(TZ_IL).strftime("%Y-%m-%dT%H:%M")
+        body["time"] = actual
+        write_schedule(dict(row, time=actual, publish_now=False), ensure_local_images(row), *video_names(row))
     ok, note = push(push_paths(row), f"{PUSH_MSG}: {row.get('title') or row['id']}")
     result.update(pushed=ok, push_note=note)
-    patch(row, {"status": "scheduled", "check": check, "result": result, "error": None if ok else f"תוזמן, אבל {note}"})
-    log(f"#{row['id']}: תוזמן ({'נדחף' if ok else note})")
-    event(f"הסטודיו: הפוסט \"{row.get('title') or row['id']}\" תוזמן ל-{row.get('time', '')}")
+    patch(row, dict(body, error=None if ok else f"{verb}, אבל {note}"))
+    log(f"#{row['id']}: {verb} ({'נדחף' if ok else note})")
+    event(f"הסטודיו: הפוסט \"{row.get('title') or row['id']}\" {verb}" + ("" if now else f" ל-{row.get('time', '')}"))
 
 
 def handle_scheduled(row):
     global changed
     res = row.get("result") or {}
+    if row.get("cancel_requested") and res.get("now"):     # פורסם מיד - אין תור ואין תזמון לבטל; הכלי לא מוחק (בלם #1)
+        changed = True
+        patch(row, {"cancel_requested": False, "result": dict(res, cancel="כבר פורסם - אין מה לבטל. מחיקה: בפייסבוק ובאינסטגרם עצמם.")})
+        log(f"#{row['id']}: בקשת ביטול לפוסט שכבר פורסם - נדחתה")
+        return
     if row.get("cancel_requested"):
         changed = True
         note = []

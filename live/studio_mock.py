@@ -44,7 +44,7 @@ POSTS = [
 ]
 for p in POSTS:
     p.update(created_at=iso(), updated_at=iso(), ready_at=None)
-    p.setdefault("kind", "post"); p.setdefault("video", None); p.setdefault("cta", None)
+    p.setdefault("kind", "post"); p.setdefault("video", None); p.setdefault("cta", None); p.setdefault("publish_now", False)
 BOARD = {"posts": [{"date": (now + dt.timedelta(days=d)).strftime("%Y-%m-%d"), "time": t, "title": n, "image": f"organic/2026-11-15/{im}", "state": s, "warn": False, "link": None, "campaign": None}
                    for d, t, n, im, s in ((0, "08:30", "תרמוס לגיבוש", "post-thermos.jpg", "פייסבוק מתוזמן · אינסטגרם פורסם"),
                                           (2, "12:30", "unboxing מדפסת DTF", "post-coffee-kit.jpg", "פייסבוק מתוזמן · אינסטגרם בתור"),
@@ -100,7 +100,7 @@ class H(BaseHTTPRequestHandler):
             a = d.get("action", "save")
             if not d.get("id"):
                 NEXT[0] += 1
-                p = {"id": NEXT[0], "kind": "post", "video": None, "cta": None, "images": [], "status": "draft", "check": None, "result": None, "error": None, "cancel_requested": False, "created_at": iso()}
+                p = {"id": NEXT[0], "kind": "post", "video": None, "cta": None, "publish_now": False, "images": [], "status": "draft", "check": None, "result": None, "error": None, "cancel_requested": False, "created_at": iso()}
                 POSTS.append(p)
             else:
                 p = next((x for x in POSTS if x["id"] == int(d["id"])), None)
@@ -108,7 +108,7 @@ class H(BaseHTTPRequestHandler):
                     return self.js(404, {"error": "הפוסט לא נמצא"})
             if a == "delete":
                 POSTS.remove(p); return self.js(200, {"ok": True})
-            for k in ("title", "caption_facebook", "caption_instagram", "same_caption", "platforms", "time", "alt_text", "kind", "cta"):
+            for k in ("title", "caption_facebook", "caption_instagram", "same_caption", "platforms", "time", "alt_text", "kind", "cta", "publish_now"):
                 if k in d:
                     p[k] = d[k] or None if k != "same_caption" else d[k]
             p["status"] = {"save": "draft", "ready": "ready", "unready": "draft", "cancel": "cancelled"}[a]

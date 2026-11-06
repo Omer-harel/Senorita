@@ -95,7 +95,7 @@ def parse_posts(md, slug):
     return out
 
 
-QUEUE_LABELS = {"pending": "בתור", "published": "פורסם", "missed": "פוספס", "cancelled": "בוטל", "blocked": "נחסם"}
+QUEUE_LABELS = {"pending": "בתור", "published": "פורסם", "missed": "פוספס", "cancelled": "בוטל", "blocked": "נחסם", "failed": "נכשל"}
 IG_LABELS = {k: f"אינסטגרם {v}" for k, v in QUEUE_LABELS.items()}
 FBQ_LABELS = {k: f"פייסבוק {v}" for k, v in QUEUE_LABELS.items()}   # סטורי בפייסבוק - דרך התור והשעון (מ-06/11/2026)
 KIND_LABELS = {"post": "פוסט", "story": "סטורי", "reel": "ריל"}
@@ -114,6 +114,8 @@ def schedule_states(client_dir):
                 continue
             if d.get("action") == "fb_scheduled":
                 states.setdefault(d["key"], {})["fb"] = True
+            elif d.get("action") == "fb_published" and d.get("now"):     # פוסט/ריל "עכשיו" בפייסבוק (06/11/2026)
+                states.setdefault(d["key"], {}).update(fb=True, fb_now=True)
     for it in (read_json(client_dir / "organic" / "queue.json") or {}).get("items", []):
         if (it.get("platform") or "instagram") == "instagram":
             states.setdefault(it["key"], {}).update(ig=it.get("status"), link=it.get("permalink"))
@@ -126,12 +128,12 @@ def state_parts(st):
     """(טקסט המצב, אזהרה) מתוך רשומת schedule_states."""
     parts = []
     if st.get("fb"):
-        parts.append("פייסבוק מתוזמן")
+        parts.append("פייסבוק פורסם" if st.get("fb_now") else "פייסבוק מתוזמן")
     elif st.get("fbq"):
         parts.append(FBQ_LABELS.get(st["fbq"], st["fbq"]))
     if st.get("ig"):
         parts.append(IG_LABELS.get(st["ig"], st["ig"]))
-    warn = st.get("ig") in ("missed", "blocked") or st.get("fbq") in ("missed", "blocked")
+    warn = st.get("ig") in ("missed", "blocked", "failed") or st.get("fbq") in ("missed", "blocked", "failed")
     return " · ".join(parts), warn
 
 
@@ -570,7 +572,7 @@ def make_thumb(src, out_dir, name, width):
 LIVE_JS = """<script>
 (function(){
 if(location.protocol.indexOf('http')!==0)return;
-var L={pending:'בתור',published:'פורסם',missed:'פוספס',cancelled:'בוטל',blocked:'נחסם'},bad={missed:1,blocked:1};
+var L={pending:'בתור',published:'פורסם',missed:'פוספס',cancelled:'בוטל',blocked:'נחסם',failed:'נכשל'},bad={missed:1,blocked:1,failed:1};
 fetch('../organic/queue.json',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){
  if(!q||!q.items)return;var m={};q.items.forEach(function(it){if(it.key)m[it.key+'@'+(it.platform||'instagram')]={st:it.status,link:it.permalink||''}});
  document.querySelectorAll('[data-key]').forEach(function(el){

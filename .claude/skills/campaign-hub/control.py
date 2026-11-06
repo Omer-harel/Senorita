@@ -184,14 +184,14 @@ def incidents(client_dir):
     # פוסטים שלא עלו
     for it in (read_json(client_dir / "organic" / "queue.json") or {}).get("items", []):
         st = it.get("status")
-        if st in ("missed", "error", "blocked"):
+        if st in ("missed", "error", "blocked", "failed"):
             t = parse_time(it.get("time"))
             net = "פייסבוק" if it.get("platform") == "facebook" else "אינסטגרם"
             kind = {"story": "סטורי", "reel": "ריל"}.get(it.get("kind"), "פוסט")
             out.append({"id": f"queue:{it.get('key')}:{it.get('platform') or 'instagram'}", "at": t, "severity": "problem",
                         "system": net, "agent": "manager",
                         "title": f"{kind} \"{it.get('name') or it.get('key')}\" לא עלה ב{net}",
-                        "detail": it.get("error") or {"missed": "פוספס", "blocked": "נחסם"}.get(st, st),
+                        "detail": it.get("error") or {"missed": "פוספס", "blocked": "נחסם", "failed": "נכשל"}.get(st, st),
                         "fix": "לפרסם ידנית ב-Business Suite, או לבקש מאיתן לתזמן מחדש"})
     for d in read_jsonl(ROOT / "logs" / "organic-ledger.jsonl"):
         if d.get("action") in ("ig_error", "fb_error"):

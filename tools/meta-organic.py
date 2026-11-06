@@ -26,7 +26,9 @@
 #   python3 tools/meta-organic.py check-video <mp4> [--confirm]      ← בדיקת צינור הווידאו של אינסטגרם בלי לפרסם
 #
 # מה הכלי אוכף (ולא ניתן לעקוף מבחוץ):
-#   - תזמון בלבד: כל פריט לפחות MIN_LEAD_MINUTES קדימה ועד MAX_AHEAD_DAYS. אין "פרסם עכשיו".
+#   - תזמון: כל פריט לפחות MIN_LEAD_MINUTES קדימה ועד MAX_AHEAD_DAYS - או "עכשיו" מפורש (time: "now", אושר ע"י
+#     מתן 06/11/2026): אחרי אותו dry-run ואותו "כן" טרי, --confirm מפרסם אותו מיד מהמחשב הזה, פעם אחת (פייסבוק ישירות,
+#     אינסטגרם וסטורי בפייסבוק דרך אותו צינור של השעון, כאן ולא בענן). השעון בענן לעולם לא מפרסם פריט "עכשיו".
 #   - בלי עריכה ובלי מחיקה של פוסטים. תמונות זמניות של אינסטגרם נמחקות לבד ע"י Meta אחרי 24 שעות.
 #   - dry-run כברירת מחדל; --confirm מבצע. run-due מפרסם רק פריטים שאושרו ב---confirm.
 #   - פריט שהשעון מאחר אליו יותר מ-MAX_LATE_HOURS - לא מתפרסם (missed), ודף הבית מתריע.
@@ -58,7 +60,7 @@ GRAPH = "https://graph.facebook.com"
 RUPLOAD = "https://rupload.facebook.com"
 TZ = ZoneInfo("Asia/Jerusalem")
 
-MIN_LEAD_MINUTES = 60        # תזמון לפחות שעה קדימה (כלל #1)
+MIN_LEAD_MINUTES = 60        # תזמון לפחות שעה קדימה (כלל #1), אלא אם time: "now" - פרסום מיידי מהמק (06/11/2026)
 MAX_AHEAD_DAYS = 30          # לא מתזמנים יותר מחודש קדימה
 FB_REEL_MAX_AHEAD_DAYS = 29  # המגבלה של Meta לתזמון ריל בפייסבוק
 MAX_POSTS_PER_RUN = 10       # פריטים בחבילה אחת
@@ -271,6 +273,10 @@ def fmt_time(t):
     return f"{days[t.weekday()]} {t.day}/{t.month} {t:%H:%M}"
 
 
+def fmt_when(p):
+    return "עכשיו" if p.get("_now") else fmt_time(p["_time"])
+
+
 # ---------- schedule: בדיקות ----------
 
 def load_week(week_dir):
@@ -341,15 +347,19 @@ def validate(week_dir, data, now):
         elif pid in seen_ids:
             errors.append(f"{label}: id כפול.")
         seen_ids.add(pid)
-        try:
-            t = dt.datetime.fromisoformat(p["time"]).replace(tzinfo=TZ)
-        except (KeyError, ValueError, TypeError):
-            errors.append(f"{label}: time חסר או לא בפורמט YYYY-MM-DDTHH:MM.")
-            continue
-        if t < now + dt.timedelta(minutes=MIN_LEAD_MINUTES):
-            errors.append(f"{label}: {fmt_time(t)} - פחות משעה קדימה (או שכבר עבר). מתזמנים רק קדימה.")
-        if t > now + dt.timedelta(days=MAX_AHEAD_DAYS):
-            errors.append(f"{label}: {fmt_time(t)} - יותר מ-{MAX_AHEAD_DAYS} יום קדימה.")
+        is_now = str(p.get("time") or "").strip().lower() == "now"     # "עכשיו": מתפרסם מיד ב---confirm, מהמחשב הזה
+        if is_now:
+            t = now.replace(second=0, microsecond=0)
+        else:
+            try:
+                t = dt.datetime.fromisoformat(p["time"]).replace(tzinfo=TZ)
+            except (KeyError, ValueError, TypeError):
+                errors.append(f"{label}: time חסר או לא בפורמט YYYY-MM-DDTHH:MM (או \"now\" לפרסום מיידי).")
+                continue
+            if t < now + dt.timedelta(minutes=MIN_LEAD_MINUTES):
+                errors.append(f"{label}: {fmt_time(t)} - פחות משעה קדימה (או שכבר עבר). מתזמנים קדימה, או time: \"now\" לפרסום מיידי.")
+            if t > now + dt.timedelta(days=MAX_AHEAD_DAYS):
+                errors.append(f"{label}: {fmt_time(t)} - יותר מ-{MAX_AHEAD_DAYS} יום קדימה.")
         plats = p.get("platforms") or []
         if not plats or set(plats) - PLATFORMS:
             errors.append(f"{label}: platforms חייב להיות facebook ו/או instagram.")
@@ -412,7 +422,7 @@ def validate(week_dir, data, now):
                     errors.append(f"{label}: יותר מ-{MAX_IG_HASHTAGS} האשטגים באינסטגרם.")
                 if re.search(r"https?://", ig_cap):
                     warnings.append(f"{label}: יש קישור בכיתוב של אינסטגרם - הוא לא לחיץ שם.")
-        posts.append(dict(p, id=pid, kind=kind, _time=t, _images=full, _video=vfull, _cover=cfull, platforms=plats))
+        posts.append(dict(p, id=pid, kind=kind, _time=t, _now=is_now, _images=full, _video=vfull, _cover=cfull, platforms=plats))
     for (pl, kind, day), labels in per_day.items():
         if len(labels) > MAX_POSTS_PER_DAY:
             errors.append(f"{PLATFORM_LABELS[pl]} {day:%d/%m}: {len(labels)} פריטים מסוג {KIND_LABELS[kind]} ביום - "
@@ -450,7 +460,7 @@ def cmd_schedule(args, env):
                 e = json.loads(line)
             except ValueError:
                 continue
-            if e.get("action") == "fb_scheduled":
+            if e.get("action") == "fb_scheduled" or (e.get("action") == "fb_published" and e.get("now")):
                 done_fb.add(e.get("key"))
 
     require_env(env)
@@ -482,8 +492,8 @@ def cmd_schedule(args, env):
             note = ""
             if route(p, pl) == "meta":
                 if key in done_fb:
-                    note = "כבר תוזמן ע\"י הכלי - ידולג"
-                elif p["kind"] == "post" and p["_time"] in fb_times:
+                    note = "כבר תוזמן/פורסם ע\"י הכלי - ידולג"
+                elif p["kind"] == "post" and not p["_now"] and p["_time"] in fb_times:
                     note = f"⚠️ כבר יש פוסט מתוזמן בשעה הזו: \"{fb_times[p['_time']]}...\""
             elif (key, pl) in queued and queued[(key, pl)]["status"] != "cancelled":
                 note = f"כבר בתור ({queued[(key, pl)]['status']}) - ידולג"
@@ -503,7 +513,7 @@ def cmd_schedule(args, env):
         cap = (p.get(f"caption_{pl}", "").strip().splitlines() or ["(אין כיתוב)"])[0][:45]
         if p["kind"] == "story":
             cap = "(סטורי - בלי כיתוב)"
-        print(f"{fmt_time(p['_time']):<16} {pl:<10} {KIND_LABELS[p['kind']]:<6} {p.get('name', p['id'])[:21]:<22} {media:<20} {cap}")
+        print(f"{fmt_when(p):<16} {pl:<10} {KIND_LABELS[p['kind']]:<6} {p.get('name', p['id'])[:21]:<22} {media:<20} {cap}")
         if note:
             print(f"{'':<16} ↳ {note}")
     dupes = [n for *_, n in plan if n.startswith("⚠️")]
@@ -519,18 +529,33 @@ def cmd_schedule(args, env):
         return 1
 
     todo = [x for x in plan if not x[3] or x[3].startswith("⚠️")]
-    fb_n = sum(1 for x in todo if route(x[0], x[1]) == "meta")
-    q_n = sum(1 for x in todo if route(x[0], x[1]) == "queue")
+    now_n = sum(1 for x in todo if x[0]["_now"])
+    fb_n = sum(1 for x in todo if route(x[0], x[1]) == "meta" and not x[0]["_now"])
+    q_n = sum(1 for x in todo if route(x[0], x[1]) == "queue" and not x[0]["_now"])
     if not args.confirm:
         print(f"\n🧪 dry-run - שום דבר לא נשלח. עם --confirm: {fb_n} פריטים יתוזמנו בפייסבוק (יופיעו ב-Business Suite "
               f"← מתוזמנים), {q_n} ייכנסו לתור של השעון בענן (אינסטגרם, וסטוריז בפייסבוק - מתפרסמים בשעה שלהם, "
-              "אחרי commit ו-push).")
+              "אחרי commit ו-push)" + (f", ו-{now_n} פריטים \"עכשיו\" יתפרסמו מיד מהמחשב הזה, בלי אפשרות לבטל" if now_n else "") + ".")
         return 0
 
     ok = True
+    now_items = []     # פריטי "עכשיו" של התור (אינסטגרם, סטורי בפייסבוק) - מתפרסמים כאן ומיד, אחרי הלולאה
     for p, pl, key, _ in todo:
         ts = int(p["_time"].timestamp())
-        if route(p, pl) == "meta":
+        if route(p, pl) == "meta" and p["_now"]:
+            try:
+                if p["kind"] == "reel":
+                    post_id = publish_facebook_reel_now(env, page_token, p)
+                else:
+                    post_id = publish_facebook_now(env, page_token, p)
+            except MetaError as e:
+                print(f"❌ פייסבוק · {p.get('name')}: {e}")
+                ledger({"action": "fb_error", "key": key, "kind": p["kind"], "now": True, "error": str(e)})
+                ok = False
+                continue
+            ledger({"action": "fb_published", "key": key, "kind": p["kind"], "now": True, "post_id": post_id, "time": p["_time"].strftime("%Y-%m-%dT%H:%M")})
+            print(f"✅ פייסבוק · עכשיו · {p.get('name')} - פורסם" + (" (ריל)" if p["kind"] == "reel" else ""))
+        elif route(p, pl) == "meta":
             try:
                 if p["kind"] == "reel":
                     post_id = schedule_facebook_reel(env, page_token, p, ts)
@@ -557,13 +582,28 @@ def cmd_schedule(args, env):
                 item["cover"] = p["_cover"].relative_to(ROOT).as_posix()
             if p["kind"] == "reel":
                 item["share_to_feed"] = bool(p.get("share_to_feed", True))
+            if p["_now"]:
+                # "עכשיו": נרשם בתור (כדי שדף הבית והסטודיו יראו אותו), אבל השעון בענן לא נוגע בו (now: true) -
+                # מתפרסם כאן, מיד, דרך אותו publish_due. נכשל = failed, בלי ניסיון חוזר מהענן (מריצים שוב במק).
+                item.update(time=p["_time"].strftime("%Y-%m-%dT%H:%M"), now=True)
+                now_items.append(item)
             queue["items"] = [it for it in queue["items"] if (it["key"], item_platform(it)) != (key, pl)] + [item]
-            ledger({"action": "ig_queued" if pl == "instagram" else "fb_queued", "key": key, "kind": p["kind"], "time": p["time"]})
-            tail = "" if p["kind"] == "post" else f" ({KIND_LABELS[p['kind']]}, השעון בענן מפרסם בשעה)"
-            print(f"✅ {PLATFORM_LABELS[pl]} · {fmt_time(p['_time'])} · {p.get('name')} - בתור{tail}")
+            ledger({"action": "ig_queued" if pl == "instagram" else "fb_queued", "key": key, "kind": p["kind"], "time": item["time"], **({"now": True} if p["_now"] else {})})
+            if not p["_now"]:
+                tail = "" if p["kind"] == "post" else f" ({KIND_LABELS[p['kind']]}, השעון בענן מפרסם בשעה)"
+                print(f"✅ {PLATFORM_LABELS[pl]} · {fmt_time(p['_time'])} · {p.get('name')} - בתור{tail}")
     queue["items"].sort(key=lambda it: it["time"])
     write_json(queue_path(client), queue)
-    if q_n:
+    if now_items:
+        failed = publish_due(env, client, now_items, queue_path(client), queue, time.monotonic() + RUN_BUDGET_SECONDS)
+        for it in now_items:
+            if it.get("status") == "pending":
+                it["status"] = "failed"
+                it.setdefault("error", "הפרסום המיידי לא הצליח")
+                print(f"❌ {PLATFORM_LABELS[item_platform(it)]} · {it['name']}: {it['error']}")
+        write_json(queue_path(client), queue)
+        ok = ok and not failed
+    if q_n or now_items:
         print(f"\n📌 התור עודכן: {queue_path(client).relative_to(ROOT)} - צריך commit ו-push (כולל קובצי הווידאו) "
               "כדי שהשעון בענן יראה אותו.")
     return 0 if ok else 1
@@ -583,6 +623,21 @@ def schedule_facebook(env, token, week_dir, p, ts):
         media.append(graph_post(env, f"{page}/photos", token, fields, file_path=img)["id"])
     fields = {"message": msg, "published": "false", "scheduled_publish_time": ts,
               "unpublished_content_type": "SCHEDULED"}
+    for i, mid in enumerate(media):
+        fields[f"attached_media[{i}]"] = json.dumps({"media_fbid": mid})
+    return graph_post(env, f"{page}/feed", token, fields).get("id")
+
+
+def publish_facebook_now(env, token, p):
+    """פוסט בפייסבוק עכשיו (time: "now") - אותו מבנה כמו המתוזמן, בלי scheduled_publish_time."""
+    page = env["META_PAGE_ID"]
+    media = []
+    for i, img in enumerate(p["_images"]):
+        fields = {"published": "false", "temporary": "true"}
+        if alt_for(p, i):
+            fields["alt_text_custom"] = alt_for(p, i)
+        media.append(graph_post(env, f"{page}/photos", token, fields, file_path=img)["id"])
+    fields = {"message": p["caption_facebook"]}
     for i, mid in enumerate(media):
         fields[f"attached_media[{i}]"] = json.dumps({"media_fbid": mid})
     return graph_post(env, f"{page}/feed", token, fields).get("id")
@@ -617,6 +672,14 @@ def schedule_facebook_reel(env, token, p, ts):
     graph_post(env, f"{env['META_PAGE_ID']}/video_reels", token,
                {"upload_phase": "finish", "video_id": vid, "video_state": "SCHEDULED",
                 "scheduled_publish_time": ts, "description": p["caption_facebook"]})
+    return vid
+
+
+def publish_facebook_reel_now(env, token, p):
+    """ריל בפייסבוק עכשיו (time: "now") - video_state=PUBLISHED."""
+    vid = fb_video_upload(env, token, "video_reels", p["_video"])
+    graph_post(env, f"{env['META_PAGE_ID']}/video_reels", token,
+               {"upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED", "description": p["caption_facebook"]})
     return vid
 
 
@@ -740,7 +803,10 @@ def cmd_run_due(args, env):
                 continue
             t = dt.datetime.fromisoformat(it["time"]).replace(tzinfo=TZ)
             confirmed = dt.datetime.fromisoformat(it["confirmed_at"])
-            if t - confirmed < dt.timedelta(minutes=MIN_LEAD_MINUTES):
+            if it.get("now"):     # "עכשיו" מתפרסם רק מהמחשב ב---confirm; אם נשאר pending - משהו נקטע שם, לא מפרסמים מכאן
+                it.update(status="failed", error="פריט \"עכשיו\" מתפרסם רק מהמחשב שאישר אותו - לא מהשעון")
+                failed = True
+            elif t - confirmed < dt.timedelta(minutes=MIN_LEAD_MINUTES):
                 it.update(status="blocked", error="אושר פחות משעה לפני מועד הפרסום")
                 failed = True
             elif now >= t + dt.timedelta(hours=MAX_LATE_HOURS):
@@ -827,7 +893,7 @@ def publish_due(env, client, due, qfile, queue, deadline):
         write_json(qfile, queue)
         ledger({"action": "ig_published" if pl == "instagram" else "fb_published", "key": it["key"], "kind": kind,
                 "media_id": it.get("media_id") or it.get("post_id")})
-        print(f"✅ {client} · {it['name']} - {KIND_LABELS[kind]} פורסם ב{PLATFORM_LABELS[pl]}" + (f": {link}" if link else ""))
+        print(f"✅ {PLATFORM_LABELS[pl]} · {client} · {it['name']} - {KIND_LABELS[kind]} פורסם" + (f": {link}" if link else ""))
     return failed
 
 

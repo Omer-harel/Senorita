@@ -259,7 +259,7 @@ def ledger_signals(client_dir, campaigns):
         if a in ("fb_scheduled", "ig_queued", "fb_queued"):
             agent, what = "manager", f"תזמון פוסטים ל{wl}"
         elif a in ("ig_published", "fb_published"):
-            agent, what = None, f"{'אינסטגרם' if a.startswith('ig') else 'פייסבוק'} פרסם {kind} מהתור"
+            agent, what = None, f"{'אינסטגרם' if a.startswith('ig') else 'פייסבוק'} פרסם {kind} {'עכשיו מהמק' if d.get('now') else 'מהתור'}"
         elif a in ("ig_missed", "fb_missed", "ig_error", "fb_error"):
             agent, what = None, f"{kind} לא עלה בזמן" if a.endswith("missed") else f"שגיאה בפרסום {kind}"
         else:
