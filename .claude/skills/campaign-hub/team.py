@@ -255,12 +255,13 @@ def ledger_signals(client_dir, campaigns):
         week = re.search(r"organic/(\d{4}-\d{2}-\d{2})", d.get("key", ""))
         camp = re.search(r"campaigns/([^/#]+)", d.get("key", ""))
         wl = week_label(week.group(1)) if week else (campaigns.get(camp.group(1), camp.group(1)) if camp else "פוסט")
-        if a in ("fb_scheduled", "ig_queued"):
+        kind = {"story": "סטורי", "reel": "ריל"}.get(d.get("kind"), "פוסט")
+        if a in ("fb_scheduled", "ig_queued", "fb_queued"):
             agent, what = "manager", f"תזמון פוסטים ל{wl}"
-        elif a == "ig_published":
-            agent, what = None, "אינסטגרם פרסם פוסט מהתור"
-        elif a in ("ig_missed", "ig_error", "fb_error"):
-            agent, what = None, "פוסט לא עלה בזמן" if a == "ig_missed" else "שגיאה בפרסום פוסט"
+        elif a in ("ig_published", "fb_published"):
+            agent, what = None, f"{'אינסטגרם' if a.startswith('ig') else 'פייסבוק'} פרסם {kind} מהתור"
+        elif a in ("ig_missed", "fb_missed", "ig_error", "fb_error"):
+            agent, what = None, f"{kind} לא עלה בזמן" if a.endswith("missed") else f"שגיאה בפרסום {kind}"
         else:
             continue
         key = (agent, what, t.astimezone(TZ).date())

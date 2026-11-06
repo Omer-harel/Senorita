@@ -13,6 +13,10 @@
 #               אינסטגרם (18% התחתונים) ויוצאת מהצד כלשונית, כדי שלא תוסתר
 #   --crop-top  כמה פיקסלים לחתוך מלמעלה במקור (למשל כדי להוריד כותרת צרובה)
 #   --corner    bl = שמאל-למטה, br = ימין-למטה, none = בלי לוגו
+#   --cta       קריאה לפעולה צרובה בתמונה (לסטורי שעולה דרך הכלי - ל-API של Meta אין סטיקרים), למשל
+#               "שלחו לנו הודעה". "גלולה" לבנה מעל מגירת הלוגו, באותו צד. ImageMagick כאן בלי תמיכה בכתב
+#               ימין-לשמאל, לכן המחרוזת מתהפכת לפני הרינדור (עברית בלי ספרות/אנגלית יוצאת נכון).
+#               להוסיף קריאה לפעולה לסטורי שכבר קיים: --src story-x.jpg --out story-x.jpg --format story --corner none --cta "..."
 
 import argparse
 import shutil
@@ -48,6 +52,7 @@ def main():
     ap.add_argument("--crop-top", type=int, default=0)
     ap.add_argument("--corner", choices=["bl", "br", "none"], default="bl")
     ap.add_argument("--client", default="Madpesa")
+    ap.add_argument("--cta", default="", help="קריאה לפעולה צרובה בתמונה (סטורי)")
     a = ap.parse_args()
 
     if not shutil.which("magick"):
@@ -90,10 +95,35 @@ def main():
                    "+swap", "-background", "none", "-layers", "merge", "+repage", ")",
                    "-gravity", grav, "-geometry", f"-{pad}{lift - pad:+d}", "-compose", "over", "-composite", base)
 
+        if a.cta.strip():
+            # 3) גלולת הקריאה לפעולה - מעל המגירה (או במקומה כשאין לוגו), באותו צד
+            k = cw / 1024
+            font = ROOT / "clients" / a.client / "assets" / "fonts" / "Heebo.ttf"
+            if not font.exists():
+                sys.exit(f"❌ חסר הגופן {font}")
+            text = a.cta.strip()[::-1]   # היפוך ידני במקום בידי
+            magick("-background", "none", "-fill", "#181B1E", "-font", font, "-weight", "Bold",
+                   "-pointsize", str(round(46 * k)), f"label:{text}", f"PNG32:{t/'cta-text.png'}")
+            tw, th = size(t / "cta-text.png")
+            px, py, pr = round(34 * k), round(16 * k), round(26 * k)
+            pw, ph = tw + 2 * px, th + 2 * py
+            magick("-size", f"{pw}x{ph}", "xc:rgba(255,255,255,0)", "-colorspace", "sRGB", "-type", "TrueColorAlpha",
+                   "-fill", "white", "-draw", f"roundrectangle 0,0 {pw - 1},{ph - 1} {pr},{pr}", f"PNG32:{t/'cta-pill.png'}")
+            magick(t / "cta-pill.png", t / "cta-text.png", "-gravity", "center", "-compose", "over", "-composite",
+                   "-type", "TrueColorAlpha", f"PNG32:{t/'cta.png'}")
+            pad = round(20 * k)
+            lift = round(ch * STORY_SAFE_BOTTOM) if story else 0
+            dh = round(DRAWER_H * k) if a.corner != "none" else 0
+            inset = round(36 * k)
+            grav = "southeast" if a.corner == "br" else "southwest"
+            magick(base, "(", t / "cta.png", "(", "+clone", "-background", SHADOW, "-shadow", f"30x{round(10*k)}+0+0", ")",
+                   "+swap", "-background", "none", "-layers", "merge", "+repage", ")",
+                   "-gravity", grav, "-geometry", f"+{inset - pad}+{lift + dh + round(22 * k) - pad}", "-compose", "over", "-composite", base)
+
         out = Path(a.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         magick(base, "-resize", f"{out_w}x{out_h}!", "-quality", "90", out)
-    print(f"✅ {out} · {out_w}x{out_h} · מגירה: {a.corner}")
+    print(f"✅ {out} · {out_w}x{out_h} · מגירה: {a.corner}" + (f" · קריאה לפעולה: {a.cta.strip()}" if a.cta.strip() else ""))
 
 
 if __name__ == "__main__":

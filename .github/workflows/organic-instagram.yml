@@ -1,6 +1,8 @@
 # השעון של אינסטגרם: לאינסטגרם אין תזמון ב-API, אז הענן של GitHub מריץ כל חצי שעה את הכלי הנעול
-# tools/meta-organic.py run-due. הוא מפרסם רק פוסטים שמתן אישר (schedule --confirm) ושהגיע זמנם,
-# ומעדכן את clients/<לקוח>/organic/queue.json. פייסבוק לא עובר כאן - הוא מתוזמן ישירות ב-Meta.
+# tools/meta-organic.py run-due. הוא מפרסם רק פריטים שמתן אישר (schedule --confirm) ושהגיע זמנם,
+# ומעדכן את clients/<לקוח>/organic/queue.json. פוסטים ורילים בפייסבוק לא עוברים כאן - הם מתוזמנים ישירות
+# ב-Meta. סטוריז (בשתי הרשתות) ורילים באינסטגרם כן (מ-06/11/2026) - קובצי התמונה והווידאו נקראים מה-checkout,
+# ולכן חייבים להיות בריפו.
 # הסודות (Settings ← Secrets and variables ← Actions): META_ORGANIC_ACCESS_TOKEN, META_PAGE_ID.
 # מי מעיר אותו: "שעון מעורר" חיצוני (cron-job.org) שולח workflow_dispatch בדקות 01 ו-31, בין 07:00 ל-21:00
 # שעון ישראל, כי ה-cron של GitHub מדלג על רוב ההשכמות (1/11/2026: הריצה הראשונה ב-11:57 במקום 08:30).
@@ -28,7 +30,7 @@ concurrency:
 jobs:
   run-due:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30     # וידאו: העלאה + עיבוד באינסטגרם. הכלי עצמו עוצר אחרי 12 דקות ומשאיר את השאר לריצה הבאה
     steps:
       - uses: actions/checkout@v4
 

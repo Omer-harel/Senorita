@@ -95,12 +95,15 @@ def parse_posts(md, slug):
     return out
 
 
-IG_LABELS = {"pending": "אינסטגרם בתור", "published": "אינסטגרם פורסם", "missed": "אינסטגרם פוספס",
-             "cancelled": "אינסטגרם בוטל", "blocked": "אינסטגרם נחסם"}
+QUEUE_LABELS = {"pending": "בתור", "published": "פורסם", "missed": "פוספס", "cancelled": "בוטל", "blocked": "נחסם"}
+IG_LABELS = {k: f"אינסטגרם {v}" for k, v in QUEUE_LABELS.items()}
+FBQ_LABELS = {k: f"פייסבוק {v}" for k, v in QUEUE_LABELS.items()}   # סטורי בפייסבוק - דרך התור והשעון (מ-06/11/2026)
+KIND_LABELS = {"post": "פוסט", "story": "סטורי", "reel": "ריל"}
 
 
 def schedule_states(client_dir):
-    """מצב התזמון לפי מפתח פוסט (<שבוע>#<id>): פייסבוק מהיומן של tools/meta-organic.py, אינסטגרם מהתור."""
+    """מצב התזמון לפי מפתח פריט (<שבוע>#<id>): פייסבוק מהיומן של tools/meta-organic.py (פוסט/ריל מתוזמנים ב-Meta)
+    או מהתור (סטורי); אינסטגרם מהתור. פריט תור בלי platform הוא אינסטגרם (פריטים מלפני 06/11/2026)."""
     states = {}
     ledger = ROOT / "logs" / "organic-ledger.jsonl"
     if ledger.exists():
@@ -112,8 +115,24 @@ def schedule_states(client_dir):
             if d.get("action") == "fb_scheduled":
                 states.setdefault(d["key"], {})["fb"] = True
     for it in (read_json(client_dir / "organic" / "queue.json") or {}).get("items", []):
-        states.setdefault(it["key"], {}).update(ig=it.get("status"), link=it.get("permalink"))
+        if (it.get("platform") or "instagram") == "instagram":
+            states.setdefault(it["key"], {}).update(ig=it.get("status"), link=it.get("permalink"))
+        else:
+            states.setdefault(it["key"], {}).update(fbq=it.get("status"))
     return states
+
+
+def state_parts(st):
+    """(טקסט המצב, אזהרה) מתוך רשומת schedule_states."""
+    parts = []
+    if st.get("fb"):
+        parts.append("פייסבוק מתוזמן")
+    elif st.get("fbq"):
+        parts.append(FBQ_LABELS.get(st["fbq"], st["fbq"]))
+    if st.get("ig"):
+        parts.append(IG_LABELS.get(st["ig"], st["ig"]))
+    warn = st.get("ig") in ("missed", "blocked") or st.get("fbq") in ("missed", "blocked")
+    return " · ".join(parts), warn
 
 
 def attach_states(posts, client_dir):
@@ -124,16 +143,46 @@ def attach_states(posts, client_dir):
         week = p["dir"].relative_to(client_dir).as_posix()
         when = f"{p['date']:%Y-%m-%d}T{int(p['time'].split(':')[0]):02d}:{p['time'].split(':')[1]}" \
             if p["date"] and p["time"] else None
-        sp = next((s for s in sched.get("posts", []) if s.get("time") == when), None)
+        sp = next((s for s in sched.get("posts", []) if s.get("time") == when and (s.get("kind") or "post") == "post"), None)
         st = states.get(f"{week}#{sp['id']}", {}) if sp else {}
         p["key"] = f"{week}#{sp['id']}" if sp else None   # לעדכון החי מהתור אונליין (LIVE_JS)
         p["fb"] = bool(st.get("fb"))
-        parts = (["פייסבוק מתוזמן"] if st.get("fb") else []) + ([IG_LABELS.get(st["ig"], st["ig"])] if st.get("ig") else [])
-        p["state"] = " · ".join(parts) if parts else ("מוכן לתזמון" if sp else "")
-        p["state_warn"] = st.get("ig") in ("missed", "blocked")
+        text, warn = state_parts(st)
+        p["state"] = text or ("מוכן לתזמון" if sp else "")
+        p["state_warn"] = warn
         p["link"] = st.get("link")
         alt = sp.get("alt_text") if sp else None
         p["alt"] = (alt[0] if alt else "") if isinstance(alt, list) else (alt or "")
+
+
+def collect_extras(client_dir, campaigns):
+    """סטוריז ורילים מ-schedule.json של כל שבוע (רשומות שאינן post). אין להם שורה ב-posts.md, אז הם נאספים
+    ישירות מהתזמון ומוצגים ליד הפוסטים של אותו שבוע, עם אותו מצב (state_html)."""
+    states = schedule_states(client_dir)
+    dirs = [(client_dir / "campaigns" / c["slug"] / c["organic"], c["slug"]) for c in campaigns
+            if c.get("organic") and (client_dir / "campaigns" / c["slug"] / c["organic"]).exists()]
+    dirs += [(Path(p).parent, None) for p in sorted(glob.glob(str(client_dir / "organic" / "*" / "schedule.json")))
+             if Path(p).parent.name != "studio"]
+    out = []
+    for d, slug in dirs:
+        week = d.relative_to(client_dir).as_posix()
+        for sp in (read_json(d / "schedule.json") or {}).get("posts", []):
+            kind = sp.get("kind") or "post"
+            if kind == "post" or not sp.get("time"):
+                continue
+            try:
+                t = dt.datetime.fromisoformat(sp["time"])
+            except ValueError:
+                continue
+            key = f"{week}#{sp.get('id')}"
+            st = states.get(key, {})
+            text, warn = state_parts(st)
+            img = sp.get("cover") or (sp.get("images") or [None])[0]
+            out.append({"kind": kind, "kind_label": KIND_LABELS[kind], "title": sp.get("name") or sp.get("id"), "slug": slug,
+                        "date": t.date(), "time": f"{t:%H:%M}", "dm": f"{t.day}/{t.month}", "weekday": HEB_DAYS[t.weekday()],
+                        "image": str(d / img) if img else None, "video": sp.get("video"), "key": key, "fb": bool(st.get("fb")),
+                        "state": text or "מוכן לתזמון", "state_warn": warn, "link": st.get("link"), "platforms": sp.get("platforms") or []})
+    return sorted(out, key=lambda e: (e["date"], e["time"]))
 
 
 def collect_organic(client_dir, campaigns):
@@ -147,6 +196,7 @@ def collect_organic(client_dir, campaigns):
     return sorted(posts, key=lambda p: p["date"] or dt.date.max)
 
 
+HEB_DAYS = ("שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון")
 HEB_MONTHS = ("ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר")
 WHAT_NEEDED = "מה-צריך.txt"
 
@@ -484,6 +534,7 @@ def collect(client):
         "campaigns": campaigns,
         "organic": organic,
         "desk": collect_organic_desk(client_dir, organic),
+        "extras": collect_extras(client_dir, campaigns),   # סטוריז ורילים מ-schedule.json
         "radar": collect_radar(client_dir),
         "reports": collect_reports(client_dir),
         "costs": collect_costs(client_dir),
@@ -519,21 +570,24 @@ def make_thumb(src, out_dir, name, width):
 LIVE_JS = """<script>
 (function(){
 if(location.protocol.indexOf('http')!==0)return;
-var L={pending:'אינסטגרם בתור',published:'אינסטגרם פורסם',missed:'אינסטגרם פוספס',cancelled:'אינסטגרם בוטל',blocked:'אינסטגרם נחסם'};
+var L={pending:'בתור',published:'פורסם',missed:'פוספס',cancelled:'בוטל',blocked:'נחסם'},bad={missed:1,blocked:1};
 fetch('../organic/queue.json',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){
- if(!q||!q.items)return;var m={};q.items.forEach(function(it){if(it.key)m[it.key]={st:it.status,link:it.permalink||''}});
+ if(!q||!q.items)return;var m={};q.items.forEach(function(it){if(it.key)m[it.key+'@'+(it.platform||'instagram')]={st:it.status,link:it.permalink||''}});
  document.querySelectorAll('[data-key]').forEach(function(el){
-  var it=m[el.getAttribute('data-key')];if(!it)return;
-  var warn=it.st==='missed'||it.st==='blocked';el.classList.toggle('warn',warn);
+  var k=el.getAttribute('data-key'),ig=m[k+'@instagram'],fb=m[k+'@facebook'];if(!ig&&!fb)return;
+  var warn=!!((ig&&bad[ig.st])||(fb&&bad[fb.st]));el.classList.toggle('warn',warn);
   if(!el.hasAttribute('data-label'))return;
-  var parts=[];if(el.getAttribute('data-fb')==='1')parts.push('פייסבוק מתוזמן');if(L[it.st])parts.push(L[it.st]);
+  var parts=[];if(el.getAttribute('data-fb')==='1')parts.push('פייסבוק מתוזמן');else if(fb&&L[fb.st])parts.push('פייסבוק '+L[fb.st]);
+  if(ig&&L[ig.st])parts.push('אינסטגרם '+L[ig.st]);
   if(parts.length)el.textContent=parts.join(' · ');
-  if(it.link&&el.tagName!=='A'){var a=document.createElement('a');a.className=el.className;a.href=it.link;a.textContent=el.textContent;el.replaceWith(a)}
-  else if(it.link)el.href=it.link;
+  var link=ig&&ig.link;
+  if(link&&el.tagName!=='A'){var a=document.createElement('a');a.className=el.className;a.href=link;a.textContent=el.textContent;
+   ['data-key','data-fb','data-label'].forEach(function(n){if(el.hasAttribute(n))a.setAttribute(n,el.getAttribute(n))});el.replaceWith(a)}
+  else if(link)el.href=link;
  });
  var h=document.querySelector('.queued h3 span[data-range]');
  if(h){var li=document.querySelectorAll('.queued .mini span[data-key]'),n=li.length,fb=0,ig=0;
-  li.forEach(function(s){var it=m[s.getAttribute('data-key')];if(s.getAttribute('data-fb')==='1')fb++;if(it&&it.st==='pending')ig++});
+  li.forEach(function(s){var k=s.getAttribute('data-key'),i=m[k+'@instagram'],f=m[k+'@facebook'];if(s.getAttribute('data-fb')==='1'||(f&&f.st==='pending'))fb++;if(i&&i.st==='pending')ig++});
   var bits=[h.getAttribute('data-range')];if(fb)bits.push(fb<n?'פייסבוק מתוזמן ל-'+fb:'פייסבוק מתוזמן');if(ig)bits.push(ig<n?'אינסטגרם בתור ל-'+ig:'אינסטגרם בתור');
   h.textContent=bits.join(', ')}
 }).catch(function(){});
@@ -559,6 +613,7 @@ summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-
 .posts li{list-style:none;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .posts b{display:block;font-size:22px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
 .posts span{display:block;font-size:13.5px;color:var(--soft);line-height:1.35}
+.posts.extras li{background:transparent;border-style:dashed}
 .state,.posts .state{display:block;font-size:12.5px;font-weight:700;color:var(--b700);margin-block-start:6px}
 .state.warn,.posts .state.warn{color:var(--accent)}
 .next{margin-block-start:14px;font-size:15.5px;color:var(--soft)}.next strong{font-weight:700;color:var(--ink)}
@@ -601,6 +656,17 @@ def fmt_dm(iso):
         return f"{d.day}/{d.month}"
     except (TypeError, ValueError):
         return ""
+
+
+def extras_html(extras, hub_dir, label):
+    """רשימת הסטוריז והרילים של שבוע/קמפיין, באותו סגנון של לוח הפוסטים ועם אותו מצב חי (data-key)."""
+    if not extras:
+        return ""
+    items = ""
+    for e in extras:
+        items += (f'<li><b>{esc(e["dm"])}</b><span>{esc(e["weekday"])} {esc(e["time"])}<br>{esc(e["kind_label"])}: {esc(e["title"])}</span>'
+                  f'{state_html(e)}</li>')
+    return f'<ol class="posts extras" aria-label="{esc(label)}">{items}</ol>'
 
 
 def state_html(p):
@@ -866,6 +932,11 @@ def render_organic(data, hub_dir):
             bits.append(f"אינסטגרם בתור ל-{ig}" if ig < len(q) else "אינסטגרם בתור")
         queued_html = (f'<div class="queued"><h3>כבר בתור <span data-range="{esc(bits[0])}">{esc(", ".join(bits))}</span></h3>'
                        f'<ul class="mini">{items}</ul></div>')
+    # סטוריז ורילים של השבועות הכלליים (לא של קמפיין) שעוד לפניהם - מ-schedule.json, עם המצב החי
+    upcoming = [e for e in data["extras"] if not e["slug"] and e["date"] >= today]
+    if upcoming:
+        queued_html += (f'<div class="queued"><h3>סטוריז ורילים <span>{len(upcoming)} דרך המכונה, בלי סטיקר</span></h3>'
+                        f'{extras_html(upcoming, hub_dir, "סטוריז ורילים")}</div>')
 
     missing_html = ""
     if desk["missing"]:
@@ -959,6 +1030,7 @@ def render(data, hub_dir):
             items = "".join(f'<li><b>{esc(p["dm"])}</b><span>{esc(p["weekday"])} {esc(p["time"])}<br>{esc(p["title"])}</span>'
                             f'{state_html(p)}</li>' for p in posts)
             posts_html = f'<ol class="posts" aria-label="לוח הפוסטים">{items}</ol>'
+        posts_html += extras_html([e for e in data["extras"] if e["slug"] == c["slug"]], hub_dir, "סטוריז ורילים")
         hid = f"now-{i}"
         shot = f'<div class="now-shot"><img src="{esc(img)}" alt="{esc(alt)}"></div>' if img else ""
         now_html += f"""

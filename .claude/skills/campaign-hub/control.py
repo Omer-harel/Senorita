@@ -186,8 +186,11 @@ def incidents(client_dir):
         st = it.get("status")
         if st in ("missed", "error", "blocked"):
             t = parse_time(it.get("time"))
-            out.append({"id": f"queue:{it.get('key')}", "at": t, "severity": "problem", "system": "אינסטגרם", "agent": "manager",
-                        "title": f"פוסט \"{it.get('name') or it.get('key')}\" לא עלה באינסטגרם",
+            net = "פייסבוק" if it.get("platform") == "facebook" else "אינסטגרם"
+            kind = {"story": "סטורי", "reel": "ריל"}.get(it.get("kind"), "פוסט")
+            out.append({"id": f"queue:{it.get('key')}:{it.get('platform') or 'instagram'}", "at": t, "severity": "problem",
+                        "system": net, "agent": "manager",
+                        "title": f"{kind} \"{it.get('name') or it.get('key')}\" לא עלה ב{net}",
                         "detail": it.get("error") or {"missed": "פוספס", "blocked": "נחסם"}.get(st, st),
                         "fix": "לפרסם ידנית ב-Business Suite, או לבקש מאיתן לתזמן מחדש"})
     for d in read_jsonl(ROOT / "logs" / "organic-ledger.jsonl"):
