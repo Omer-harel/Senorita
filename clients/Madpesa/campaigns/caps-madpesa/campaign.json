@@ -2,15 +2,22 @@
   "name": "דף כובעים + מדפסה - מסלול הרקמה",
   "status": "ready",
   "status_label": "מוכן",
-  "status_note": "הדף חי (07/11/2026): מחט שרוקמת את הלוגו בגלילה, סיבוב, באקט, כובע גרב ובורר סגנון וצבע שנכנס להודעת הוואטסאפ. בכתובת הזמנית של DO עד שה-CNAME של go.madpesa.co.il יתווסף ב-Box.",
+  "status_note": "סבב 2 חי (07/11/2026): הקסקט, הבאקט וכובע הגרב שמדפסה מוכרת, רקמה שטוחה, 5 צבעים לכל דגם, מחט וסיבוב שמראה את הגב. בכתובת הזמנית של DO עד שה-CNAME של go.madpesa.co.il יתווסף ב-Box.",
   "destination": "website",
   "destination_label": "דף נחיתה",
   "dates": {},
   "budget": "עדיין אין מודעה - רק הדף",
   "landing_slug": "caps",
   "final_creatives": [
-    {"label": "הכובע אחרי הרקמה - נייבי עם רקמה בלבן", "path": "landing/img/cap-navy.webp"},
-    {"label": "המחט רוקמת והכובע מסתובב - הרצף בדף", "path": "landing/og.jpg", "video": "footage/preview-seq-on-dark.mp4"}
+    {
+      "label": "קסקט קאמל עם רקמה שטוחה בשחור",
+      "path": "landing/img/cap-camel.webp"
+    },
+    {
+      "label": "המחט רוקמת והכובע מסתובב לגב - הרצף בדף",
+      "path": "landing/og.jpg",
+      "video": "footage/preview-seq-v2-on-dark.mp4"
+    }
   ],
   "copy": "copy.md",
   "results": "",
