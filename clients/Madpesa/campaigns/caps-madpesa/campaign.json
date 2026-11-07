@@ -1,0 +1,18 @@
+{
+  "name": "דף כובעים + מדפסה",
+  "status": "draft",
+  "status_label": "בהכנה",
+  "status_note": "דף נחיתה שמתן שלח מוכן (06/11/2026) ונבנה מחדש בסגנון הסטודיו הכהה. נועה וטל נתנו דגשים; מחכה לבחירת סקיצה ולתשובות על המספרים.",
+  "destination": "website",
+  "destination_label": "דף נחיתה",
+  "dates": {"start": null, "end": null},
+  "budget": "עדיין אין מודעה - רק הדף",
+  "landing_slug": null,
+  "final_creatives": [
+    {"label": "הכובע בבמה - נייבי עם רקמה לבנה", "path": "original/img/navy-white.webp"}
+  ],
+  "copy": "copy.md",
+  "results": "",
+  "next_step": "מתן בוחר סקיצה ועונה על המספרים → טל בונה → פרסום ל-go.madpesa.co.il/caps/.",
+  "updated": "2026-11-06"
+}

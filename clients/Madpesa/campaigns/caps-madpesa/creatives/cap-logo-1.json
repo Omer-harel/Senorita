@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-11-06T15:14:42.421706+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Edit the first image. Keep the cap exactly as it is: same navy cap, same shape, same three-quarter angle, same position and size in the frame, same lighting, same fabric texture, same eyelets and stitching, and keep the background fully transparent. The only change: add a raised white satin-stitch embroidery of the Hebrew logo shown in the second image onto the front panels of the cap. Copy the logo lettering exactly from the second image, letter for letter: the large bold blocky word on top and the smaller handwritten-style line beneath it, with the same letter shapes, the same small diamond and dot marks, and the same proportions between the two lines. Do not invent, mirror, translate or rewrite any letters. Place it centered across the front center seam, at the same relative size and height as in the second image. The embroidery should look real and premium: dense white polyester thread with visible stitch direction, slight volume and soft highlights where the thread catches the key light, tiny shadows at the thread edges, following the curve of the crown. No other text, no extra embroidery, no hands, no people.",
+  "size": "1536x1536",
+  "quality": "xhigh",
+  "endpoint": "images/edits",
+  "references": [
+    "cap-blank-1.png",
+    "closeup.webp"
+  ],
+  "output_tokens_total": 4464,
+  "run_cost_usd": 0.1339,
+  "images_in_run": 1
+}

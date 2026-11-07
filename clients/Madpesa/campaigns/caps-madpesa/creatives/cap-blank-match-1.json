@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-06T15:34:36.164297+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Remove the white embroidered logo completely. In the masked area, show only plain navy blue cotton twill fabric of the cap front, seamlessly continuing the surrounding fabric: the same diagonal twill weave, the same color and soft studio lighting gradient, and the vertical center seam with its double row of navy stitching running straight through, exactly as it continues above and below the area. No letters, no thread, no marks, no residue, no outline of where the logo was. Everything outside the masked area stays exactly the same: same cap, same angle, same size, same eyelets, same visor, and the background stays fully transparent.",
+  "size": "1536x1536",
+  "quality": "xhigh",
+  "endpoint": "images/edits",
+  "references": [
+    "cap-logo-1.png"
+  ],
+  "output_tokens_total": 4464,
+  "run_cost_usd": 0.1339,
+  "images_in_run": 1
+}

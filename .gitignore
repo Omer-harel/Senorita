@@ -31,3 +31,10 @@ clients/*/inbox
 
 # רדאר המתחרים: הטקסט הגולמי של ספריית המודעות נשמר רק במק (scan.json ו-scan.md כן נכנסים)
 clients/*/radar/*/raw/
+
+# חומרי גלם כבדים של וידאו ותמונות מקור (נשארים במק; הדף משתמש רק בעותקים הקטנים ב-landing/)
+clients/*/campaigns/**/footage/*.png
+clients/*/campaigns/**/footage/ai/*.mp4
+clients/*/campaigns/**/footage/ai/*.webm
+clients/*/campaigns/**/footage/outpaint/
+clients/*/campaigns/**/footage/video-in/

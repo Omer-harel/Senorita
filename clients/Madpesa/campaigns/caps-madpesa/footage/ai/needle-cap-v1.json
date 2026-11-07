@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-11-06T19:45:44.260820+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "kind": "clip",
+  "source": "https://dnznrvs05pmza.cloudfront.net/kling-3-0-pro/947762638233797085/Locked_off_static_camera__the_cap_does_not_move_at_all__Macro_product_shot_of_a_navy_baseball_cap_on.mp4",
+  "bytes": 5148243,
+  "duration_sec": 5.04,
+  "tool": "runway",
+  "model": "kling-3-pro",
+  "seconds": 5,
+  "credits": 60,
+  "task_id": "b08f0a7b-c724-468a-b69c-d9cc0c719eda",
+  "prompt": "needle embroiders logo letter by letter, start blank cap, end logo cap, static camera, gray bg"
+}

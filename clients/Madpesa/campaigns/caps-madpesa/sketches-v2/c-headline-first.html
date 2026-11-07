@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סקיצה ג׳ - כותרת קודם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<!-- טקסט זמני: התווית, הכותרת, המשפט והכפתור - נועה מעדכנת את הקופי, מתן מחליף אחר כך -->
+<style>
+/* סקיצה ג׳ "כותרת קודם": הכותרת היא הפוסטר - Heebo 900 ענק, מיושר לימין, תופס את החצי העליון.
+   הכובע נכנס מלמטה, חתוך בקצה המסך, כאילו הוא עולה לבמה עם הגלילה, ואור טורקיז עולה מתחתיו.
+   חוט אחד דק יורד מהכפתור ישר אל הנקודה שבה התפר הראשון יתחיל - הכותרת, מצוירת. בלי תנועה. */
+:root{--brand:#2EC4C9;--b700:#7FE3E6;--accent:#FF9F1C;--on-accent:#1B1206;--bg:#0B1418;
+--ink:#F5F7F8;--soft:#C9D1D6;--muted:#8B959C}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{font-family:"Heebo",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;
+min-block-size:100svh;overflow:hidden;overflow:clip;position:relative}
+.skip{position:absolute;inset-inline-start:12px;inset-block-start:-60px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:9}
+.skip:focus{inset-block-start:12px}
+.top{padding:20px 24px 0;position:relative;z-index:3}
+.top img{block-size:24px;inline-size:auto;display:block}
+
+main{position:relative;z-index:3;padding:34px 24px 0}
+.kicker{color:var(--b700);font-size:15px;font-weight:500}
+h1{font-size:58px;line-height:1.02;font-weight:900;letter-spacing:-.01em;margin-block:10px 16px;text-wrap:balance}
+.lead{color:var(--soft);font-size:17px;line-height:1.55;max-inline-size:26ch;text-wrap:balance}
+.cta{display:inline-flex;align-items:center;gap:10px;min-block-size:54px;padding-inline:26px;margin-block-start:22px;
+border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:17px;
+text-decoration:none;cursor:pointer;box-shadow:0 12px 32px rgba(255,159,28,.25)}
+.cta:focus-visible{outline:3px solid var(--b700);outline-offset:3px}
+.cta svg{inline-size:22px;block-size:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* אור הבמה עולה מתחתית המסך */
+.footlight{position:absolute;inset-inline:0;inset-block-end:0;block-size:300px;z-index:1;pointer-events:none;
+background:radial-gradient(70% 100% at 50% 100%,rgba(46,196,201,.26),rgba(46,196,201,.07) 55%,transparent 80%)}
+.stage{position:absolute;inset-inline:0;inset-block:451px 0;overflow:hidden;align-items:flex-start;display:flex;justify-content:center;z-index:2;pointer-events:none}
+.frame{flex:none;inline-size:600px;position:relative}
+.frame>img{inline-size:100%;block-size:auto;display:block}
+.thread{position:absolute;inset:0;inline-size:100%;block-size:100%;overflow:visible}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דלג לתוכן הראשי</a>
+<header class="top"><img src="logo-mono.png" alt="מדפסה - סדנת דפוס"></header>
+
+<main id="main">
+  <p class="kicker">כובעים רקומים, מהסדנה של מדפסה</p>
+  <h1>כל לוגו מתחיל מחוט אחד.</h1>
+  <p class="lead">גללו, ותראו את הלוגו נתפר על הכובע.</p>
+  <a class="cta" href="#">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.1A8 8 0 1 1 20 12Z"/><path d="M9.5 9.5c.3 2.6 2.4 4.7 5 5l1.3-1.3-1.9-1-1 .8a3.8 3.8 0 0 1-1.9-1.9l.8-1-1-1.9Z"/></svg>
+    דברו איתנו בוואטסאפ
+  </a>
+</main>
+
+<div class="footlight" aria-hidden="true"></div>
+<div class="stage">
+  <div class="frame" role="img" aria-label="כובע בייסבול נייבי חלק עולה מתחתית המסך, וחוט דק יורד אל המקום שבו תתחיל הרקמה">
+    <img src="000.webp" alt="" width="800" height="800">
+    <!-- החוט בקואורדינטות של הפריים (800×800): מתחת לכפתור ועד התפר הראשון ב-509,376 -->
+    <svg class="thread" viewBox="0 0 800 800" aria-hidden="true">
+      <defs><filter id="soft" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      <path d="M509 22 C 503 120, 517 230, 509 376" fill="none" stroke="#7FE3E6" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".85"/>
+      <text x="488" y="150" direction="ltr" text-anchor="end" fill="#8B959C" font-family="Heebo, Arial, sans-serif" font-size="17.5">גללו</text>
+      <path d="M472 164 l8 8 8-8" fill="none" stroke="#8B959C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="509" cy="376" r="14" fill="#2EC4C9" opacity=".6" filter="url(#soft)"/>
+      <circle cx="509" cy="376" r="4.5" fill="#F5F7F8"/>
+    </svg>
+  </div>
+</div>
+</body>
+</html>

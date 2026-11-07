@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סקיצה ג׳ - אור-חושך</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+/* סקיצה ג׳: המסך הראשון נשאר בהיר כמו בקובץ - הבמה על האפור-בהיר שלה, בלי מסכות.
+   הרמז לחושך: כרטיס זכוכית כהה בתחתית, עם הכותרת והכפתור הכתום, שגולש מעבר לקצה המסך -
+   שאר הדף (שירותים, תהליך, טופס) הוא הקוקפיט הכהה. */
+:root{--brand:#2EC4C9;--b700:#7FE3E6;--accent:#FF9F1C;--on-accent:#1B1206;--bg:#0B1418;
+--ink:#F5F7F8;--soft:#C9D1D6;--muted:#8B959C;--edge:rgba(255,255,255,.14);--studio:#f1f3f4;--ink-light:#15202a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Heebo",Arial,sans-serif;background:var(--studio);color:var(--ink-light);line-height:1.6;min-block-size:100svh;overflow:clip;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0;position:relative;z-index:2}
+.top img{block-size:28px;inline-size:auto;display:block}
+.top span{font-size:13px;color:#5b6670}
+.stage{position:absolute;inset-inline:0;inset-block-start:34px;block-size:470px;overflow:hidden}
+.stage img{inline-size:118%;block-size:auto;display:block;margin-inline:-9%;
+-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}
+.card{position:absolute;inset-inline:0;inset-block-start:440px;inset-block-end:-40px;z-index:2;
+background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),rgba(11,20,24,.9);
+-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+border:1px solid var(--edge);border-block-end:0;border-start-start-radius:28px;border-start-end-radius:28px;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 -20px 50px rgba(0,0,0,.25);
+color:var(--ink);padding:26px 22px 0;display:grid;gap:12px;align-content:start}
+.pick{color:var(--b700);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.pick i{inline-size:8px;block-size:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 10px var(--brand)}
+h1{font-size:30px;line-height:1.15;font-weight:900;text-wrap:balance}
+p{color:var(--soft);font-size:15.5px}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;margin-block-start:8px;min-block-size:54px;border-radius:999px;
+background:var(--accent);color:var(--on-accent);font-weight:700;font-size:17px;text-decoration:none;
+box-shadow:0 10px 30px rgba(255,159,28,.28)}
+.cta svg{inline-size:20px;block-size:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="logo.png" alt="מדפסה">
+  <span>סדנת מיתוג לעסקים</span>
+</header>
+<div class="stage" role="img" aria-label="כובע נייבי עם רקמת מדפסה לבנה">
+  <img src="../original/img/navy-white.webp" alt="">
+</div>
+<main class="card">
+  <span class="pick"><i></i>נייבי, רקמה לבנה</span>
+  <h1>המותג שלכם. תפור עד הפרט האחרון.</h1>
+  <p>כובעים, חולצות וביגוד ממותג לחברות, צוותים ואירועים. מהקובץ של הלוגו ועד הארגזים במשרד, הכל אצלנו.</p>
+  <a class="cta" href="#">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.1A8 8 0 1 1 20 12Z"/><path d="M9.5 9.5c.3 2.6 2.4 4.7 5 5l1.3-1.3-1.9-1-1 .8a3.8 3.8 0 0 1-1.9-1.9l.8-1-1-1.9Z"/></svg>
+    קבלו הצעת מחיר
+  </a>
+</main>
+</body>
+</html>

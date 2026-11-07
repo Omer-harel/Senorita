@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-11-06T15:47:17.386770+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Edit the first image. Keep the exact same cap, shape, angle, size and position in the frame, the same eyelets, stitching and lighting, and keep the background fully transparent. Change only the colors: the cap fabric becomes deep black cotton twill with matching tonal stitching, and the embroidered logo thread becomes metallic gold. The embroidered logo keeps exactly the same letters, shapes, size and position as in the first image, letter for letter, as in the second image. No other changes, no hands, no people.",
+  "size": "1536x1536",
+  "quality": "xhigh",
+  "endpoint": "images/edits",
+  "references": [
+    "cap-logo-1.png",
+    "closeup.webp"
+  ],
+  "output_tokens_total": 4464,
+  "run_cost_usd": 0.1339,
+  "images_in_run": 1
+}

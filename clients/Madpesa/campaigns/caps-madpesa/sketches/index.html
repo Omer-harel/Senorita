@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>caps-madpesa - שלוש סקיצות למסך הראשון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#0B1418;--ink:#F5F7F8;--soft:#C9D1D6;--muted:#8B959C;--brand:#2EC4C9;--accent:#FF9F1C;--edge:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{font-family:"Heebo",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:28px 32px 40px}
+h1{font-size:22px;font-weight:900;margin-block-end:4px}
+.sub{color:var(--muted);font-size:14px;margin-block-end:22px}
+.row{display:grid;grid-template-columns:repeat(3,375px);gap:36px;justify-content:center}
+.col h2{font-size:17px;font-weight:700;margin-block-end:10px;display:flex;align-items:center;gap:8px}
+.col h2 b{display:inline-grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:var(--brand);color:var(--bg);font-size:15px;font-weight:900}
+iframe{inline-size:375px;block-size:812px;border:1px solid var(--edge);border-radius:26px;background:var(--bg);display:block;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.note{margin-block-start:12px;font-size:14px;color:var(--soft)}
+.note strong{color:var(--ink)}
+.note .price{display:block;margin-block-start:6px;color:var(--muted)}
+.note .price em{font-style:normal;color:#FFC170}
+</style>
+</head>
+<body>
+<h1>דף הכובעים - המסך הראשון במובייל, שלושה כיוונים</h1>
+<p class="sub">375×812. הטקסט הוא מהקובץ המקורי (נועה מחליפה). כל כיוון פותר אחרת את הרקע האפור-בהיר שצרוב בכל 160 התמונות.</p>
+<div class="row">
+  <div class="col">
+    <h2><b>א</b>מסך בקוקפיט</h2>
+    <iframe src="a-cockpit.html" title="סקיצה א׳ - מסך בקוקפיט"></iframe>
+    <p class="note"><strong>הרעיון:</strong> הרקע הבהיר הופך לתכונה - הבמה בתוך "מסך" עם מסגרת טורקיז זוהרת, כמו המסך בתמונת דף השער; העיגולים מתחתיו הם כפתורי הקונסולה.
+      <span class="price"><em>המחיר:</em> הכובע קטן יותר (לא מקצה לקצה), וכל הבמה, כולל הפירוק, חיה בתוך המסך. $0.</span></p>
+  </div>
+  <div class="col">
+    <h2><b>ב</b>זרקור</h2>
+    <iframe src="b-spotlight.html" title="סקיצה ב׳ - זרקור"></iframe>
+    <p class="note"><strong>הרעיון:</strong> חושך מלא; הרינדור במסכה רדיאלית, כך שהאפור הבהיר הופך לכתם אור רך - כובע מתחת לזרקור. טיפוגרפיה גדולה על החושך.
+      <span class="price"><em>המחיר:</em> הכי דרמטי והכי מסוכן - כשהכובע מתפרק החלקים מגיעים לקצוות ונחתכים במסכה. אם המסכה לא תספיק, רינדור מחדש של 160 תמונות על רקע כהה = שלב בתשלום.</span></p>
+  </div>
+  <div class="col">
+    <h2><b>ג</b>אור-חושך</h2>
+    <iframe src="c-light-dark.html" title="סקיצה ג׳ - אור-חושך"></iframe>
+    <p class="note"><strong>הרעיון:</strong> המסך הראשון נשאר בהיר כמו בקובץ, בלי מסכות; כרטיס זכוכית כהה עם הכותרת והכפתור הכתום גולש מהתחתית - ושאר הדף הוא הקוקפיט הכהה.
+      <span class="price"><em>המחיר:</em> המסך הראשון הכי פחות "קוקפיט". הכי בטוח לבנות - הבמה נשארת כמו שהיא. $0.</span></p>
+  </div>
+</div>
+</body>
+</html>

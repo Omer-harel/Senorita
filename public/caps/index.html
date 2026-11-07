@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מדפסה - כובעים רקומים מהסדנה</title>
+<meta name="description" content="כובע ריק, מחט, ולוגו שנתפר אות אחר אות. בוחרים קסקט, באקט או כובע גרב ושילוב צבעים, שולחים לוגו ומקבלים הדמיה והצעת מחיר תוך יום עסקים. ומאותה סדנה: חולצות, בקבוקים, תיקים ומתנות לעובדים.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B1418">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="ככה נרקם לוגו על כובע - מדפסה">
+<meta property="og:description" content="גללו ותראו לוגו נתפר על כובע, אות אחר אות. אחר כך בוחרים סגנון וצבע ושולחים לוגו - קסקט, באקט וכובע גרב לצוות, לאירוע ולקמפיין.">
+<meta property="og:url" content="https://madpesa-go-8mwnt.ondigitalocean.app/caps/">
+<meta property="og:image" content="https://madpesa-go-8mwnt.ondigitalocean.app/caps/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="favicon.ico">
+<!-- פיקסל Meta: המזהה מוזרק על ידי tools/publish-landing.py לעותק המפורסם -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '981091384029996');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=981091384029996&ev=PageView&noscript=1"></noscript>
+<!-- רישום פניות בחדר הצוות (docs/leads.md): הקובץ המשותף ב-landing-shared/, הכלי מצרף אותו -->
+<script src="lead.js" defer data-endpoint="https://madpesa-hub-6z7k4.ondigitalocean.app/api/lead" data-slug="caps"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<link rel="preload" as="image" href="seq/000.webp" fetchpriority="high">
+<style>
+/* caps-madpesa - "מסלול הרקמה" (07/11/2026): סקיצה א׳ "הכובע הוא המסך" + נקודת המחט מ-ב׳.
+   טוקנים מ-landing-shared/hub-design-system.md. הכובע שקוף ומרחף על החושך - בלי שום מסגרת, כרטיס או חלון סביבו;
+   מותר רק אור טורקיז רך מאחור ו"רצפה" מבריקה עם השתקפות. */
+:root{
+  --brand:#2EC4C9;--b700:#7FE3E6;--accent:#FF9F1C;--on-accent:#1B1206;
+  --bg:#0B1418;--bg2:#111E23;--ink:#F5F7F8;--soft:#C9D1D6;--muted:#8B959C;
+  --line:rgba(255,255,255,.09);--edge:rgba(255,255,255,.12);
+  --glass:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,0) 55%),rgba(17,30,35,.88);
+  --danger:#FF9A8E;
+  --gutter:max(16px, env(safe-area-inset-right,0px), env(safe-area-inset-left,0px));
+}
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Heebo",-apple-system,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.12;font-weight:900}
+p{margin:0}
+a{color:var(--b700)}
+img{max-inline-size:100%}
+[hidden]{display:none!important}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+:focus-visible{outline:3px solid var(--b700);outline-offset:3px;border-radius:6px}
+.skip-link{position:absolute;inset-inline-start:16px;inset-block-start:-60px;background:var(--ink);color:var(--bg);padding:8px 14px;z-index:40;border-radius:8px;font-weight:700;text-decoration:none}
+.skip-link:focus{inset-block-start:12px}
+.wrap{max-inline-size:1120px;margin-inline:auto;padding-inline:var(--gutter)}
+.ic{inline-size:20px;block-size:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* כפתורים: הכתום רק לפעולה הראשית של המסך */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-block-size:52px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;
+  background:var(--accent);color:var(--on-accent);font:700 17px/1.2 "Heebo",sans-serif;text-decoration:none;
+  box-shadow:0 12px 32px rgba(255,159,28,.24);transition:box-shadow .2s,transform .2s,filter .2s;touch-action:manipulation}
+.btn:hover{box-shadow:0 0 0 1px rgba(255,159,28,.5),0 12px 36px rgba(255,159,28,.4);filter:brightness(1.04)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid rgba(46,196,201,.55);box-shadow:none;font-weight:500;min-block-size:42px;padding:0 18px;font-size:15px}
+.btn.ghost:hover{border-color:var(--brand);filter:none;box-shadow:0 0 18px rgba(46,196,201,.3)}
+.link{color:var(--b700);font-weight:500;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;display:inline-flex;align-items:center;min-block-size:44px}
+.link:hover{color:var(--ink)}
+
+/* הכותרת העליונה: יושבת מעל הבמה וגוללת איתה. במובייל רק הלוגו, במרכז */
+.top{position:absolute;inset-block-start:0;inset-inline:0;z-index:5;padding-block-start:max(20px, env(safe-area-inset-top,0px))}
+.top .wrap{display:flex;align-items:center;justify-content:center;gap:16px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
+.brand img{block-size:30px;inline-size:auto;display:block}
+.brand small,.top .btn{display:none}
+
+/* ---------- הבמה ---------- */
+.story{position:relative}
+.stage{position:sticky;inset-block-start:0;block-size:100vh;block-size:100svh;overflow:hidden;z-index:0}
+/* גודל "הקופסה" של הכובע: ריבוע שקוף. הכובע עצמו תופס בו בערך 75% מהרוחב (כמו בפריימים) */
+.pose{--size:min(124vw, 60svh, 620px);position:absolute;inset-inline:0;inset-block-start:calc(clamp(64px, 11svh, 100px) - var(--size) * .249);
+  display:flex;justify-content:center;pointer-events:none;transform-origin:50% 55%;will-change:transform}
+.tilt{flex:none;inline-size:var(--size);block-size:var(--size);position:relative;will-change:transform}
+/* אור אחורי רך - מפריד את הנייבי מהחושך */
+.tilt::before{content:"";position:absolute;inset-inline:6%;inset-block:15% 25%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(46,196,201,.17),rgba(46,196,201,.05) 60%,transparent)}
+/* הרצפה: קו אור טורקיז בגובה תחתית הכובע */
+.floor{position:absolute;inset-inline:13%;inset-block-start:80%;block-size:9.5%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(46,196,201,.42),rgba(46,196,201,.12) 55%,transparent)}
+/* הכובע וההשתקפות שלו על הרצפה (WebKit/Blink; בפיירפוקס - בלי השתקפות, רק האור) */
+.prod{position:absolute;inset:0;-webkit-box-reflect:below calc(var(--size) * -.31) linear-gradient(transparent 61%, rgba(0,0,0,.34))}
+.layer{position:absolute;inset:0;opacity:0;will-change:opacity,transform}
+.layer:first-child{opacity:1}
+.layer img,.layer canvas{position:absolute;inset:0;inline-size:100%;block-size:100%;display:block}
+/* נקודת המחט מסקיצה ב׳: בדיוק במקום של התפר הראשון. רגע התנועה היחיד בדף */
+.needle{position:absolute;inset:0;inline-size:100%;block-size:100%;overflow:visible;transition:opacity .25s}
+.needle .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:.85}100%{transform:scale(3.2);opacity:0}}
+/* מתחת לטקסט במובייל: חושך רך, כדי שהכיתוב ייקרא גם כשהוא עובר ליד הכובע */
+.stage::after{content:"";position:absolute;inset-inline:0;inset-block-end:0;block-size:46%;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(11,20,24,0),rgba(11,20,24,.82) 42%,rgba(11,20,24,.94))}
+
+.steps{position:relative;z-index:1;margin-block-start:-100vh;margin-block-start:-100svh}
+.step{min-block-size:100vh;min-block-size:100svh;display:flex;align-items:flex-end;justify-content:center;padding:72px var(--gutter) 100px}
+.step-inner{inline-size:100%;max-inline-size:30rem;display:grid;gap:10px;justify-items:center;text-align:center}
+#step-hero{padding-block-end:max(20px, env(safe-area-inset-bottom,0px))}
+#step-pick{padding-block-end:max(24px, env(safe-area-inset-bottom,0px))}
+.step .kicker{color:var(--b700);font-size:15px;font-weight:500}
+.step h1{font-size:clamp(34px,10.6vw,42px);max-inline-size:12.5ch;margin-block:2px 4px}
+.step h2{font-size:clamp(25px,7.4vw,30px);max-inline-size:16ch}
+.step p{color:var(--soft);font-size:16.5px;line-height:1.6;max-inline-size:34ch;text-wrap:pretty}
+.step .lead{font-size:17px;max-inline-size:31ch}
+.actions{display:grid;justify-items:center;gap:4px;inline-size:100%;margin-block-start:14px}
+.actions .btn{inline-size:100%;max-inline-size:340px}
+
+/* בחרו שילוב: סגנון ואז צבע */
+.step .pick-line{font-size:18px;color:var(--ink);font-weight:700}
+.chooser{display:grid;gap:12px;justify-items:center;margin-block-start:8px;inline-size:100%}
+.styles{display:flex;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.styles button{min-block-size:44px;padding:0 18px;border-radius:999px;border:0;background:none;color:var(--soft);font:500 16px/1 "Heebo",sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.styles button:hover{color:var(--ink)}
+.styles button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.colors{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.sw{inline-size:44px;block-size:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:var(--sw);cursor:pointer;position:relative;padding:0;flex:none;transition:box-shadow .2s}
+.sw::after{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--thread);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--brand),0 0 16px rgba(46,196,201,.55)}
+.step .note{font-size:14.5px;color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .needle .pulse{animation:none;opacity:.55}
+  *{transition:none!important}
+}
+
+/* ---------- דסקטופ: הכובע בצד השמאלי, הטקסט מימין, בלי שום מסגרת ---------- */
+@media (min-width:900px){
+  .top{padding-block-start:24px}
+  .top .wrap{justify-content:space-between}
+  .brand img{block-size:34px}
+  .brand small{display:block;font-size:14px;color:var(--muted)}
+  .top .btn{display:inline-flex}
+  .pose{--size:min(96svh, 54vw, 980px);inset-inline:auto;inset-inline-end:calc(28vw - var(--size) / 2);inset-block-start:calc(51svh - var(--size) * .548)}
+  .stage::after{display:none}
+  .step{align-items:center;justify-content:flex-start;padding:96px var(--gutter)}
+  #step-hero,#step-pick{padding-block:96px}
+  .step-inner{justify-items:start;text-align:start;max-inline-size:29rem;margin-inline-start:max(0px, calc((100vw - 1120px) / 2));gap:16px}  /* מיושר לקצה של הלוגו */
+  .step h1{font-size:clamp(46px,4.8vw,66px)}
+  .step h2{font-size:clamp(34px,3.3vw,46px)}
+  .step p{font-size:clamp(17px,1.3vw,19px);max-inline-size:36ch}
+  .step .lead{font-size:clamp(18px,1.4vw,20px)}
+  .actions{justify-items:start;margin-block-start:10px}
+  .actions .btn{inline-size:auto}
+  .chooser{justify-items:start}
+  .colors{justify-content:flex-start}
+}
+@media (min-width:900px) and (max-width:1199px){.step-inner{max-inline-size:25rem}}
+
+/* ---------- הסקשנים שאחרי הבמה ---------- */
+.section{padding-block:clamp(64px,9vw,120px)}
+.section + .section{border-block-start:1px solid var(--line)}
+.section-head{display:grid;gap:14px;max-inline-size:40rem;margin-block-end:clamp(36px,5vw,64px)}
+.section-head h2{font-size:clamp(28px,4vw,46px)}
+.section-head p{color:var(--soft);font-size:1.08rem}
+
+.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 36px;list-style:none;margin:0;padding:0}
+.service{display:grid;gap:8px;padding-block-start:22px;border-block-start:1px solid var(--line);min-inline-size:0}
+.service svg{inline-size:34px;block-size:34px;color:var(--brand);stroke-width:1.6;margin-block-end:4px}
+.service h3{font-size:1.2rem;font-weight:700}
+.service p{color:var(--soft);font-size:15.5px}
+.methods{margin-block-start:clamp(36px,5vw,56px);color:var(--soft);max-inline-size:60rem;font-size:1.05rem}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;list-style:none;margin:clamp(40px,6vw,72px) 0 0;padding:32px 0 0;border-block-start:1px solid var(--line)}
+.facts li{display:grid;gap:4px;min-inline-size:0}
+.facts b{font-size:clamp(1.5rem,2.6vw,2.1rem);font-weight:900;color:var(--b700);line-height:1.1;font-variant-numeric:tabular-nums}
+.facts span{color:var(--muted);font-size:15px}
+@media (max-width:900px){.services{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.services{grid-template-columns:1fr;gap:28px}.service{grid-template-columns:40px 1fr;column-gap:14px}.service svg{grid-row:span 2}.facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}}
+
+.process{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;list-style:none;margin:0;padding:0;counter-reset:s}
+.process li{display:grid;gap:8px;align-content:start;min-inline-size:0}
+.process li::before{counter-increment:s;content:counter(s);font-size:3rem;line-height:1;font-weight:900;color:var(--brand)}
+.process h3{font-size:1.15rem;font-weight:700}
+.process p{color:var(--soft);font-size:15.5px}
+@media (max-width:900px){.process{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.process{grid-template-columns:1fr;gap:26px}.process li{grid-template-columns:44px 1fr;column-gap:14px}.process li::before{grid-row:span 2;font-size:2.2rem}}
+
+/* הפנייה */
+.contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,88px);align-items:start}
+.contact .section-head{margin-block-end:24px}
+.perks{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.perks li{display:flex;gap:12px;align-items:flex-start;color:var(--soft)}
+.perks svg{margin-block-start:3px;color:var(--brand)}
+@media (max-width:900px){.contact{grid-template-columns:1fr}}
+.panel{position:relative;background:var(--glass);border:1px solid var(--edge);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);padding:clamp(22px,4vw,36px)}
+form{display:grid;gap:18px}
+.field{display:grid;gap:6px;min-inline-size:0}
+.field label{font-size:15px;font-weight:700}
+input{inline-size:100%;font:inherit;font-size:17px;color:var(--ink);background:rgba(11,20,24,.7);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px 14px;min-block-size:50px;color-scheme:dark;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:var(--muted)}
+input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(46,196,201,.28)}
+input[type="tel"]{text-align:end}
+input[type="tel"]:focus,input[type="tel"]:not(:placeholder-shown){text-align:start}
+.field.invalid input{border-color:var(--danger)}
+.err{color:var(--danger);font-size:14px;display:flex;gap:6px;align-items:center}
+.err svg{inline-size:16px;block-size:16px;flex:none}
+form .btn{inline-size:100%}
+.fine{font-size:13.5px;color:var(--muted);text-align:center}
+.hp{position:absolute;inset-inline-start:-9999px;inline-size:1px;block-size:1px;overflow:hidden}   /* honeypot - אדם לא רואה */
+.thanks{display:grid;gap:12px;justify-items:start;padding-block:8px}
+.thanks svg{inline-size:44px;block-size:44px;color:var(--brand)}
+.thanks h3{font-size:1.5rem}
+.thanks p{color:var(--soft)}
+
+footer{border-block-start:1px solid var(--line);padding-block:36px 44px;color:var(--muted);font-size:14px;line-height:1.8}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:flex-start}
+footer img{block-size:30px;inline-size:auto;display:block;margin-block-end:8px}
+footer a{color:var(--soft)}
+footer a:hover{color:var(--ink)}
+footer .privacy-note{display:block;font-size:13px}
+
+/* כפתור דביק במובייל */
+.mcta{display:none}
+@media (max-width:899px){
+  .mcta{display:block;position:fixed;inset-inline:0;inset-block-end:0;z-index:30;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom,0px));
+    background:rgba(11,20,24,.8);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-block-start:1px solid var(--line);transition:transform .3s ease}
+  .mcta .btn{inline-size:100%;min-block-size:50px}
+  .mcta.away{transform:translateY(110%)}
+  footer{padding-block-end:120px}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#main" aria-label="מדפסה, סדנת מיתוג לעסקים - לראש העמוד">
+      <img src="logo-mono.png" alt="" width="420" height="117">
+      <small>סדנת מיתוג לעסקים</small>
+    </a>
+    <a class="btn ghost" href="#wa" data-wa="general">דברו איתנו בוואטסאפ</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="story" id="story" aria-label="מסלול הרקמה">
+  <div class="stage">
+    <div class="pose" id="pose">
+      <div class="tilt" id="tilt">
+        <div class="floor" aria-hidden="true"></div>
+        <div class="prod" id="shot" role="img" aria-label="כובע מצחייה נייבי ריק, ומחט שרוקמת עליו בחוט לבן את הלוגו של מדפסה, אות אחר אות. אחר כך אותה רקמה על באקט ועל כובע גרב.">
+          <div class="layer" data-id="seq">
+            <img id="f0" src="seq/000.webp" alt="" width="800" height="800" fetchpriority="high">
+            <canvas id="seq" width="800" height="800"></canvas>
+          </div>
+          <div class="layer" data-id="bucket"><img src="img/bucket.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
+          <div class="layer" data-id="beanie"><img src="img/beanie.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
+          <div class="layer" data-id="cap-navy-white"><img src="img/cap-navy.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
+          <div class="layer" data-id="cap-black-gold"><img src="img/cap-black-gold.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
+          <div class="layer" data-id="cap-bone-navy"><img src="img/cap-bone-navy.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
+          <div class="layer" data-id="cap-khaki-brown"><img src="img/cap-khaki-brown.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
+          <div class="layer" data-id="cap-burgundy-white"><img src="img/cap-burgundy-white.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
+        </div>
+        <!-- נקודת המחט, בקואורדינטות של הפריים (800×800): התפר הראשון ב-509,376 -->
+        <svg class="needle" id="needle" viewBox="0 0 800 800" aria-hidden="true">
+          <defs><filter id="soft" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="6"/></filter></defs>
+          <circle cx="509" cy="376" r="16" fill="#2EC4C9" opacity=".55" filter="url(#soft)"/>
+          <circle class="pulse" cx="509" cy="376" r="7" fill="none" stroke="#7FE3E6" stroke-width="2"/>
+          <circle cx="509" cy="376" r="5" fill="#F5F7F8"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <article class="step" id="step-hero">
+      <div class="step-inner">
+        <p class="kicker">כובעים רקומים, מהסדנה של מדפסה</p>
+        <h1>עוד שנייה, המחט מתחילה.</h1>
+        <p class="lead">ככה מתחיל כל כובע שיוצא מהסדנה - ריק. גללו לאט ותראו איך לוגו נתפר עליו, אות אחר אות. אחר כך תורכם.</p>
+        <div class="actions">
+          <a class="btn" href="#step-needle">ראו את המחט עובדת</a>
+          <a class="link" href="#wa" data-wa="general">או דברו איתנו בוואטסאפ</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="step" id="step-cap">
+      <div class="step-inner">
+        <h2>לפני הלוגו, בוחרים כובע ששווה לרקום עליו.</h2>
+        <p>בד כותנה שמחזיק צורה גם אחרי שהכובע ירד מהראש ונכנס לתיק, ומצחייה מקושתת שיושבת טוב - ולא מרגישה כמו כובע של כנס.</p>
+      </div>
+    </article>
+
+    <article class="step" id="step-needle">
+      <div class="step-inner">
+        <h2>אות אחר אות, לפי קובץ שהכנו אצלנו.</h2>
+        <p>לפני שתופרים חוט אחד, בודקים גודל, עובי קו ומיקום - כי מה שנראה מעולה במסך לא תמיד עובד בחוט. ככה יודעים בדיוק מה ייצא מהמכונה.</p>
+      </div>
+    </article>
+
+    <article class="step" id="step-volume">
+      <div class="step-inner">
+        <h2>רקמה שאפשר להרגיש באצבעות.</h2>
+        <p>הלוגו נתפר לתוך הבד, חוט אחר חוט, ומקבל נפח. את זה רואים מקרוב, ומרגישים כשהכובע עובר מיד ליד.</p>
+      </div>
+    </article>
+
+    <article class="step" id="step-turn">
+      <div class="step-inner">
+        <h2>ככה הוא ייראה בתמונה הקבוצתית.</h2>
+        <p>הלוגו מקדימה, בתמונה של סוף יום הכיף - לא רק בארגז. ומאחור רצועה מתכווננת: כובע אחד שמתאים לכל ראש בצוות, בלי לאסוף מידות.</p>
+      </div>
+    </article>
+
+    <article class="step" id="step-bucket">
+      <div class="step-inner">
+        <h2>אותו לוגו. כובע אחר.</h2>
+        <p>אותו לוגו עובד על קסקט, על באקט ועל כובע גרב - בוחרים לפי הצוות והעונה.</p>
+      </div>
+    </article>
+
+    <article class="step" id="step-beanie">
+      <div class="step-inner">
+        <h2>והפעם, על הקיפול.</h2>
+        <p>על כל כובע מקבלים הדמיה לפני ההזמנה. רואים איפה הלוגו יושב, מאשרים, ורק אז תופרים.</p>
+      </div>
+    </article>
+
+    <article class="step" id="step-pick">
+      <div class="step-inner">
+        <h2>בחרו שילוב.</h2>
+        <p class="pick-line" id="pick-line" aria-live="polite">קסקט נייבי, רקמה בלבן</p>
+        <p>הכובע בצבע של הצוות, החוט בצבע של הלוגו. לא מצאתם את הצבע שלכם? שלחו לנו אותו ונבדוק מה יש במלאי.</p>
+        <div class="chooser">
+          <div class="styles" id="styles" role="group" aria-label="סגנון"></div>
+          <div class="colors" id="colors" role="group" aria-label="צבע"></div>
+          <p class="note" id="pick-note" hidden>בבאקט ובכובע גרב יש כרגע נייבי עם רקמה בלבן. רוצים צבע אחר? כתבו לנו ונבדוק.</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="#contact">קבלו הצעה לכובע הזה</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>אותו לוגו, אותה סדנה - גם על החולצה, הבקבוק והתיק.</h2>
+      <p>התחלתם מכובע? יש עוד הרבה מה להלביש. יותר מ-<span class="ltr">5,000</span> מוצרים באתר, ומישהו שעוזר לבחור מהם את הנכון לצוות ולתקציב.</p>
+    </div>
+    <ul class="services">
+      <li class="service">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c0-5 3.6-9 8-9s8 4 8 9"/><path d="M4 15h9c3.3 0 6 1 7.5 3"/><path d="M12 6V4.5"/></svg>
+        <h3>כובעים ממותגים</h3>
+        <p>קסקט, באקט וכובע גרב, עם הלוגו רקום בחזית. לצוות, לאירוע ולקמפיין.</p>
+      </li>
+      <li class="service">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4 4 6.5l1.7 4 2.3-1V20h8v-10.5l2.3 1 1.7-4L15.5 4c-.4 1.3-1.8 2.3-3.5 2.3S8.9 5.3 8.5 4Z"/></svg>
+        <h3>ביגוד לצוות</h3>
+        <p>טריקו, פולו, דרייפיט ואוברסייז, ביגוד חורף וביגוד מקצועי. עם הלוגו במקום ובגודל שמתאימים לבגד.</p>
+      </li>
+      <li class="service">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 12h18M12 8v12"/><path d="M12 8c-3 0-4.5-1.3-4.5-2.5S9 3.5 12 8c3-4.5 4.5-3.7 4.5-2.5S15 8 12 8Z"/></svg>
+        <h3>ערכת קליטה ומתנות לעובדים</h3>
+        <p>בקבוק, מחברת, תיק וחולצה עם הלוגו, מוכנים ליום הראשון.</p>
+      </li>
+      <li class="service">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v4h6V3"/><path d="M8.5 11h7M8.5 15h4"/></svg>
+        <h3>אירועים וכנסים</h3>
+        <p>חולצות, תגי שם, שרוכים, תיקים ובקבוקים לאותו אירוע, מספק אחד.</p>
+      </li>
+      <li class="service">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M8 8.5c-1 1-1.5 2-1.5 3.5v7a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-7c0-1.5-.5-2.5-1.5-3.5L15 6H9Z"/><path d="M6.5 14h11"/></svg>
+        <h3>בקבוקים, כוסות ותיקים</h3>
+        <p>בקבוקי ספורט, כוסות תרמיות, תיקי גב ותיקי מחשב. על מתכת - חריטת לייזר.</p>
+      </li>
+      <li class="service">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="M11 11l9 9"/><path d="M15 15l2-2M18 18l2-2"/></svg>
+        <h3>מוצרי פרסום</h3>
+        <p>מחזיקי מפתחות, עטים, מחברות וגאדג'טים לכנסים, לתערוכות וללקוחות.</p>
+      </li>
+    </ul>
+    <p class="methods">רקמה, <span class="ltr">DTF</span>, הדפסה דיגיטלית, סובלימציה, הדפסת משי או חריטת לייזר - תלוי במוצר. לוגו קטן על כובע? בדרך כלל רקמה. הדפס צבעוני על טריקו? כנראה <span class="ltr">DTF</span>. בקבוק מתכת? לייזר. אנחנו נגיד מה מתאים, ולמה.</p>
+    <ul class="facts">
+      <li><b>יום עסקים</b><span>הצעת מחיר והדמיה</span></li>
+      <li><b>הדמיה</b><span>לפני כל הזמנה, בלי התחייבות</span></li>
+      <li><b><span class="ltr">5,000+</span></b><span>מוצרים באתר</span></li>
+      <li><b>כל הארץ</b><span>משלוח, ואיסוף מתל אביב</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>מלוגו לארגז בארבעה צעדים.</h2>
+    </div>
+    <ol class="process">
+      <li><h3>שולחים לוגו וכמות</h3><p>קובץ וקטורי, תמונה או אפילו צילום מסך. נסתדר.</p></li>
+      <li><h3>מקבלים הדמיה והצעה</h3><p>הלוגו על הכובע והצעת מחיר לפי מוצר וכמות, תוך יום עסקים. ואם יש לנו רעיון יותר טוב - נגיד.</p></li>
+      <li><h3>מאשרים לפני שתופרים</h3><p>רוצים לראות ביד? אפשר להזמין דוגמה. לא נכנסים לייצור בלי אישור שלכם.</p></li>
+      <li><h3>מייצרים ושולחים</h3><p>עוברים על כל פריט לפני שהוא יוצא, ושולחים לכל הארץ - או שאוספים מתל אביב.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="wrap contact">
+    <div>
+      <div class="section-head">
+        <h2>ספרו לנו מה צריך. נחזור עם הדמיה.</h2>
+        <p>שם וטלפון, והשיחה ממשיכה בוואטסאפ - עם הכובע והצבעים שבחרתם כבר בהודעה. הדמיה והצעת מחיר תוך יום עסקים.</p>
+      </div>
+      <ul class="perks">
+        <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg>הדמיה של הלוגו על הכובע, בלי התחייבות</li>
+        <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg>הצעה לפי מוצר וכמות, תוך יום עסקים</li>
+        <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg>איש קשר אחד מההצעה ועד שהארגזים אצלכם</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <form id="lead-form" novalidate>
+        <div class="field" id="f-name">
+          <label for="name">שם מלא</label>
+          <input id="name" name="name" dir="auto" autocomplete="name" required aria-describedby="name-err">
+          <div class="err" id="name-err" hidden></div>
+        </div>
+        <div class="field" id="f-phone">
+          <label for="phone">טלפון</label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="050-0000000" required aria-describedby="phone-err">
+          <div class="err" id="phone-err" hidden></div>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="website">אתר</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" dir="auto">
+        </div>
+        <button class="btn" type="submit">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.1A8 8 0 1 1 20 12Z"/><path d="M9.5 9.5c.3 2.6 2.4 4.7 5 5l1.3-1.3-1.9-1-1 .8a3.8 3.8 0 0 1-1.9-1.9l.8-1-1-1.9Z"/></svg>
+          המשיכו בוואטסאפ
+        </button>
+        <p class="fine">הפרטים נשארים אצלנו ומשמשים רק כדי לחזור אליכם.</p>
+      </form>
+      <div class="thanks" id="thanks" hidden tabindex="-1">
+        <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="20"/><path d="m14 22.5 5.5 5.5L30 17"/></svg>
+        <h3>ממשיכים בוואטסאפ.</h3>
+        <p>ההודעה כבר מוכנה, עם הכובע והצבעים שבחרתם - רק ללחוץ "שלח". לא נפתח? <a id="wa-again" href="#wa" target="_blank" rel="noopener">לחצו כאן</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <img src="logo-mono.png" alt="מדפסה" width="420" height="117" loading="lazy">
+      מדפסה - סדנת מיתוג לעסקים<br>
+      <a href="tel:0502327660" dir="ltr">050-2327660</a><br>
+      <a href="mailto:office@madpesa.co.il" dir="ltr">office@madpesa.co.il</a><br>
+      <a href="https://www.madpesa.co.il" target="_blank" rel="noopener" dir="ltr">madpesa.co.il</a>
+    </div>
+    <div>
+      <a href="/accessibility/">הצהרת נגישות</a><br>
+      <span class="privacy-note">פנייה דרך הדף נשמרת אצלנו עם מקור הקמפיין, רק כדי לחזור אליכם.</span>
+      © <span class="ltr">2026</span> מדפסה
+    </div>
+  </div>
+</footer>
+
+<div class="mcta away" id="mcta"><a class="btn" href="#wa" data-wa="general">דברו איתנו בוואטסאפ</a></div>
+
+<!-- רשימת הפריימים של הבמה. תוכן של template לא נטען על ידי הדפדפן - ה-JS קורא ממנה את המספרים
+     ו-tools/publish-landing.py רואה כאן את ה-src ומעתיק את הקבצים (בלי זה 72 הפריימים לא היו מתפרסמים). -->
+<template id="seq-frames">
+<img src="seq/000.webp" alt="">
+<img src="seq/001.webp" alt="">
+<img src="seq/002.webp" alt="">
+<img src="seq/003.webp" alt="">
+<img src="seq/004.webp" alt="">
+<img src="seq/005.webp" alt="">
+<img src="seq/006.webp" alt="">
+<img src="seq/007.webp" alt="">
+<img src="seq/008.webp" alt="">
+<img src="seq/009.webp" alt="">
+<img src="seq/010.webp" alt="">
+<img src="seq/011.webp" alt="">
+<img src="seq/012.webp" alt="">
+<img src="seq/013.webp" alt="">
+<img src="seq/014.webp" alt="">
+<img src="seq/015.webp" alt="">
+<img src="seq/016.webp" alt="">
+<img src="seq/017.webp" alt="">
+<img src="seq/018.webp" alt="">
+<img src="seq/019.webp" alt="">
+<img src="seq/020.webp" alt="">
+<img src="seq/021.webp" alt="">
+<img src="seq/022.webp" alt="">
+<img src="seq/023.webp" alt="">
+<img src="seq/024.webp" alt="">
+<img src="seq/025.webp" alt="">
+<img src="seq/026.webp" alt="">
+<img src="seq/027.webp" alt="">
+<img src="seq/028.webp" alt="">
+<img src="seq/029.webp" alt="">
+<img src="seq/030.webp" alt="">
+<img src="seq/031.webp" alt="">
+<img src="seq/032.webp" alt="">
+<img src="seq/033.webp" alt="">
+<img src="seq/034.webp" alt="">
+<img src="seq/035.webp" alt="">
+<img src="seq/036.webp" alt="">
+<img src="seq/037.webp" alt="">
+<img src="seq/038.webp" alt="">
+<img src="seq/039.webp" alt="">
+<img src="seq/040.webp" alt="">
+<img src="seq/041.webp" alt="">
+<img src="seq/042.webp" alt="">
+<img src="seq/043.webp" alt="">
+<img src="seq/044.webp" alt="">
+<img src="seq/045.webp" alt="">
+<img src="seq/046.webp" alt="">
+<img src="seq/047.webp" alt="">
+<img src="seq/048.webp" alt="">
+<img src="seq/049.webp" alt="">
+<img src="seq/050.webp" alt="">
+<img src="seq/051.webp" alt="">
+<img src="seq/052.webp" alt="">
+<img src="seq/053.webp" alt="">
+<img src="seq/054.webp" alt="">
+<img src="seq/055.webp" alt="">
+<img src="seq/056.webp" alt="">
+<img src="seq/057.webp" alt="">
+<img src="seq/058.webp" alt="">
+<img src="seq/059.webp" alt="">
+<img src="seq/060.webp" alt="">
+<img src="seq/061.webp" alt="">
+<img src="seq/062.webp" alt="">
+<img src="seq/063.webp" alt="">
+<img src="seq/064.webp" alt="">
+<img src="seq/065.webp" alt="">
+<img src="seq/066.webp" alt="">
+<img src="seq/067.webp" alt="">
+<img src="seq/068.webp" alt="">
+<img src="seq/069.webp" alt="">
+<img src="seq/070.webp" alt="">
+<img src="seq/071.webp" alt="">
+</template>
+
+<script>
+(function(){
+  /* ---------- וואטסאפ: הפנייה. האירוע Lead לפני הפתיחה; lead.js מצמיד קוד פנייה אם הוא קיים ---------- */
+  var WA_NUMBER = '972502327660';
+  var MSG_GENERAL = 'היי, הגעתי מדף הכובעים של מדפסה. מעניין אותי לקבל הצעה לכובעים רקומים לצוות.';
+  function waLink(text){ return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text); }
+  function openWA(text, code){
+    if (window.fbq) fbq('track', 'Lead', {content_name: 'caps'});
+    var L = window.madpesaLead;
+    if (L) { code = code || L({kind: 'whatsapp'}); text = L.withCode(text, code); }
+    var url = waLink(text);
+    window.open(url, '_blank');
+    return url;
+  }
+  document.querySelectorAll('[data-wa="general"]').forEach(function(a){
+    a.addEventListener('click', function(ev){ ev.preventDefault(); openWA(MSG_GENERAL); });
+  });
+
+  /* ---------- בחרו שילוב: סגנון ואז צבע. כל שילוב = תמונה אמיתית על הבמה ---------- */
+  var COMBOS = {
+    'navy-white':     {cap:'נייבי', thread:'לבן',   c:'#1f2b4a', t:'#f5f5f2'},
+    'black-gold':     {cap:'שחור',  thread:'זהב',   c:'#151517', t:'#d2a443'},
+    'bone-navy':      {cap:'שמנת',  thread:'נייבי', c:'#e8e3d8', t:'#1f2b4a'},
+    'khaki-brown':    {cap:'חאקי',  thread:'חום',   c:'#c3ab84', t:'#4b2d1c'},
+    'burgundy-white': {cap:'בורדו', thread:'לבן',   c:'#8f1c24', t:'#f5f5f2'}
+  };
+  var STYLES = [
+    {id:'cap',    name:'קסקט',     combos:['navy-white','black-gold','bone-navy','khaki-brown','burgundy-white'], layer:function(c){ return 'cap-' + c; }},
+    {id:'bucket', name:'באקט',     combos:['navy-white'], layer:function(){ return 'bucket'; }},
+    {id:'beanie', name:'כובע גרב', combos:['navy-white'], layer:function(){ return 'beanie'; }}
+  ];
+  var pick = {style: STYLES[0], combo: 'navy-white'};
+  function pickLayer(){ return pick.style.layer(pick.combo); }
+  function msgPick(){
+    var c = COMBOS[pick.combo];
+    return 'היי, הגעתי מדף הכובעים. מעניין אותי ' + pick.style.name + ' ' + c.cap + ' עם רקמה ב' + c.thread + ' לצוות.';
+  }
+  window.__capsMessage = msgPick;   // לבדיקה בקונסול בלבד - לא פותח וואטסאפ
+  var shot = document.getElementById('shot');
+  var stylesEl = document.getElementById('styles'), colorsEl = document.getElementById('colors');
+  function describe(){
+    var c = COMBOS[pick.combo];
+    document.getElementById('pick-line').textContent = pick.style.name + ' ' + c.cap + ', רקמה ב' + c.thread;
+    document.getElementById('pick-note').hidden = pick.style.id === 'cap';
+    shot.setAttribute('aria-label', pick.style.name + ' ' + c.cap + ' עם רקמה ב' + c.thread + ' של הלוגו של מדפסה');
+  }
+  function renderColors(){
+    colorsEl.innerHTML = '';
+    pick.style.combos.forEach(function(id){
+      var c = COMBOS[id], b = document.createElement('button');
+      b.type = 'button'; b.className = 'sw';
+      b.style.setProperty('--sw', c.c); b.style.setProperty('--thread', c.t);
+      b.setAttribute('aria-pressed', id === pick.combo ? 'true' : 'false');
+      b.setAttribute('aria-label', 'כובע ' + c.cap + ', רקמה ב' + c.thread);
+      b.addEventListener('click', function(){ choose(pick.style, id); });
+      colorsEl.appendChild(b);
+    });
+  }
+  function choose(style, combo){
+    var changedStyle = style !== pick.style;
+    pick = {style: style, combo: combo};
+    stylesEl.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.id === style.id ? 'true' : 'false'); });
+    if (changedStyle) renderColors();
+    else colorsEl.querySelectorAll('.sw').forEach(function(b, i){ b.setAttribute('aria-pressed', style.combos[i] === combo ? 'true' : 'false'); });
+    describe();
+    if (window.__setPick) window.__setPick(pickLayer());
+  }
+  STYLES.forEach(function(s){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = s.name; b.dataset.id = s.id;
+    b.setAttribute('aria-pressed', s === pick.style ? 'true' : 'false');
+    b.addEventListener('click', function(){ if (s !== pick.style) choose(s, s.combos[0]); });
+    stylesEl.appendChild(b);
+  });
+  renderColors();
+
+  /* ---------- הטופס: שם + טלפון → רישום פעם אחת (form) → Lead → וואטסאפ עם הסגנון והצבע ---------- */
+  var ICON_ERR = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4.2M8 11v.3" stroke-linecap="round"/></svg>';
+  function setErr(id, msg){
+    var f = document.getElementById('f-'+id), e = document.getElementById(id+'-err'), input = document.getElementById(id);
+    if (msg){ f.classList.add('invalid'); e.innerHTML = ICON_ERR + msg; e.hidden = false; input.setAttribute('aria-invalid','true'); }
+    else { f.classList.remove('invalid'); e.hidden = true; input.removeAttribute('aria-invalid'); }
+    return !msg;
+  }
+  var form = document.getElementById('lead-form');
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var name = form.name.value.trim();
+    var phone = form.phone.value.replace(/[\s\-()]/g,'').replace(/^\+972/,'0');
+    var ok = true, first = null;
+    function check(id, msg){ if(!setErr(id, msg)){ ok = false; if(!first) first = id; } }
+    check('name', name.length < 2 ? 'כתבו את השם שלכם, כדי שנדע עם מי אנחנו מדברים.' : '');
+    check('phone', !/^0\d{8,9}$/.test(phone) ? 'המספר לא נראה נכון. כתבו מספר ישראלי, למשל 050-1234567.' : '');
+    if (!ok){ document.getElementById(first).focus(); return; }
+    // הטופס נרשם פעם אחת כ"טופס" (עם הפרטים), והקוד עובר לוואטסאפ - לא נרשם ליד שני.
+    var L = window.madpesaLead;
+    var code = L ? L({kind: 'form', name: name, phone: phone, website: form.website.value}) : '';
+    var url = openWA(msgPick(), code);
+    document.getElementById('wa-again').href = url;
+    form.hidden = true;
+    var t = document.getElementById('thanks'); t.hidden = false; t.focus();
+  });
+  ['name','phone'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', function(){ if (document.getElementById('f-'+id).classList.contains('invalid')) setErr(id, ''); });
+  });
+
+  /* ---------- כפתור דביק במובייל: לא במסך הראשון, לא ב"בחרו שילוב" ולא בפנייה (שם יש כבר כפתור ראשי) ---------- */
+  var mcta = document.getElementById('mcta');
+  if ('IntersectionObserver' in window){
+    var vis = {};
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ vis[e.target.id] = e.isIntersecting; });
+      mcta.classList.toggle('away', !!(vis.contact || vis['step-hero'] || vis['step-pick']));
+    }, {threshold:0.35});
+    ['contact','step-hero','step-pick'].forEach(function(id){ io.observe(document.getElementById(id)); });
+  } else mcta.classList.remove('away');
+
+  /* =================== הבמה: מסלול הרקמה =================== */
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var story = document.getElementById('story'), tilt = document.getElementById('tilt'), pose = document.getElementById('pose');
+  var needle = document.getElementById('needle'), f0 = document.getElementById('f0');
+  var steps = [].slice.call(document.querySelectorAll('.step')), inners = steps.map(function(s){ return s.querySelector('.step-inner'); });
+  var STEPS = steps.length;   // 8: פתיחה, כובע ריק, מחט, נפח, סיבוב, באקט, כובע גרב, בחרו שילוב
+  var layers = {};
+  document.querySelectorAll('.layer').forEach(function(l){ layers[l.dataset.id] = l; });
+  // [מיקום הגלילה (בשלבים), שכבה, רוחב המעבר]
+  var TL = [[0,'seq',0],[5,'bucket',0.7],[6,'beanie',0.7],[7,pickLayer(),0.7]];
+  var prevPick = TL[3][1], pickStart = -1;
+  window.__setPick = function(id){
+    if (id === TL[3][1]) return;
+    prevPick = TL[3][1]; TL[3][1] = id; pickStart = performance.now();
+    if (!running){ running = true; last = performance.now(); requestAnimationFrame(frame); }
+  };
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function ease(t){ return t*t*(3-2*t); }
+  function progress(){
+    var r = story.getBoundingClientRect(), total = r.height - window.innerHeight;
+    return total > 0 ? clamp(-r.top/total, 0, 1)*(STEPS-1) : 0;
+  }
+  var cur = progress(), ptr = {x:0,y:0}, ptrT = {x:0,y:0}, running = true, last = performance.now();
+  var desktop = matchMedia('(min-width: 900px)');
+  window.addEventListener('pointermove', function(e){ if (e.pointerType === 'mouse' && desktop.matches){ ptrT.x = e.clientX/innerWidth*2-1; ptrT.y = e.clientY/innerHeight*2-1; } }, {passive:true});
+
+  /* ---- רצף הפריימים: 0 כובע ריק → 47 לוגו גמור (המחט) → 71 סיבוב. המספרים מה-<template> ---- */
+  var FRAMES = [].map.call(document.getElementById('seq-frames').content.querySelectorAll('img'), function(im){
+    return parseInt(im.getAttribute('src').match(/(\d+)\.webp$/)[1], 10);
+  });
+  // מיקום גלילה → פריים. שלב 1 = כובע ריק, 2 = המחט באמצע, 3 = הלוגו גמור עם נפח, 4 = אחרי הסיבוב
+  var FMAP = [[0,0],[1.05,0],[2.0,30],[2.5,40],[3.0,47],[3.25,47],[3.3,48],[4.0,71]];
+  function frameAt(p){
+    if (reduce) return p < 1.5 ? 0 : (p < 3.5 ? 47 : 71);
+    if (p <= FMAP[0][0]) return FMAP[0][1];
+    for (var i = 1; i < FMAP.length; i++) if (p <= FMAP[i][0]){ var a = FMAP[i-1], b = FMAP[i]; return a[1] + (b[1]-a[1])*(p-a[0])/(b[0]-a[0]); }
+    return FMAP[FMAP.length-1][1];
+  }
+  var seqCanvas = document.getElementById('seq'), sctx = seqCanvas.getContext('2d');
+  var imgs = {}, loaded = {}, drawn = -1;
+  var SEQ_DIR = 'seq/';
+  function pad(n){ return ('00' + n).slice(-3); }
+  function load(n){
+    if (imgs[n]) return; var im = new Image(); im.decoding = 'async';
+    im.onload = function(){ loaded[n] = true; drawSeq(cur); };
+    im.src = SEQ_DIR + pad(n) + '.webp'; imgs[n] = im;   // הנתיב במשתנה, כדי שכלי הפרסום לא יקרא אותו כהפניה
+  }
+  function drawSeq(p){
+    var f = frameAt(p), best = -1, bd = 1e9;
+    for (var i = 0; i < FRAMES.length; i++){ var n = FRAMES[i]; if (loaded[n]){ var d = Math.abs(n - f); if (d < bd){ bd = d; best = n; } } }
+    if (best < 0 || best === drawn) return;
+    sctx.clearRect(0, 0, 800, 800);           // הפריימים שקופים - מנקים לפני כל ציור
+    sctx.drawImage(imgs[best], 0, 0, 800, 800); drawn = best;
+    if (f0.style.visibility !== 'hidden') f0.style.visibility = 'hidden';   // מעכשיו הקנבס מציג
+  }
+  load(FRAMES[0]);
+  // השאר בתור, שישה בבת אחת לפי סדר הגלילה. במובייל: קודם כל פריים שני, ואז משלימים.
+  // ב-reduced-motion צריך רק את 47 ו-71.
+  (function queue(){
+    var rest;
+    if (reduce) rest = [47, 71];
+    else {
+      var narrow = window.innerWidth < 900, a = [], b = [];
+      FRAMES.slice(1).forEach(function(n, i){ (narrow && i % 2 ? b : a).push(n); });
+      rest = a.concat(b);
+    }
+    var active = 0;
+    function next(){ while (active < 6 && rest.length){ var n = rest.shift(); active++; (function(n){ load(n); var done = function(){ active--; next(); }; imgs[n].addEventListener('load', done); imgs[n].addEventListener('error', done); })(n); } }
+    next();
+  })();
+
+  /* ---- השכבות: הרצף, באקט, כובע גרב, והשילוב שנבחר. כולן באותה "טביעת רגל" - בלי קפיצה בגודל או במיקום ---- */
+  var shown = {};
+  function show(id, op, scale){
+    var l = layers[id]; if (!l) return;
+    shown[id] = true;
+    l.style.opacity = op.toFixed(3);
+    l.style.transform = scale === 1 ? '' : 'scale(' + scale.toFixed(4) + ')';
+  }
+  function applyLayers(p, now){
+    shown = {};
+    var i = 0;
+    while (i < TL.length-1 && p >= TL[i+1][0] - TL[i+1][2]) i++;
+    var A = TL[i], B = TL[i+1];
+    // מעבר: A יוצא בחלק הראשון, B נכנס בחלק השני, חפיפה קצרה באמצע - החלפה עדינה ולא ערבוב של שני כובעים
+    if (i > 0 && p < A[0]){
+      var P = TL[i-1], t = clamp((p - (A[0]-A[2]))/A[2], 0, 1);
+      if (reduce){ show(t < 0.5 ? P[1] : A[1], 1, 1); }
+      else {
+        show(P[1], 1 - ease(clamp(t/0.65, 0, 1)), 1 - 0.03*t);
+        show(A[1], ease(clamp((t-0.35)/0.65, 0, 1)), 1.03 - 0.03*t);
+      }
+    } else if (i === TL.length-1 && pickStart >= 0 && now - pickStart < 450 && !reduce){
+      var k = ease((now - pickStart)/450);
+      show(prevPick, 1 - k, 1); show(A[1], k, 1.02 - 0.02*k);
+    } else {
+      show(A[1], 1, 1);
+    }
+    for (var id in layers) if (!shown[id]) layers[id].style.opacity = 0;
+  }
+
+  /* ---- הכיתובים: נקראים רק ברצועה שבה אין כובע מתחתם (מובייל: החצי התחתון; דסקטופ: סביב האמצע) ---- */
+  function applyCaptions(){
+    var vh = window.innerHeight, wide = desktop.matches;
+    for (var s = 0; s < STEPS; s++){
+      var r = inners[s].getBoundingClientRect(), op;
+      if (r.bottom < -50 || r.top > vh + 50) continue;
+      if (s === STEPS - 1 && cur > STEPS - 1.5) op = 1;            // "בחרו שילוב" נשאר וגולל יחד עם הבמה
+      else if (wide){ var c = (r.top + r.bottom)/2; op = 1 - clamp((Math.abs(c - vh/2) - vh*0.2)/(vh*0.2), 0, 1); }
+      else op = clamp((r.top - vh*0.4)/(vh*0.1), 0, 1);
+      inners[s].style.opacity = op.toFixed(3);
+    }
+  }
+
+  function apply(now){
+    var p = cur;
+    drawSeq(p);
+    applyLayers(p, now);
+    applyCaptions();
+    // נקודת המחט: בפתיחה ובכובע הריק; נעלמת כשהמחט מתחילה לעבוד
+    needle.style.opacity = (1 - clamp((p - 0.95)/0.2, 0, 1)).toFixed(3);
+    // מובייל, "בחרו שילוב": הכובע עולה ומתכווץ מעט (חלק, צמוד לגלילה) כדי לפנות מקום לבורר
+    var lift = desktop.matches ? 0 : ease(clamp((p - 6.2)/0.8, 0, 1));
+    pose.style.transform = lift ? 'translateY(' + (-lift*pose.offsetWidth*0.07).toFixed(1) + 'px) scale(' + (1 - 0.1*lift).toFixed(4) + ')' : '';
+    // הטיה עדינה בעכבר בדסקטופ
+    tilt.style.transform = (reduce || !desktop.matches) ? '' : 'perspective(1400px) rotateX(' + (-ptr.y*4).toFixed(2) + 'deg) rotateY(' + (ptr.x*7).toFixed(2) + 'deg)';
+  }
+  function frame(now){
+    if (!running) return;
+    var dt = Math.min(0.05, (now - last)/1000); last = now;
+    var k = reduce ? 1 : 1 - Math.exp(-dt*9);
+    cur += (progress() - cur)*k;
+    ptr.x += (ptrT.x - ptr.x)*k*0.5; ptr.y += (ptrT.y - ptr.y)*k*0.5;
+    apply(now);
+    requestAnimationFrame(frame);
+  }
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ var was = running; running = es[0].isIntersecting; if (running && !was){ last = performance.now(); requestAnimationFrame(frame); } }).observe(story);
+  }
+  apply(performance.now());
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

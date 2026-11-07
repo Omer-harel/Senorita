@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-06T19:23:50.274166+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "The hat in this image is cut off by a straight vertical line at the right side. In the masked area on the right, complete the missing part of the hat only: continue the same fabric, the same color, the same seams and topstitching, the same shape and the same studio lighting naturally, so the whole hat is visible and its right side ends with a clean natural rounded silhouette. Beyond the hat, the masked area stays fully transparent. Do not add anything else, no text, no hands, no people. Everything outside the masked area stays exactly the same.",
+  "size": "1792x1536",
+  "quality": "xhigh",
+  "endpoint": "images/edits",
+  "references": [
+    "cap-burgundy-white-wide.png"
+  ],
+  "output_tokens_total": 4183,
+  "run_cost_usd": 0.1255,
+  "images_in_run": 1
+}

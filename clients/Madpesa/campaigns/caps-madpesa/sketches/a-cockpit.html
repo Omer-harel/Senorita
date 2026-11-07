@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סקיצה א׳ - מסך בקוקפיט</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+/* סקיצה א׳: הדף כהה, והבמה הבהירה יושבת בתוך "מסך" - פאנל בהיר עם מסגרת טורקיז זוהרת,
+   כמו המסך שצף מעל הרובוט בתמונת דף השער. העיגולים של הבורר מתחת למסך = כפתורי הקונסולה. */
+:root{--brand:#2EC4C9;--b700:#7FE3E6;--accent:#FF9F1C;--on-accent:#1B1206;--bg:#0B1418;--bg2:#111E23;
+--ink:#F5F7F8;--soft:#C9D1D6;--muted:#8B959C;--edge:rgba(255,255,255,.12);--screen:#f1f3f4}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{font-family:"Heebo",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-block-size:100svh;overflow-x:clip;
+background-image:radial-gradient(70% 40% at 50% 0%,rgba(46,196,201,.14),transparent 70%)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 6px}
+.top img{block-size:28px;inline-size:auto;display:block}
+.top span{font-size:13px;color:var(--muted)}
+.screen{margin:8px 20px 0;aspect-ratio:1;border-radius:24px;background:var(--screen);overflow:hidden;position:relative;
+border:1.5px solid rgba(46,196,201,.85);
+box-shadow:0 0 0 4px rgba(46,196,201,.12),0 0 38px rgba(46,196,201,.32),0 24px 60px rgba(0,0,0,.55)}
+.screen img{inline-size:100%;block-size:100%;object-fit:cover;display:block;transform:scale(1.1)}
+.screen::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+background:linear-gradient(165deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%)}
+.tag{position:absolute;inset-block-start:12px;inset-inline-start:12px;display:inline-flex;align-items:center;gap:7px;
+background:rgba(11,20,24,.85);color:var(--ink);font-size:12.5px;font-weight:500;padding:5px 11px;border-radius:999px;border:1px solid var(--edge)}
+.tag i{inline-size:7px;block-size:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 8px var(--brand)}
+.console{display:flex;justify-content:center;gap:9px;padding:14px 20px 0}
+.sw{inline-size:34px;block-size:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:var(--c);position:relative;cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--t)}
+.sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--brand),0 0 14px rgba(46,196,201,.6)}
+.copy{padding:18px 20px 0;display:grid;gap:10px}
+h1{font-size:30px;line-height:1.15;font-weight:900;text-wrap:balance}
+p{color:var(--soft);font-size:15.5px}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 20px 0;min-block-size:54px;border-radius:999px;
+background:var(--accent);color:var(--on-accent);font-weight:700;font-size:17px;text-decoration:none;
+box-shadow:0 10px 30px rgba(255,159,28,.28)}
+.cta svg{inline-size:20px;block-size:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="logo.png" alt="מדפסה">
+  <span>סדנת מיתוג לעסקים</span>
+</header>
+
+<div class="screen" role="img" aria-label="כובע נייבי עם רקמת מדפסה לבנה">
+  <img src="../original/img/navy-white.webp" alt="">
+  <span class="tag" aria-hidden="true"><i></i>נייבי, רקמה לבנה</span>
+</div>
+
+<div class="console" role="group" aria-label="שילוב צבע כובע וצבע רקמה">
+  <button class="sw on" style="--c:#1f2b4a;--t:#f5f5f2" aria-label="כובע נייבי, רקמה לבנה" aria-pressed="true"></button>
+  <button class="sw" style="--c:#151517;--t:#d2a443" aria-label="כובע שחור, רקמה זהב" aria-pressed="false"></button>
+  <button class="sw" style="--c:#151517;--t:#3a3a3e" aria-label="כובע שחור, רקמה שחורה" aria-pressed="false"></button>
+  <button class="sw" style="--c:#e8e3d8;--t:#1f2b4a" aria-label="כובע שמנת, רקמה נייבי" aria-pressed="false"></button>
+  <button class="sw" style="--c:#c3ab84;--t:#4b2d1c" aria-label="כובע חאקי, רקמה חומה" aria-pressed="false"></button>
+  <button class="sw" style="--c:#4f5a2c;--t:#ece0b8" aria-label="כובע ירוק זית, רקמה קרם" aria-pressed="false"></button>
+  <button class="sw" style="--c:#8f1c24;--t:#f5f5f2" aria-label="כובע בורדו, רקמה לבנה" aria-pressed="false"></button>
+  <button class="sw" style="--c:#9c9ea2;--t:#151517" aria-label="כובע אפור מלאנז׳, רקמה שחורה" aria-pressed="false"></button>
+</div>
+
+<main class="copy">
+  <h1>המותג שלכם. תפור עד הפרט האחרון.</h1>
+  <p>כובעים, חולצות וביגוד ממותג לחברות, צוותים ואירועים. מהקובץ של הלוגו ועד הארגזים במשרד, הכל אצלנו.</p>
+</main>
+<a class="cta" href="#">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.1A8 8 0 1 1 20 12Z"/><path d="M9.5 9.5c.3 2.6 2.4 4.7 5 5l1.3-1.3-1.9-1-1 .8a3.8 3.8 0 0 1-1.9-1.9l.8-1-1-1.9Z"/></svg>
+  קבלו הצעת מחיר
+</a>
+</body>
+</html>

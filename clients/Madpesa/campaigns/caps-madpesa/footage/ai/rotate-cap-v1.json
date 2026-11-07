@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-11-06T19:45:23.386214+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "kind": "clip",
+  "source": "https://dnznrvs05pmza.cloudfront.net/kling-3-0-pro/947762467118140506/Static_locked_off_camera__The_navy_baseball_cap_with_the_white_embroidered_logo_slowly_and_smoothly_.mp4",
+  "bytes": 9200237,
+  "duration_sec": 5.04,
+  "tool": "runway",
+  "model": "kling-3-pro",
+  "seconds": 5,
+  "credits": 60,
+  "task_id": "621f03f1-41a1-4811-b50b-e4b9d9aa7680",
+  "prompt": "cap rotates ~30 degrees, static camera, gray bg"
+}

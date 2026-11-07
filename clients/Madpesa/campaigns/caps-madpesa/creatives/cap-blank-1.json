@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-11-06T15:08:43.718921+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Premium studio product photograph of a plain navy blue six-panel baseball cap (dad cap) with a curved visor, isolated as a cutout on a fully transparent background. The cap is completely blank: no logo, no text, no embroidery, no patches, no labels on the front panels. Three-quarter front view, visor pointing toward the lower left, the whole cap visible and centered with generous empty margin around it. Soft diffused studio key light from above-right with a subtle cool rim light outlining the crown, rich realistic cotton twill texture with visible stitching lines, top button and eyelets, deep but readable navy color. Clean crisp edges, no background, no floor, no surface, no cast shadow, no reflection. No hands, no people, no mannequin. Photorealistic, luxury catalog quality, sharp focus, extremely high detail.",
+  "size": "1536x1536",
+  "quality": "xhigh",
+  "endpoint": "images/generations",
+  "references": [],
+  "output_tokens_total": 4464,
+  "run_cost_usd": 0.1339,
+  "images_in_run": 1
+}
