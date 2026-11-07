@@ -14,6 +14,7 @@
 
 import argparse
 import base64
+import http.client
 import json
 import mimetypes
 import os
@@ -139,16 +140,49 @@ def post_multipart(path, fields, files, api_key):
 
     body += f"--{boundary}--\r\n".encode()
 
-    req = urllib.request.Request(
-        f"{API_BASE}{path}",
-        data=bytes(body),
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": f"multipart/form-data; boundary={boundary}",
-        },
-        method="POST",
-    )
-    return _send(req)
+    return _send_multipart(path, bytes(body), {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": f"multipart/form-data; boundary={boundary}",
+    })
+
+
+def _send_multipart(path, body, headers):
+    """שליחה ב-http.client ולא ב-urllib (06/11/2026): כש-OpenAI דוחה בקשת עריכה מוקדם (למשל מסכה לא תקינה)
+    הוא סוגר את החיבור באמצע ההעלאה, ו-urllib מאבד את התשובה ומדווח רק "Broken pipe".
+    כאן ממשיכים לקרוא את התשובה גם אחרי שבירת השליחה, כדי לראות את הודעת השגיאה האמיתית."""
+    host = API_BASE.split("://", 1)[1].split("/", 1)[0]
+    prefix = "/" + API_BASE.split("://", 1)[1].split("/", 1)[1]
+    conn = http.client.HTTPSConnection(host, timeout=TIMEOUT_SECONDS)
+    send_broke = None
+    try:
+        try:
+            conn.request("POST", prefix + path, body=body, headers=headers)
+        except (BrokenPipeError, ConnectionResetError) as e:
+            send_broke = e   # ייתכן שהשרת כבר ענה - מנסים לקרוא
+        try:
+            res = conn.getresponse()
+        except Exception as e:
+            reason = send_broke or e
+            die(f"אין תקשורת עם OpenAI ({reason})",
+                "החיבור נסגר בלי תשובה. בדקו חיבור אינטרנט (ושאין דף כניסה של Wi-Fi) ונסו שוב")
+        raw = res.read().decode("utf-8", "replace")
+        if res.status >= 400:
+            detail = ""
+            try:
+                detail = json.loads(raw).get("error", {}).get("message", "")
+            except Exception:
+                detail = raw[:300]
+            fixes = {
+                401: "המפתח ב-.env לא תקין או חלקי. הריצו npm run doctor",
+                429: "חריגת קצב או מכסה. המתינו דקה ונסו שוב, או בדקו את יתרת החשבון ב-OpenAI",
+                400: "בדקו את הפרמטרים (מסכה: PNG עם אלפא באותו גודל כמו התמונה הראשונה) ואת הפרומפט",
+            }
+            note = " (השרת סגר את החיבור באמצע ההעלאה)" if send_broke else ""
+            die(f"OpenAI החזיר שגיאה (HTTP {res.status}){note}{': ' + detail if detail else ''}",
+                fixes.get(res.status, "בדקו את הפרומפט והפרמטרים ונסו שוב"))
+        return json.loads(raw)
+    finally:
+        conn.close()
 
 
 def _send(req):
@@ -190,6 +224,8 @@ def main():
     p.add_argument("--ref", action="append", default=[],
                    help="קובץ רפרנס (לוגו/סגנון), יחסית לתיקיית הלקוח. ניתן לחזור עד 16 פעמים")
     p.add_argument("--transparent", action="store_true", help="רקע שקוף")
+    p.add_argument("--mask", help="מסכת עריכה (PNG עם ערוץ אלפא, באותו גודל כמו ה---ref הראשון), יחסית לתיקיית הלקוח. "
+                                  "שקוף = האזור שמצויר מחדש. דורש --ref. נוסף 06/11/2026 לבקשת מתן (caps-madpesa)")
     p.add_argument("--confirm", action="store_true", help="בלעדיו לא נוצר כלום")
     args = p.parse_args()
 
@@ -240,6 +276,16 @@ def main():
     if len(ref_paths) > 16:
         die(f"מותר עד 16 קבצי רפרנס (נשלחו {len(ref_paths)})")
 
+    # --- מסכה (עריכה של אזור אחד בלבד) ---
+    mask_path = None
+    if args.mask:
+        if not ref_paths:
+            die("--mask דורש --ref: המסכה חלה על הרפרנס הראשון", "הוסיפו --ref עם התמונה שעורכים")
+        mask_path = (client_dir / args.mask) if not Path(args.mask).is_absolute() else Path(args.mask)
+        if not mask_path.is_file() or mask_path.suffix.lower() != ".png":
+            die(f"קובץ המסכה לא נמצא או שאינו PNG: {args.mask}",
+                "המסכה חייבת להיות PNG עם ערוץ אלפא, יחסית ל-clients/" + args.client + "/")
+
     # --- התנגשות שמות: לא דורסים קריאייטיבים קיימים ---
     targets = [out_dir / f"{args.name}-{i}.png" for i in range(1, args.n + 1)]
     clashes = [t.name for t in targets if t.exists()]
@@ -258,6 +304,8 @@ def main():
         info(f"רפרנסים:   {', '.join(r.name for r in ref_paths)}  (עריכה)")
     if args.transparent:
         info("רקע:       שקוף")
+    if mask_path:
+        info(f"מסכה:      {mask_path.name}  (רק האזור השקוף בה מצויר מחדש)")
     info(f"יעד:       clients/{args.client}/campaigns/{args.campaign}/creatives/")
     info(f"פרומפט:    {args.prompt[:120]}{'...' if len(args.prompt) > 120 else ''}")
     print()
@@ -293,8 +341,10 @@ def main():
 
     if ref_paths:
         fields = {k: str(v) for k, v in common.items()}  # multipart: הכל מחרוזות
-        resp = post_multipart("/images/edits", fields,
-                              [("image[]", r) for r in ref_paths], api_key)
+        files = [("image[]", r) for r in ref_paths]
+        if mask_path:
+            files.append(("mask", mask_path))
+        resp = post_multipart("/images/edits", fields, files, api_key)
     else:
         resp = post_json("/images/generations", common, api_key)
 
