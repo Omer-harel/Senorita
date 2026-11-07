@@ -1,18 +1,19 @@
 {
-  "name": "דף כובעים + מדפסה",
-  "status": "draft",
-  "status_label": "בהכנה",
-  "status_note": "דף נחיתה שמתן שלח מוכן (06/11/2026) ונבנה מחדש בסגנון הסטודיו הכהה. נועה וטל נתנו דגשים; מחכה לבחירת סקיצה ולתשובות על המספרים.",
+  "name": "דף כובעים + מדפסה - מסלול הרקמה",
+  "status": "ready",
+  "status_label": "מוכן",
+  "status_note": "הדף חי (07/11/2026): מחט שרוקמת את הלוגו בגלילה, סיבוב, באקט, כובע גרב ובורר סגנון וצבע שנכנס להודעת הוואטסאפ. בכתובת הזמנית של DO עד שה-CNAME של go.madpesa.co.il יתווסף ב-Box.",
   "destination": "website",
   "destination_label": "דף נחיתה",
-  "dates": {"start": null, "end": null},
+  "dates": {},
   "budget": "עדיין אין מודעה - רק הדף",
-  "landing_slug": null,
+  "landing_slug": "caps",
   "final_creatives": [
-    {"label": "הכובע בבמה - נייבי עם רקמה לבנה", "path": "original/img/navy-white.webp"}
+    {"label": "הכובע אחרי הרקמה - נייבי עם רקמה בלבן", "path": "landing/img/cap-navy.webp"},
+    {"label": "המחט רוקמת והכובע מסתובב - הרצף בדף", "path": "landing/og.jpg", "video": "footage/preview-seq-on-dark.mp4"}
   ],
   "copy": "copy.md",
   "results": "",
-  "next_step": "מתן בוחר סקיצה ועונה על המספרים → טל בונה → פרסום ל-go.madpesa.co.il/caps/.",
-  "updated": "2026-11-06"
+  "next_step": "להוסיף CNAME ל-go ב-Box ולפרסם שוב בלי --base-url. אחר כך: מודעה יעד-אתר שמובילה לדף (הקמפיינר).",
+  "updated": "2026-11-07"
 }
