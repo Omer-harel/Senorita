@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-11-07T06:29:19.025880+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "High-resolution studio product photo of this exact cuffed beanie from image 1: straight front view, same model, same proportions, same navy rib knit, same folded cuff. Remove the small woven label on the cuff so the beanie has no brand label at all. Add a SMALL embroidered logo centered on the front of the folded cuff: the logo is only about 35% of the cuff width, perfectly level and horizontal, centered left-right, sitting in the vertical middle of the cuff with generous knit margin above and below - not tilted, not rotated, not curved upward. The logo design must match image 2 exactly: the Hebrew word מדפסה in bold blocky geometric letters with the small diamond-shaped dots and marks exactly as in image 2, and below it the smaller handwritten-style line סדנת דפוס, exactly as in image 2. Same letters, same order, right-to-left, nothing added or missing. Stitched in white thread as FLAT satin-stitch embroidery exactly like the embroidery on the cap in image 3: low profile, flush with the knit, no puff, no raised 3D foam. Soft even studio lighting. The whole beanie fully visible with margin around it. Transparent background, nothing else in the image.",
+  "size": "1536x1536",
+  "quality": "xhigh",
+  "endpoint": "images/edits",
+  "references": [
+    "beanie-navy-front.png",
+    "logo-wordmark.png",
+    "v2-cap-camel-logo-1.png"
+  ],
+  "output_tokens_total": 4464,
+  "run_cost_usd": 0.1339,
+  "images_in_run": 1
+}
