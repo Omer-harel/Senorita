@@ -1,0 +1,13 @@
+{
+  "saved_at": "2026-11-07T05:29:07.522131+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "kind": "clip",
+  "source": "v2-needle-cap",
+  "bytes": 1121831,
+  "duration_sec": 5.04,
+  "tool": "runway",
+  "model": "remove_video_background",
+  "seconds": 5,
+  "credits": 6
+}

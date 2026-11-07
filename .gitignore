@@ -38,3 +38,7 @@ clients/*/campaigns/**/footage/ai/*.mp4
 clients/*/campaigns/**/footage/ai/*.webm
 clients/*/campaigns/**/footage/outpaint/
 clients/*/campaigns/**/footage/video-in/
+# תמונות מקור של ספקים, קבצי עבודה ועותקים כפולים של פריימים (נשארים במק)
+clients/*/campaigns/**/footage/source/
+clients/*/campaigns/**/footage/v2/
+clients/*/campaigns/**/footage/seq-v2/

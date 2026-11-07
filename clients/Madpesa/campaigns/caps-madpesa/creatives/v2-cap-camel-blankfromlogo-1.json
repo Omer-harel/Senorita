@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-07T03:58:42.840049+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Remove the embroidered logo from the front of this cap, inside the masked area only. Replace it with plain camel washed canvas that matches the surrounding fabric exactly: same color, same canvas weave and subtle washed texture, same lighting and shading, same seams continuing naturally. No embroidery, no text, no marks, no stitching outlines left behind. Everything outside the masked area stays exactly the same. Transparent background.",
+  "size": "1536x1536",
+  "quality": "xhigh",
+  "endpoint": "images/edits",
+  "references": [
+    "v2-cap-camel-logo-1.png"
+  ],
+  "output_tokens_total": 4464,
+  "run_cost_usd": 0.1339,
+  "images_in_run": 1
+}

@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-11-07T03:57:04.897578+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Add an embroidered logo to the front of this cap, inside the masked area only. The logo design must match image 2 exactly: the Hebrew word מדפסה in bold blocky geometric letters with the small diamond-shaped dots and marks exactly as in image 2, and below it the smaller handwritten-style line סדנת דפוס, exactly as in image 2. Same letters, same order, right-to-left, nothing added or missing. Stitched in black thread as FLAT satin-stitch embroidery: low profile, flush with the canvas, no puff, no raised 3D foam, like a real embroidered dad cap - the thread texture is visible but the logo sits flat on the fabric and follows the gentle curve of the front panel. Centered on the front panels, about 60% of the front width. Keep everything else exactly as it is: same cap, same camel canvas, same lighting, transparent background.",
+  "size": "1536x1536",
+  "quality": "xhigh",
+  "endpoint": "images/edits",
+  "references": [
+    "v2-cap-camel-blank-1.png",
+    "logo-wordmark.png"
+  ],
+  "output_tokens_total": 4464,
+  "run_cost_usd": 0.1339,
+  "images_in_run": 1
+}

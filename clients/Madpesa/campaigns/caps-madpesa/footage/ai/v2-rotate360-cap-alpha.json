@@ -1,0 +1,13 @@
+{
+  "saved_at": "2026-11-07T05:41:21.842768+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "kind": "clip",
+  "source": "v2-rotate360-cap",
+  "bytes": 2898684,
+  "duration_sec": 10.04,
+  "tool": "runway",
+  "model": "remove_video_background",
+  "seconds": 10,
+  "credits": 11
+}

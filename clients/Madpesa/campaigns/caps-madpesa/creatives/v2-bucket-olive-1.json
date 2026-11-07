@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-11-07T04:00:09.486949+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "High-resolution studio product photo of this exact bucket hat from image 1: same model, same 3/4 angle, same proportions, same olive green thick cotton fabric, same stitching on the brim and the eyelet. Remove the small woven label on the side so the hat has no brand label at all. Add an embroidered logo centered on the front of the crown. The logo design must match image 2 exactly: the Hebrew word מדפסה in bold blocky geometric letters with the small diamond-shaped dots and marks exactly as in image 2, and below it the smaller handwritten-style line סדנת דפוס, exactly as in image 2. Same letters, same order, right-to-left, nothing added or missing. Stitched in white thread as FLAT satin-stitch embroidery exactly like the embroidery on the cap in image 3: low profile, flush with the fabric, no puff, no raised 3D foam - the thread texture is visible but the logo sits flat and follows the curve of the hat. Soft even studio lighting. The whole hat fully visible with margin around it. Transparent background, nothing else in the image.",
+  "size": "1536x1536",
+  "quality": "xhigh",
+  "endpoint": "images/edits",
+  "references": [
+    "bucket-olive.png",
+    "logo-wordmark.png",
+    "v2-cap-camel-logo-1.png"
+  ],
+  "output_tokens_total": 4464,
+  "run_cost_usd": 0.1339,
+  "images_in_run": 1
+}

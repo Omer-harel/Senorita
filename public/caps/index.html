@@ -78,18 +78,18 @@ img{max-inline-size:100%}
 /* ---------- הבמה ---------- */
 .story{position:relative}
 .stage{position:sticky;inset-block-start:0;block-size:100vh;block-size:100svh;overflow:hidden;z-index:0}
-/* גודל "הקופסה" של הכובע: ריבוע שקוף. הכובע עצמו תופס בו בערך 75% מהרוחב (כמו בפריימים) */
-.pose{--size:min(124vw, 60svh, 620px);position:absolute;inset-inline:0;inset-block-start:calc(clamp(64px, 11svh, 100px) - var(--size) * .249);
+/* גודל "הקופסה" של הכובע: ריבוע שקוף. הכובע עצמו תופס בו 70% מהרוחב, מ-28.4% עד 75.1% בגובה (כמו בפריים 047) */
+.pose{--size:min(132vw, 62svh, 660px);position:absolute;inset-inline:0;inset-block-start:calc(clamp(64px, 11svh, 100px) - var(--size) * .284);
   display:flex;justify-content:center;pointer-events:none;transform-origin:50% 55%;will-change:transform}
 .tilt{flex:none;inline-size:var(--size);block-size:var(--size);position:relative;will-change:transform}
-/* אור אחורי רך - מפריד את הנייבי מהחושך */
-.tilt::before{content:"";position:absolute;inset-inline:6%;inset-block:15% 25%;border-radius:50%;
+/* אור אחורי רך - מפריד את הכובע מהחושך */
+.tilt::before{content:"";position:absolute;inset-inline:8%;inset-block:20% 30%;border-radius:50%;
   background:radial-gradient(closest-side,rgba(46,196,201,.17),rgba(46,196,201,.05) 60%,transparent)}
 /* הרצפה: קו אור טורקיז בגובה תחתית הכובע */
-.floor{position:absolute;inset-inline:13%;inset-block-start:80%;block-size:9.5%;border-radius:50%;
+.floor{position:absolute;inset-inline:15%;inset-block-start:70.5%;block-size:9.5%;border-radius:50%;
   background:radial-gradient(closest-side,rgba(46,196,201,.42),rgba(46,196,201,.12) 55%,transparent)}
 /* הכובע וההשתקפות שלו על הרצפה (WebKit/Blink; בפיירפוקס - בלי השתקפות, רק האור) */
-.prod{position:absolute;inset:0;-webkit-box-reflect:below calc(var(--size) * -.31) linear-gradient(transparent 61%, rgba(0,0,0,.34))}
+.prod{position:absolute;inset:0;-webkit-box-reflect:below calc(var(--size) * -.498) linear-gradient(transparent 61%, rgba(0,0,0,.34))}
 .layer{position:absolute;inset:0;opacity:0;will-change:opacity,transform}
 .layer:first-child{opacity:1}
 .layer img,.layer canvas{position:absolute;inset:0;inline-size:100%;block-size:100%;display:block}
@@ -106,6 +106,9 @@ img{max-inline-size:100%}
 .step-inner{inline-size:100%;max-inline-size:30rem;display:grid;gap:10px;justify-items:center;text-align:center}
 #step-hero{padding-block-end:max(20px, env(safe-area-inset-bottom,0px))}
 #step-pick{padding-block-end:max(24px, env(safe-area-inset-bottom,0px))}
+/* הסיבוב: הצעד גבוה פי --len ממסך, והכיתוב "מוצמד" בתוכו - נשאר על המסך לאורך כל הסיבוב */
+.step-long{--len:3;display:block;padding:0;min-block-size:calc(100vh * var(--len));min-block-size:calc(100svh * var(--len))}
+.step-long .pin{position:sticky;inset-block-start:0;min-block-size:100vh;min-block-size:100svh;display:flex;align-items:flex-end;justify-content:center;padding:72px var(--gutter) 100px}
 .step .kicker{color:var(--b700);font-size:15px;font-weight:500}
 .step h1{font-size:clamp(34px,10.6vw,42px);max-inline-size:12.5ch;margin-block:2px 4px}
 .step h2{font-size:clamp(25px,7.4vw,30px);max-inline-size:16ch}
@@ -125,7 +128,6 @@ img{max-inline-size:100%}
 .sw{inline-size:44px;block-size:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:var(--sw);cursor:pointer;position:relative;padding:0;flex:none;transition:box-shadow .2s}
 .sw::after{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--thread);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--brand),0 0 16px rgba(46,196,201,.55)}
-.step .note{font-size:14.5px;color:var(--muted)}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -140,10 +142,12 @@ img{max-inline-size:100%}
   .brand img{block-size:34px}
   .brand small{display:block;font-size:14px;color:var(--muted)}
   .top .btn{display:inline-flex}
-  .pose{--size:min(96svh, 54vw, 980px);inset-inline:auto;inset-inline-end:calc(28vw - var(--size) / 2);inset-block-start:calc(51svh - var(--size) * .548)}
+  .pose{--size:min(100svh, 58vw, 1040px);inset-inline:auto;inset-inline-end:calc(28vw - var(--size) / 2);inset-block-start:calc(51svh - var(--size) * .518)}
   .stage::after{display:none}
   .step{align-items:center;justify-content:flex-start;padding:96px var(--gutter)}
   #step-hero,#step-pick{padding-block:96px}
+  .step-long{padding:0}
+  .step-long .pin{align-items:center;justify-content:flex-start;padding:96px var(--gutter)}
   .step-inner{justify-items:start;text-align:start;max-inline-size:29rem;margin-inline-start:max(0px, calc((100vw - 1120px) / 2));gap:16px}  /* מיושר לקצה של הלוגו */
   .step h1{font-size:clamp(46px,4.8vw,66px)}
   .step h2{font-size:clamp(34px,3.3vw,46px)}
@@ -248,25 +252,19 @@ footer .privacy-note{display:block;font-size:13px}
     <div class="pose" id="pose">
       <div class="tilt" id="tilt">
         <div class="floor" aria-hidden="true"></div>
-        <div class="prod" id="shot" role="img" aria-label="כובע מצחייה נייבי ריק, ומחט שרוקמת עליו בחוט לבן את הלוגו של מדפסה, אות אחר אות. אחר כך אותה רקמה על באקט ועל כובע גרב.">
+        <div class="prod" id="shot" role="img" aria-label="קסקט קאמל ריק, ומחט שרוקמת עליו בחוט שחור את הלוגו של מדפסה, אות אחר אות. הכובע מסתובב ורואים גם את הרצועה המתכווננת מאחור. אחר כך אותה רקמה בחוט לבן על באקט ירוק זית ועל הקיפול של כובע גרב נייבי.">
           <div class="layer" data-id="seq">
             <img id="f0" src="seq/000.webp" alt="" width="800" height="800" fetchpriority="high">
             <canvas id="seq" width="800" height="800"></canvas>
           </div>
-          <div class="layer" data-id="bucket"><img src="img/bucket.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
-          <div class="layer" data-id="beanie"><img src="img/beanie.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
-          <div class="layer" data-id="cap-navy-white"><img src="img/cap-navy.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
-          <div class="layer" data-id="cap-black-gold"><img src="img/cap-black-gold.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
-          <div class="layer" data-id="cap-bone-navy"><img src="img/cap-bone-navy.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
-          <div class="layer" data-id="cap-khaki-brown"><img src="img/cap-khaki-brown.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
-          <div class="layer" data-id="cap-burgundy-white"><img src="img/cap-burgundy-white.webp" alt="" width="1000" height="1000" decoding="async" loading="lazy"></div>
+          <!-- שכבות הכובעים (15 שילובים) נבנות ב-JS מתוך <template id="hat-imgs"> ונטענות רק כשצריך -->
         </div>
-        <!-- נקודת המחט, בקואורדינטות של הפריים (800×800): התפר הראשון ב-509,376 -->
+        <!-- נקודת המחט, בקואורדינטות של הפריים (800×800): התפר הראשון של ה-מ׳ בפריים 008 - 490,360 -->
         <svg class="needle" id="needle" viewBox="0 0 800 800" aria-hidden="true">
           <defs><filter id="soft" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="6"/></filter></defs>
-          <circle cx="509" cy="376" r="16" fill="#2EC4C9" opacity=".55" filter="url(#soft)"/>
-          <circle class="pulse" cx="509" cy="376" r="7" fill="none" stroke="#7FE3E6" stroke-width="2"/>
-          <circle cx="509" cy="376" r="5" fill="#F5F7F8"/>
+          <circle cx="490" cy="360" r="16" fill="#2EC4C9" opacity=".55" filter="url(#soft)"/>
+          <circle class="pulse" cx="490" cy="360" r="7" fill="none" stroke="#7FE3E6" stroke-width="2"/>
+          <circle cx="490" cy="360" r="5" fill="#F5F7F8"/>
         </svg>
       </div>
     </div>
@@ -288,7 +286,7 @@ footer .privacy-note{display:block;font-size:13px}
     <article class="step" id="step-cap">
       <div class="step-inner">
         <h2>לפני הלוגו, בוחרים כובע ששווה לרקום עליו.</h2>
-        <p>בד כותנה שמחזיק צורה גם אחרי שהכובע ירד מהראש ונכנס לתיק, ומצחייה מקושתת שיושבת טוב - ולא מרגישה כמו כובע של כנס.</p>
+        <p>קנבס מכובס שמחזיק צורה גם אחרי שהכובע ירד מהראש ונכנס לתיק, ומצחייה מקושתת שיושבת טוב - ולא מרגישה כמו כובע של כנס.</p>
       </div>
     </article>
 
@@ -299,17 +297,20 @@ footer .privacy-note{display:block;font-size:13px}
       </div>
     </article>
 
-    <article class="step" id="step-volume">
+    <article class="step" id="step-close">
       <div class="step-inner">
-        <h2>רקמה שאפשר להרגיש באצבעות.</h2>
-        <p>הלוגו נתפר לתוך הבד, חוט אחר חוט, ומקבל נפח. את זה רואים מקרוב, ומרגישים כשהכובע עובר מיד ליד.</p>
+        <h2>רקמה שיושבת בתוך הבד.</h2>
+        <p>הלוגו נתפר בתפרים צפופים, צמוד לבד, והחוט תופס את האור. רקמה שטוחה, נקייה וחלקה - כזו שעוברת כביסות וימים בשמש.</p>
       </div>
     </article>
 
-    <article class="step" id="step-turn">
-      <div class="step-inner">
-        <h2>ככה הוא ייראה בתמונה הקבוצתית.</h2>
-        <p>הלוגו מקדימה, בתמונה של סוף יום הכיף - לא רק בארגז. ומאחור רצועה מתכווננת: כובע אחד שמתאים לכל ראש בצוות, בלי לאסוף מידות.</p>
+    <!-- הסיבוב המלא: צעד ארוך (--len מסכים), והכיתוב נשאר מוצמד לאורך כל הסיבוב -->
+    <article class="step step-long" id="step-turn">
+      <div class="pin">
+        <div class="step-inner">
+          <h2>מקדימה לתמונה, מאחור לכל ראש.</h2>
+          <p>הלוגו מקדימה, בתמונה של סוף יום הכיף - לא רק בארגז. ומאחור רצועה מתכווננת, אז כובע אחד מתאים לכל ראש בצוות, בלי לאסוף מידות.</p>
+        </div>
       </div>
     </article>
 
@@ -330,12 +331,11 @@ footer .privacy-note{display:block;font-size:13px}
     <article class="step" id="step-pick">
       <div class="step-inner">
         <h2>בחרו שילוב.</h2>
-        <p class="pick-line" id="pick-line" aria-live="polite">קסקט נייבי, רקמה בלבן</p>
+        <p class="pick-line" id="pick-line" aria-live="polite">קסקט קאמל, רקמה בשחור</p>
         <p>הכובע בצבע של הצוות, החוט בצבע של הלוגו. לא מצאתם את הצבע שלכם? שלחו לנו אותו ונבדוק מה יש במלאי.</p>
         <div class="chooser">
           <div class="styles" id="styles" role="group" aria-label="סגנון"></div>
           <div class="colors" id="colors" role="group" aria-label="צבע"></div>
-          <p class="note" id="pick-note" hidden>בבאקט ובכובע גרב יש כרגע נייבי עם רקמה בלבן. רוצים צבע אחר? כתבו לנו ונבדוק.</p>
         </div>
         <div class="actions">
           <a class="btn" href="#contact">קבלו הצעה לכובע הזה</a>
@@ -349,7 +349,7 @@ footer .privacy-note{display:block;font-size:13px}
   <div class="wrap">
     <div class="section-head">
       <h2>אותו לוגו, אותה סדנה - גם על החולצה, הבקבוק והתיק.</h2>
-      <p>התחלתם מכובע? יש עוד הרבה מה להלביש. יותר מ-<span class="ltr">5,000</span> מוצרים באתר, ומישהו שעוזר לבחור מהם את הנכון לצוות ולתקציב.</p>
+      <p>התחלתם מכובע? יש עוד הרבה מה להלביש, ומישהו שעוזר לבחור את הנכון לצוות ולתקציב.</p>
     </div>
     <ul class="services">
       <li class="service">
@@ -387,7 +387,7 @@ footer .privacy-note{display:block;font-size:13px}
     <ul class="facts">
       <li><b>יום עסקים</b><span>הצעת מחיר והדמיה</span></li>
       <li><b>הדמיה</b><span>לפני כל הזמנה, בלי התחייבות</span></li>
-      <li><b><span class="ltr">5,000+</span></b><span>מוצרים באתר</span></li>
+      <li><b>כל פריט</b><span>עוברים עליו לפני שהוא יוצא</span></li>
       <li><b>כל הארץ</b><span>משלוח, ואיסוף מתל אביב</span></li>
     </ul>
   </div>
@@ -472,8 +472,28 @@ footer .privacy-note{display:block;font-size:13px}
 
 <div class="mcta away" id="mcta"><a class="btn" href="#wa" data-wa="general">דברו איתנו בוואטסאפ</a></div>
 
+<!-- תמונות הכובעים (15 שילובים). כמו ברשימת הפריימים: הדפדפן לא טוען תוכן של template - ה-JS בונה מהן את השכבות
+     וטוען אותן רק כשצריך, ו-tools/publish-landing.py רואה כאן את ה-src ומעתיק את הקבצים. -->
+<template id="hat-imgs">
+<img src="img/cap-camel.webp" data-id="cap-camel" alt="">
+<img src="img/cap-olive.webp" data-id="cap-olive" alt="">
+<img src="img/cap-brown.webp" data-id="cap-brown" alt="">
+<img src="img/cap-darkgray.webp" data-id="cap-darkgray" alt="">
+<img src="img/cap-black.webp" data-id="cap-black" alt="">
+<img src="img/bucket-olive.webp" data-id="bucket-olive" alt="">
+<img src="img/bucket-black.webp" data-id="bucket-black" alt="">
+<img src="img/bucket-burgundy.webp" data-id="bucket-burgundy" alt="">
+<img src="img/bucket-blue.webp" data-id="bucket-blue" alt="">
+<img src="img/bucket-beige.webp" data-id="bucket-beige" alt="">
+<img src="img/beanie-navy.webp" data-id="beanie-navy" alt="">
+<img src="img/beanie-black.webp" data-id="beanie-black" alt="">
+<img src="img/beanie-gray.webp" data-id="beanie-gray" alt="">
+<img src="img/beanie-camel.webp" data-id="beanie-camel" alt="">
+<img src="img/beanie-burgundy.webp" data-id="beanie-burgundy" alt="">
+</template>
+
 <!-- רשימת הפריימים של הבמה. תוכן של template לא נטען על ידי הדפדפן - ה-JS קורא ממנה את המספרים
-     ו-tools/publish-landing.py רואה כאן את ה-src ומעתיק את הקבצים (בלי זה 72 הפריימים לא היו מתפרסמים). -->
+     ו-tools/publish-landing.py רואה כאן את ה-src ומעתיק את הקבצים (בלי זה הפריימים לא היו מתפרסמים). -->
 <template id="seq-frames">
 <img src="seq/000.webp" alt="">
 <img src="seq/001.webp" alt="">
@@ -547,6 +567,56 @@ footer .privacy-note{display:block;font-size:13px}
 <img src="seq/069.webp" alt="">
 <img src="seq/070.webp" alt="">
 <img src="seq/071.webp" alt="">
+<img src="seq/072.webp" alt="">
+<img src="seq/073.webp" alt="">
+<img src="seq/074.webp" alt="">
+<img src="seq/075.webp" alt="">
+<img src="seq/076.webp" alt="">
+<img src="seq/077.webp" alt="">
+<img src="seq/078.webp" alt="">
+<img src="seq/079.webp" alt="">
+<img src="seq/080.webp" alt="">
+<img src="seq/081.webp" alt="">
+<img src="seq/082.webp" alt="">
+<img src="seq/083.webp" alt="">
+<img src="seq/084.webp" alt="">
+<img src="seq/085.webp" alt="">
+<img src="seq/086.webp" alt="">
+<img src="seq/087.webp" alt="">
+<img src="seq/088.webp" alt="">
+<img src="seq/089.webp" alt="">
+<img src="seq/090.webp" alt="">
+<img src="seq/091.webp" alt="">
+<img src="seq/092.webp" alt="">
+<img src="seq/093.webp" alt="">
+<img src="seq/094.webp" alt="">
+<img src="seq/095.webp" alt="">
+<img src="seq/096.webp" alt="">
+<img src="seq/097.webp" alt="">
+<img src="seq/098.webp" alt="">
+<img src="seq/099.webp" alt="">
+<img src="seq/100.webp" alt="">
+<img src="seq/101.webp" alt="">
+<img src="seq/102.webp" alt="">
+<img src="seq/103.webp" alt="">
+<img src="seq/104.webp" alt="">
+<img src="seq/105.webp" alt="">
+<img src="seq/106.webp" alt="">
+<img src="seq/107.webp" alt="">
+<img src="seq/108.webp" alt="">
+<img src="seq/109.webp" alt="">
+<img src="seq/110.webp" alt="">
+<img src="seq/111.webp" alt="">
+<img src="seq/112.webp" alt="">
+<img src="seq/113.webp" alt="">
+<img src="seq/114.webp" alt="">
+<img src="seq/115.webp" alt="">
+<img src="seq/116.webp" alt="">
+<img src="seq/117.webp" alt="">
+<img src="seq/118.webp" alt="">
+<img src="seq/119.webp" alt="">
+<img src="seq/120.webp" alt="">
+<img src="seq/121.webp" alt="">
 </template>
 
 <script>
@@ -567,52 +637,76 @@ footer .privacy-note{display:block;font-size:13px}
     a.addEventListener('click', function(ev){ ev.preventDefault(); openWA(MSG_GENERAL); });
   });
 
-  /* ---------- בחרו שילוב: סגנון ואז צבע. כל שילוב = תמונה אמיתית על הבמה ---------- */
-  var COMBOS = {
-    'navy-white':     {cap:'נייבי', thread:'לבן',   c:'#1f2b4a', t:'#f5f5f2'},
-    'black-gold':     {cap:'שחור',  thread:'זהב',   c:'#151517', t:'#d2a443'},
-    'bone-navy':      {cap:'שמנת',  thread:'נייבי', c:'#e8e3d8', t:'#1f2b4a'},
-    'khaki-brown':    {cap:'חאקי',  thread:'חום',   c:'#c3ab84', t:'#4b2d1c'},
-    'burgundy-white': {cap:'בורדו', thread:'לבן',   c:'#8f1c24', t:'#f5f5f2'}
-  };
-  var STYLES = [
-    {id:'cap',    name:'קסקט',     combos:['navy-white','black-gold','bone-navy','khaki-brown','burgundy-white'], layer:function(c){ return 'cap-' + c; }},
-    {id:'bucket', name:'באקט',     combos:['navy-white'], layer:function(){ return 'bucket'; }},
-    {id:'beanie', name:'כובע גרב', combos:['navy-white'], layer:function(){ return 'beanie'; }}
-  ];
-  var pick = {style: STYLES[0], combo: 'navy-white'};
-  function pickLayer(){ return pick.style.layer(pick.combo); }
-  function msgPick(){
-    var c = COMBOS[pick.combo];
-    return 'היי, הגעתי מדף הכובעים. מעניין אותי ' + pick.style.name + ' ' + c.cap + ' עם רקמה ב' + c.thread + ' לצוות.';
-  }
-  window.__capsMessage = msgPick;   // לבדיקה בקונסול בלבד - לא פותח וואטסאפ
+  /* ---------- שכבות הכובעים: 15 תמונות אמיתיות, נבנות מה-<template> ונטענות רק כשצריך ---------- */
   var shot = document.getElementById('shot');
+  var layers = {};
+  document.querySelectorAll('.layer').forEach(function(l){ layers[l.dataset.id] = l; });
+  [].forEach.call(document.getElementById('hat-imgs').content.querySelectorAll('img'), function(t){
+    var id = t.getAttribute('data-id'), d = document.createElement('div'), im = new Image();
+    d.className = 'layer'; d.dataset.id = id;
+    im.alt = ''; im.width = 1000; im.height = 1000; im.decoding = 'async';
+    im.dataset.src = t.getAttribute('src');
+    d.appendChild(im); shot.appendChild(d); layers[id] = d;
+  });
+  function ensure(id){
+    var l = layers[id], im = l && l.querySelector('img');
+    if (im && im.dataset.src && !im.getAttribute('src')) im.src = im.dataset.src;
+  }
+
+  /* ---------- בחרו שילוב: סגנון ואז צבע. כל שילוב = תמונה אמיתית על הבמה (copy.md 2.7) ---------- */
+  var STYLES = [
+    {id:'cap', name:'קסקט', combos:[
+      {img:'cap-camel',    cap:'קאמל',     thread:'שחור', c:'#ba9669', t:'#1b1b1b'},
+      {img:'cap-olive',    cap:'ירוק זית', thread:'לבן',  c:'#6c6e59', t:'#eeeded'},
+      {img:'cap-brown',    cap:'חום',      thread:'שמנת', c:'#825f53', t:'#f1e0c7'},
+      {img:'cap-darkgray', cap:'אפור כהה', thread:'לבן',  c:'#675c6a', t:'#eeeded'},
+      {img:'cap-black',    cap:'שחור',     thread:'לבן',  c:'#2e2b2c', t:'#eeeded'}]},
+    {id:'bucket', name:'באקט', combos:[
+      {img:'bucket-olive',    cap:'ירוק זית', thread:'לבן',  c:'#7b795f', t:'#eeeded'},
+      {img:'bucket-black',    cap:'שחור',     thread:'לבן',  c:'#303031', t:'#eeeded'},
+      {img:'bucket-burgundy', cap:'בורדו',    thread:'לבן',  c:'#933847', t:'#eeeded'},
+      {img:'bucket-blue',     cap:'כחול',     thread:'לבן',  c:'#2a579e', t:'#eeeded'},
+      {img:'bucket-beige',    cap:"בז' מדבר", thread:'שחור', c:'#cbb5a2', t:'#1b1b1b'}]},
+    {id:'beanie', name:'כובע גרב', combos:[
+      {img:'beanie-navy',     cap:'נייבי', thread:'לבן',  c:'#26395e', t:'#eeeded'},
+      {img:'beanie-black',    cap:'שחור',  thread:'לבן',  c:'#1e1e1e', t:'#eeeded'},
+      {img:'beanie-gray',     cap:'אפור',  thread:'שחור', c:'#66656a', t:'#1b1b1b'},
+      {img:'beanie-camel',    cap:'קאמל',  thread:'שחור', c:'#988454', t:'#1b1b1b'},
+      {img:'beanie-burgundy', cap:'בורדו', thread:'לבן',  c:'#661829', t:'#eeeded'}]}
+  ];
+  var pick = {style: STYLES[0], i: 0};     // ברירת המחדל לכל סגנון = השילוב הראשון שלו
+  function combo(){ return pick.style.combos[pick.i]; }
+  function pickLayer(){ return combo().img; }
+  function ensureStyle(s){ s.combos.forEach(function(c){ ensure(c.img); }); }
+  function msgFor(s, c){ return 'היי, הגעתי מדף הכובעים. מעניין אותי ' + s.name + ' ' + c.cap + ' עם רקמה ב' + c.thread + ' לצוות.'; }
+  function msgPick(){ return msgFor(pick.style, combo()); }
+  // לבדיקה בקונסול בלבד - לא פותחים וואטסאפ: __capsMessage() לבחירה הנוכחית, __capsAllMessages() לכל 15
+  window.__capsMessage = msgPick;
+  window.__capsAllMessages = function(){ var out = []; STYLES.forEach(function(s){ s.combos.forEach(function(c){ out.push(msgFor(s, c)); }); }); return out; };
   var stylesEl = document.getElementById('styles'), colorsEl = document.getElementById('colors');
   function describe(){
-    var c = COMBOS[pick.combo];
-    document.getElementById('pick-line').textContent = pick.style.name + ' ' + c.cap + ', רקמה ב' + c.thread;
-    document.getElementById('pick-note').hidden = pick.style.id === 'cap';
-    shot.setAttribute('aria-label', pick.style.name + ' ' + c.cap + ' עם רקמה ב' + c.thread + ' של הלוגו של מדפסה');
+    var c = combo(), s = pick.style.name;
+    document.getElementById('pick-line').textContent = s + ' ' + c.cap + ', רקמה ב' + c.thread;
+    shot.setAttribute('aria-label', s + ' ' + c.cap + ' עם רקמה ב' + c.thread + ' של הלוגו של מדפסה');
   }
   function renderColors(){
     colorsEl.innerHTML = '';
-    pick.style.combos.forEach(function(id){
-      var c = COMBOS[id], b = document.createElement('button');
+    pick.style.combos.forEach(function(c, i){
+      var b = document.createElement('button');
       b.type = 'button'; b.className = 'sw';
       b.style.setProperty('--sw', c.c); b.style.setProperty('--thread', c.t);
-      b.setAttribute('aria-pressed', id === pick.combo ? 'true' : 'false');
+      b.setAttribute('aria-pressed', i === pick.i ? 'true' : 'false');
       b.setAttribute('aria-label', 'כובע ' + c.cap + ', רקמה ב' + c.thread);
-      b.addEventListener('click', function(){ choose(pick.style, id); });
+      b.addEventListener('click', function(){ choose(pick.style, i); });
       colorsEl.appendChild(b);
     });
   }
-  function choose(style, combo){
+  function choose(style, i){
     var changedStyle = style !== pick.style;
-    pick = {style: style, combo: combo};
+    pick = {style: style, i: i};
     stylesEl.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.id === style.id ? 'true' : 'false'); });
-    if (changedStyle) renderColors();
-    else colorsEl.querySelectorAll('.sw').forEach(function(b, i){ b.setAttribute('aria-pressed', style.combos[i] === combo ? 'true' : 'false'); });
+    if (changedStyle){ ensureStyle(style); renderColors(); }
+    else colorsEl.querySelectorAll('.sw').forEach(function(b, k){ b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
     describe();
     if (window.__setPick) window.__setPick(pickLayer());
   }
@@ -620,7 +714,7 @@ footer .privacy-note{display:block;font-size:13px}
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = s.name; b.dataset.id = s.id;
     b.setAttribute('aria-pressed', s === pick.style ? 'true' : 'false');
-    b.addEventListener('click', function(){ if (s !== pick.style) choose(s, s.combos[0]); });
+    b.addEventListener('click', function(){ if (s !== pick.style) choose(s, 0); });
     stylesEl.appendChild(b);
   });
   renderColors();
@@ -671,35 +765,48 @@ footer .privacy-note{display:block;font-size:13px}
   var story = document.getElementById('story'), tilt = document.getElementById('tilt'), pose = document.getElementById('pose');
   var needle = document.getElementById('needle'), f0 = document.getElementById('f0');
   var steps = [].slice.call(document.querySelectorAll('.step')), inners = steps.map(function(s){ return s.querySelector('.step-inner'); });
-  var STEPS = steps.length;   // 8: פתיחה, כובע ריק, מחט, נפח, סיבוב, באקט, כובע גרב, בחרו שילוב
-  var layers = {};
-  document.querySelectorAll('.layer').forEach(function(l){ layers[l.dataset.id] = l; });
-  // [מיקום הגלילה (בשלבים), שכבה, רוחב המעבר]
-  var TL = [[0,'seq',0],[5,'bucket',0.7],[6,'beanie',0.7],[7,pickLayer(),0.7]];
+  var STEPS = steps.length;   // 8: פתיחה, כובע ריק, מחט, מקרוב, סיבוב (צעד ארוך), באקט, כובע גרב, בחרו שילוב
+  // [מיקום הגלילה (בצעדים), שכבה, רוחב המעבר]. הבאקט נכנס מהר יותר - הוא יושב בסוף הצעד הארוך של הסיבוב
+  var TL = [[0,'seq',0],[5,'bucket-olive',0.2],[6,'beanie-navy',0.7],[7,pickLayer(),0.7]];
   var prevPick = TL[3][1], pickStart = -1;
   window.__setPick = function(id){
+    ensure(id);
     if (id === TL[3][1]) return;
     prevPick = TL[3][1]; TL[3][1] = id; pickStart = performance.now();
     if (!running){ running = true; last = performance.now(); requestAnimationFrame(frame); }
   };
   function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
   function ease(t){ return t*t*(3-2*t); }
+  // הגלילה ביחידות "צעד": i + החלק שעבר מהצעד ה-i. הצעדים לא באותו גובה (הסיבוב ארוך), אז לפי המיקום האמיתי שלהם
+  var tops = [];
+  function measure(){
+    var base = story.getBoundingClientRect().top;
+    tops = steps.map(function(s){ return s.getBoundingClientRect().top - base; });
+  }
+  measure();
+  window.addEventListener('resize', measure, {passive:true});
+  window.addEventListener('load', measure);
   function progress(){
-    var r = story.getBoundingClientRect(), total = r.height - window.innerHeight;
-    return total > 0 ? clamp(-r.top/total, 0, 1)*(STEPS-1) : 0;
+    var y = -story.getBoundingClientRect().top;
+    if (y <= 0) return 0;
+    for (var i = 0; i < STEPS - 1; i++) if (y < tops[i+1]) return i + (y - tops[i])/(tops[i+1] - tops[i]);
+    return STEPS - 1;
   }
   var cur = progress(), ptr = {x:0,y:0}, ptrT = {x:0,y:0}, running = true, last = performance.now();
   var desktop = matchMedia('(min-width: 900px)');
   window.addEventListener('pointermove', function(e){ if (e.pointerType === 'mouse' && desktop.matches){ ptrT.x = e.clientX/innerWidth*2-1; ptrT.y = e.clientY/innerHeight*2-1; } }, {passive:true});
 
-  /* ---- רצף הפריימים: 0 כובע ריק → 47 לוגו גמור (המחט) → 71 סיבוב. המספרים מה-<template> ---- */
+  /* ---- רצף הפריימים: 0 כובע ריק → NEEDLE_END לוגו גמור (המחט) → הסיבוב: מהחזית עד הגב (BACK, באמצע) וחזרה לחזית בפריים האחרון.
+     כמה פריימים יש - מה-<template id="seq-frames">. הקבוע היחיד שצריך לעדכן כשהרצף מתחלף: NEEDLE_END ---- */
+  var NEEDLE_END = 47;
   var FRAMES = [].map.call(document.getElementById('seq-frames').content.querySelectorAll('img'), function(im){
     return parseInt(im.getAttribute('src').match(/(\d+)\.webp$/)[1], 10);
   });
-  // מיקום גלילה → פריים. שלב 1 = כובע ריק, 2 = המחט באמצע, 3 = הלוגו גמור עם נפח, 4 = אחרי הסיבוב
-  var FMAP = [[0,0],[1.05,0],[2.0,30],[2.5,40],[3.0,47],[3.25,47],[3.3,48],[4.0,71]];
+  var LAST = FRAMES[FRAMES.length - 1], BACK = Math.round(NEEDLE_END + (LAST - NEEDLE_END)/2);   // BACK = הגב, באמצע הסיבוב
+  // מיקום גלילה (בצעדים) → פריים. 1 = כובע ריק, 2 = המחט באמצע, 3 = הלוגו גמור (מקרוב), 4 = הסיבוב (הצעד הארוך)
+  var FMAP = [[0,0],[1.05,0],[2.0,NEEDLE_END*0.64],[2.5,NEEDLE_END*0.85],[3.0,NEEDLE_END],[3.4,NEEDLE_END],[3.42,NEEDLE_END+1],[4.75,LAST]];
   function frameAt(p){
-    if (reduce) return p < 1.5 ? 0 : (p < 3.5 ? 47 : 71);
+    if (reduce) return p < 1.5 ? 0 : (p < 3.6 ? NEEDLE_END : (p < 4.75 ? BACK : LAST));
     if (p <= FMAP[0][0]) return FMAP[0][1];
     for (var i = 1; i < FMAP.length; i++) if (p <= FMAP[i][0]){ var a = FMAP[i-1], b = FMAP[i]; return a[1] + (b[1]-a[1])*(p-a[0])/(b[0]-a[0]); }
     return FMAP[FMAP.length-1][1];
@@ -717,25 +824,34 @@ footer .privacy-note{display:block;font-size:13px}
     var f = frameAt(p), best = -1, bd = 1e9;
     for (var i = 0; i < FRAMES.length; i++){ var n = FRAMES[i]; if (loaded[n]){ var d = Math.abs(n - f); if (d < bd){ bd = d; best = n; } } }
     if (best < 0 || best === drawn) return;
-    sctx.clearRect(0, 0, 800, 800);           // הפריימים שקופים - מנקים לפני כל ציור
-    sctx.drawImage(imgs[best], 0, 0, 800, 800); drawn = best;
+    var im = imgs[best], w = im.naturalWidth || seqCanvas.width;
+    if (seqCanvas.width !== w){ seqCanvas.width = w; seqCanvas.height = w; }   // גודל הקנבס = גודל הפריים
+    sctx.clearRect(0, 0, w, w);              // הפריימים שקופים - מנקים לפני כל ציור
+    sctx.drawImage(im, 0, 0, w, w); drawn = best;
     if (f0.style.visibility !== 'hidden') f0.style.visibility = 'hidden';   // מעכשיו הקנבס מציג
   }
   load(FRAMES[0]);
   // השאר בתור, שישה בבת אחת לפי סדר הגלילה. במובייל: קודם כל פריים שני, ואז משלימים.
-  // ב-reduced-motion צריך רק את 47 ו-71.
+  // ב-reduced-motion צריך רק שלושה: הלוגו הגמור, הגב והאחרון.
   (function queue(){
     var rest;
-    if (reduce) rest = [47, 71];
+    if (reduce) rest = [NEEDLE_END, BACK, LAST];
     else {
       var narrow = window.innerWidth < 900, a = [], b = [];
       FRAMES.slice(1).forEach(function(n, i){ (narrow && i % 2 ? b : a).push(n); });
       rest = a.concat(b);
     }
     var active = 0;
-    function next(){ while (active < 6 && rest.length){ var n = rest.shift(); active++; (function(n){ load(n); var done = function(){ active--; next(); }; imgs[n].addEventListener('load', done); imgs[n].addEventListener('error', done); })(n); } }
+    function next(){
+      while (active < 6 && rest.length){ var n = rest.shift(); active++; (function(n){ load(n); var done = function(){ active--; next(); }; imgs[n].addEventListener('load', done); imgs[n].addEventListener('error', done); })(n); }
+      if (!rest.length && !active) hatsSoon();   // הרצף נטען - עכשיו הכובעים של הבמה
+    }
     next();
   })();
+  // הבאקט, כובע הגרב והקסקט של "בחרו שילוב" - אחרי הרצף (או מוקדם יותר אם כבר גוללים לשם).
+  // שאר הצבעים של הסגנון - כשמגיעים לבחירה.
+  var hatsAsked = false, pickAsked = false;
+  function hatsSoon(){ if (hatsAsked) return; hatsAsked = true; ensure('bucket-olive'); ensure('beanie-navy'); ensure(pickLayer()); }
 
   /* ---- השכבות: הרצף, באקט, כובע גרב, והשילוב שנבחר. כולן באותה "טביעת רגל" - בלי קפיצה בגודל או במיקום ---- */
   var shown = {};
@@ -749,7 +865,7 @@ footer .privacy-note{display:block;font-size:13px}
     shown = {};
     var i = 0;
     while (i < TL.length-1 && p >= TL[i+1][0] - TL[i+1][2]) i++;
-    var A = TL[i], B = TL[i+1];
+    var A = TL[i];
     // מעבר: A יוצא בחלק הראשון, B נכנס בחלק השני, חפיפה קצרה באמצע - החלפה עדינה ולא ערבוב של שני כובעים
     if (i > 0 && p < A[0]){
       var P = TL[i-1], t = clamp((p - (A[0]-A[2]))/A[2], 0, 1);
@@ -782,6 +898,8 @@ footer .privacy-note{display:block;font-size:13px}
 
   function apply(now){
     var p = cur;
+    if (p > 3.2) hatsSoon();
+    if (p > 5.5 && !pickAsked){ pickAsked = true; ensureStyle(pick.style); }
     drawSeq(p);
     applyLayers(p, now);
     applyCaptions();
@@ -789,7 +907,14 @@ footer .privacy-note{display:block;font-size:13px}
     needle.style.opacity = (1 - clamp((p - 0.95)/0.2, 0, 1)).toFixed(3);
     // מובייל, "בחרו שילוב": הכובע עולה ומתכווץ מעט (חלק, צמוד לגלילה) כדי לפנות מקום לבורר
     var lift = desktop.matches ? 0 : ease(clamp((p - 6.2)/0.8, 0, 1));
-    pose.style.transform = lift ? 'translateY(' + (-lift*pose.offsetWidth*0.07).toFixed(1) + 'px) scale(' + (1 - 0.1*lift).toFixed(4) + ')' : '';
+    // מובייל, הסיבוב: במבט מהצד הכובע רחב יותר מהחזית (עד ~85% מהקופסה) - "המצלמה" מתרחקת קצת כדי שלא ייחתך בשוליים
+    var zoom = 1;
+    if (!desktop.matches){
+      var f = frameAt(p), side = ease(clamp((f - NEEDLE_END)/12, 0, 1)) * ease(clamp((LAST - f)/12, 0, 1));
+      zoom = 1 - side*(1 - Math.min(1, (window.innerWidth - 12)/(0.86*tilt.offsetWidth)));
+    }
+    var sc = (1 - 0.1*lift)*zoom;
+    pose.style.transform = (lift || zoom < 1) ? 'translateY(' + (-lift*pose.offsetWidth*0.07).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')' : '';
     // הטיה עדינה בעכבר בדסקטופ
     tilt.style.transform = (reduce || !desktop.matches) ? '' : 'perspective(1400px) rotateX(' + (-ptr.y*4).toFixed(2) + 'deg) rotateY(' + (ptr.x*7).toFixed(2) + 'deg)';
   }

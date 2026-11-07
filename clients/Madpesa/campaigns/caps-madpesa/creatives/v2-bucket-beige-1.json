@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-11-07T04:08:38.831152+00:00",
+  "client": "Madpesa",
+  "campaign": "caps-madpesa",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Image 1 is the master shot. Reproduce the exact same hat as image 1 - same model, same pose and angle, same framing and size in the frame, same shape, same lighting, and the same embroidered logo design in the same position and size, letter for letter (the Hebrew word מדפסה and below it סדנת דפוס, exactly as in image 1). Change only the colors: the fabric becomes desert beige thick cotton, matching the color and texture of the hat in image 2, and the embroidery thread becomes black. The embroidery stays flat satin-stitch, flush with the fabric, not puffy, not raised. No brand labels. Transparent background, nothing else in the image.",
+  "size": "1536x1536",
+  "quality": "xhigh",
+  "endpoint": "images/edits",
+  "references": [
+    "v2-bucket-olive-1.png",
+    "bucket-beige.png"
+  ],
+  "output_tokens_total": 4464,
+  "run_cost_usd": 0.1339,
+  "images_in_run": 1
+}
