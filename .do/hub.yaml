@@ -28,7 +28,7 @@ services:
       - path: /
 # נוסף רק אחרי שהאפליקציה עובדת בכתובת הזמנית (docs/hub-hosting.md, שלב ג׳).
 # ה-DNS של madpesa.co.il ב-Box: רשומת CNAME בשם hub → <DefaultIngress של האפליקציה>.
-# domains:
-#   - domain: hub.madpesa.co.il
-#     type: PRIMARY
-#     wildcard: false
+domains:
+  - domain: hub.madpesa.co.il
+    type: PRIMARY
+    wildcard: false
