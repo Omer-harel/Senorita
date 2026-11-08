@@ -36,6 +36,7 @@ PAGES = [
     ("מרכז הבקרה", "/hub/control.html", "teal", "bars", False),
     ("המנויים", "/hub/subscriptions.html", "orange", "card", False),
     ("הרדאר", "/hub/radar.html", "teal", "radar", True),
+    ("דפי הנחיתה", "/hub/landings.html", "orange", "link", True),
 ]
 
 ICONS = {
@@ -46,6 +47,7 @@ ICONS = {
     "layers": '<path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5M3 17l9 5 9-5"/>',
     "bars": '<path d="M4 21h16M7 21v-6M12 21V9M17 21V4"/>',
     "card": '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>',
+    "link": '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/>',
     "radar": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><path d="m12 12 5.5-5.5"/>',
     "facebook": '<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15Z"/>',
     "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/>',
@@ -118,7 +120,7 @@ html.open .out-h{display:inline-flex}
 color:var(--on-orange);font-size:21px;font-weight:700;text-shadow:none;box-shadow:0 12px 44px rgba(255,159,28,.32);transition:transform .2s,box-shadow .2s;cursor:pointer}
 .cta:hover{transform:translateY(-2px);box-shadow:0 14px 52px rgba(255,159,28,.45)}
 /* אריחי הדפים (זכוכית) */
-.tiles{flex:none;padding:0 var(--pad) 52px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:18px}
+.tiles{flex:none;padding:0 var(--pad) 52px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px}
 .tile{position:relative;overflow:hidden;height:clamp(104px,14.5vh,132px);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
 background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025) 45%,rgba(255,255,255,.04));-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
 border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.35);

@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[3]
 CLIENTS = ROOT / "clients"
 PUBLIC = ROOT / "public"
 TEMP_BASE = "https://madpesa-go-8mwnt.ondigitalocean.app"
-ACTIVE = ("running", "organic", "paused", "draft")
+ACTIVE = ("running", "organic", "ready", "paused", "draft")
 
 
 def esc(s):
@@ -65,7 +65,7 @@ def collect_campaigns(client_dir):
         c["thumb_src"] = next((folder / x["path"] for x in c.get("final_creatives", [])
                                if (folder / x["path"]).exists()), None)
         out.append(c)
-    order = {"running": 0, "organic": 1, "paused": 2, "draft": 3, "off": 4}
+    order = {"running": 0, "organic": 1, "ready": 2, "paused": 3, "draft": 4, "off": 5}
     return sorted(out, key=lambda c: (order.get(c.get("status"), 9), -int((c.get("dates") or {}).get("end", "0").replace("-", "") or 0)))
 
 
@@ -1187,6 +1187,10 @@ def main():
     import radar_page
     rout, rd = radar_page.build(CLIENTS / client, hub_dir)
     print(f"✅ {rout.relative_to(ROOT)} · " + (f"רדאר של {rd['cur']['date']}, {len(rd['weeks'])} שבועות" if rd else "אין עדיין בריף"))
+    # דפי הנחיתה (landings_page.py) - כל מה שבאוויר ב-public/ + טיוטות, עם בדיקת "עונה" ולידים חיים.
+    import landings_page
+    lout, ld = landings_page.build(CLIENTS / client, hub_dir, data["campaigns"], make_thumb, PUBLIC, TEMP_BASE)
+    print(f"✅ {lout.relative_to(ROOT)} · {len(ld['live']) + len(ld['general'])} דפים באוויר, {len(ld['drafts'])} בעבודה")
     # דף השער (portal_page.py) - ציבורי בשורש של hub.madpesa.co.il, הכרטיסים נעולים עד הכניסה.
     import portal_page
     print(f"✅ {portal_page.build(CLIENTS / client, hub_dir).relative_to(ROOT)} · דף השער")
