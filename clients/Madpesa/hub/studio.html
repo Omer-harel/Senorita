@@ -102,6 +102,26 @@ h2{font-size:17px;font-weight:800;margin-block:12px 8px;color:var(--soft)}
 .wk h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;font-weight:800}.wk h3 small{font-weight:500;color:var(--muted);font-size:13px}
 .wk ul{list-style:none;display:grid;gap:3px;font-size:14px;color:var(--soft)}.wk li span{color:var(--muted)}.wk li.skip{opacity:.55}
 .wk .msg{font-size:13px}.wk .err{color:#FFC170}.wk .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pv{border:0;padding:0;background:transparent;max-inline-size:min(560px,96vw);inline-size:100%;margin:auto;color:var(--ink)}
+.pv::backdrop{background:rgba(5,10,12,.78);backdrop-filter:blur(4px)}
+.pv-in{background:#111E23;border:1px solid var(--edge);border-radius:20px;max-block-size:92vh;overflow:auto}
+.pv header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:#111E23;border-block-end:1px solid var(--line)}
+.pv header h2{font-size:17px;margin:0}.pv .x{margin-inline-start:auto;inline-size:40px;block-size:40px;border-radius:50%;border:1px solid var(--edge);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+.pv-tabs{display:flex;gap:4px;background:rgba(255,255,255,.06);border-radius:999px;padding:3px}
+.pv-tabs button{border:0;background:transparent;color:var(--soft);padding:6px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.pv-tabs button[aria-selected=true]{background:var(--brand);color:#0B1418;font-weight:700}
+#pv-body{padding:16px;display:grid;gap:22px}
+.pvp{background:#fff;color:#1c1e21;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.pvp .who{display:flex;align-items:center;gap:10px;padding:10px 12px}.pvp .who i{inline-size:36px;block-size:36px;border-radius:50%;background:#13ABBD;flex:none}
+.pvp .who b{display:block;font-size:14px}.pvp .who small{color:#65676b;font-size:12px}
+.pvp .cap{padding:2px 12px 12px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.pvp .cap a{color:#1b74e4}
+.pvp.ig .cap{padding-block-start:10px}.pvp.ig .cap b{margin-inline-end:6px}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#000}.car img{flex:0 0 100%;inline-size:100%;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:center}
+.car-n{font-size:12px;color:#65676b;padding:6px 12px 0}
+.pvs{margin-inline:auto;inline-size:min(300px,80%);aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.pvs img,.pvs video{inline-size:100%;block-size:100%;object-fit:cover}
+.pvh{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center;margin-block-end:8px}.pvh b{color:var(--ink)}
+.pv-none{color:var(--muted);font-size:14px}
 .meta-list{font-size:13px;color:var(--muted);margin-block-start:14px}.meta-list summary{cursor:pointer;font-weight:700;color:var(--soft)}
 .meta-list ul{list-style:none;padding-block-start:6px;display:grid;gap:3px}
 .comp{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--edge);border-radius:20px;padding:18px;display:grid;align-content:start;gap:14px;
@@ -200,6 +220,7 @@ body[data-view=compose] .fab{display:none}
 <div class="grid">
 <section aria-labelledby="board-t">
 <div id="weeks" class="weeks"></div>
+<dialog id="pv" class="pv" aria-labelledby="pv-t"><div class="pv-in"><header><h2 id="pv-t">תצוגה מקדימה</h2><div class="pv-tabs" role="tablist"><button type="button" role="tab" data-pvnet="facebook" aria-selected="true">פייסבוק</button><button type="button" role="tab" data-pvnet="instagram" aria-selected="false">אינסטגרם</button></div><button type="button" class="x" id="pv-close" aria-label="סגירה">×</button></header><div id="pv-body"></div></div></dialog>
 <h2 id="board-t">הלוח</h2>
 <div id="board"></div>
 <p class="legend"><span class="st draft">טיוטה</span><span class="st wait">מחכה למק</span><span class="st sched">מתוזמן</span><span class="st pub">פורסם</span><span class="st fail">נכשל</span><span>· כרטיס כתום = שלך · בלי תג = פוסט לפיד</span></p>
@@ -335,10 +356,26 @@ function weekCard(w){var ap=state.approvals[w.week]||{},st=APST[ap.status],busy=
  if(!w.ok)h+='<p class="msg err">'+ICO.warn+' הבדיקה במק לא עברה: '+esc((w.errors||[]).join(' · '))+'</p>';
  else if((w.warnings||[]).length)h+='<p class="msg">'+ICO.warn+' '+esc(w.warnings.join(' · '))+'</p>';
  if(ap.status==='failed'&&ap.error)h+='<p class="msg err">'+esc(ap.error)+'</p>';
- h+='<div class="acts">';
+ h+='<div class="acts">'+((w.preview||[]).length?'<button type="button" class="btn ghost" data-wk-pv="'+esc(w.week)+'">תצוגה מקדימה</button>':'');
  if(busy)h+=(ap.status==='ready'?'<button type="button" class="btn ghost sm" data-wk-unready="'+esc(w.week)+'">ביטול</button>':'')+'<span class="muted" style="font-size:13px">אישרת '+ago(ap.at)+'. המק מתזמן בסבב הבא (עד דקה).</span>';
  else if(w.ok&&w.pending)h+='<button type="button" class="btn warm" data-wk-ready="'+esc(w.week)+'" data-hash="'+esc(w.hash)+'">'+ICO.ok+'לתזמון ('+w.pending+' פריטים)</button><span class="muted" style="font-size:13px">נבדק במק '+ago(w.at)+'. רק פרסום אורגני, בלי עלות.</span>';
  return h+'</div></article>'}
+var pvWeek=null,pvNet='facebook';
+function capHtml(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+function pvPost(p,net){var when=p.time==='now'?'מיד':(dmy(p.time)+' '+hm(p.time)),k=p.kind||'post';
+ var head='<div class="pvh"><b>'+esc(p.name)+'</b><span>'+esc(wd(dayOf(p.time)))+' '+esc(when)+'</span>'+kindChip(k)+'</div>';
+ if((p.platforms||[]).indexOf(net)<0)return head+'<p class="pv-none">הפוסט הזה לא עולה ב'+(net==='facebook'?'פייסבוק':'אינסטגרם')+'.</p>';
+ var media=p.video?'<video src="../'+esc(p.video)+'" controls playsinline preload="metadata"></video>':'';
+ var imgs=(p.images||[]).map(function(src,i){return '<img src="../'+src.split('/').map(encodeURIComponent).join('/')+'" alt="'+esc((p.alt||[])[i]||'')+'" loading="lazy">'}).join('');
+ if(k==='story'){var f=(p.images||[])[0];return head+'<div class="pvs">'+(media||(f?'<img src="../'+f.split('/').map(encodeURIComponent).join('/')+'" alt="">':''))+'</div>'}
+ var cap=net==='facebook'?p.caption_facebook:p.caption_instagram;var car=media?'<div class="car">'+media+'</div>':(imgs?'<div class="car">'+imgs+'</div>':'');
+ var n=(p.images||[]).length>1?'<p class="car-n">קרוסלה של '+p.images.length+' - גוללים הצידה</p>':'';
+ if(net==='facebook')return head+'<article class="pvp fb"><div class="who"><i></i><div><b>מַּדְפֵּסָה - סדנת דפוס</b><small>'+esc(when)+'</small></div></div><div class="cap">'+capHtml(cap)+'</div>'+car+n+'</article>';
+ return head+'<article class="pvp ig"><div class="who"><i></i><div><b>madpesa</b></div></div>'+car+n+'<div class="cap"><b>madpesa</b>'+capHtml(cap)+'</div></article>'}
+function renderPv(){var w=(state.board.weeks||[]).filter(function(x){return x.week===pvWeek})[0];if(!w)return;$('#pv-t').textContent=w.title||w.week;
+ document.querySelectorAll('[data-pvnet]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.pvnet===pvNet))});
+ $('#pv-body').innerHTML=(w.preview||[]).map(function(p){return '<section>'+pvPost(p,pvNet)+'</section>'}).join('')||'<p class="pv-none">אין מה להציג.</p>'}
+function openPv(week){pvWeek=week;pvNet='facebook';renderPv();var d=$('#pv');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 function renderWeeks(){var ws=(state.board.weeks||[]);$('#weeks').innerHTML=ws.length?'<h2>מחכה לאישור שלך</h2>'+ws.map(weekCard).join(''):''}
 function weekAction(week,action,hash){var b=document.querySelector('[data-wk-ready="'+week+'"],[data-wk-unready="'+week+'"]');if(b)b.disabled=true;
  return api(API+'/week',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({week:week,action:action,hash:hash||''})})
@@ -465,7 +502,11 @@ function act(a){if(!state.open)return;
  if(a==='delete'){if(!confirm('למחוק את הפוסט ואת התמונות שלו?'))return;return api(API+'/post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:state.open.id,action:'delete'})}).then(function(){delete document.body.dataset.view;idle();load()}).catch(function(e){setMsg(e.message)})}}
 
 // ---- אירועים ----
-document.addEventListener('click',function(e){var wk=e.target.closest('[data-wk-ready]');if(wk){if(confirm('לתזמן את חבילת השבוע של מאיה? כל מה שברשימה ועוד לא מתוזמן ייכנס לתזמון בפייסבוק ובאינסטגרם.'))weekAction(wk.dataset.wkReady,'ready',wk.dataset.hash);return}
+document.addEventListener('click',function(e){var pv=e.target.closest('[data-wk-pv]');if(pv){openPv(pv.dataset.wkPv);return}
+ var pn=e.target.closest('[data-pvnet]');if(pn){pvNet=pn.dataset.pvnet;renderPv();return}
+ if(e.target.closest('#pv-close')){$('#pv').close();return}
+ if(e.target.id==='pv'){$('#pv').close();return}
+ var wk=e.target.closest('[data-wk-ready]');if(wk){if(confirm('לתזמן את חבילת השבוע של מאיה? כל מה שברשימה ועוד לא מתוזמן ייכנס לתזמון בפייסבוק ובאינסטגרם.'))weekAction(wk.dataset.wkReady,'ready',wk.dataset.hash);return}
  var wu=e.target.closest('[data-wk-unready]');if(wu){weekAction(wu.dataset.wkUnready,'unready');return}
  if(e.target.closest('#same-tog')){e.preventDefault();if(!editable())return;var tg=$('#same-tog');tg.classList.toggle('on');$('#tab-ig').hidden=!tg.classList.contains('on');selectCap(tg.classList.contains('on')?'instagram':'facebook');markDirty();return}
  var t=e.target.closest('button,a');if(!t)return;
