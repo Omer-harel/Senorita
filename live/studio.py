@@ -18,6 +18,7 @@
 #      (הדרישות של Meta: moov בהתחלה, 9:16, סטורי עד 60 שניות, ריל עד 90), ופריים לכריכה. ההמרה והכריכה עולות לדלי
 #      (הכרטיס מציג את הכריכה) ונכנסות לתיקייה שנדחפת ל-git - השעון בענן מעלה מהם. סטורי בשתי הרשתות וריל באינסטגרם
 #      הולכים לתור של השעון; ריל בפייסבוק מתוזמן ב-Meta. הביטול של סטורי (גם בפייסבוק) - דרך הכלי.
+#   6. (מ-08/11/2026) חבילות השבוע של מאיה - "לתזמון" לכל חבילה מהדף. ראו "חבילות השבוע של מאיה" למטה.
 #
 # הכלי הנעול לא משתנה. הסקריפט הזה לא מדבר עם Meta בכלל - רק מריץ אותו. --confirm רק לשורות ready של הסטודיו.
 
@@ -504,6 +505,12 @@ def tick():
             log(f"#{row['id']}: הכלי לא סיים בזמן")
             if row["status"] == "ready":
                 patch(row, {"status": "failed", "error": "הכלי הנעול לא סיים בזמן - לנסות שוב"})
+    try:
+        handle_weeks()
+    except (supa.SupaError, RuntimeError) as e:
+        log(f"חבילות: {e}")
+    except subprocess.TimeoutExpired:
+        log("חבילות: הכלי לא סיים בזמן")
     print("changed" if changed else "quiet")
 
 
@@ -600,6 +607,151 @@ def handle_scheduled(row):
             log(f"#{row['id']}: ה-push הצליח בניסיון חוזר")
 
 
+# ---------- חבילות השבוע של מאיה: "לתזמון" מהדף (מתן 08/11/2026) ----------
+# מאיה כותבת clients/<לקוח>/organic/<תאריך>/schedule.json אחרי שמתן בוחר גרסאות. sync מריץ עליה את הכלי הנעול בלי
+# --confirm ומציג בסטודיו מה יתוזמן (board.weeks). הלחיצה "לתזמון" מאחורי הכניסה היא ה"כן" של מתן לחבילה הזו בדיוק
+# (טביעת אצבע של schedule.json והקבצים) - השרת כותב שורה approve:<תיקייה> ב-studio_sync, ו-tick כאן: בודק שהחבילה
+# לא השתנתה מאז, dry-run טרי, ורק אז אותה פקודה עם --confirm, ו-commit + push של התיקייה ושל queue.json.
+# הכלי מדלג לבד על מה שכבר מתוזמן או בתור. אורגני בלבד ($0) - שום דבר שעולה כסף לא עובר כאן.
+WEEK_ROW = "approve:"
+
+
+def week_dirs():
+    cdir = client_dir()
+    out = []
+    for f in sorted((cdir / "organic").glob("*/schedule.json")) + sorted((cdir / "campaigns").glob("*/organic/schedule.json")):
+        if "/organic/studio/" in f.as_posix():
+            continue
+        out.append(f.parent)
+    return out
+
+
+def week_rel(d):
+    return d.relative_to(client_dir()).as_posix()
+
+
+def week_hash(d):
+    """טביעת אצבע של החבילה: schedule.json וכל קובץ מדיה שהוא מפנה אליו (שם, גודל, זמן שינוי)."""
+    h = hashlib.sha256((d / "schedule.json").read_bytes())
+    try:
+        data = json.loads((d / "schedule.json").read_text(encoding="utf-8"))
+    except ValueError:
+        return h.hexdigest()[:16]
+    for p in data.get("posts", []):
+        for name in list(p.get("images") or []) + [p.get("video") or "", p.get("cover") or ""]:
+            f = d / name if name else None
+            if f and f.is_file():
+                st = f.stat()
+                h.update(f"{name}:{st.st_size}:{int(st.st_mtime)}".encode())
+    return h.hexdigest()[:16]
+
+
+ROW_RE = re.compile(r"^(\S+ \d{1,2}/\d{1,2} \d{2}:\d{2})\s+(facebook|instagram)\s+(\S+)\s+(.+?)\s{2,}")
+
+
+def week_check(d):
+    """dry-run של החבילה. מחזיר מה יתוזמן (פריטים שלא ידולגו), שגיאות ואזהרות. בלי --confirm."""
+    code, text = run([sys.executable, str(TOOL), "schedule", str(d)], timeout=300)
+    errors, warns = parse_tool(text)
+    if code != 0 and not errors:
+        errors = [text[-300:] or "הכלי נכשל בלי הסבר"]
+    items, lines = [], text.splitlines()
+    for i, l in enumerate(lines):
+        m = ROW_RE.match(l)
+        if not m:
+            continue
+        note = lines[i + 1].strip() if i + 1 < len(lines) and lines[i + 1].strip().startswith("↳") else ""
+        items.append({"when": m.group(1), "net": m.group(2), "kind": m.group(3), "name": m.group(4).strip(),
+                      "skip": "ידולג" in note, "note": note.lstrip("↳ ").strip()[:120]})
+    title = ""
+    try:
+        title = json.loads((d / "schedule.json").read_text(encoding="utf-8")).get("title") or ""
+    except ValueError:
+        pass
+    pending = [x for x in items if not x["skip"]]
+    return {"week": week_rel(d), "title": title, "hash": week_hash(d), "ok": code == 0 and not errors,
+            "errors": errors[:6], "warnings": warns[:6], "items": items, "pending": len(pending), "at": iso()}
+
+
+def weeks_board():
+    """לכל חבילה שיש בה עוד משהו לתזמן (או שאושרה לאחרונה) - תוצאת ה-dry-run, ללוח בסטודיו."""
+    out = []
+    now = dt.datetime.now(TZ_IL).strftime("%Y-%m-%dT%H:%M")
+    for d in week_dirs():
+        try:      # רק חבילות שיש בהן עוד משהו קדימה (חבילה שכל התאריכים בה עברו - לא מציגים)
+            times = [str(p.get("time") or "") for p in json.loads((d / "schedule.json").read_text(encoding="utf-8")).get("posts", [])]
+        except ValueError:
+            times = []
+        if not any(t == "now" or t[:16] >= now for t in times):
+            continue
+        try:
+            c = week_check(d)
+        except subprocess.TimeoutExpired:
+            c = {"week": week_rel(d), "title": "", "hash": week_hash(d), "ok": False, "errors": ["הבדיקה לא סיימה בזמן"],
+                 "warnings": [], "items": [], "pending": 0, "at": iso()}
+        if c["pending"]:
+            out.append(c)
+    return out
+
+
+def handle_weeks():
+    """אישורים מהדף (studio_sync, id = approve:<תיקייה>, status ready) ← תזמון אמיתי דרך הכלי הנעול."""
+    global changed
+    try:
+        got = supa.rest("GET", "studio_sync", {"select": "id,data", "id": f"like.{WEEK_ROW}*"})
+    except supa.SupaError as e:
+        log(f"חבילות: Supabase: {e}")
+        return
+    cdir = client_dir()
+    for r in got:
+        data = r.get("data") or {}
+        if data.get("status") != "ready":
+            continue
+        took = supa.rest("PATCH", "studio_sync", {"id": f"eq.{r['id']}", "data->>status": "eq.ready", "select": "id,data"},
+                         {"data": dict(data, status="working", taken_at=iso()), "updated_at": iso()}, "return=representation")
+        if not took:
+            continue
+        changed = True
+        rel = r["id"][len(WEEK_ROW):]
+        d = (cdir / rel).resolve()
+
+        def done(status, **kw):
+            supa.rest("PATCH", "studio_sync", {"id": f"eq.{r['id']}"},
+                      {"data": dict(data, status=status, done_at=iso(), **kw), "updated_at": iso()}, "return=minimal")
+
+        if cdir.resolve() not in d.parents or not (d / "schedule.json").is_file() or "/organic/studio/" in d.as_posix():
+            done("failed", error="החבילה לא נמצאה במק")
+            continue
+        if week_hash(d) != data.get("hash"):
+            done("failed", error="החבילה השתנתה מאז שאישרת (כיתוב, שעה או תמונה). לבדוק ולאשר שוב.")
+            log(f"חבילה {rel}: השתנתה מאז האישור - לא תוזמנה")
+            continue
+        check = week_check(d)
+        if not check["ok"]:
+            done("failed", error="; ".join(check["errors"])[:500] or "הבדיקה נכשלה", check=check)
+            event(f"חבילת השבוע {check['title'] or rel} לא תוזמנה: {(check['errors'] or ['?'])[0][:200]}")
+            continue
+        if not check["pending"]:
+            done("scheduled", note="הכול כבר היה מתוזמן או בתור", check=check)
+            continue
+        if any(x["net"] == "instagram" or x["kind"] == "סטורי" for x in check["items"]):
+            refresh_queue()
+        # ה"כן" של מתן לחבילה הזו (הלחיצה "לתזמון" מאחורי הכניסה, מתן 08/11/2026). רק כאן, ורק לתיקייה הזו.
+        code, text = run([sys.executable, str(TOOL), "schedule", str(d), "--confirm"], timeout=900)
+        errors, warns = parse_tool(text)
+        ok, note = push([f"clients/{cdir.name}/{rel}", f"clients/{cdir.name}/organic/queue.json"],
+                        f"אורגני: תזמון חבילת השבוע {rel} (אושר מהדף)")
+        if code != 0:
+            done("failed", error="; ".join(errors)[:500] or text[-300:], pushed=ok, push_note=note)
+            event(f"חבילת השבוע {check['title'] or rel}: התזמון נכשל - {(errors or [text[-150:]])[0][:200]}")
+            log(f"חבילה {rel}: --confirm נכשל")
+            continue
+        done("scheduled", pushed=ok, push_note=note, count=check["pending"], warnings=warns[:6],
+             lines=[l for l in text.splitlines() if l.strip()][-10:])
+        event(f"חבילת השבוע {check['title'] or rel} תוזמנה: {check['pending']} פריטים" + ("" if ok else " (ה-push נכשל - לבדוק במק)"))
+        log(f"חבילה {rel}: תוזמנה ({check['pending']} פריטים){'' if ok else ' - push נכשל: ' + note}")
+
+
 # ---------- sync: הלוח ----------
 
 def sync():
@@ -633,7 +785,7 @@ def sync():
     queue = []
     for it in (json.loads((cdir / "organic" / "queue.json").read_text(encoding="utf-8")) if (cdir / "organic" / "queue.json").exists() else {}).get("items", []):
         queue.append({k: it.get(k) for k in ("key", "name", "time", "status", "permalink", "error")})
-    data = {"posts": posts, "facebook_scheduled": fb, "instagram_queue": queue, "at": iso(),
+    data = {"posts": posts, "facebook_scheduled": fb, "instagram_queue": queue, "at": iso(), "weeks": weeks_board(),
             "meta_ok": code == 0, "meta_note": "" if code == 0 else text[-200:]}
     supa.rest("POST", "studio_sync", {"on_conflict": "id"}, {"id": "board", "data": data, "updated_at": iso()},
               "resolution=merge-duplicates,return=minimal")

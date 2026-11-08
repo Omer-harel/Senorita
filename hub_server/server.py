@@ -22,7 +22,7 @@
 #     מאחורי הכניסה: GET /api/leads (רשימה), POST /api/leads/update (מצב/הערה/סכום), POST /api/leads/add (ליד ידני).
 #   - הסטודיו (docs/organic-studio-plan.md, hub/studio.html): הפוסטים של מתן עצמו לפייסבוק ולאינסטגרם, מהטלפון.
 #     GET /api/studio (הלוח: הפוסטים שלו + תמונת המצב של הפוסטים של מאיה מהמק), POST /api/studio/post (שמירה /
-#     "לתזמון" / ביטול / מחיקה), POST /api/studio/upload (תמונה אחת עד 10MB, או סרטון עד 50MB לסטורי/ריל - גוף גולמי
+#     "לתזמון" / ביטול / מחיקה), POST /api/studio/week ("לתזמון" לחבילת שבוע של מאיה, 08/11/2026), POST /api/studio/upload (תמונה אחת עד 10MB, או סרטון עד 50MB לסטורי/ריל - גוף גולמי
 #     ← דלי Storage פרטי), POST /api/studio/image/remove (תמונה או סרטון), GET /api/studio/file?p= (מהדלי, רק אחרי כניסה).
 #     מ-06/11/2026 לפוסט יש kind: post (פיד) · story (9:16, בלי כיתוב, קריאה לפעולה צרובה) · reel (וידאו עם כיתוב).
 #     השרת לא מדבר עם Meta בכלל: הוא רק שומר את הפוסט ב-studio_posts. ה-runner במק (live/studio.py) לוקח שורה
@@ -670,6 +670,10 @@ LOGIN_PAGE = _build_login_page()
 
 # ---------- השרת ----------
 
+# "לתזמון" לחבילות השבוע של מאיה (מתן 08/11/2026): שורה approve:<תיקייה> ב-studio_sync. המק (live/studio.py) מבצע.
+WEEK_ROW = "approve:"
+WEEK_RE = re.compile(r"^(organic/\d{4}-\d{2}-\d{2}[\w-]*|campaigns/[\w-]+/organic)$")
+
 class Hub(BaseHTTPRequestHandler):
     server_version = "madpesa-hub"
     sys_version = ""
@@ -1148,6 +1152,8 @@ class Hub(BaseHTTPRequestHandler):
             posts = supa.rest("GET", "studio_posts", {"select": studio_fields(), "or": f"(time.gte.{since},time.is.null)",
                                                       "order": "time.asc.nullslast,id.desc", "limit": "200"})
             board = supa.rest("GET", "studio_sync", {"select": "data,updated_at", "id": "eq.board"})
+            approvals = {r["id"][len(WEEK_ROW):]: r.get("data") or {}
+                         for r in supa.rest("GET", "studio_sync", {"select": "id,data", "id": f"like.{WEEK_ROW}*"})}
             runner = live_snapshot().get("runner")
         except supa.SupaError as e:
             if str(e).startswith("404"):
@@ -1156,6 +1162,7 @@ class Hub(BaseHTTPRequestHandler):
             return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
         b = board[0] if board else {}
         self.send_json(200, {"posts": posts, "board": b.get("data") or {}, "board_at": b.get("updated_at"),
+                             "approvals": approvals,
                              "legacy": _studio_probe["legacy"],     # הטבלה עוד בלי סטורי/ריל - הדף מסתיר את בורר הסוג
                              "runner": runner, "now_il": il_now().strftime("%Y-%m-%dT%H:%M"), "now": now_iso(),
                              "limits": {"min_lead_min": STUDIO_MIN_LEAD_MIN, "max_ahead_days": STUDIO_MAX_AHEAD_DAYS,
@@ -1234,6 +1241,52 @@ class Hub(BaseHTTPRequestHandler):
         if not rows:
             return self.send_json(409, {"error": "הפוסט השתנה בינתיים - לרענן"})
         self.send_json(200, {"ok": True, "item": rows[0]})
+
+    def api_studio_week(self):
+        """"לתזמון" לחבילת שבוע של מאיה (מתן 08/11/2026). מאחורי כניסה. רק חבילה שבלוח מהמק, שה-dry-run שלה תקין ויש בה
+        מה לתזמן, ורק בטביעת האצבע שמתן ראה (hash) - אם החבילה השתנתה מאז, המק לא יתזמן. ready = ה"כן" של מתן;
+        ה-runner במק מריץ את הכלי הנעול עם --confirm על התיקייה הזו בלבד. unready - רק לפני שהמק לקח."""
+        got = self.read_json_body()
+        if got is None:
+            return
+        email, d = got
+        week, action, h = str(d.get("week") or ""), str(d.get("action") or ""), str(d.get("hash") or "")
+        if action not in ("ready", "unready") or not WEEK_RE.match(week):
+            return self.send_json(400, {"error": "בקשה לא תקינה"})
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        rid = WEEK_ROW + week
+        try:
+            if action == "unready":
+                rows = supa.rest("PATCH", "studio_sync", {"id": f"eq.{rid}", "data->>status": "eq.ready", "select": "id,data"},
+                                 {"data": {"status": "cancelled", "by": email, "at": now_iso()}, "updated_at": now_iso()},
+                                 "return=representation")
+                if not rows:
+                    cur = supa.rest("GET", "studio_sync", {"select": "data", "id": f"eq.{rid}"})
+                    if not cur:
+                        return self.send_json(409, {"error": "אין אישור פתוח לחבילה הזו"})
+                    return self.send_json(409, {"error": "המק כבר לקח את החבילה - אי אפשר לבטל מכאן"})
+                return self.send_json(200, {"ok": True, "approval": rows[0]["data"]})
+            board = supa.rest("GET", "studio_sync", {"select": "data", "id": "eq.board"})
+            weeks = {w.get("week"): w for w in ((board[0].get("data") or {}).get("weeks") or [])} if board else {}
+            w = weeks.get(week)
+            if not w:
+                return self.send_json(404, {"error": "החבילה לא בלוח (אולי כבר תוזמנה) - לרענן"})
+            if not w.get("ok") or not w.get("pending"):
+                return self.send_json(400, {"error": "הבדיקה במק לא עברה, או שאין בחבילה מה לתזמן"})
+            if h != w.get("hash"):
+                return self.send_json(409, {"error": "החבילה השתנתה במק מאז שהדף נטען - לרענן ולבדוק שוב"})
+            cur = supa.rest("GET", "studio_sync", {"select": "data", "id": f"eq.{rid}"})
+            if cur and (cur[0].get("data") or {}).get("status") in ("ready", "working"):
+                return self.send_json(409, {"error": "החבילה כבר בדרך לתזמון"})
+            data = {"status": "ready", "hash": h, "by": email, "at": now_iso(), "pending": w.get("pending"),
+                    "title": w.get("title") or ""}
+            supa.rest("POST", "studio_sync", {"on_conflict": "id"}, {"id": rid, "data": data, "updated_at": now_iso()},
+                      "resolution=merge-duplicates,return=minimal")
+        except supa.SupaError:
+            sys.stderr.write("supabase studio week write failed\n")
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        self.send_json(200, {"ok": True, "approval": data})
 
     def api_studio_upload(self):
         """תמונה אחת (עד 10MB) או סרטון (עד 50MB, לסטורי/ריל) מהטלפון, בגוף הבקשה כמו שהיא (בלי multipart).
@@ -1351,6 +1404,8 @@ class Hub(BaseHTTPRequestHandler):
             return self.do_login()
         if path == "/api/studio/post":
             return self.api_studio_post()
+        if path == "/api/studio/week":
+            return self.api_studio_week()
         if path == "/api/studio/upload":
             return self.api_studio_upload()
         if path == "/api/studio/image/remove":
