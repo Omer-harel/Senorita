@@ -39,8 +39,8 @@ PROVIDER_NAME = {"runway": "Runway", "elevenlabs": "ElevenLabs", "openai": "Open
 KIND_NAME = {"video": "קליפ וידאו", "tts": "קריינות", "music": "מוזיקה", "image": "תמונה", "fixed": "מוזיקה"}
 FIXED = [{"name": "אחסון hub.madpesa.co.il", "vendor": "DigitalOcean", "usd_month": 5.0, "since": "2026-11-03"},
          {"name": "דפי הנחיתה go.madpesa.co.il", "vendor": "DigitalOcean", "usd_month": 0.0, "since": "2026-10-28"}]
-HEALTH_URLS = {"hub": "https://madpesa-hub-6z7k4.ondigitalocean.app/healthz",
-               "landing": "https://madpesa-go-8mwnt.ondigitalocean.app/"}
+HEALTH_URLS = {"hub": "https://hub.madpesa.co.il/healthz",
+               "landing": "https://go.madpesa.co.il/"}
 GH_REPO = "MatanNavon2024/Marketing-For-Madpesa"
 STALE_WAIT_DAYS = 2      # עבודה שמחכה למתן יותר מזה = אזהרה
 RESOLVED_LOG = ROOT / "logs" / "resolved-incidents.jsonl"

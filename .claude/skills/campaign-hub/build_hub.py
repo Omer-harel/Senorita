@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 CLIENTS = ROOT / "clients"
 PUBLIC = ROOT / "public"
-TEMP_BASE = "https://madpesa-go-8mwnt.ondigitalocean.app"
+TEMP_BASE = "https://go.madpesa.co.il"   # הדומיין הקבוע פעיל מ-08/11/2026 (הזמני היה madpesa-go-8mwnt.ondigitalocean.app)
 ACTIVE = ("running", "organic", "ready", "paused", "draft")
 
 
