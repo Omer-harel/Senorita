@@ -4,6 +4,11 @@
 # App ID: f672f34a-d208-4130-bc42-e4976144f40b · כתובת זמנית: https://madpesa-hub-6z7k4.ondigitalocean.app (נוצרה 03/11/2026)
 # ההקמה והתחזוקה: docs/hub-hosting.md. עריכת הקובץ לא משנה כלום ב-DO עד doctl apps update.
 #
+# ⚠️ אזהרה (08/11/2026): לא להריץ `doctl apps update ... --spec .do/hub.yaml`. העדכון מחליף את כל ההגדרות,
+# ומשתני הסביבה ברמת האפליקציה (HUB_USER, HUB_PASSWORD, HUB_ALLOWED_EMAILS, SUPABASE_URL, SUPABASE_SERVICE_KEY)
+# שהוזנו בדשבורד לא כתובים כאן - ולכן נמחקים. כך קרה ב-08/11. לשינוי: `doctl apps spec get <id> > /tmp/x.yaml`,
+# לערוך שם (הערכים הסודיים מוצפנים כ-EV[...] ונשמרים), ו-update מהקובץ הזה. או פשוט בדשבורד.
+#
 # משתני הסביבה הסודיים לא כתובים כאן: מתן מזין בדשבורד של DO (App → Settings → hub → Environment Variables):
 #   HUB_USER + HUB_PASSWORD (Encrypt) - כניסה עם סיסמה, עובד גם בכתובת הזמנית
 #   HUB_ALLOWED_EMAILS (כניסת Google של מדפסה, רק ב-hub.madpesa.co.il)   GITHUB_TOKEN (Encrypt; Issues של הריפו בלבד)

@@ -91,7 +91,7 @@ DigitalOcean → Apps → `madpesa-hub` → Settings → `hub` → Environment V
 `https://<DefaultIngress>/healthz` מחזיר `ok`. כל דף אחר מפנה ל-`/login`, ושם נכנסים עם שם המשתמש והסיסמה. כניסת Google לא תעבוד בכתובת הזמנית - העוגייה של מדפסה מגיעה רק ל-`*.madpesa.co.il`.
 
 ### ה. הדומיין hub.madpesa.co.il
-1. להסיר את ה-`#` מבלוק ה-`domains:` ב-`.do/hub.yaml` → `doctl apps update f672f34a-d208-4130-bc42-e4976144f40b --spec .do/hub.yaml`.
+1. ✅ נעשה 08/11/2026 - הדומיין hub.madpesa.co.il נוסף. **אבל** ה-update מ-`.do/hub.yaml` מחק את משתני הסביבה של האפליקציה (הם לא כתובים בקובץ), ומתן הזין אותם מחדש בדשבורד. **מעכשיו לא מעדכנים מהקובץ:** `doctl apps spec get <id>` → עריכה → update, או בדשבורד.
 2. ב-**Box**, ב-DNS של `madpesa.co.il`: רשומת **CNAME** בשם `hub` → `madpesa-hub-6z7k4.ondigitalocean.app.`
    באותה הזדמנות - גם `go` → `madpesa-go-8mwnt.ondigitalocean.app.` לדפי הנחיתה, שעוד חסרה.
 3. לחכות שהדומיין יהיה ACTIVE ב-DO (תעודת HTTPS אוטומטית), ולהיכנס מהטלפון ומהמחשב.
