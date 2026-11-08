@@ -1,0 +1,13 @@
+{
+  "saved_at": "2026-11-05T15:56:27.582636+00:00",
+  "client": "Madpesa",
+  "campaign": "agents-explainer",
+  "kind": "image",
+  "source": "https://dnznrvs05pmza.cloudfront.net/magnific_precision_upscaler_v2/daaf0b43-d8fb-4256-a01d-79a5e86a9305/daaf0b43-d8fb-4256-a01d-79a5e86a9305.png",
+  "bytes": 4137897,
+  "duration_sec": null,
+  "tool": "upscale_image",
+  "model": "runway upscaler 2x sublime",
+  "credits": 25,
+  "note": "רקע דף השער - התמונה של מתן מוגדלת פי 2, אישור 05/11/2026"
+}
