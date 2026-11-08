@@ -9,7 +9,7 @@
 ## 📁 איפה הקבצים
 
 **תיקיית השבוע:**
-`/Users/matannavon/code/Marketing For Madpesa/clients/Madpesa/organic/2026-11-15/`
+`/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/organic/2026-11-15/`
 
 | פוסט | קבצים | מצב |
 |---|---|---|

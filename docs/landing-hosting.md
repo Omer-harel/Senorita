@@ -57,7 +57,7 @@ DIGITALOCEAN_ACCESS_TOKEN=...
 
 ### ב. יצירת האפליקציה (בלי דומיין בשלב הזה)
 ```bash
-cd "/Users/matannavon/code/Marketing For Madpesa"
+cd "/Users/madpesa2/code/madpesa-marketing-studio"
 export DIGITALOCEAN_ACCESS_TOKEN="$(grep '^DIGITALOCEAN_ACCESS_TOKEN=' .env | cut -d= -f2- | tr -d '"'"'"'')"
 doctl account get --format Email,UUID        # רק מאמת שהטוקן עובד
 doctl apps spec validate .do/app.yaml         # בדיקת סכמה

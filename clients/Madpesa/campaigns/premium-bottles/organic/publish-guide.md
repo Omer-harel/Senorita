@@ -8,7 +8,7 @@
 ## 📁 איפה הקבצים
 
 **תיקיית הפוסטים:**
-`/Users/matannavon/code/Marketing For Madpesa/clients/Madpesa/campaigns/premium-bottles/organic/`
+`/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/campaigns/premium-bottles/organic/`
 
 | פוסט | קובץ תמונה | מצב |
 |---|---|---|

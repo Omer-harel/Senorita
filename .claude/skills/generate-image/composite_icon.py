@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image, ImageFilter
-A="/Users/matannavon/code/Marketing For Madpesa/clients/Madpesa/campaigns/winter-gear/creatives"
-ICON="/Users/matannavon/code/Marketing For Madpesa/clients/Madpesa/assets/logo-icon.png"
+A="/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/campaigns/winter-gear/creatives"
+ICON="/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/assets/logo-icon.png"
 CFG = {   # box fully containing the old mark, lift for the texture source
  'winter-final-1-1.png': ((414,716,474,782), 78),
  'winter-final-2-1.png': ((604,630,662,684), 64),

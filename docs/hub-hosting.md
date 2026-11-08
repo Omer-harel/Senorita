@@ -66,7 +66,7 @@ github.com → Settings → Developer settings → Personal access tokens → **
 ### ב. יצירת האפליקציה (dry-run, "כן", ואז יצירה)
 הקוד חייב להיות ב-`main` ב-GitHub לפני היצירה (DigitalOcean בונה משם).
 ```bash
-cd "/Users/matannavon/code/Marketing For Madpesa"
+cd "/Users/madpesa2/code/madpesa-marketing-studio"
 export DIGITALOCEAN_ACCESS_TOKEN="$(grep '^DIGITALOCEAN_ACCESS_TOKEN=' .env | cut -d= -f2- | tr -d '"'"'"'')"
 doctl apps spec validate .do/hub.yaml
 doctl apps propose --spec .do/hub.yaml       # dry-run: גישה לריפו + עלות חודשית

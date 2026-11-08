@@ -9,7 +9,7 @@
 ## 📁 איפה הקבצים
 
 **תיקיית הפוסטים:**
-`/Users/matannavon/code/Marketing For Madpesa/clients/Madpesa/organic/2026-11-08/`
+`/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/organic/2026-11-08/`
 
 | פוסט | קובץ תמונה | מצב |
 |---|---|---|
