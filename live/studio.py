@@ -663,20 +663,38 @@ def week_check(d):
         note = lines[i + 1].strip() if i + 1 < len(lines) and lines[i + 1].strip().startswith("↳") else ""
         items.append({"when": m.group(1), "net": m.group(2), "kind": m.group(3), "name": m.group(4).strip(),
                       "skip": "ידולג" in note, "note": note.lstrip("↳ ").strip()[:120]})
-    title = ""
+    title, preview = "", []
     try:
-        title = json.loads((d / "schedule.json").read_text(encoding="utf-8")).get("title") or ""
+        data = json.loads((d / "schedule.json").read_text(encoding="utf-8"))
+        title = data.get("title") or ""
+        rel = week_rel(d)
+        for p in data.get("posts", []):      # התצוגה המקדימה בסטודיו: הכיתובים המלאים, והמדיה מהריפו (השרת מגיש מאחורי הכניסה)
+            media = [f"{rel}/{n}" for n in (p.get("images") or []) if (d / n).is_file()]
+            preview.append({"id": p.get("id"), "name": p.get("name") or p.get("id"), "kind": p.get("kind") or "post",
+                            "time": p.get("time"), "platforms": p.get("platforms") or [],
+                            "caption_facebook": p.get("caption_facebook") or "", "caption_instagram": p.get("caption_instagram") or "",
+                            "images": media, "video": f"{rel}/{p['video']}" if p.get("video") and (d / p["video"]).is_file() else None,
+                            "alt": p.get("alt_text") or []})
     except ValueError:
         pass
     pending = [x for x in items if not x["skip"]]
     return {"week": week_rel(d), "title": title, "hash": week_hash(d), "ok": code == 0 and not errors,
-            "errors": errors[:6], "warnings": warns[:6], "items": items, "pending": len(pending), "at": iso()}
+            "errors": errors[:6], "warnings": warns[:6], "items": items, "pending": len(pending), "at": iso(),
+            "preview": preview}
 
 
 def weeks_board():
     """לכל חבילה שיש בה עוד משהו לתזמן (או שאושרה לאחרונה) - תוצאת ה-dry-run, ללוח בסטודיו."""
     out = []
     now = dt.datetime.now(TZ_IL).strftime("%Y-%m-%dT%H:%M")
+    recent = set()
+    try:
+        cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=3)).isoformat()
+        for r in supa.rest("GET", "studio_sync", {"select": "id,data", "id": f"like.{WEEK_ROW}*"}):
+            if str((r.get("data") or {}).get("done_at") or (r.get("data") or {}).get("at") or "") >= cutoff[:19]:
+                recent.add(r["id"][len(WEEK_ROW):])
+    except supa.SupaError:
+        pass
     for d in week_dirs():
         try:      # רק חבילות שיש בהן עוד משהו קדימה (חבילה שכל התאריכים בה עברו - לא מציגים)
             times = [str(p.get("time") or "") for p in json.loads((d / "schedule.json").read_text(encoding="utf-8")).get("posts", [])]
@@ -689,7 +707,7 @@ def weeks_board():
         except subprocess.TimeoutExpired:
             c = {"week": week_rel(d), "title": "", "hash": week_hash(d), "ok": False, "errors": ["הבדיקה לא סיימה בזמן"],
                  "warnings": [], "items": [], "pending": 0, "at": iso()}
-        if c["pending"]:
+        if c["pending"] or c["week"] in recent:
             out.append(c)
     return out
 
