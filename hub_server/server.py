@@ -22,7 +22,7 @@
 #     מאחורי הכניסה: GET /api/leads (רשימה), POST /api/leads/update (מצב/הערה/סכום), POST /api/leads/add (ליד ידני).
 #   - הסטודיו (docs/organic-studio-plan.md, hub/studio.html): הפוסטים של מתן עצמו לפייסבוק ולאינסטגרם, מהטלפון.
 #     GET /api/studio (הלוח: הפוסטים שלו + תמונת המצב של הפוסטים של מאיה מהמק), POST /api/studio/post (שמירה /
-#     "לתזמון" / ביטול / מחיקה), POST /api/studio/week ("לתזמון" לחבילת שבוע של מאיה, 08/11/2026), POST /api/studio/upload (תמונה אחת עד 10MB, או סרטון עד 50MB לסטורי/ריל - גוף גולמי
+#     "לתזמון" / ביטול / מחיקה), GET /api/approvals (מרכז האישורים), POST /api/studio/week ("לתזמון" לחבילת שבוע של מאיה, 08/11/2026), POST /api/studio/upload (תמונה אחת עד 10MB, או סרטון עד 50MB לסטורי/ריל - גוף גולמי
 #     ← דלי Storage פרטי), POST /api/studio/image/remove (תמונה או סרטון), GET /api/studio/file?p= (מהדלי, רק אחרי כניסה).
 #     מ-06/11/2026 לפוסט יש kind: post (פיד) · story (9:16, בלי כיתוב, קריאה לפעולה צרובה) · reel (וידאו עם כיתוב).
 #     השרת לא מדבר עם Meta בכלל: הוא רק שומר את הפוסט ב-studio_posts. ה-runner במק (live/studio.py) לוקח שורה
@@ -786,6 +786,8 @@ class Hub(BaseHTTPRequestHandler):
             return self.send(405, b'{"error":"method"}', "application/json")
         if path == "/api/studio":
             return self.api_studio()
+        if path == "/api/approvals":
+            return self.api_approvals()
         if path == "/api/studio/file":
             return self.api_studio_file()
         if path == "/api/me":
@@ -1241,6 +1243,46 @@ class Hub(BaseHTTPRequestHandler):
         if not rows:
             return self.send_json(409, {"error": "הפוסט השתנה בינתיים - לרענן"})
         self.send_json(200, {"ok": True, "item": rows[0]})
+
+    def api_approvals(self):
+        """מרכז האישורים (מתן 08/11/2026): כל מה שמחכה למתן במקום אחד. קריאה בלבד - התשובות דרך /api/asks ו-/api/studio/week.
+        ?count=1 - רק המספר, לתג באריח בדף השער."""
+        if self.api_user() is None:
+            return
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        week_ago = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 7 * 86400))
+        try:
+            asks = supa.rest("GET", "asks", {"select": "*", "or": f"(status.in.(open,forwarded),answered_at.gt.{week_ago})",
+                                             "order": "created_at.desc", "limit": "80"})
+            board = supa.rest("GET", "studio_sync", {"select": "data,updated_at", "id": "eq.board"})
+            approvals = {r["id"][len(WEEK_ROW):]: r.get("data") or {}
+                         for r in supa.rest("GET", "studio_sync", {"select": "id,data", "id": f"like.{WEEK_ROW}*"})}
+            runner = live_snapshot().get("runner")
+        except supa.SupaError:
+            sys.stderr.write("supabase approvals read failed\n")
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        b = board[0] if board else {}
+        weeks = (b.get("data") or {}).get("weeks") or []
+        # תוכניות חודשיות מהריפו (מה שנדחף אחרון): החודש הזה והבאים, ואם אין בהן "✅ אושר" בראש הקובץ - מחכות
+        this_month = il_now().strftime("%Y-%m")
+        plans = []
+        for f in sorted((ROOT / "organic").glob("plan-*.md")):
+            month = f.stem[5:]
+            if not re.fullmatch(r"\d{4}-\d{2}", month) or month < this_month:
+                continue
+            head = "\n".join(f.read_text(encoding="utf-8", errors="ignore").splitlines()[:6])
+            title = (head.splitlines() or [""])[0].lstrip("# ").strip()
+            plans.append({"month": month, "file": f"organic/{f.name}", "title": title, "approved": "✅ אושר" in head})
+        open_asks = [a for a in asks if a["status"] == "open"]
+        waiting_weeks = [w for w in weeks if w.get("ok") and w.get("pending")
+                         and (approvals.get(w.get("week")) or {}).get("status") not in ("ready", "working")]
+        count = len(open_asks) + len(waiting_weeks) + sum(1 for p in plans if not p["approved"])
+        if "count=1" in (urllib.parse.urlsplit(self.path).query or ""):
+            return self.send_json(200, {"count": count})
+        self.send_json(200, {"count": count, "asks": asks, "weeks": weeks, "approvals": approvals, "plans": plans,
+                             "board_at": b.get("updated_at"), "runner": runner, "now": now_iso(),
+                             "now_il": il_now().strftime("%Y-%m-%dT%H:%M")})
 
     def api_studio_week(self):
         """"לתזמון" לחבילת שבוע של מאיה (מתן 08/11/2026). מאחורי כניסה. רק חבילה שבלוח מהמק, שה-dry-run שלה תקין ויש בה

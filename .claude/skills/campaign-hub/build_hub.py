@@ -1191,6 +1191,9 @@ def main():
     import landings_page
     lout, ld = landings_page.build(CLIENTS / client, hub_dir, data["campaigns"], make_thumb, PUBLIC, TEMP_BASE)
     print(f"✅ {lout.relative_to(ROOT)} · {len(ld['live']) + len(ld['general'])} דפים באוויר, {len(ld['drafts'])} בעבודה")
+    # מרכז האישורים (approvals_page.py) - מעטפת; הנתונים חיים מ-/api/approvals אחרי כניסה.
+    import approvals_page
+    print(f"✅ {approvals_page.build(CLIENTS / client, hub_dir).relative_to(ROOT)} · מרכז האישורים (חי רק אונליין)")
     # דף השער (portal_page.py) - ציבורי בשורש של hub.madpesa.co.il, הכרטיסים נעולים עד הכניסה.
     import portal_page
     print(f"✅ {portal_page.build(CLIENTS / client, hub_dir).relative_to(ROOT)} · דף השער")

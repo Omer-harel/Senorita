@@ -29,14 +29,15 @@ EXTERNAL = [
 
 # שבעת הדפים: (שם, דף, גוון, אייקון, רחב במובייל)
 PAGES = [
+    ("אישורים", "/hub/approvals.html", "orange", "check", False),   # בדף עצמו: "מרכז האישורים" (הארוך לא נכנס באריח)
     ("קמפיינים", "/hub/index.html", "teal", "calendar", False),
     ("חדר הצוות", "/hub/team.html", "orange", "bot", False),
     ("לידים", "/hub/leads.html", "teal", "funnel", False),
     ("הסטודיו", "/hub/studio.html", "orange", "layers", False),
     ("מרכז הבקרה", "/hub/control.html", "teal", "bars", False),
     ("המנויים", "/hub/subscriptions.html", "orange", "card", False),
-    ("הרדאר", "/hub/radar.html", "teal", "radar", True),
-    ("דפי הנחיתה", "/hub/landings.html", "orange", "link", True),
+    ("הרדאר", "/hub/radar.html", "teal", "radar", False),
+    ("דפי הנחיתה", "/hub/landings.html", "teal", "link", False),
 ]
 
 ICONS = {
@@ -48,6 +49,7 @@ ICONS = {
     "bars": '<path d="M4 21h16M7 21v-6M12 21V9M17 21V4"/>',
     "card": '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>',
     "link": '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/>',
+    "check": '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
     "radar": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><path d="m12 12 5.5-5.5"/>',
     "facebook": '<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15Z"/>',
     "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/>',
@@ -120,7 +122,7 @@ html.open .out-h{display:inline-flex}
 color:var(--on-orange);font-size:21px;font-weight:700;text-shadow:none;box-shadow:0 12px 44px rgba(255,159,28,.32);transition:transform .2s,box-shadow .2s;cursor:pointer}
 .cta:hover{transform:translateY(-2px);box-shadow:0 14px 52px rgba(255,159,28,.45)}
 /* אריחי הדפים (זכוכית) */
-.tiles{flex:none;padding:0 var(--pad) 52px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px}
+.tiles{flex:none;padding:0 var(--pad) 52px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:18px}
 .tile{position:relative;overflow:hidden;height:clamp(104px,14.5vh,132px);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
 background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025) 45%,rgba(255,255,255,.04));-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
 border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.35);
@@ -130,6 +132,7 @@ transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease,backg
 .teal::after{left:-28%;background:rgba(46,196,201,.7)}.orange::after{right:-28%;background:rgba(255,159,28,.7)}
 .tileIcon{width:clamp(32px,3vw,46px);height:clamp(32px,3vw,46px);transition:filter .25s ease}
 .teal .tileIcon{color:var(--teal)}.orange .tileIcon{color:var(--orange)}
+.tile{position:relative}.tile .cnt{position:absolute;inset-block-start:8px;inset-inline-start:8px;min-inline-size:24px;block-size:24px;padding:0 7px;border-radius:999px;background:#FF9F1C;color:#1B1206;font-size:13px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 14px rgba(255,159,28,.6)}
 .tileLabel{font-size:clamp(15px,1.45vw,21px);font-weight:700;white-space:nowrap}
 .tile:hover,.tile:focus-visible{transform:translateY(-3px);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(255,255,255,.06));outline:none}
 .tile:hover::after,.tile:focus-visible::after{opacity:.9}
@@ -201,6 +204,10 @@ function openLogin(next){if(!dlg||!dlg.showModal)return false;nextInput.value=ne
   var u=document.getElementById('login-user');if(u)setTimeout(function(){u.focus();},50);return true;}
 function open(){h.classList.add('open');
   document.querySelectorAll('.tile[data-page]').forEach(function(a){a.href=a.dataset.page;});
+  /* מרכז האישורים: כמה דברים מחכים (רק אחרי כניסה) */
+  fetch('/api/approvals?count=1',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||!d.count)return;var t=document.querySelector('.tile[data-page="/hub/approvals.html"]');if(!t||t.querySelector('.cnt'))return;
+    var b=document.createElement('span');b.className='cnt';b.textContent=d.count;b.setAttribute('aria-label',d.count+' מחכים לאישור');t.appendChild(b);}).catch(function(){});
 }
 document.addEventListener('click',function(e){
   if(h.classList.contains('open'))return;
