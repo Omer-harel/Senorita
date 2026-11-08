@@ -118,5 +118,5 @@ doctl apps logs <app-id> --type build
 - [x] טוקן ב-`.env` (28/10/2026, תוקף 90 יום - לחדש עד סוף ינואר 2027)
 - [x] אפליקציה `madpesa-go` נוצרה (ID: `ae099292-8c22-41f9-9e9d-c01aa75be912` · DefaultIngress: `https://madpesa-go-8mwnt.ondigitalocean.app`)
 - [x] אימות בכתובת הזמנית עבר (28/10/2026: כל הנתיבים הציבוריים 200, כל הפרטיים 404, פיקסל מוזרק)
-- [ ] דומיין נוסף ב-DO + CNAME ב-Box (`go` → `madpesa-go-8mwnt.ondigitalocean.app`) → ACTIVE
+- [x] דומיין נוסף ב-DO + CNAME ב-Box (`go` → `madpesa-go-8mwnt.ondigitalocean.app`) → ACTIVE (08/11/2026; 4 הדפים פורסמו מחדש בלי --base-url)
 - [ ] פיקסל נבדק ב-Events Manager

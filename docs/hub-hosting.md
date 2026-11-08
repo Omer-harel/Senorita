@@ -20,10 +20,10 @@
 | קוד ב-GitHub | ✓ 03/11/2026 |
 | אפליקציה `madpesa-hub` | ✓ נוצרה 03/11/2026 · App ID `f672f34a-d208-4130-bc42-e4976144f40b` · `https://madpesa-hub-6z7k4.ondigitalocean.app` · כ-5$ לחודש |
 | בדיקה בכתובת הזמנית | ✓ `/healthz` מחזיר ok, כל דף מפנה לכניסה של מדפסה, נתיבים חסומים |
-| `HUB_USER` ו-`HUB_PASSWORD` בדשבורד (כניסה עם סיסמה) | ממתין למתן |
-| `HUB_ALLOWED_EMAILS` (כניסת Google, אחרי Box) ו-`GITHUB_TOKEN` (שליחה מהטלפון) | אופציונלי, ממתין למתן |
-| רשומות `hub` ו-`go` ב-Box | ממתין למתן (סיסמה) |
-| הדומיין בבלוק `domains` ב-`.do/hub.yaml` | אחרי Box |
+| `HUB_USER` ו-`HUB_PASSWORD` בדשבורד (כניסה עם סיסמה) | ✓ 08/11/2026 (הוזנו מחדש אחרי שה-update מהקובץ מחק אותם) |
+| `HUB_ALLOWED_EMAILS` (כניסת Google, אחרי Box) ו-`GITHUB_TOKEN` (שליחה מהטלפון) | ✓ HUB_ALLOWED_EMAILS=office@madpesa.co.il (08/11/2026) · GITHUB_TOKEN אופציונלי, לא הוזן |
+| רשומות `hub` ו-`go` ב-Box | ✓ 08/11/2026 |
+| הדומיין בבלוק `domains` ב-`.do/hub.yaml` | ✓ 08/11/2026 · hub.madpesa.co.il ACTIVE |
 | חדר הצוות החי (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`) | ✓ 04/11/2026 · פרויקט `madpesa-live` בארגון Free "Madpesa Agents" · המפתחות ב-DO וב-`.env` · anon חסום · ה-runner רץ ברקע במק · הקמה ב-`live/README.md` · התצוגה החיה ב-team.html - אחרי סשן ה-CTO |
 
 ## הדפים באתר
