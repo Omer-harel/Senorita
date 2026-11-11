@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* brand-film - כרטיס סיום (גרסה B): השאלה חוזרת באותה טיפוגרפיה של הפתיח,
+         "ממדפסה." נוחת אחריה צמוד ללוגו, ואז גלולת "דברו איתנו".
+         ריל 9:16, 4 שניות. טקסט רק בפס 168-1330. בלי סאונד. */
+      @font-face {
+        font-family: "Heebo";
+        src: url("assets/fonts/Heebo.ttf") format("truetype");
+        font-weight: 100 900;
+      }
+      :root { --ink: #181b1e; --white: #ffffff; --brand: #13abbd; --accent: #ea591b; --wa: #25d366; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Heebo", sans-serif; direction: rtl; color: var(--white); }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+
+      #q-bar { position: absolute; right: 72px; top: 190px; width: 150px; height: 18px; background: var(--accent); border-radius: 9px; }
+      #q { position: absolute; right: 72px; left: 72px; top: 240px; }
+      #q span { display: block; font-size: 150px; font-weight: 900; line-height: .96; letter-spacing: -4px; }
+
+      #a-panel { position: absolute; right: 0; left: 0; top: 580px; height: 330px; background: var(--brand); transform-origin: 100% 50%; }
+      #a { position: absolute; right: 72px; top: 612px; color: var(--ink); font-size: 232px; font-weight: 900; line-height: 1; letter-spacing: -7px; }
+      #logo { position: absolute; right: 72px; top: 950px; width: 380px; height: auto; filter: brightness(0) invert(1); }
+
+      #pill { position: absolute; left: 150px; top: 1128px; width: 780px; height: 176px; }
+      #pill-in { width: 100%; height: 100%; border-radius: 999px; background: var(--wa); color: var(--ink);
+        display: flex; align-items: center; justify-content: center; gap: 28px; font-size: 86px; font-weight: 900; }
+      #pill-in svg { width: 90px; height: 90px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1080" data-height="1920">
+      <div id="s1" class="clip scene" data-start="0" data-duration="4" data-track-index="1" style="z-index:1">
+        <div id="q-bar"></div>
+        <div id="q"><span id="q1">מאיפה הבאתם</span><span id="q2">את זה?</span></div>
+        <div id="a-panel"></div>
+        <div id="a">ממדפסה.</div>
+        <img id="logo" src="assets/logo.png" alt="" />
+        <div id="pill"><div id="pill-in">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.73-1.979z"/></svg>
+          דברו איתנו
+        </div></div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // השאלה נכנסת מהר, ואז התשובה: פס טורקיז נמתח מימין, "ממדפסה." נוחת, הלוגו לצידו, והגלולה בקפיץ.
+      tl.fromTo("#q-bar", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power2.out" }, 0.05);
+      tl.fromTo("#q1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 0.08);
+      tl.fromTo("#q2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 0.18);
+      tl.fromTo("#a-panel", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "expo.out" }, 0.75);
+      tl.fromTo("#a", { opacity: 0, x: 80, filter: "blur(12px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.3, ease: "power4.out" }, 0.9);
+      tl.fromTo("#logo", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 1.15);
+      tl.fromTo("#pill-in", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.4)" }, 1.45);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-11-11T18:46:46.533157+00:00",
+  "client": "Madpesa",
+  "campaign": "brand-film",
+  "kind": "clip",
+  "source": "https://dnznrvs05pmza.cloudfront.net/kling-3-0-pro/8f67f027-9cb3-48be-a403-8b8ff984926d/Close_up__the_laser_point_glides_slowly_along_the_engraved_letters_with_fine_orange_sparks_and_a_thi.mp4",
+  "bytes": 15571907,
+  "duration_sec": 5.04,
+  "tool": "runway",
+  "model": "kling-3-pro",
+  "seconds": 5,
+  "task": "8f67f027-9cb3-48be-a403-8b8ff984926d",
+  "start_frame": "creatives/start-bottle-1.png",
+  "prompt": "Close-up, the laser point glides slowly along the engraved letters with fine orange sparks and a thin wisp of smoke rising, the bottle stays perfectly still, slow push-in"
+}

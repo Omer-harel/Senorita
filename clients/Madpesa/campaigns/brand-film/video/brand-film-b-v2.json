@@ -1,0 +1,23 @@
+{
+  "name": "brand-film-b-v2",
+  "format": ["reel"],
+  "style": "motion",
+  "transitions": "crossfade",
+  "fps": 30,
+  "poster": 0.8,
+  "palette": { "brand": "#13ABBD", "accent": "#EA591B", "ink": "#181B1E", "light": "#FFFFFF" },
+  "audio": {
+    "music": { "source": "footage/audio/music-1.mp3", "volume": 0.8, "duck": false, "fade_out": 1.0 },
+    "loudness": -14
+  },
+  "scenes": [
+    { "type": "clip", "source": "creatives/intro-reel.mp4", "duration": 3.5, "transition": "cut" },
+    { "type": "clip", "source": "footage/ai/scene-2-cap.mp4", "clip_start": 0.4, "duration": 3.6,
+      "overlays": [ { "kind": "caption", "text": "צוות שנראה כמו מותג.", "anim": "slide-up", "start": 0.4, "scale": 1.6 } ] },
+    { "type": "clip", "source": "footage/ai/scene-3-bottle.mp4", "clip_start": 0.4, "duration": 3.6,
+      "overlays": [ { "kind": "caption", "text": "פחות לוגו. יותר מותג.", "anim": "slide-up", "start": 0.4, "scale": 1.6 } ] },
+    { "type": "clip", "source": "footage/ai/scene-4-kit.mp4", "clip_start": 0.3, "duration": 3.6, "transition": "fadeblack",
+      "overlays": [ { "kind": "caption", "text": "יום ראשון בעבודה שמתחיל ברגל ימין.", "anim": "slide-up", "start": 0.4, "scale": 1.6 } ] },
+    { "type": "clip", "source": "creatives/endcard-reel.mp4", "duration": 4 }
+  ]
+}

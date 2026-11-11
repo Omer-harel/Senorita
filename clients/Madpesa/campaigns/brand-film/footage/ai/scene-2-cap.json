@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-11-11T18:42:22.668837+00:00",
+  "client": "Madpesa",
+  "campaign": "brand-film",
+  "kind": "clip",
+  "source": "https://dnznrvs05pmza.cloudfront.net/kling-3-0-pro/949559493405969722/Extreme_macro__the_embroidery_machine_needle_moves_rapidly_up_and_down_finishing_the_last_letter__th.mp4",
+  "bytes": 12639467,
+  "duration_sec": 5.04,
+  "tool": "runway",
+  "model": "kling-3-pro",
+  "seconds": 5,
+  "task": "e4af42b6-de8a-43c2-b76e-dd4d50b4fdb1",
+  "start_frame": "creatives/start-cap-1.png",
+  "prompt": "Extreme macro, the embroidery machine needle moves rapidly up and down finishing the last letter, the thread vibrates slightly, the cap and hoop stay still, slow push-in"
+}

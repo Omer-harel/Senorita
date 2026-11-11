@@ -1,0 +1,14 @@
+{
+  "name": "סרטון תדמית - מאיפה הבאתם את זה?",
+  "status": "ready",
+  "status_label": "רזרבה",
+  "status_note": "ריל מוכן, שמור לשבוע שבו לא מגיעים חומרים מהסדנה. לא תוזמן ולא פורסם.",
+  "destination": "whatsapp",
+  "destination_label": "אורגני - רזרבה",
+  "final_creatives": [
+    {"label": "ריל 17 שנ׳ - מאיפה הבאתם את זה?", "path": "creatives/brand-film-b-v2-reel.jpg", "video": "creatives/brand-film-b-v2-reel.mp4"}
+  ],
+  "copy": "copy.md",
+  "next_step": "לתזמן כריל אורגני בשבוע בלי חומרים - רק אחרי dry-run ו\"כן\" של מתן. הכיתוב: גרסה B ב-copy.md.",
+  "updated": "2026-11-11"
+}

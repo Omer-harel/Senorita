@@ -1,0 +1,28 @@
+{
+  "created_at": "2026-11-11T18:48:25.671183+00:00",
+  "client": "Madpesa",
+  "campaign": "brand-film",
+  "name": "brand-film-b-v2",
+  "engine": "ffmpeg (editor)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 17.1,
+  "style": "motion",
+  "transitions": "crossfade",
+  "scenes": 5,
+  "inputs": [
+    "creatives/intro-reel.mp4",
+    "footage/ai/scene-2-cap.mp4",
+    "footage/ai/scene-3-bottle.mp4",
+    "footage/ai/scene-4-kit.mp4",
+    "creatives/endcard-reel.mp4"
+  ],
+  "spec": "clients/Madpesa/campaigns/brand-film/video/brand-film-b-v2.json",
+  "poster": "brand-film-b-v2-reel.jpg",
+  "audio": [
+    "מוזיקה · footage/audio/music-1.mp3 (18.1ש')",
+    "עוצמה סופית: -14 LUFS"
+  ],
+  "render_cost_usd": 0
+}

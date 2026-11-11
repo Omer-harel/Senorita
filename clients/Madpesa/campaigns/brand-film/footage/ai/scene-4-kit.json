@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-11-11T18:43:29.518049+00:00",
+  "client": "Madpesa",
+  "campaign": "brand-film",
+  "kind": "clip",
+  "source": "https://dnznrvs05pmza.cloudfront.net/kling-3-0-pro/949560003710158104/High_angle__the_two_hands_gently_lift_the_box_lid_a_little_higher_revealing_the_products__soft_morni.mp4",
+  "bytes": 8867133,
+  "duration_sec": 5.04,
+  "tool": "runway",
+  "model": "kling-3-pro",
+  "seconds": 5,
+  "task": "d11691ab-18aa-4121-9583-2fe8d3f00655",
+  "start_frame": "creatives/start-kit-1.png",
+  "prompt": "High angle, the two hands gently lift the box lid a little higher revealing the products, soft morning light shifts slightly, slow camera push-in toward the contents"
+}
