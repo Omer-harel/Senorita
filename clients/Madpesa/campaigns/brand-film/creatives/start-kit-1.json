@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-11T18:36:00.715081+00:00",
+  "client": "Madpesa",
+  "campaign": "brand-film",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "High angle three-quarter view of a premium matte black gift box on a light oak office desk, its lid being lifted by two hands that enter only from the bottom edge of the frame (hands partly out of frame, natural skin, simple sleeves). Inside the box, neatly arranged on teal tissue paper: a folded black heavyweight oversized cotton t-shirt with a small off-white KAVLIN print on the chest, the exact matte black steel bottle from the reference photo with a small engraved KAVLIN, and a black hardcover notebook. Soft morning window light, bright modern office softly blurred behind, one small orange ribbon detail. Vertical 9:16 cinematic commercial film still, photorealistic, shallow depth of field. The only text anywhere is the fictional brand wordmark KAVLIN. No other text, no other logos, no watermark, no faces.",
+  "size": "1152x2048",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "reference-bottle-derby-black.png"
+  ],
+  "output_tokens_total": 1413,
+  "run_cost_usd": 0.0424,
+  "images_in_run": 1
+}

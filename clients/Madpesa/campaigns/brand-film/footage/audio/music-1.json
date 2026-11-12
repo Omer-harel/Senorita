@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-11-11T18:46:47.541389+00:00",
+  "client": "Madpesa",
+  "campaign": "brand-film",
+  "kind": "music",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-music-v2-5/ecb56858-0361-4607-93af-da4d9b9ac505/brand_film_music.mp3",
+  "bytes": 288853,
+  "duration_sec": 18.05,
+  "tool": "runway",
+  "model": "eleven-music-v2.5",
+  "seconds": 18,
+  "credits": 6,
+  "task": "ecb56858-0361-4607-93af-da4d9b9ac505",
+  "prompt": "Warm modern electronic instrumental, ~100 BPM, confident and optimistic, instrumental"
+}

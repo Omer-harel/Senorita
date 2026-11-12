@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-11-11T18:45:49.893333+00:00",
+  "client": "Madpesa",
+  "campaign": "brand-film",
+  "name": "intro",
+  "format": "reel",
+  "engine": "hyperframes 0.8.216 (local)",
+  "project": "clients/Madpesa/campaigns/brand-film/video/hf-intro",
+  "duration_sec": 3.5,
+  "resolution": "1080x1920",
+  "audio": null,
+  "poster": "intro-reel.jpg",
+  "render_cost_usd": 0
+}
