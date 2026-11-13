@@ -1,0 +1,150 @@
+{
+  "name": "reel-dtf-unboxing-v5",
+  "format": "reel",
+  "style": "clean",
+  "transitions": "cut",
+  "fps": 30,
+  "_notes": [
+    "גרסה 5 = התמונה של v4 בדיוק (כתובית 'שני ארגזי עץ', פרטי העסק בסיום) + קריינות מתוקנת. אושר ע\"י מתן 13/11/2026.",
+    "התמונה: בקובץ הסופי פס הווידאו הועתק מ-reel-dtf-unboxing-v4.mp4 בלי קידוד מחדש; הסצנות כאן משמשות רק למיקס. פירוט השכבות: reel-dtf-unboxing-v4.json.",
+    "קריינות: המשפט הראשון (4 קטעים, vo-fix-take1-01..04) מההקלטה המתוקנת vo-fix-full-take1.mp3 (ElevenLabs eleven_v3, Nimrod). שאר הקטעים (vo-take2-05..11) נשארו מ-v3. במדידה הקול החדש תואם לישן: עוצמה -20.3 מול -20.6 dB, גובה קול חציוני 91 מול 93 הרץ, גוון 943 מול 945 הרץ.",
+    "ההקלטה המתוקנת המלאה שמורה בשתי גרסאות: vo-fix-full-take1.mp3, vo-fix-full-take2.mp3.",
+    "מוזיקה: music-120bpm.mp3, בלי שינוי מ-v3.",
+    "סימון AI: הקריינות היא קול AI ריאליסטי - הריל צריך סימון תוכן AI ב-Meta."
+  ],
+  "poster": 1.0,
+  "audio": {
+    "voiceover": [
+      {
+        "source": "footage/audio/vo-fix-take1-01.wav",
+        "at": 0.2,
+        "volume": 0.95,
+        "_text": "חיכינו לה כמה חודשים,",
+        "_cut_from_fix_take1": [
+          0.06,
+          1.5
+        ]
+      },
+      {
+        "source": "footage/audio/vo-fix-take1-02.wav",
+        "at": 1.9,
+        "volume": 0.95,
+        "_text": "והיא הגיעה.",
+        "_cut_from_fix_take1": [
+          1.5,
+          2.16
+        ]
+      },
+      {
+        "source": "footage/audio/vo-fix-take1-03.wav",
+        "at": 4.26,
+        "volume": 0.95,
+        "_text": "שני ארגזי עץ, מנוף,",
+        "_cut_from_fix_take1": [
+          2.4,
+          3.96
+        ]
+      },
+      {
+        "source": "footage/audio/vo-fix-take1-04.wav",
+        "at": 6.95,
+        "volume": 0.95,
+        "_text": "ויום שלם של התקנה.",
+        "_cut_from_fix_take1": [
+          4.03,
+          5.32
+        ]
+      },
+      {
+        "source": "footage/audio/vo-take2-05.wav",
+        "at": 10.17,
+        "_text": "מדפסת DTF חדשה, ברוחב שישים סנטימטר.",
+        "_cut_from_take2": [
+          5.68,
+          8.78
+        ]
+      },
+      {
+        "source": "footage/audio/vo-take2-06.wav",
+        "at": 14.12,
+        "_text": "זה אומר הדפסים גדולים יותר,",
+        "_cut_from_take2": [
+          9.1,
+          10.85
+        ]
+      },
+      {
+        "source": "footage/audio/vo-take2-07.wav",
+        "at": 16.05,
+        "_text": "צבע מלא גם על בד כהה,",
+        "_cut_from_take2": [
+          10.95,
+          12.8
+        ]
+      },
+      {
+        "source": "footage/audio/vo-take2-08.wav",
+        "at": 18.15,
+        "_text": "ופרטים קטנים שיוצאים חדים.",
+        "_cut_from_take2": [
+          13.14,
+          14.9
+        ]
+      },
+      {
+        "source": "footage/audio/vo-take2-09.wav",
+        "at": 21.06,
+        "_text": "את ההדפסה הראשונה שיצאה ממנה כבר העלינו על חולצה.",
+        "_cut_from_take2": [
+          15.42,
+          18.52
+        ]
+      },
+      {
+        "source": "footage/audio/vo-take2-10.wav",
+        "at": 26.66,
+        "_text": "רוצים לראות איך הלוגו שלכם נראה?",
+        "_cut_from_take2": [
+          18.98,
+          20.78
+        ]
+      },
+      {
+        "source": "footage/audio/vo-take2-11.wav",
+        "at": 28.55,
+        "_text": "כתבו לנו.",
+        "_cut_from_take2": [
+          21.08,
+          21.6
+        ]
+      }
+    ],
+    "music": {
+      "source": "footage/audio/music-120bpm.mp3",
+      "volume": 0.3,
+      "duck": true,
+      "fade_out": 0.5
+    },
+    "loudness": -14
+  },
+  "palette": {
+    "brand": "#13ABBD",
+    "accent": "#EA591B",
+    "ink": "#181B1E",
+    "light": "#FFFFFF"
+  },
+  "scenes": [
+    {
+      "type": "clip",
+      "source": "organic/2026-11-22/reel-dtf-unboxing-v4.mp4",
+      "clip_start": 0,
+      "duration": 15
+    },
+    {
+      "type": "clip",
+      "source": "organic/2026-11-22/reel-dtf-unboxing-v4.mp4",
+      "clip_start": 15,
+      "duration": 15
+    }
+  ]
+}

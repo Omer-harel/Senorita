@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-11-13T10:51:21.067128+00:00",
+  "client": "Madpesa",
+  "campaign": "_organic-dtf-reel",
+  "kind": "music",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-music-v2-5/7b93ecba-5ccd-4e45-ae8e-da4f00e2c70b/workshop_reel_bed_120bpm.mp3",
+  "bytes": 480697,
+  "duration_sec": 30.04,
+  "tool": "runway",
+  "model": "eleven-music-v2.5",
+  "seconds": 30,
+  "credits": 10,
+  "task_id": "7b93ecba-5ccd-4e45-ae8e-da4f00e2c70b",
+  "prompt": "Instrumental only, exactly 120 BPM, 4/4. Punchy dry drums, tight bass groove, claps on 2 and 4, light plucky synth. Upbeat, confident, hands-on workshop energy. Starts immediately on the downbeat with no intro and no pickup, steady tempo throughout, small lift around 0:24, clean ending on the beat at 0:30. No vocals."
+}
