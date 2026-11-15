@@ -354,8 +354,10 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-06T04:22:27+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-06T04:22:27+02:00",
+      "post_id": "1712824983605590",
+      "published_at": "2026-11-15T09:01:34+02:00"
     },
     {
       "key": "organic/2026-11-15#thermos-story",
@@ -370,8 +372,11 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-06T04:22:27+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-06T04:22:27+02:00",
+      "media_id": "18647032699053837",
+      "published_at": "2026-11-15T09:01:56+02:00",
+      "permalink": "https://www.instagram.com/stories/madpesa_workshop/4030777104543462711"
     },
     {
       "key": "organic/2026-11-22#winter-treat",
