@@ -1,0 +1,30 @@
+{
+  "_הסבר": "תוכנית A מתוך A/B (שני קמפיינים נפרדים, תקציב שווה - הכלי יוצר קמפיין אחד לכל הרצה). להרצה: להעתיק ל-plan.json ואז node tools/meta-upload.js clients/Madpesa/campaigns/dtf-printer (dry-run), ורק אחרי 'כן' טרי של מתן --confirm. אחרי היצירה, ידנית ב-Ads Manager לפני הפעלה: סימון תוכן AI (קריינות AI בריל), תאריך התחלה 22/11/2026 וסיום 28/11/2026 באד-סט.",
+  "name": "DTF - צבעוני על שחור - הלוגו בצבע מלא",
+  "objective": "OUTCOME_LEADS",
+  "daily_budget_ils": 10,
+  "link_url": "https://go.madpesa.co.il/dtf-printer/",
+  "cta": "LEARN_MORE",
+  "optimization_goal": "LANDING_PAGE_VIEWS",
+  "audience": {
+    "countries": [
+      "IL"
+    ],
+    "age_min": 28,
+    "age_max": 55
+  },
+  "is_dynamic_creative": false,
+  "videos": [
+    "creatives/dtf-reel-unboxing-9x16.mp4"
+  ],
+  "url_tags": "utm_source=facebook&utm_medium=paid&utm_campaign=dtf-printer-a&utm_content={{ad.name}}&utm_term={{placement}}",
+  "primary_texts": [
+    "הלוגו שלכם צבעוני, והצוות רוצה חולצה שחורה?\n\nאז לא צריך לבחור ביניהם.\n\nלסדנה שלנו נכנסה מדפסת DTF חדשה. חיכינו לה כמה חודשים, והדבר הראשון שהדפסנו בה היה הלוגו שלנו, בטורקיז ובכתום, על חולצה שחורה.\n\nהצבעים יצאו מלאים גם על הבד הכהה, והאותיות הקטנות יצאו חדות. והיא מדפיסה ברוחב 60 ס\"מ, אז יש מקום גם להדפס גדול.\n\nשלחו לנו את הלוגו, ונחזור עם הדמיה שלו על חולצה. מייצרים רק אחרי שאתם מאשרים. 👕"
+  ],
+  "headlines": [
+    "הלוגו בצבע מלא, גם על שחור"
+  ],
+  "descriptions": [
+    "שולחים לוגו, מקבלים הדמיה, ורק אז מייצרים."
+  ]
+}

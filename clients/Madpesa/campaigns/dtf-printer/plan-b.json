@@ -1,0 +1,30 @@
+{
+  "_הסבר": "תוכנית B מתוך A/B (שני קמפיינים נפרדים, תקציב שווה - הכלי יוצר קמפיין אחד לכל הרצה). להרצה: להעתיק ל-plan.json ואז node tools/meta-upload.js clients/Madpesa/campaigns/dtf-printer (dry-run), ורק אחרי 'כן' טרי של מתן --confirm. אחרי היצירה, ידנית ב-Ads Manager לפני הפעלה: סימון תוכן AI (קריינות AI בריל), תאריך התחלה 22/11/2026 וסיום 28/11/2026 באד-סט.",
+  "name": "DTF - התמונה הקבוצתית - החולצה לתמונה",
+  "objective": "OUTCOME_LEADS",
+  "daily_budget_ils": 10,
+  "link_url": "https://go.madpesa.co.il/dtf-printer/",
+  "cta": "LEARN_MORE",
+  "optimization_goal": "LANDING_PAGE_VIEWS",
+  "audience": {
+    "countries": [
+      "IL"
+    ],
+    "age_min": 28,
+    "age_max": 55
+  },
+  "is_dynamic_creative": false,
+  "videos": [
+    "creatives/dtf-reel-unboxing-9x16.mp4"
+  ],
+  "url_tags": "utm_source=facebook&utm_medium=paid&utm_campaign=dtf-printer-b&utm_content={{ad.name}}&utm_term={{placement}}",
+  "primary_texts": [
+    "דמיינו את התמונה הקבוצתית מהאירוע הבא: כל הצוות באותה חולצה, והלוגו עליה גדול, חד ובצבעים שלו.\n\nאת החולצה הזו אפשר להדפיס אצלנו.\n\nלסדנה הגיעה מדפסת DTF חדשה, בשני ארגזי עץ ועם מנוף. אחרי יום שלם של התקנה יצאה ממנה ההדפסה הראשונה: הלוגו של מדפסה על חולצה שחורה.\n\nרוחב ההדפסה שלה 60 ס\"מ, אז יש מקום להדפסים גדולים יותר. הצבע נשאר מלא גם על בד כהה, והפרטים הקטנים נשארים חדים.\n\nלפני שמייצרים, אתם מקבלים הדמיה. מאשרים, ורק אז החולצות נכנסות לייצור.\n\nשלחו לנו את הלוגו, ונראה לכם איך החולצה של הצוות יכולה להיראות. 📸"
+  ],
+  "headlines": [
+    "החולצה לתמונה הקבוצתית"
+  ],
+  "descriptions": [
+    "הדפס גדול וצבעוני, גם על חולצה שחורה."
+  ]
+}
