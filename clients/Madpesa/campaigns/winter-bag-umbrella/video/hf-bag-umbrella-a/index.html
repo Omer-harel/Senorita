@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* winter-bag-umbrella - מודעה A "בין החניה לכניסה": ריל 9:16 של 13.5 שניות בשפה של דף הנחיתה ("גשם מהניקוד").
+         הגשם = הקו והמעוין של הניקוד בלוגו, בטורקיז. טקסט ומוצרים רק בפס 168-1330. בלי סאונד. */
+      @font-face {
+        font-family: "Heebo";
+        src: url("assets/fonts/Heebo.ttf") format("truetype");
+        font-weight: 100 900;
+      }
+      :root {
+        --ink: #181b1e;
+        --white: #ffffff;
+        --brand: #13abbd;
+        --on-ink: #f5f7f8;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Heebo", sans-serif; direction: rtl; color: var(--on-ink); background: var(--ink); }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+
+      /* --- הגשם (כל הסרטון, מתחת לסצנות הבהירות) --- */
+      #rain-in { position: absolute; inset: 0;
+        clip-path: polygon(0px 0px, 1080px 0px, 1080px 1920px, 590px 1920px, 590px 800px, 590px 800px, 590px 800px, 590px 1920px, 0px 1920px); }
+      .rain-l { position: absolute; inset: 0; }
+      #rain-1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='192'%3E%3Cg fill='%2313ABBD'%3E%3Crect x='12' y='8' width='5.2' height='28'/%3E%3Crect x='76' y='60' width='5.2' height='20' opacity='.7'/%3E%3Crect x='40' y='116' width='10' height='10' transform='rotate(45 45 121)' opacity='.85'/%3E%3Crect x='104' y='140' width='5.2' height='32' opacity='.55'/%3E%3Crect x='56' y='168' width='5.2' height='16' opacity='.6'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 124px 192px; background-position: 0px 0px; }
+      #rain-2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='260'%3E%3Cg fill='%2313ABBD'%3E%3Crect x='20' y='20' width='4' height='24' opacity='.45'/%3E%3Crect x='120' y='104' width='8' height='8' transform='rotate(45 124 108)' opacity='.5'/%3E%3Crect x='80' y='192' width='4' height='36' opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 176px 260px; background-position: 62px 94px; }
+
+      /* --- 1. הכותרת יבשה מתחת למטרייה --- */
+      #s1-umb { position: absolute; left: -40px; top: 110px; width: 943px; height: 1004px; }
+      #s1-umb img { width: 943px; height: 1004px; display: block; }
+      #s1-head { position: absolute; right: 72px; left: 180px; top: 880px; white-space: nowrap; }
+      #s1-head span { display: block; font-size: 104px; font-weight: 900; line-height: 1.08; letter-spacing: -2px; color: var(--white); }
+
+      /* --- 2. התיק בחמישה צבעים, על לבן --- */
+      #s2-ground { position: absolute; inset: 0; background: var(--white); clip-path: inset(100% 0px 0px 0px); }
+      #s2-bag { position: absolute; left: -10px; top: 90px; width: 1100px; height: 1100px; }
+      .bag { position: absolute; inset: 0; width: 1100px; height: 1100px; display: block; opacity: 0; }
+      #s2-spot { position: absolute; left: 0; top: 0; width: 1100px; height: 1100px; }
+      #s2-sw { position: absolute; left: 250px; top: 1120px; width: 580px; height: 110px; }
+      .sw { position: absolute; top: 13px; width: 84px; height: 84px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(24, 27, 30, 0.16); }
+      #s2-ring { position: absolute; top: 0; left: 0; width: 110px; height: 110px; border-radius: 50%; border: 5px solid var(--ink); }
+
+      /* --- 3. המטרייה מלמעלה --- */
+      #s3-umb { position: absolute; left: 100px; top: 260px; width: 880px; height: 867px; }
+      #s3-umb img { width: 880px; height: 867px; display: block; }
+      #s3-spot { position: absolute; left: 0; top: 0; width: 880px; height: 867px; }
+
+      /* --- 4. סיום --- */
+      #s4-ground { position: absolute; inset: 0; background: var(--ink); }
+      #s4-logo { position: absolute; left: 290px; top: 230px; width: 500px; height: auto; }
+      #s4-head { position: absolute; right: 72px; left: 72px; top: 440px; text-align: center; }
+      #s4-head span { display: block; font-size: 104px; font-weight: 900; line-height: 1.08; letter-spacing: -2px; color: var(--white); }
+      #s4-card { position: absolute; left: 150px; top: 760px; width: 780px; height: 540px; }
+      #s4-card-in { position: absolute; inset: 0; background: var(--white); border-radius: 40px; overflow: hidden; }
+      #s4-bag { position: absolute; right: 40px; top: 30px; width: 480px; height: 480px; }
+      #s4-umbc { position: absolute; left: 150px; top: 35px; width: 93px; height: 470px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="13.5" data-width="1080" data-height="1920">
+
+      <!-- הגשם: כל הסרטון -->
+      <div id="rain" class="clip scene" data-start="0" data-duration="13.5" data-track-index="0" style="z-index:1">
+        <div id="rain-in"><div id="rain-1" class="rain-l"></div><div id="rain-2" class="rain-l"></div></div>
+      </div>
+
+      <!-- 1. הכותרת והמטרייה: 0-4 -->
+      <div id="s1" class="clip scene" data-start="0" data-duration="4" data-track-index="1" style="z-index:2">
+        <div id="s1-umb"><img src="assets/umb-tilt.png" alt="" /></div>
+        <div id="s1-head"><span>הגשם תפס אותם</span><span>בין החניה</span><span>לכניסה.</span></div>
+      </div>
+
+      <!-- 2. התיק: 3.6-8.2 -->
+      <div id="s2" class="clip scene" data-start="3.6" data-duration="4.6" data-track-index="2" style="z-index:3">
+        <div id="s2-ground">
+          <div id="s2-bag">
+            <img id="b1" class="bag" src="assets/bag-black.jpg" alt="" />
+            <img id="b2" class="bag" src="assets/bag-white.jpg" alt="" />
+            <img id="b3" class="bag" src="assets/bag-beige.jpg" alt="" />
+            <img id="b4" class="bag" src="assets/bag-pink.jpg" alt="" />
+            <img id="b5" class="bag" src="assets/bag-turquoise.jpg" alt="" />
+            <svg id="s2-spot" viewBox="0 0 840 840" aria-hidden="true">
+              <rect id="s2-rect" x="325" y="262" width="240" height="132" rx="18" fill="none" stroke="#13ABBD" stroke-width="6"
+                stroke-dasharray="22 14" opacity="0" />
+            </svg>
+          </div>
+          <div id="s2-sw">
+            <i class="sw" style="right:13px;background:#2b2b2b"></i>
+            <i class="sw" style="right:137px;background:#ecebe7"></i>
+            <i class="sw" style="right:261px;background:#c4b2a4"></i>
+            <i class="sw" style="right:385px;background:#dccbc5"></i>
+            <i class="sw" style="right:509px;background:#a9c8c1"></i>
+            <div id="s2-ring"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. המטרייה מלמעלה: 7.8-10.9 -->
+      <div id="s3" class="clip scene" data-start="7.8" data-duration="3.1" data-track-index="3" style="z-index:2">
+        <div id="s3-umb"><img src="assets/umb-top.png" alt="" /></div>
+        <svg id="s3-spot" viewBox="0 0 880 867" aria-hidden="true" style="position:absolute;left:100px;top:260px">
+          <circle id="s3-circle" cx="440" cy="235" r="92" fill="none" stroke="#13ABBD" stroke-width="6"
+            stroke-dasharray="20 13" opacity="0" />
+        </svg>
+      </div>
+
+      <!-- 4. סיום: 10.6-13.5 -->
+      <div id="s4" class="clip scene" data-start="10.6" data-duration="2.9" data-track-index="4" style="z-index:4">
+        <div id="s4-ground"></div>
+        <img id="s4-logo" src="assets/logo-white.png" alt="" />
+        <div id="s4-head"><span id="s4-h1">תיק גב ומטרייה</span><span id="s4-h2">עם הלוגו שלכם</span></div>
+        <div id="s4-card"><div id="s4-card-in">
+          <img id="s4-bag" src="assets/bag-black.jpg" alt="" />
+          <img id="s4-umbc" src="assets/umb-closed-plain.png" alt="" />
+        </div></div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // הגשם יורד לאורך כל הסרטון, בשתי שכבות במהירויות שונות
+      tl.fromTo("#rain-1", { backgroundPosition: "0px 0px" }, { backgroundPosition: "0px 6528px", duration: 13.5, ease: "none" }, 0);
+      tl.fromTo("#rain-2", { backgroundPosition: "62px 94px" }, { backgroundPosition: "62px 4774px", duration: 13.5, ease: "none" }, 0);
+
+      // 1. הכותרת על המסך מהפריים הראשון (ההוק), רטובה; המטרייה נוחתת מלמעלה, והגשם מתחתיה נעצר
+      tl.fromTo("#s1-umb", { y: -1450, rotation: -10 }, { y: 0, rotation: 0, duration: 0.7, ease: "power4.out" }, 0.45);
+      tl.fromTo("#rain-in",
+        { clipPath: "polygon(0px 0px, 1080px 0px, 1080px 1920px, 590px 1920px, 590px 800px, 590px 800px, 590px 800px, 590px 1920px, 0px 1920px)" },
+        { clipPath: "polygon(0px 0px, 1080px 0px, 1080px 1920px, 1080px 1920px, 1080px 880px, 520px 730px, 250px 750px, 150px 1920px, 0px 1920px)", duration: 0.45, ease: "power3.out" }, 0.95);
+
+      // 2. וויפ לבן מלמטה; התיק מחליף צבע כל 0.65 שניות; הטבעת עוברת בין העיגולים; מסגרת מקווקוות = המקום ללוגו
+      tl.fromTo("#s2-ground", { clipPath: "inset(100% 0px 0px 0px)" }, { clipPath: "inset(0% 0px 0px 0px)", duration: 0.38, ease: "power3.inOut" }, 3.6);
+      tl.set("#rain-in", { clipPath: "polygon(0px 0px, 1080px 0px, 1080px 1920px, 590px 1920px, 590px 800px, 590px 800px, 590px 800px, 590px 1920px, 0px 1920px)" }, 4.1);
+      const order = ["#b1", "#b2", "#b3", "#b4", "#b5", "#b1"];
+      const ringX = [470, 346, 222, 98, -26, 470];
+      const t0 = 3.95, step = 0.65;
+      tl.set("#s2-ring", { x: ringX[0] }, 3.6);
+      order.forEach((id, i) => {
+        const t = t0 + i * step;
+        tl.set(id, { opacity: 1 }, t);
+        if (i > 0) tl.set(order[i - 1], { opacity: 0 }, t + 0.06);
+        tl.fromTo("#s2-bag", { scale: i === 0 ? 0.9 : 0.97 }, { scale: 1, duration: i === 0 ? 0.5 : 0.3, ease: "power4.out" }, t);
+        if (i > 0) tl.to("#s2-ring", { x: ringX[i], duration: 0.28, ease: "power3.out" }, t);
+      });
+      tl.fromTo("#s2-rect", { opacity: 0, strokeDashoffset: 300 }, { opacity: 1, strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, 7.3);
+
+      // 3. הלבן נאסף למעלה, והגשם חוזר; המטרייה מלמעלה מסתובבת פנימה, ועיגול מקווקו על פאנל אחד
+      tl.fromTo("#s2-ground", { clipPath: "inset(0% 0px 0px 0px)" }, { clipPath: "inset(0% 0px 100% 0px)", duration: 0.36, ease: "power3.inOut" }, 7.85);
+      tl.fromTo("#s3-umb", { rotation: -70, scale: 0.7, opacity: 0 }, { rotation: 0, scale: 1, opacity: 1, duration: 0.75, ease: "power4.out" }, 8.0);
+      tl.fromTo("#s3-circle", { opacity: 0, strokeDashoffset: 260 }, { opacity: 1, strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, 9.0);
+      tl.to("#s3-umb", { opacity: 0, scale: 0.94, duration: 0.2, ease: "power3.in" }, 10.55);
+
+      // 4. סיום על כהה: הגשם נגמר, לוגו, השורה, והזוג על כרטיס לבן
+      tl.fromTo("#s4-ground", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, 10.6);
+      tl.fromTo("#s4-logo", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 10.8);
+      tl.fromTo("#s4-h1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 11.0);
+      tl.fromTo("#s4-h2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 11.12);
+      tl.fromTo("#s4-card-in", { y: 220, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power4.out" }, 11.3);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
