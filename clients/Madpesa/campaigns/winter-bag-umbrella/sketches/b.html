@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סקיצה ב - גשם מהניקוד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --brand: #13ABBD; --brand-800: #066573; --accent: #EA591B; --ink: #181B1E; --white: #FFFFFF;
+  --on-ink-soft: #C9D0D4; /* 11.6:1 על הדיו */
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--ink); }
+body { font-family: 'Heebo', sans-serif; color: var(--white); line-height: 1.6; overflow: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.hero { position: relative; min-block-size: 812px; overflow: hidden; }
+.rain { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+
+.top { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; block-size: 56px; padding-inline: 20px; }
+.top img { block-size: 22px; inline-size: auto; filter: brightness(0) invert(1); }
+.wa-ghost { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; padding-inline: 14px;
+  border: 1.5px solid rgba(255, 255, 255, .55); border-radius: 999px; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.wa-ghost svg { inline-size: 18px; block-size: 18px; }
+
+/* the umbrella is the roof over the headline: rain everywhere except under it */
+.umbrella { position: absolute; z-index: 2; inline-size: 380px; block-size: auto; inset-block-start: 30px; inset-inline-start: 40px;
+  transform: scaleX(-1) rotate(-16deg); filter: drop-shadow(0 0 1px rgba(19, 171, 189, .9)) drop-shadow(0 0 18px rgba(19, 171, 189, .22)); }
+
+.copy { position: relative; z-index: 2; padding-inline: 20px; }
+.kicker { font-size: 15px; font-weight: 500; color: var(--brand); padding-block-start: 196px; max-inline-size: 230px; text-wrap: balance; line-height: 1.45; }
+h1 { font-family: 'Karantina', 'Heebo', sans-serif; font-weight: 700; font-size: 74px; line-height: .84; max-inline-size: 250px; margin-block-start: 6px; }
+.lead { font-size: 16px; color: var(--on-ink-soft); max-inline-size: 36ch; margin-block-start: 22px; }
+.ctas { display: grid; gap: 4px; margin-block-start: 18px; }
+.btn { display: flex; align-items: center; justify-content: center; min-block-size: 54px; border-radius: 999px;
+  background: var(--accent); color: var(--white); font-size: 19px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn:active { transform: scale(.98); }
+.link { display: flex; align-items: center; justify-content: center; min-block-size: 44px; font-size: 16px; font-weight: 500; text-underline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <!-- rain built from the logo's own marks: the short bar and the diamond of its nikud -->
+  <svg class="rain" viewBox="0 0 375 812" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <pattern id="drops" width="62" height="96" patternUnits="userSpaceOnUse">
+        <rect x="6" y="4" width="2.6" height="14" fill="#13ABBD"/>
+        <rect x="38" y="30" width="2.6" height="10" fill="#13ABBD" opacity=".7"/>
+        <rect x="20" y="58" width="5" height="5" fill="#13ABBD" transform="rotate(45 22.5 60.5)" opacity=".85"/>
+        <rect x="52" y="70" width="2.6" height="16" fill="#13ABBD" opacity=".55"/>
+        <rect x="28" y="84" width="2.6" height="8" fill="#13ABBD" opacity=".6"/>
+      </pattern>
+      <pattern id="drops2" width="88" height="130" patternUnits="userSpaceOnUse" patternTransform="translate(31 47)">
+        <rect x="10" y="10" width="2" height="12" fill="#13ABBD" opacity=".45"/>
+        <rect x="60" y="52" width="4" height="4" fill="#13ABBD" transform="rotate(45 62 54)" opacity=".5"/>
+        <rect x="40" y="96" width="2" height="18" fill="#13ABBD" opacity=".4"/>
+      </pattern>
+      <!-- dry zone under the canopy (physical coords, umbrella sits over the reading-start side) -->
+      <mask id="dry">
+        <rect width="375" height="812" fill="#fff"/>
+        <path d="M112 330 L375 250 L375 812 L0 812 L0 556 L112 556 Z" fill="#000"/>
+      </mask>
+    </defs>
+    <g mask="url(#dry)">
+      <rect width="375" height="812" fill="url(#drops)"/>
+      <rect width="375" height="812" fill="url(#drops2)"/>
+    </g>
+  </svg>
+
+  <header class="top">
+    <img src="logo-mono.png" alt="מדפסה - סדנת מיתוג לעסקים" width="420" height="117">
+    <a class="wa-ghost" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>דברו איתנו בוואטסאפ</a>
+  </header>
+
+  <img class="umbrella" src="../landing/img/umbrella-open.webp" alt="מטרייה שחורה פתוחה עם ידית עץ ישרה" width="579" height="531">
+
+  <main id="main" class="copy">
+    <p class="kicker">מתנה ממותגת לעובדים, לחורף ולסוף השנה</p>
+    <h1>הגשם תפס אותם בין החניה לכניסה.</h1>
+    <p class="lead">הלפטופ על הגב, הטלפון ביד, והמטרייה נשארה בבית. תיק גב מבד עמיד למים ומטרייה שנפתחת בלחיצה, שניהם עם הלוגו שלכם - מתנה לצוות לחורף ולסוף השנה.</p>
+    <div class="ctas">
+      <a class="btn" href="#">בחרו צבע לתיק</a>
+      <a class="link" href="#">או דברו איתנו בוואטסאפ</a>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סקיצה ג - הצוות בחמישה צבעים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --brand: #13ABBD; --brand-700: #007D8C; --accent: #EA591B; --ink: #181B1E; --ink-soft: #3B4146; --muted: #687077; --white: #FFFFFF;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--white); }
+body { font-family: 'Heebo', sans-serif; color: var(--ink); line-height: 1.6; overflow: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* the turquoise block ends at the bags' waist: they stand half in the brand, half on the page */
+.block { background: var(--brand); padding-block-end: 150px; }
+.top { display: flex; align-items: center; justify-content: space-between; block-size: 56px; padding-inline: 20px; }
+.top img { block-size: 22px; inline-size: auto; filter: brightness(0); }
+.wa-ghost { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; padding-inline: 14px;
+  border: 1.5px solid var(--ink); border-radius: 999px; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.wa-ghost svg { inline-size: 18px; block-size: 18px; }
+.intro { padding: 6px 20px 0; }
+.kicker { font-size: 15px; font-weight: 500; }
+h1 { font-size: 42px; line-height: 1.06; font-weight: 900; letter-spacing: -0.015em; max-inline-size: 10ch; margin-block-start: 6px; }
+
+/* the team photo: five bags shoulder to shoulder, the umbrella standing at the end of the row */
+.team { position: relative; block-size: 268px; margin-block-start: -150px; }
+.team img { position: absolute; inset-block-end: 34px; block-size: auto; }
+.team .b1 { inline-size: 168px; inset-inline-start: 104px; z-index: 5; }   /* שחור - מקדימה */
+.team .b2 { inline-size: 132px; inset-inline-start: 22px; z-index: 4; inset-block-end: 46px; } /* לבן */
+.team .b3 { inline-size: 132px; inset-inline-start: 214px; z-index: 4; inset-block-end: 46px; } /* בז' */
+.team .b4 { inline-size: 104px; inset-inline-start: -14px; z-index: 3; inset-block-end: 60px; } /* ורוד */
+.team .b5 { inline-size: 104px; inset-inline-start: 290px; z-index: 3; inset-block-end: 60px; } /* טורקיז */
+.team .u  { inline-size: 38px; inset-inline-start: 330px; z-index: 6; inset-block-end: 30px; transform: rotate(2deg); transform-origin: bottom center; }
+.team::before { content: ''; position: absolute; inset-inline: 10px; inset-block-end: 26px; block-size: 26px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(24, 27, 30, .18), rgba(24, 27, 30, 0)); } /* contact shadow: grounds the row */
+.names { position: absolute; inset-inline: 0; inset-block-end: 0; display: flex; justify-content: space-around; padding-inline: 6px;
+  font-size: 14px; color: var(--muted); }
+
+.body { padding: 10px 20px 0; }
+.lead { font-size: 16px; color: var(--ink-soft); max-inline-size: 36ch; }
+.ctas { display: grid; gap: 4px; padding: 14px 20px 0; }
+.btn { display: flex; align-items: center; justify-content: center; min-block-size: 54px; border-radius: 999px;
+  background: var(--accent); color: var(--white); font-size: 19px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn:active { transform: scale(.98); }
+.link { display: flex; align-items: center; justify-content: center; min-block-size: 44px; color: var(--brand-700); font-size: 16px; font-weight: 500; text-underline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="block">
+  <header class="top">
+    <img src="logo-mono.png" alt="מדפסה - סדנת מיתוג לעסקים" width="420" height="117">
+    <a class="wa-ghost" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>דברו איתנו בוואטסאפ</a>
+  </header>
+  <div class="intro">
+    <p class="kicker">מתנה ממותגת לעובדים, לחורף ולסוף השנה</p>
+    <h1>הגשם תפס אותם בין החניה לכניסה.</h1>
+  </div>
+</div>
+
+<main id="main">
+  <div class="team" role="img" aria-label="תיק גב ללפטופ בחמישה צבעים: שחור, לבן, בז', ורוד וטורקיז, ולידם מטרייה שחורה סגורה">
+    <img class="b4" src="../landing/img/bag-pink.webp" alt="" width="288" height="340">
+    <img class="b5" src="../landing/img/bag-turquoise.webp" alt="" width="289" height="340">
+    <img class="b2" src="../landing/img/bag-white.webp" alt="" width="287" height="340">
+    <img class="b3" src="../landing/img/bag-beige.webp" alt="" width="289" height="340">
+    <img class="b1" src="../landing/img/bag-black.webp" alt="" width="287" height="340">
+    <img class="u" src="../landing/img/umbrella-closed.webp" alt="" width="115" height="583">
+    <p class="names" aria-hidden="true"><span>ורוד</span><span>לבן</span><span>שחור</span><span>בז'</span><span>טורקיז</span></p>
+  </div>
+
+  <div class="body">
+    <p class="lead">הלפטופ על הגב, הטלפון ביד, והמטרייה נשארה בבית. תיק גב מבד עמיד למים ומטרייה שנפתחת בלחיצה, שניהם עם הלוגו שלכם - מתנה לצוות לחורף ולסוף השנה.</p>
+  </div>
+  <div class="ctas">
+    <a class="btn" href="#">בחרו צבע לתיק</a>
+    <a class="link" href="#">או דברו איתנו בוואטסאפ</a>
+  </div>
+</main>
+</body>
+</html>
