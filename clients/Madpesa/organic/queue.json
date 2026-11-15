@@ -481,6 +481,23 @@
       "alt_text": [],
       "status": "pending",
       "confirmed_at": "2026-11-06T04:22:27+02:00"
+    },
+    {
+      "key": "organic/2026-11-22#brand-film-reel",
+      "week": "organic/2026-11-22",
+      "post": "brand-film-reel",
+      "name": "ריל: מאיפה הבאתם את זה? (סרטון תדמית)",
+      "platform": "instagram",
+      "kind": "reel",
+      "time": "2026-11-22T08:30",
+      "images": [],
+      "caption": "\"מאיפה הבאתם את זה?\"\n\nזאת השאלה שאנחנו רוצים שישאלו אתכם אחרי כנס, אחרי יום גיבוש, או ביום הראשון של עובדים חדשים.\n\nבשביל זה אנחנו מתחילים מהמוצר ומהאנשים שיקבלו אותו, ורק אחר כך מחליטים איך למתג: רקמה, לייזר או הדפסה.\n\nיש לכם אירוע או קליטת עובדים בדרך? ספרו לנו מה צריך.\nhttps://wa.me/972502327660\n\n#מיתוג #מוצריםממותגים #מתנותלעובדים #רווחתעובדים #אירועיחברה",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-15T11:42:18+02:00",
+      "video": "clients/Madpesa/organic/2026-11-22/reel-brand-film-b-v2.mp4",
+      "cover": "clients/Madpesa/organic/2026-11-22/reel-brand-film-b-v2-cover.jpg",
+      "share_to_feed": true
     }
   ]
 }
