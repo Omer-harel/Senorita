@@ -95,6 +95,11 @@ LEAD_STATUSES = ("new", "replied", "quote", "won", "lost")
 LEAD_FIELDS = {"code": 8, "slug": 60, "campaign": 200, "utm_source": 200, "utm_medium": 200, "utm_content": 200,
                "utm_term": 200, "fbclid": 300, "referrer": 500, "name": 120, "phone": 40, "email": 120, "message": 1000}
 LEAD_RATE_MAX, LEAD_RATE_WINDOW = 10, 600          # עד 10 לידים לכתובת IP ב-10 דקות
+# סורק אוטומטי (למשל הבדיקה של Meta למודעה חדשה) לוחץ על וואטסאפ וגם על טלפון באותו רגע. בן אדם לא.
+# לכן לחיצה מחכה LEAD_BURST_SEC לפני הרישום; הגיעה בזמן הזה לחיצה מסוג אחר מאותה כתובת - שתיהן לא נרשמות,
+# והכתובת מושתקת ל-LEAD_BOT_HOLD שניות. טפסים נרשמים מיד, כרגיל.
+LEAD_CLICK_KINDS = ("whatsapp", "phone")
+LEAD_BURST_SEC, LEAD_BOT_HOLD = 2.0, 600
 LEAD_CODE_RE = re.compile(r"[A-Z0-9]{4,8}")
 LEAD_SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,60}")
 LEAD_FILTER_RE = re.compile(r"[\w.-]{1,200}")
@@ -162,6 +167,7 @@ _live = {"at": 0.0, "data": None}
 _live_lock = threading.Lock()
 _lead_hits = {}      # ip_hash -> [זמני שליחה בחלון האחרון]
 _lead_lock = threading.Lock()
+_lead_clicks = {}    # ip_hash -> {"clicks": [(זמן, סוג, קוד)] שעוד מחכות לרישום, "bot_until": עד מתי הכתובת חסומה}
 
 
 def github_issue(kind, to, text, email):
@@ -279,6 +285,49 @@ def insert_lead(row, prefer="return=minimal"):
             raise
         sys.stderr.write("lead code collision\n")
         return supa.rest("POST", "leads", None, dict(row, code=(row["code"] + "2")[:8]), prefer)
+
+
+def store_lead(row):
+    insert_lead(row)
+    with _live_lock:
+        _live["data"] = None
+
+
+def lead_click(h, row):
+    """לחיצה (וואטסאפ/טלפון): נרשמת אחרי LEAD_BURST_SEC, אלא אם בינתיים התברר שזה סורק. מחזיר False כשנזרקה."""
+    now = time.time()
+    with _lead_lock:
+        if len(_lead_clicks) > 2000:
+            for k in [k for k, v in _lead_clicks.items() if not v["clicks"] and v["bot_until"] < now]:
+                _lead_clicks.pop(k, None)
+        p = _lead_clicks.setdefault(h, {"clicks": [], "bot_until": 0.0})
+        if p["bot_until"] > now:
+            return False
+        if any(k != row["kind"] for t, k, _ in p["clicks"] if t > now - LEAD_BURST_SEC):
+            p["clicks"] = []                       # הלחיצות שחיכו לא יירשמו
+            p["bot_until"] = now + LEAD_BOT_HOLD
+            sys.stderr.write("lead burst dropped (scanner)\n")
+            return False
+        p["clicks"].append((now, row["kind"], row["code"]))
+    t = threading.Timer(LEAD_BURST_SEC, lead_click_flush, (h, row))
+    t.daemon = True
+    t.start()
+    return True
+
+
+def lead_click_flush(h, row):
+    with _lead_lock:
+        p = _lead_clicks.get(h)
+        mine = [c for c in (p["clicks"] if p else []) if c[2] == row["code"]]
+        if not mine:                               # נזרקה כחלק מפרץ של סורק
+            return
+        p["clicks"].remove(mine[0])
+        if not p["clicks"] and p["bot_until"] < time.time():
+            _lead_clicks.pop(h, None)
+    try:
+        store_lead(row)
+    except supa.SupaError:
+        sys.stderr.write("lead insert failed\n")
 
 
 def new_lead_code():
@@ -1024,13 +1073,14 @@ class Hub(BaseHTTPRequestHandler):
         row.update(ip_hash=h, user_agent=(self.headers.get("User-Agent") or "")[:300])
         if not supa.config():
             return self.send(503, b'{"error":"not connected"}', "application/json", cors)
+        if row["kind"] in LEAD_CLICK_KINDS:
+            lead_click(h, row)                       # נרשמת בעוד LEAD_BURST_SEC, אם לא התברר שזה סורק
+            return self.send(204, headers=cors)
         try:
-            insert_lead(row)
+            store_lead(row)
         except supa.SupaError:
             sys.stderr.write("lead insert failed\n")
             return self.send(502, b'{"error":"storage"}', "application/json", cors)
-        with _live_lock:
-            _live["data"] = None
         self.send(204, headers=cors)
 
     def api_leads(self):

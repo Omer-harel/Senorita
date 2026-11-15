@@ -25,6 +25,7 @@ sys.path.insert(0, str(HERE))
 import supa  # noqa: E402
 
 ROOT = HERE.parent
+SCANNER_NOTE = "סורק אוטומטי"   # הערה שמתחילה כך על ליד "לא רלוונטי" = סורק, לא פנייה (docs/leads.md)
 STATUS = {"new": "חדש", "replied": "נענה", "quote": "הצעה", "won": "נסגר", "lost": "לא רלוונטי"}
 KIND = {"form": "טופס", "whatsapp": "וואטסאפ", "phone": "טלפון", "manual": "ידני"}
 NO_UTM = "(ללא utm)"
@@ -99,9 +100,13 @@ def cmd_list(a):
 
 def cmd_stats(a):
     names = meta_names(client_dir(a.client))
-    rows = fetch(a.since, "campaign,slug,kind,status,deal_value_ils")
+    rows = fetch(a.since, "campaign,slug,kind,status,deal_value_ils,note")
     groups = {}
+    scanner = 0
     for r in rows:
+        if r["status"] == "lost" and (r.get("note") or "").startswith(SCANNER_NOTE):
+            scanner += 1          # לחיצות של סורק אוטומטי (Meta בודקת מודעה חדשה) - לא פניות, לא נספרות
+            continue
         g = groups.setdefault(r.get("campaign") or NO_UTM, {"kind": Counter(), "status": Counter(), "slug": Counter(), "won": 0, "deal": 0.0, "n": 0})
         g["n"] += 1
         g["kind"][r["kind"]] += 1
@@ -116,7 +121,7 @@ def cmd_stats(a):
                     "leads": g["n"], "by_kind": dict(g["kind"]), "by_status": dict(g["status"]), "won": g["won"],
                     "deal_total_ils": round(g["deal"], 2)})
     if a.json:
-        print(json.dumps({"since": since_iso(a.since), "days": a.since, "campaigns": out}, ensure_ascii=False, indent=2))
+        print(json.dumps({"since": since_iso(a.since), "days": a.since, "scanner_skipped": scanner, "campaigns": out}, ensure_ascii=False, indent=2))
         return
     if not out:
         print(f"אין לידים ב-{a.since} הימים האחרונים.")
