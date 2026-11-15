@@ -29,7 +29,14 @@
       "extra": [
         "Agent",
         "Bash(python3 .claude/skills/campaign-hub/control.py incidents*)",
-        "Bash(python3 tools/meta-organic.py status*)"
+        "Bash(python3 tools/meta-organic.py status*)",
+        "Bash(python3 tools/meta-organic.py schedule *)",
+        "Bash(node tools/meta-upload.js *)",
+        "Bash(python3 tools/publish-landing.py *)",
+        "Bash(node tools/meta-report.js*)",
+        "Bash(python3 tools/meta-adset-report.py*)",
+        "Bash(python3 live/leads.py stats*)",
+        "Bash(npm run doctor*)"
       ]
     },
     "social": {
