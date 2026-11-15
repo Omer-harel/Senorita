@@ -1,0 +1,22 @@
+{
+  "name": "מדפסת ה-DTF החדשה - דף נחיתה",
+  "status": "building",
+  "status_label": "בבנייה",
+  "status_note": "13/11/2026: מתן בחר בסקיצה א ('הסרטון הוא המסך'). הדף נבנה מקומית ב-landing/ - עוד לא פורסם. מחכה לאישור מתן על ההסבר של DTF ועל צבע כפתור הוואטסאפ בפתיחה.",
+  "destination": "website",
+  "destination_label": "דף נחיתה",
+  "dates": {},
+  "budget": "עדיין אין מודעה - רק הדף",
+  "landing_slug": "dtf-printer",
+  "final_creatives": [
+    {
+      "label": "הריל: מדפסת ה-DTF מגיעה לסדנה (30 שניות)",
+      "path": "landing/reel-poster.jpg",
+      "video": "landing/reel.mp4"
+    }
+  ],
+  "copy": "copy.md",
+  "results": "",
+  "next_step": "מתן מאשר את הדף ואת שתי השאלות הפתוחות, ואז איתן מריץ את הפרסום (dry-run, כן, --confirm).",
+  "updated": "2026-11-13"
+}
