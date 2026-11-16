@@ -1,17 +1,23 @@
 {
   "name": "נעים להכיר - דף אישי של מתן",
-  "status": "ready",
-  "status_label": "בבנייה, לא פורסם",
-  "status_note": "16/11/2026: דף 'נעים להכיר' לקישור מהודעת ההיכרות בקבוצת וואטסאפ. לא קמפיין ממומן. נבנה לפי בחירת מתן (פתיח ג' + בועות א'); הצילום של מתן עוד לא הגיע (matan.jpg הוא placeholder). לא פורסם.",
+  "status": "live",
+  "status_label": "חי",
+  "status_note": "16/11/2026: דף 'נעים להכיר' חי ב-go.madpesa.co.il/about/ - קישור מהודעת ההיכרות בקבוצת וואטסאפ. לא קמפיין ממומן. פתיח ג' + בועות א', עם הצילום של מתן.",
   "destination": "website",
   "destination_label": "דף נחיתה",
   "landing_slug": "about",
   "final_creatives": [
-    {"label": "הדף במובייל - המסך הראשון", "path": "review-shots/mobile-first-screen.png"},
-    {"label": "הדף במובייל - כל הדף", "path": "review-shots/mobile-full.png"}
+    {
+      "label": "הדף במובייל - המסך הראשון",
+      "path": "review-shots/mobile-first-photo.png"
+    },
+    {
+      "label": "הדף במובייל - כל הדף",
+      "path": "review-shots/mobile-full.png"
+    }
   ],
   "copy": "../../whatsapp-intro/intro.md",
   "results": "",
-  "next_step": "מתן שולח צילום (מחליפים את landing/matan.jpg), מאשר את הדף, ואז dry-run, 'כן', --confirm ו-push.",
+  "next_step": "מתן מוסיף את הקישור להודעה בקבוצה; פניות נרשמות בדף הלידים.",
   "updated": "2026-11-16"
 }
