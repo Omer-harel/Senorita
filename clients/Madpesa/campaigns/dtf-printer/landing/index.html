@@ -2,6 +2,10 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+/* /<slug> (no trailing slash) serves this page, but relative assets then resolve to the root - normalise the URL */
+(function(l){ if (/^https?:$/.test(l.protocol) && !/\/$|\.html?$/.test(l.pathname)) l.replace(l.pathname + '/' + l.search + l.hash); })(location);
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>מדפסה - הדפס DTF על חולצות</title>
 <meta name="description" content="מדפסת DTF חדשה בסדנה של מדפסה: הדפסים גדולים, צבע מלא גם על חולצה שחורה ופרטים קטנים חדים. שולחים לוגו ומקבלים הדמיה לפני ייצור.">

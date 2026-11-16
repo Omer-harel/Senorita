@@ -2,6 +2,10 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
+<script>
+/* /<slug> (no trailing slash) serves this page, but relative assets then resolve to the root - normalise the URL */
+(function(l){ if (/^https?:$/.test(l.protocol) && !/\/$|\.html?$/.test(l.pathname)) l.replace(l.pathname + '/' + l.search + l.hash); })(location);
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>מדפסה - בקבוקי פרימיום בחריטת לייזר</title>
   <meta name="description" content="מגוון בקבוקי פרימיום עם חריטת לייזר והדמיה לפני הזמנה. מתנה לעובדים, יום גיבוש או מארז לחג - בקשו הצעת מחיר בוואטסאפ." />
