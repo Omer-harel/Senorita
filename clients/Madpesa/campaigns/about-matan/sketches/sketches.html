@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>סקיצות - נעים להכיר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Karantina:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand: #13ABBD; --brand-600: #0098A8; --brand-700: #007D8C; --brand-800: #066573;
+  --brand-50: #E6F9FB; --brand-100: #C2F0F4;
+  --accent: #EA591B; --accent-700: #C44000; --accent-50: #FFF3EB;
+  --ink: #181B1E; --ink-soft: #3B4146; --muted: #687077; --line: #DDE3E6;
+  --surface: #F5F7F8; --white: #FFFFFF; --wa: #25D366;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Heebo', sans-serif; background: #DDE3E6; color: var(--ink); padding-block: 28px 40px; padding-inline: 40px; }
+.row { display: flex; gap: 40px; justify-content: center; align-items: flex-start; }
+figure { inline-size: 375px; flex: none; }
+figcaption { min-block-size: 64px; margin-block-end: 10px; }
+figcaption b { display: block; font-size: 19px; line-height: 1.3; }
+figcaption span { font-size: 14px; color: var(--ink-soft); line-height: 1.4; display: block; }
+
+/* the phone frame: 375x812 first screen */
+.phone { position: relative; inline-size: 375px; block-size: 812px; overflow: hidden; border-radius: 20px;
+  box-shadow: 0 0 0 1px #C5CDD1; background: var(--white); }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+svg.ic { inline-size: 24px; block-size: 24px; flex: none; }
+
+/* shared sticky WhatsApp bar (in the real page: position fixed) */
+.sticky { position: absolute; inset-inline: 0; inset-block-end: 0; padding: 10px 16px 14px; }
+.btn-wa { display: flex; align-items: center; justify-content: center; gap: 10px; min-block-size: 56px; border-radius: 999px;
+  background: var(--wa); color: var(--ink); font-weight: 700; font-size: 18px; text-decoration: none; cursor: pointer; }
+.btn-wa svg { inline-size: 22px; block-size: 22px; }
+.btn-wa:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ============ A - the message continues ============ */
+.a { background: var(--brand-50); }
+.a .top { background: var(--white); display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-block-end: 1px solid var(--line); }
+.a .mono { inline-size: 44px; block-size: 44px; border-radius: 50%; background: var(--brand); color: var(--ink);
+  display: grid; place-items: center; font-weight: 800; font-size: 17px; }
+.a .who b { display: block; font-size: 16px; line-height: 1.2; }
+.a .who small { font-size: 14px; color: var(--muted); }
+.a .thread { padding: 22px 16px 0; display: flex; flex-direction: column; gap: 10px; }
+.a .bubble { background: var(--white); border-radius: 18px; border-start-start-radius: 4px; padding: 14px 16px 10px;
+  max-inline-size: 320px; font-size: 16px; line-height: 1.6; }
+.a .bubble.first { font-size: 30px; font-weight: 900; line-height: 1.15; padding-block: 16px 14px; }
+.a .bubble strong { font-weight: 800; }
+.a .bubble time { display: block; text-align: end; font-size: 13px; color: var(--muted); margin-block-start: 2px; }
+.a .methods { display: flex; gap: 6px; padding-block-start: 6px; color: var(--brand-700); }
+.a .methods svg { inline-size: 32px; block-size: 32px; }
+.a .ask { align-self: flex-end; background: var(--ink); color: var(--white); border-radius: 18px; border-start-end-radius: 4px;
+  padding: 12px 16px; font-size: 16px; line-height: 1.5; max-inline-size: 280px; }
+.a .ask .cursor { display: inline-block; inline-size: 2px; block-size: 18px; background: var(--brand); vertical-align: -3px; margin-inline-start: 2px;
+  animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.a .sticky { background: var(--brand-50); }
+
+/* ============ B - dark ID card ============ */
+.b { background: var(--ink); color: var(--white); }
+.b .logo { display: block; inline-size: 128px; margin: 22px 20px 0; filter: brightness(0) invert(1); opacity: .9; }
+.b .name { font-family: 'Karantina', 'Heebo', sans-serif; font-weight: 700; font-size: 168px; line-height: .78; letter-spacing: -1px;
+  color: var(--brand); padding-inline: 18px; margin-block-start: 34px; }
+.b .name span { display: block; color: var(--white); }
+.b .facts { list-style: none; margin: 26px 20px 0; border-block-start: 1px solid #3B4146; }
+.b .facts li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: 11px;
+  border-block-end: 1px solid #3B4146; font-size: 17px; }
+.b .facts li small { color: #A9B1B6; font-size: 14px; }
+.b .facts li b { font-weight: 700; }
+.b .facts li.brand b { color: var(--brand); font-size: 19px; }
+.b .lede { margin: 20px 20px 0; font-size: 16px; line-height: 1.65; color: #D5DADD; max-inline-size: 34ch; }
+.b .sticky { background: var(--ink); }
+.b .stamp { position: absolute; inset-block-start: 22px; inset-inline-end: 20px; inline-size: 52px; block-size: 52px; border-radius: 50%;
+  border: 2px solid var(--accent); color: var(--accent); display: grid; place-items: center; transform: rotate(-12deg); }
+.b .stamp svg { inline-size: 30px; block-size: 30px; }
+
+/* ============ C - the card opens ============ */
+.c { background: var(--surface); }
+.c .band { background: var(--brand); padding: 22px 20px 0; block-size: 330px; position: relative; }
+.c .logo-wrap { background: var(--white); border-radius: 999px; padding: 10px 18px; display: inline-block; }
+.c .logo-wrap img { display: block; inline-size: 120px; }
+.c .ring { position: absolute; inset-inline-start: 50%; transform: translateX(50%); inset-block-end: -96px;
+  inline-size: 236px; block-size: 236px; }
+.c .portrait { position: absolute; inset: 30px; border-radius: 50%; background: var(--white); border: 6px solid var(--surface);
+  display: grid; place-items: center; text-align: center; }
+.c .portrait b { font-size: 46px; font-weight: 900; color: var(--brand-700); line-height: 1; }
+.c .portrait small { display: block; font-size: 13px; color: var(--muted); margin-block-start: 4px; }
+.c .orb { position: absolute; inline-size: 52px; block-size: 52px; border-radius: 50%; background: var(--white); color: var(--brand-700);
+  display: grid; place-items: center; box-shadow: 0 0 0 2px var(--brand); }
+.c .orb svg { inline-size: 32px; block-size: 32px; }
+.c .o1 { inset-block-start: -26px; inset-inline-start: 92px; }
+.c .o2 { inset-block-start: 55px; inset-inline-start: 204px; }
+.c .o3 { inset-block-start: 187px; inset-inline-start: 161px; }
+.c .o4 { inset-block-start: 187px; inset-inline-start: 23px; }
+.c .o5 { inset-block-start: 55px; inset-inline-start: -20px; }
+.c .text { padding: 124px 24px 0; text-align: center; }
+.c h1 { text-wrap: balance; font-size: 31px; font-weight: 900; line-height: 1.15; }
+.c .rule { inline-size: 48px; block-size: 4px; background: var(--accent); border-radius: 2px; margin: 12px auto 14px; }
+.c p { font-size: 17px; line-height: 1.65; color: var(--ink-soft); max-inline-size: 32ch; margin-inline: auto; }
+.c .facts { display: flex; justify-content: center; gap: 8px; margin-block-start: 16px; flex-wrap: wrap; }
+.c .facts span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-soft); }
+.c .facts svg { inline-size: 18px; block-size: 18px; color: var(--brand-700); }
+.c .sticky { background: var(--surface); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="row">
+
+  <!-- ============ A ============ -->
+  <figure>
+    <figcaption><b>א - ההודעה ממשיכה</b><span>הדף נפתח כמו המשך השיחה מהקבוצה: מתן כותב, ותורכם לענות. בהיר.</span></figcaption>
+    <div class="phone a">
+      <div class="top">
+        <div class="mono" aria-hidden="true">מנ</div>
+        <div class="who"><b>מתן נבון</b><small>מאחורי מדפסה</small></div>
+      </div>
+      <div class="thread">
+        <h1 class="bubble first">היי, נעים להכיר</h1>
+        <p class="bubble">אני מתן נבון, בן 41, נשוי ואבא לשלושה, גר ביישוב אומן שליד עפולה - ואני מאחורי <strong>מדפסה</strong>.<time>10:42</time></p>
+        <div class="bubble">במדפסה אנחנו עוזרים לחברות וארגונים להפוך את המותג שלהם למוצרים שאנשים באמת משתמשים בהם.
+          <div class="methods" aria-label="רקמה, חריטת לייזר, DTF, הדפסת משי, סובלימציה">
+            <svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 50 L46 18"/><ellipse cx="49" cy="15" rx="3.2" ry="5.5" transform="rotate(45 49 15)"/><path d="M46 18 C56 26 52 38 40 40"/><path d="M8 58 h6 M20 58 h6 M32 58 h6 M44 58 h6 M56 58 h2"/></svg>
+            <svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="6" width="20" height="14" rx="3"/><path d="M28 20 v4 h8 v-4"/><path d="M32 24 v20"/><path d="M8 52 h48"/><path d="M8 58 h48"/><path d="M32 44 l-8 -4 M32 44 l8 -4 M32 44 l-10 3 M32 44 l10 3"/></svg>
+            <svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 8 L10 14 L4 26 L13 30 L16 24 V56 H48 V24 L51 30 L60 26 L54 14 L42 8 C40 13 36 15 32 15 C28 15 24 13 22 8 Z"/><rect x="24" y="26" width="16" height="14" rx="1.5"/><path d="M27 36 l4 -5 l3 3 l3 -4"/></svg>
+            <svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="14" width="52" height="40" rx="3"/><rect x="14" y="22" width="36" height="24" rx="1"/><path d="M30 4 v14 M18 18 h24 M20 18 l2 -4 h16 l2 4"/></svg>
+            <svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 26 h32 v22 c0 6 -4 10 -10 10 h-12 c-6 0 -10 -4 -10 -10 Z"/><path d="M44 31 h5 c5 0 8 3 8 7 s-3 7 -8 7 h-5"/><path d="M20 8 c-3 4 3 7 0 12 M28 8 c-3 4 3 7 0 12 M36 8 c-3 4 3 7 0 12"/></svg>
+          </div>
+          <time>10:42</time>
+        </div>
+        <p class="bubble">יש לכם אירוע או חג שמתקרב, או סתם רעיון? שלחו לי הודעה ונחשוב על זה יחד.<time>10:43</time></p>
+        <div class="ask" aria-hidden="true">היי מתן, יש לנו אירוע בקרוב<span class="cursor"></span></div>
+      </div>
+      <div class="sticky">
+        <a class="btn-wa" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.6-2-1-1 .8c-1.2-.5-2.3-1.6-2.8-2.8l.8-1-1-2z"/></svg>
+          שלחו לי הודעה בוואטסאפ</a>
+      </div>
+    </div>
+  </figure>
+
+  <!-- ============ B ============ -->
+  <figure>
+    <figcaption><b>ב - תעודת זהות</b><span>כהה וטיפוגרפי. השם ענק, והפרטים מסודרים כמו כרטיס אישי.</span></figcaption>
+    <div class="phone b">
+      <img class="logo" src="logo.png" alt="מדפסה, סדנת דפוס">
+      <div class="stamp" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50 L46 18"/><ellipse cx="49" cy="15" rx="3.2" ry="5.5" transform="rotate(45 49 15)"/><path d="M46 18 C56 26 52 38 40 40"/><path d="M8 58 h6 M20 58 h6 M32 58 h6 M44 58 h6 M56 58 h2"/></svg>
+      </div>
+      <h1 class="name">נעים<span>להכיר</span></h1>
+      <ul class="facts">
+        <li><small>שם</small><b>מתן נבון</b></li>
+        <li><small>גיל</small><b>41</b></li>
+        <li><small>בבית</small><b>נשוי ואבא לשלושה</b></li>
+        <li><small>גר</small><b>ביישוב אומן, ליד עפולה</b></li>
+        <li class="brand"><small>מאחורי</small><b>מדפסה</b></li>
+      </ul>
+      <p class="lede">במדפסה אנחנו עוזרים לחברות וארגונים להפוך את המותג שלהם למוצרים שאנשים באמת משתמשים בהם.</p>
+      <div class="sticky">
+        <a class="btn-wa" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.6-2-1-1 .8c-1.2-.5-2.3-1.6-2.8-2.8l.8-1-1-2z"/></svg>
+          שלחו לי הודעה בוואטסאפ</a>
+      </div>
+    </div>
+  </figure>
+
+  <!-- ============ C ============ -->
+  <figure>
+    <figcaption><b>ג - הכרטיס נפתח</b><span>ממשיך את תמונת ההיכרות: פס טורקיז, וחמש שיטות המיתוג סביב המקום לצילום של מתן.</span></figcaption>
+    <div class="phone c">
+      <div class="band">
+        <span class="logo-wrap"><img src="logo.png" alt="מדפסה, סדנת דפוס"></span>
+        <div class="ring">
+          <div class="portrait"><div><b>מתן</b><small>כאן צילום, אם יישלח</small></div></div>
+          <span class="orb o1" title="רקמה"><svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 50 L46 18"/><ellipse cx="49" cy="15" rx="3.2" ry="5.5" transform="rotate(45 49 15)"/><path d="M46 18 C56 26 52 38 40 40"/><path d="M8 58 h6 M20 58 h6 M32 58 h6 M44 58 h6 M56 58 h2"/></svg></span>
+          <span class="orb o2" title="חריטת לייזר"><svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="6" width="20" height="14" rx="3"/><path d="M28 20 v4 h8 v-4"/><path d="M32 24 v20"/><path d="M8 52 h48"/><path d="M8 58 h48"/><path d="M32 44 l-8 -4 M32 44 l8 -4 M32 44 l-10 3 M32 44 l10 3"/></svg></span>
+          <span class="orb o3" title="הדפסת DTF"><svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 8 L10 14 L4 26 L13 30 L16 24 V56 H48 V24 L51 30 L60 26 L54 14 L42 8 C40 13 36 15 32 15 C28 15 24 13 22 8 Z"/><rect x="24" y="26" width="16" height="14" rx="1.5"/><path d="M27 36 l4 -5 l3 3 l3 -4"/></svg></span>
+          <span class="orb o4" title="הדפסת משי"><svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="14" width="52" height="40" rx="3"/><rect x="14" y="22" width="36" height="24" rx="1"/><path d="M30 4 v14 M18 18 h24 M20 18 l2 -4 h16 l2 4"/></svg></span>
+          <span class="orb o5" title="סובלימציה"><svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 26 h32 v22 c0 6 -4 10 -10 10 h-12 c-6 0 -10 -4 -10 -10 Z"/><path d="M44 31 h5 c5 0 8 3 8 7 s-3 7 -8 7 h-5"/><path d="M20 8 c-3 4 3 7 0 12 M28 8 c-3 4 3 7 0 12 M36 8 c-3 4 3 7 0 12"/></svg></span>
+        </div>
+      </div>
+      <div class="text">
+        <h1>נעים להכיר, אני מתן נבון</h1>
+        <div class="rule" aria-hidden="true"></div>
+        <p>בן 41, נשוי ואבא לשלושה, גר ביישוב אומן שליד עפולה - ואני מאחורי מדפסה. אנחנו עוזרים לחברות וארגונים להפוך את המותג שלהם למוצרים שאנשים באמת משתמשים בהם.</p>
+        <div class="facts">
+          <span><svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 h34 v28 H4 Z"/><path d="M38 24 h12 l10 10 v10 H38"/><circle cx="15" cy="48" r="5"/><circle cx="48" cy="48" r="5"/></svg>משלוחים לכל הארץ</span>
+          <span><svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4 h26 l12 12 v44 H14 Z"/><path d="M40 4 v12 h12"/><path d="M34 50 l4 4 l8 -9"/></svg>הצעת מחיר תוך יום עסקים</span>
+        </div>
+      </div>
+      <div class="sticky">
+        <a class="btn-wa" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.6-2-1-1 .8c-1.2-.5-2.3-1.6-2.8-2.8l.8-1-1-2z"/></svg>
+          שלחו לי הודעה בוואטסאפ</a>
+      </div>
+    </div>
+  </figure>
+
+</div>
+</body>
+</html>
