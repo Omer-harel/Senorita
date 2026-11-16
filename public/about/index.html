@@ -2,6 +2,11 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+/* go.madpesa.co.il/about (no trailing slash) serves this page, but relative images then resolve to the root - normalise the URL */
+(function(l){ if (/^https?:$/.test(l.protocol) && !/\/$|\.html?$/.test(l.pathname)) l.replace(l.pathname + '/' + l.search + l.hash); })(location);
+document.documentElement.classList.add('js');
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>נעים להכיר - מתן נבון, מדפסה</title>
 <meta name="description" content="אני מתן נבון, ואני מאחורי מדפסה. במדפסה אנחנו עוזרים לחברות וארגונים להפוך את המותג שלהם למוצרים שאנשים באמת משתמשים בהם.">
@@ -145,8 +150,23 @@ footer a { color: var(--white); }
   .service ul { grid-template-columns: 1fr 1fr; column-gap: 32px; }
 }
 
+/* ---------- gentle motion (all of it off under prefers-reduced-motion) ---------- */
+@keyframes rise   { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes float  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes breathe { 0%,100% { box-shadow: 0 6px 18px rgba(37,211,102,.25); } 50% { box-shadow: 0 6px 26px 6px rgba(37,211,102,.45); } }
+.portrait { animation: rise .7s ease-out both; }
+.methods li > * { animation: float 5s ease-in-out infinite; }
+.methods li:nth-child(2) > * { animation-delay: -1s; }
+.methods li:nth-child(3) > * { animation-delay: -2s; }
+.methods li:nth-child(4) > * { animation-delay: -3s; }
+.methods li:nth-child(5) > * { animation-delay: -4s; }
+.js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s ease-out, transform .5s ease-out; }
+.js .reveal.in { opacity: 1; transform: none; }
+#mcta a, .btn-wa { animation: breathe 2.6s ease-in-out 1.5s 3; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .js .reveal { opacity: 1; transform: none; }
 }
 </style>
 </head>
@@ -281,6 +301,21 @@ footer a { color: var(--white); }
     new IntersectionObserver(function(es){
       es.forEach(function(e){ bar.classList.toggle('away', e.isIntersecting); });
     }).observe(contact);
+  }
+
+  /* Gentle reveal: chat bubbles arrive one after another, service rows follow */
+  var items = document.querySelectorAll('.chat .bubble, .service li');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach(function(el){ el.classList.add('reveal'); });
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        var el = e.target, sibs = Array.prototype.indexOf.call(el.parentNode.children, el);
+        el.style.transitionDelay = (Math.min(sibs, 4) * 140) + 'ms';
+        el.classList.add('in'); io.unobserve(el);
+      });
+    }, {rootMargin: '0px 0px -8% 0px'});
+    items.forEach(function(el){ io.observe(el); });
   }
 })();
 </script>
