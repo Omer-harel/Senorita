@@ -15,7 +15,7 @@
 - **רק תיקיית `public/` מוגשת לציבור.** כל השאר בריפו (בריפים, קופי, תוכניות, דוחות, `.env`) לא נגיש
   מהאינטרנט. **לעולם לא שמים ב-`public/` שום דבר שאינו דף נחיתה ציבורי.**
 - כתובת של דף: **`https://go.madpesa.co.il/<slug>/`** (תמיד עם `/` בסוף). למשל `.../hitech-tshirts/`.
-- `public/accessibility/` הוא דף הצהרת הנגישות המשותף לכל דפי הנחיתה (מאסטר: `clients/Madpesa/landing-shared/accessibility/index.html`; מועתק ידנית, בלי כלי הפרסום - אין בו פיקסל). כל דף נחיתה מקשר אליו בפוטר.
+- `public/accessibility/` הוא דף הצהרת הנגישות המשותף לכל דפי הנחיתה (מאסטר: `clients/Madpesa/landing-shared/accessibility/index.html`; מועתק ידנית, בלי כלי הפרסום - אין בו פיקסל). כל דף נחיתה מקשר אליו בפוטר. לידו `site-tools.js` - תפריט התאמות הנגישות והודעת העוגיות של כל הדפים (מאסטר באותה תיקייה ב-`landing-shared/accessibility/`, מועתק ידנית גם הוא; כל דף טוען `/accessibility/site-tools.js` ב-`<head>`). שינוי בו חל על כל הדפים בבת אחת.
 - `public/index.html` מפנה ל-madpesa.co.il, `public/404.html` הוא עמוד "לא נמצא", `public/robots.txt`
   מתיר סריקה (החסימה מגוגל היא `noindex` בתוך כל דף — כדי שהסורק של Meta עדיין יוכל לקרוא את הדף
   לאישור המודעה ולתצוגה מקדימה בוואטסאפ).
