@@ -1,0 +1,186 @@
+{
+ "name": "morning-b",
+ "format": [
+  "reel"
+ ],
+ "style": "clean",
+ "transitions": "cut",
+ "fps": 30,
+ "palette": {
+  "brand": "#B8875A",
+  "accent": "#F2C4CF",
+  "ink": "#111111",
+  "light": "#FFFFFF"
+ },
+ "poster": 1.5,
+ "audio": {
+  "voiceover": [
+   {
+    "source": "footage/audio/vo-1.mp3",
+    "at": 0.4
+   },
+   {
+    "source": "footage/audio/vo-2.mp3",
+    "at": 3.8
+   },
+   {
+    "source": "footage/audio/vo-3.mp3",
+    "at": 8.5
+   },
+   {
+    "source": "footage/audio/vo-4.mp3",
+    "at": 12.8
+   },
+   {
+    "source": "footage/audio/vo-5.mp3",
+    "at": 17.7
+   }
+  ],
+  "music": {
+   "source": "footage/audio/music-morning.mp3",
+   "volume": 0.25,
+   "duck": true,
+   "fade_out": 1.0
+  },
+  "loudness": -14
+ },
+ "scenes": [
+  {
+   "type": "clip",
+   "source": "footage/IMG_0413.mov",
+   "clip_start": 2.8,
+   "duration": 2.0,
+   "fit": "cover",
+   "overlays": [
+    {
+     "kind": "headline",
+     "text": "כל בוקר מתחיל כאן",
+     "pos": "top",
+     "anim": "slide-up",
+     "start": 0.2,
+     "box": "none",
+     "color": "light"
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0410.mov",
+   "clip_start": 5.0,
+   "duration": 1.6,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0389.mov",
+   "clip_start": 1.0,
+   "duration": 1.2,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0396.mov",
+   "clip_start": 0.5,
+   "duration": 1.4,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0395.mov",
+   "clip_start": 0.8,
+   "duration": 1.1,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0419.mov",
+   "clip_start": 0.8,
+   "duration": 1.1,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0391.mov",
+   "clip_start": 0.6,
+   "duration": 1.3,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0416.mov",
+   "clip_start": 1.0,
+   "duration": 1.1,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0417.mov",
+   "clip_start": 0.5,
+   "duration": 1.8,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0392.mov",
+   "clip_start": 1.0,
+   "duration": 1.1,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0407.mov",
+   "clip_start": 1.0,
+   "duration": 1.4,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0397.mov",
+   "clip_start": 1.0,
+   "duration": 1.3,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0399.mov",
+   "clip_start": 3.5,
+   "duration": 1.0,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0412.mov",
+   "clip_start": 0.8,
+   "duration": 1.2,
+   "fit": "cover"
+  },
+  {
+   "type": "clip",
+   "source": "footage/IMG_0415.mov",
+   "clip_start": 0.5,
+   "duration": 3.4,
+   "fit": "cover",
+   "overlays": [
+    {
+     "kind": "headline",
+     "text": "לירז סויסה",
+     "pos": "center",
+     "anim": "pop",
+     "start": 0.6,
+     "box": "none",
+     "color": "light",
+     "scale": 1.15
+    },
+    {
+     "kind": "caption",
+     "text": "קונדיטוריה | בית קפה · עפולה",
+     "y": 0.6,
+     "anim": "fade",
+     "start": 1.0,
+     "box": "brand",
+     "color": "ink"
+    }
+   ]
+  }
+ ]
+}

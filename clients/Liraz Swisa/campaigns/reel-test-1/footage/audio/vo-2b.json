@@ -1,0 +1,15 @@
+{
+  "saved_at": "2026-11-17T09:43:49.397171+00:00",
+  "client": "Liraz Swisa",
+  "campaign": "reel-test-1",
+  "kind": "voice",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-v4/4545e52f-457d-4047-8932-176a41b77c88/liraz_vo_2b.mp3",
+  "bytes": 70260,
+  "duration_sec": 4.32,
+  "tool": "runway",
+  "model": "eleven_v4",
+  "voice": "Danit s0T0DT6EAPeX57MQpn3I",
+  "line": 2,
+  "text": "את הבצק נלוש במטבח, והמאפים יוצאים מהתנור.",
+  "credits": 1
+}

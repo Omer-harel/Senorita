@@ -1,0 +1,14 @@
+{
+  "saved_at": "2026-11-17T09:35:59.908538+00:00",
+  "client": "Liraz Swisa",
+  "campaign": "reel-test-1",
+  "kind": "voice",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-v4/4bc0de98-1037-4b6b-86da-100205f8cd70/liraz_vo_4.mp3",
+  "bytes": 72767,
+  "duration_sec": 4.48,
+  "tool": "runway",
+  "model": "eleven_v4",
+  "voice": "Danit s0T0DT6EAPeX57MQpn3I",
+  "line": 4,
+  "credits": 1
+}
