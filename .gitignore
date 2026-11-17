@@ -42,3 +42,8 @@ clients/*/campaigns/**/footage/video-in/
 clients/*/campaigns/**/footage/source/
 clients/*/campaigns/**/footage/v2/
 clients/*/campaigns/**/footage/seq-v2/
+
+# raw phone footage (large) - kept locally, never committed
+clients/*/campaigns/**/footage/*.mov
+clients/*/campaigns/**/footage/*.MOV
+clients/*/campaigns/**/footage/IMG_*.jpg

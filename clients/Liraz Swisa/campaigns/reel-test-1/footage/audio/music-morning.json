@@ -1,0 +1,14 @@
+{
+  "saved_at": "2026-11-17T09:35:56.427085+00:00",
+  "client": "Liraz Swisa",
+  "campaign": "reel-test-1",
+  "kind": "music",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-music-v2-5/6a078fbc-023c-4b63-80f5-6ae557b4b3c8/liraz_morning_reel_music.mp3",
+  "bytes": 352801,
+  "duration_sec": 22.05,
+  "tool": "runway",
+  "model": "eleven-music-v2.5",
+  "seconds": 22,
+  "prompt": "warm acoustic morning cafe, instrumental",
+  "credits": 8
+}

@@ -1,0 +1,43 @@
+{
+  "created_at": "2026-11-17T09:40:52.704924+00:00",
+  "client": "Liraz Swisa",
+  "campaign": "reel-test-1",
+  "name": "morning-b2",
+  "engine": "ffmpeg (editor)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 22.0,
+  "style": "clean",
+  "transitions": "cut",
+  "scenes": 15,
+  "inputs": [
+    "footage/IMG_0413.mov",
+    "footage/IMG_0410.mov",
+    "footage/IMG_0389.mov",
+    "footage/IMG_0396.mov",
+    "footage/IMG_0395.mov",
+    "footage/IMG_0419.mov",
+    "footage/IMG_0391.mov",
+    "footage/IMG_0416.mov",
+    "footage/IMG_0417.mov",
+    "footage/IMG_0392.mov",
+    "footage/IMG_0407.mov",
+    "footage/IMG_0397.mov",
+    "footage/IMG_0399.mov",
+    "footage/IMG_0412.mov",
+    "footage/IMG_0415.mov"
+  ],
+  "spec": "clients/Liraz Swisa/campaigns/reel-test-1/video/morning-b2.json",
+  "poster": "morning-b2-reel.jpg",
+  "audio": [
+    "קריינות 1 · footage/audio/vo-1.mp3 · 0.4-3.4ש' (3.0ש')",
+    "קריינות 2 · footage/audio/vo-2.mp3 · 3.8-7.9ש' (4.1ש')",
+    "קריינות 3 · footage/audio/vo-3.mp3 · 8.5-12.6ש' (4.1ש')",
+    "קריינות 4 · footage/audio/vo-4.mp3 · 12.8-17.3ש' (4.5ש')",
+    "קריינות 5 · footage/audio/vo-5.mp3 · 17.7-21.8ש' (4.1ש')",
+    "מוזיקה · footage/audio/music-morning.mp3 (22.0ש') · יורדת מתחת לקריינות",
+    "עוצמה סופית: -14 LUFS"
+  ],
+  "render_cost_usd": 0
+}
