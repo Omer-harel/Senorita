@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>
+/* go.madpesa.co.il/liraz (no trailing slash) serves this page, but relative images then resolve to the root - normalise the URL */
+(function(l){ if (/^https?:$/.test(l.protocol) && !/\/$|\.html?$/.test(l.pathname)) l.replace(l.pathname + '/' + l.search + l.hash); })(location);
+document.documentElement.classList.add('js');
+</script>
+<script src="/accessibility/site-tools.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>התפריט - לירז סויסה, קונדיטוריה ובית קפה בעפולה</title>
+<meta name="description" content="התפריט של לירז סויסה - קונדיטוריה | בית קפה. הנשיא 13, עפולה. כשר למהדרין.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F1814">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="התפריט - לירז סויסה, קונדיטוריה | בית קפה">
+<meta property="og:description" content="שתייה חמה וקרה, מאצ'ה, שייקים, ארוחת בוקר, טוסטים, כריכים וסלטים. הנשיא 13, עפולה.">
+<meta property="og:url" content="https://go.madpesa.co.il/liraz/">
+<meta property="og:image" content="https://go.madpesa.co.il/liraz/og.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<script src="lead.js" defer data-endpoint="https://madpesa-hub-6z7k4.ondigitalocean.app/api/lead" data-slug="liraz"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="hero.webp">
+<style>
+  :root {
+    --espresso: #1F1814;
+    --crema: #2A201B;
+    --gold: #D4A574;
+    --cream: #F3E6D6;
+    --muted: #CDBBA7;
+    --line: rgba(243,230,214,.16);
+    --serif: 'Frank Ruhl Libre', serif;
+    --nav-h: 52px;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; }
+  body {
+    background: #17110E;
+    color: var(--cream);
+    font-family: 'Assistant', sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+  .skip { position: absolute; inset-inline-start: -999px; top: 8px; z-index: 50; }
+  .skip:focus { inset-inline-start: 12px; background: var(--cream); color: var(--espresso); padding: 8px 14px; }
+  .page { max-width: 640px; margin-inline: auto; background: var(--espresso); min-height: 100vh; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; height: min(76vh, 620px); min-height: 440px; overflow: hidden; }
+  .hero img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 62%;
+    transform-origin: 30% 62%;
+    animation: slowzoom 16s ease-out both;
+  }
+  @keyframes slowzoom { from { transform: scale(1.14); } to { transform: scale(1); } }
+  /* the scrim does real work: legibility of the gold mark and the title over a bright kitchen frame */
+  .hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(31,24,20,.85) 0%, rgba(31,24,20,.2) 30%, rgba(31,24,20,0) 52%, rgba(31,24,20,.7) 80%, var(--espresso) 100%);
+  }
+  .mark { position: absolute; inset-inline: 0; top: 26px; z-index: 1; text-align: center; color: var(--gold); }
+  .mark svg { width: 118px; height: 36px; margin-inline: auto; }
+  .mark svg path { stroke-dasharray: 260; animation: draw 2.4s ease-out .3s both; }
+  @keyframes draw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+  .wordmark { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 9vw, 40px); letter-spacing: .16em; line-height: 1; margin: 2px 0 0; }
+  .mark p { margin: 8px 0 0; color: var(--cream); font-weight: 600; }
+
+  .intro { position: relative; z-index: 2; margin-top: -92px; padding: 0 20px; }
+  .intro h1 { font-family: var(--serif); font-weight: 700; font-size: 44px; line-height: 1.05; margin: 0 0 6px; }
+  .intro .addr { margin: 0 0 18px; color: var(--muted); }
+  .call {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 56px; border-radius: 28px; background: var(--gold); color: var(--espresso);
+    font-weight: 700; font-size: 18px; text-decoration: none;
+    transition: background-color .2s;
+  }
+  .call:hover { background: #E2B988; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .ghost {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; border-radius: 28px; border: 1px solid rgba(243,230,214,.3);
+    text-decoration: none; font-weight: 600; transition: border-color .2s;
+  }
+  .ghost:hover { border-color: var(--gold); }
+  svg.i { width: 20px; height: 20px; flex: none; }
+
+  /* ---------- sticky category nav ---------- */
+  .cats {
+    position: sticky; top: 0; z-index: 20;
+    margin-top: 30px; background: var(--crema);
+    border-block: 1px solid var(--line);
+  }
+  .cats ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
+  .cats ul::-webkit-scrollbar { display: none; }
+  .cats a {
+    display: block; white-space: nowrap; text-decoration: none;
+    min-height: var(--nav-h); line-height: var(--nav-h); padding-inline: 10px;
+    color: var(--muted); font-weight: 600; font-size: 16px;
+    border-bottom: 2px solid transparent; transition: color .2s, border-color .25s;
+  }
+  .cats a[aria-current="true"] { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ---------- menu ---------- */
+  main { padding: 0 20px 8px; }
+  .cat { padding-top: 34px; scroll-margin-top: calc(var(--nav-h) + 6px); }
+  .cat-photo { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; margin-bottom: 16px; background: var(--crema); }
+  .cat h2 { font-family: var(--serif); font-weight: 500; color: var(--gold); font-size: 32px; line-height: 1.15; margin: 0; }
+  .cat .note { color: var(--muted); margin: 2px 0 0; font-size: 16px; }
+  .cat h2 + .items, .cat .note + .items { margin-top: 10px; }
+
+  .items { list-style: none; margin: 0; padding: 0; }
+  .items li { padding-block: 10px; border-bottom: 1px solid var(--line); }
+  .items li:last-child { border-bottom: 0; }
+  .row { display: flex; align-items: baseline; gap: 10px; }
+  .row .name { font-weight: 700; font-size: 18px; }
+  .row .dots { flex: 1; min-width: 14px; border-bottom: 1px dotted rgba(212,165,116,.45); transform: translateY(-5px); }
+  .row bdi { color: var(--gold); font-weight: 700; white-space: nowrap; }
+  .desc { color: var(--muted); font-size: 15.5px; margin: 2px 0 0; line-height: 1.5; }
+
+  /* breakfast: the one main dish gets room */
+  .feature { padding: 16px 0 6px; border-bottom: 1px solid var(--line); }
+  .feature .name { font-family: var(--serif); font-size: 26px; font-weight: 700; }
+  .feature .desc { font-size: 16.5px; }
+
+  /* matcha: one price, flavours as a grid of names */
+  .flavours { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .flavours li { padding-block: 9px; border-bottom: 1px solid var(--line); font-weight: 600; }
+
+  /* shakes: name as the dish, ingredients underneath, like the printed menu */
+  .shakes { list-style: none; margin: 10px 0 0; padding: 0; }
+  .shakes li { padding-block: 12px; border-bottom: 1px solid var(--line); }
+  .shakes li:last-child { border-bottom: 0; }
+  .shakes .sname { font-family: var(--serif); font-size: 25px; font-weight: 700; line-height: 1.2; display: block; }
+  .shakes .desc { margin-top: 0; }
+
+  .price-tag { color: var(--gold); font-weight: 700; }
+
+  /* ---------- visit ---------- */
+  .visit { margin-top: 44px; padding: 34px 20px 30px; background: var(--crema); border-top: 1px solid var(--line); }
+  .visit h2 { font-family: var(--serif); font-weight: 500; color: var(--gold); font-size: 32px; margin: 0 0 4px; }
+  .visit .big { font-family: var(--serif); font-size: 24px; margin: 0; }
+  .visit .muted { color: var(--muted); margin: 0 0 16px; }
+  .visit .pair { margin-top: 0; }
+  .links { list-style: none; margin: 22px 0 0; padding: 0; }
+  .links a { display: flex; align-items: center; gap: 12px; min-height: 52px; text-decoration: none; border-bottom: 1px solid var(--line); font-weight: 600; }
+  .links a span[dir] { color: var(--muted); font-weight: 400; margin-inline-start: auto; }
+  .wolt { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; margin-top: 26px; }
+  .wolt img { width: 112px; height: 112px; object-fit: cover; border-radius: 14px; }
+  .wolt p { margin: 0; }
+  .wolt p { font-family: var(--serif); font-size: 21px; line-height: 1.3; }
+  .wolt a { display: inline-block; margin-top: 6px; color: var(--gold); font-weight: 700; min-height: 32px; }
+
+  footer { padding: 22px 20px 120px; color: var(--muted); font-size: 14.5px; }
+  footer a { color: var(--cream); }
+  footer p { margin: 0 0 6px; }
+
+  /* ---------- sticky bottom CTA (mobile) ---------- */
+  .dock {
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(42,32,27,.97); border-top: 1px solid var(--line);
+    max-width: 640px; margin-inline: auto;
+  }
+  /* מופיע רק אחרי שגוללים מעבר למסך הפתיחה - שם כבר יש כפתורי התקשרות וניווט */
+  .dock { transform: translateY(110%); transition: transform .3s ease; }
+  .dock.show { transform: none; }
+  .dock .call { min-height: 50px; font-size: 17px; }
+  .dock .ghost { min-height: 50px; }
+
+  @media (min-width: 760px) {
+    .dock { display: none; }
+    footer { padding-bottom: 40px; }
+    .page { box-shadow: 0 0 60px rgba(0,0,0,.35); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hero img, .mark svg path { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דלג לתוכן הראשי</a>
+<div class="page">
+
+<header>
+  <div class="hero">
+    <img src="hero.webp" alt="כוס הפוך עם לב של לאטה ארט, ליד מכונת האספרסו של בית הקפה" width="900" height="1200" fetchpriority="high">
+    <div class="mark">
+      <svg viewBox="0 0 132 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 32 C 22 32, 34 24, 50 25 C 56 26, 61 29, 66 34 C 57 25, 49 16, 55 9 C 60 3, 66 7, 66 12 C 66 7, 72 3, 77 9 C 83 16, 75 25, 66 34 C 71 29, 76 26, 82 25 C 98 24, 110 32, 130 32"/>
+      </svg>
+      <p class="wordmark" lang="en">LIRAZ SWISA</p>
+      <p>קונדיטוריה | בית קפה</p>
+    </div>
+  </div>
+  <div class="intro">
+    <h1>התפריט</h1>
+    <p class="addr">הנשיא 13, עפולה. כשר למהדרין.</p>
+    <a class="call" href="tel:0502230687">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+      התקשרו - 050-2230687
+    </a>
+    <div class="pair">
+      <a class="ghost" href="https://www.instagram.com/liraz_swisa1/" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>
+        אינסטגרם
+      </a>
+      <a class="ghost" href="https://www.google.com/maps/search/?api=1&amp;query=%D7%94%D7%A0%D7%A9%D7%99%D7%90+13+%D7%A2%D7%A4%D7%95%D7%9C%D7%94" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        ניווט לכתובת
+      </a>
+    </div>
+  </div>
+</header>
+
+<nav class="cats" aria-label="קטגוריות בתפריט">
+  <ul>
+    <li><a href="#hot">שתייה חמה</a></li>
+    <li><a href="#cold">משקאות קרים</a></li>
+    <li><a href="#matcha">מאצ'ה</a></li>
+    <li><a href="#shakes">שייקים</a></li>
+    <li><a href="#meals">ארוחות</a></li>
+    <li><a href="#toasts">טוסטים</a></li>
+    <li><a href="#focaccia">כריכי פוקאצ'ה</a></li>
+    <li><a href="#salads">סלטים</a></li>
+    <li><a href="#visit">ביקור</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+  <section class="cat" id="hot" aria-labelledby="hot-h">
+    <img class="cat-photo" src="espresso.webp" alt="אספרסו נמזג מהמכונה לכוס זכוכית" width="960" height="600" loading="lazy">
+    <h2 id="hot-h">שתייה חמה</h2>
+    <p class="note">במשקאות עם שני מחירים: קטן / גדול</p>
+    <ul class="items">
+      <li><div class="row"><span class="name">הפוך</span><span class="dots"></span><bdi><span dir="ltr">14 / 16</span> ₪</bdi></div><p class="desc">קפה על בסיס חלב</p></li>
+      <li><div class="row"><span class="name">אמריקנו</span><span class="dots"></span><bdi><span dir="ltr">14 / 16</span> ₪</bdi></div><p class="desc">אספרסו ומים חמים</p></li>
+      <li><div class="row"><span class="name">נס על חלב</span><span class="dots"></span><bdi><span dir="ltr">14 / 16</span> ₪</bdi></div><p class="desc">קפה נס על בסיס חלב</p></li>
+      <li><div class="row"><span class="name">שוקו חם</span><span class="dots"></span><bdi><span dir="ltr">14 / 16</span> ₪</bdi></div><p class="desc">שוקו עשיר ומפנק</p></li>
+      <li><div class="row"><span class="name">קפה שחור</span><span class="dots"></span><bdi>10 ₪</bdi></div><p class="desc">קלאסי</p></li>
+      <li><div class="row"><span class="name">אספרסו קצר</span><span class="dots"></span><bdi>10 ₪</bdi></div></li>
+      <li><div class="row"><span class="name">אספרסו ארוך</span><span class="dots"></span><bdi>10 ₪</bdi></div></li>
+      <li><div class="row"><span class="name">מקיאטו</span><span class="dots"></span><bdi>12 ₪</bdi></div><p class="desc">אספרסו עם נגיעת חלב</p></li>
+      <li><div class="row"><span class="name">תה</span><span class="dots"></span><bdi>10 ₪</bdi></div><p class="desc">חליטה חמה</p></li>
+      <li><div class="row"><span class="name">תחליפי חלב</span><span class="dots"></span><bdi>תוספת 3 ₪</bdi></div><p class="desc">שיבולת / שקדים / סויה</p></li>
+    </ul>
+  </section>
+
+  <section class="cat" id="cold" aria-labelledby="cold-h">
+    <h2 id="cold-h">משקאות קרים</h2>
+    <ul class="items">
+      <li><div class="row"><span class="name">קפה קר</span><span class="dots"></span><bdi>24 ₪</bdi></div></li>
+      <li><div class="row"><span class="name">קפה קר בטעמים</span><span class="dots"></span><bdi>29 ₪</bdi></div><p class="desc">קרמל / וניל / קינמון</p></li>
+      <li><div class="row"><span class="name">שוקו קר</span><span class="dots"></span><bdi>24 ₪</bdi></div></li>
+      <li><div class="row"><span class="name">אמריקנו קר</span><span class="dots"></span><bdi>24 ₪</bdi></div></li>
+      <li><div class="row"><span class="name">אייס קפה</span><span class="dots"></span><bdi>20 ₪</bdi></div></li>
+      <li><div class="row"><span class="name">תפוזים סחוטים טריים</span><span class="dots"></span><bdi>15 ₪</bdi></div></li>
+    </ul>
+  </section>
+
+  <section class="cat" id="matcha" aria-labelledby="matcha-h">
+    <h2 id="matcha-h">מאצ'ה</h2>
+    <p class="note">כל אחת <bdi class="price-tag">29 ₪</bdi></p>
+    <ul class="flavours">
+      <li>מאצ'ה קרמל</li>
+      <li>מאצ'ה וניל</li>
+      <li>מאצ'ה תות</li>
+      <li>מאצ'ה מנגו</li>
+      <li>מאצ'ה קוקוס</li>
+      <li>מאצ'ה מי קוקוס</li>
+      <li>מאצ'ה אוכמניות</li>
+      <li>מאצ'ה תות וניל</li>
+    </ul>
+  </section>
+
+  <section class="cat" id="shakes" aria-labelledby="shakes-h">
+    <img class="cat-photo" src="shakes.webp" alt="שלוש פחיות שייק ומאצ'ה בצהוב, לבן וסגול, עם המדבקה הוורודה של לירז סויסה" width="960" height="600" loading="lazy">
+    <h2 id="shakes-h">שייקים</h2>
+    <p class="note">כל אחד <bdi class="price-tag">34 ₪</bdi></p>
+    <ul class="shakes">
+      <li><span class="sname">פינק דרים</span><p class="desc">תות, ליצ'י, בננה</p></li>
+      <li><span class="sname">קסם היער</span><p class="desc">אוכמניות, דובדבן, בננה</p></li>
+      <li><span class="sname">טרופיקל שאנשיין</span><p class="desc">מנגו, פסיפלורה, אננס</p></li>
+      <li><span class="sname">פרש תמרים</span><p class="desc">תמר, תות, בננה, קוקוס</p></li>
+      <li><span class="sname">פרפל לאב</span><p class="desc">אפרסק, אננס, פיטאיה</p></li>
+    </ul>
+  </section>
+
+  <section class="cat" id="meals" aria-labelledby="meals-h">
+    <img class="cat-photo" src="breakfast.webp" alt="מגש ארוחת בוקר: פרוסות לחם, יוגורט עם גרנולה וחביתה" width="960" height="600" loading="lazy">
+    <h2 id="meals-h">ארוחות</h2>
+    <div class="feature">
+      <div class="row"><span class="name">ארוחת בוקר ישראלית</span><span class="dots"></span><bdi>48 ₪</bdi></div>
+      <p class="desc">מטבלים, גבינות ולחם, תפוזים סחוטים טריים, יוגורט עם גרנולה ומוזלי</p>
+    </div>
+    <ul class="items">
+      <li><div class="row"><span class="name">תוספת חביתה</span><span class="dots"></span><bdi>10 ₪</bdi></div></li>
+    </ul>
+  </section>
+
+  <section class="cat" id="toasts" aria-labelledby="toasts-h">
+    <h2 id="toasts-h">טוסטים</h2>
+    <ul class="items">
+      <li><div class="row"><span class="name">טוסט כמהין</span><span class="dots"></span><bdi>48 ₪</bdi></div><p class="desc">גאודה, צ'דר, מחית כמהין, זיתי קלמטה</p></li>
+      <li><div class="row"><span class="name">טוסט יאסו</span><span class="dots"></span><bdi>48 ₪</bdi></div><p class="desc">בולגרית, צ'דר, גאודה, פסטו אדום, עגבניות מיובשות וחמאה</p></li>
+      <li><div class="row"><span class="name">טוסט פסטו</span><span class="dots"></span><bdi>48 ₪</bdi></div><p class="desc">גאודה, צ'דר, פסטו, זיתי קלמטה וחמאה</p></li>
+      <li><div class="row"><span class="name">טוסט ילדים</span><span class="dots"></span><bdi>39 ₪</bdi></div><p class="desc">גאודה וחמאה</p></li>
+    </ul>
+  </section>
+
+  <section class="cat" id="focaccia" aria-labelledby="focaccia-h">
+    <img class="cat-photo" src="focaccia.webp" alt="כריך פוקאצ'ה קלוי עם סלט טונה, ביצה קשה, מלפפון חמוץ וחסה" width="960" height="600" loading="lazy">
+    <h2 id="focaccia-h">כריכי פוקאצ'ה</h2>
+    <p class="note">כל הכריכים נכנסים לחימום עדין בטוסטר</p>
+    <ul class="items">
+      <li><div class="row"><span class="name">כריך טונקדו</span><span class="dots"></span><bdi>38 ₪</bdi></div><p class="desc">פסטו, אבוקדו טרי, טונה במיונז ועגבנייה</p></li>
+      <li><div class="row"><span class="name">כריך מוצרלה</span><span class="dots"></span><bdi>38 ₪</bdi></div><p class="desc">מוצרלה, עגבנייה, פסטו ועלים</p></li>
+      <li><div class="row"><span class="name">כריך טונה קלאסי</span><span class="dots"></span><bdi>38 ₪</bdi></div><p class="desc">סלט טונה, מלפפון חמוץ, חסה וביצה קשה</p></li>
+      <li><div class="row"><span class="name">כריך חביתה</span><span class="dots"></span><bdi>38 ₪</bdi></div><p class="desc">גבינת שמנת, מלפפון, עגבנייה, פסטו וחסה</p></li>
+      <li><div class="row"><span class="name">כריך ביצים</span><span class="dots"></span><bdi>38 ₪</bdi></div><p class="desc">סלט ביצים, בצל ירוק וחסה</p></li>
+    </ul>
+  </section>
+
+  <section class="cat" id="salads" aria-labelledby="salads-h">
+    <h2 id="salads-h">סלטים</h2>
+    <ul class="items">
+      <li><div class="row"><span class="name">קפרזה</span><span class="dots"></span><bdi>52 ₪</bdi></div><p class="desc">חסה לאליק, עגבניות שרי צבעוניות, גבינה, עלי בזיליקום, מוצרלה בייבי ובלסמי</p></li>
+      <li><div class="row"><span class="name">גרין פאוור</span><span class="dots"></span><bdi>56 ₪</bdi></div><p class="desc">חסה לאליק, גזר, עגבניות שרי צבעוניות, גמבה, מלפפון, קינואה, גרעיני חמנייה, חמוציות ושקדים</p></li>
+      <li><div class="row"><span class="name">יאסו</span><span class="dots"></span><bdi>52 ₪</bdi></div><p class="desc">חסה לאליק, עגבניות שרי צבעוניות, מלפפון, גבינה בולגרית וזיתי קלמטה</p></li>
+    </ul>
+  </section>
+</main>
+
+<section class="visit" id="visit" aria-labelledby="visit-h">
+  <h2 id="visit-h">ביקור</h2>
+  <p class="big">הנשיא 13, עפולה</p>
+  <p class="muted">כשר למהדרין</p>
+  <div class="pair">
+    <a class="ghost" href="https://www.google.com/maps/search/?api=1&amp;query=%D7%94%D7%A0%D7%A9%D7%99%D7%90+13+%D7%A2%D7%A4%D7%95%D7%9C%D7%94" target="_blank" rel="noopener">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Google Maps
+    </a>
+    <a class="ghost" href="https://waze.com/ul?q=%D7%94%D7%A0%D7%A9%D7%99%D7%90%2013%20%D7%A2%D7%A4%D7%95%D7%9C%D7%94&amp;navigate=yes" target="_blank" rel="noopener">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
+      Waze
+    </a>
+  </div>
+  <ul class="links">
+    <li><a href="tel:0502230687">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+      טלפון <span dir="ltr">050-2230687</span></a></li>
+    <li><a href="https://www.instagram.com/liraz_swisa1/" target="_blank" rel="noopener">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>
+      אינסטגרם <span dir="ltr">@liraz_swisa1</span></a></li>
+    <li><a href="https://www.facebook.com/www.lirazswisa12.co.il/" target="_blank" rel="noopener">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+      פייסבוק <span>לירז סויסה קונדיטוריה</span></a></li>
+  </ul>
+  <div class="wolt">
+    <img src="pastries.webp" alt="קרואסונים ומאפי שוקולד טריים על נייר אפייה" width="960" height="600" loading="lazy">
+    <div>
+      <p>מתוקים, מארזים ומשלוחים</p>
+      <a href="https://wolt.com/he/isr/afula-emek-yizrael-area/restaurant/liraz-swisa-bakery-afula" target="_blank" rel="noopener">להזמנה בוולט</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><a href="/accessibility/">הצהרת נגישות</a></p>
+  <p>פנייה דרך הדף נשמרת אצלנו רק כדי לחזור אליכם.</p>
+</footer>
+</div>
+
+<div class="dock" id="dock">
+  <a class="call" href="tel:0502230687">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+    התקשרו
+  </a>
+  <a class="ghost" href="https://www.google.com/maps/search/?api=1&amp;query=%D7%94%D7%A0%D7%A9%D7%99%D7%90+13+%D7%A2%D7%A4%D7%95%D7%9C%D7%94" target="_blank" rel="noopener">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    ניווט
+  </a>
+</div>
+
+<script>
+/* הפס התחתון: נכנס רק כשמסך הפתיחה כבר לא נראה */
+(function () {
+  var dock = document.getElementById('dock'), hero = document.querySelector('header');
+  if (!dock) return;
+  if (!hero || !('IntersectionObserver' in window)) { dock.classList.add('show'); return; }
+  new IntersectionObserver(function (e) { dock.classList.toggle('show', !e[0].isIntersecting); }, { threshold: 0 }).observe(hero);
+})();
+/* sticky nav: mark the category in view and keep its tab visible */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.cats a'));
+  if (!('IntersectionObserver' in window) || !links.length) return;
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var current = null;
+  function setActive(id) {
+    if (id === current || !byId[id]) return;
+    if (current && byId[current]) byId[current].removeAttribute('aria-current');
+    current = id;
+    var a = byId[id];
+    a.setAttribute('aria-current', 'true');
+    var ul = a.closest('ul'), r = a.getBoundingClientRect(), u = ul.getBoundingClientRect();
+    if (r.left < u.left || r.right > u.right) {
+      ul.scrollBy({ left: (r.left + r.width / 2) - (u.left + u.width / 2), behavior: reduce ? 'auto' : 'smooth' });
+    }
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) setActive(e.target.id); });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  Object.keys(byId).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+})();
+</script>
+</body>
+</html>

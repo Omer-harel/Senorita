@@ -59,6 +59,20 @@
         "live/studio_mock.py"
       ],
       "port": 8772
+    },
+    {
+      "name": "liraz-menu",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--directory",
+        "clients/Liraz Swisa/campaigns/menu",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8768
     }
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "name": "דף התפריט של לירז",
+  "status": "draft",
+  "status_label": "דף מוכן לבדיקה",
+  "status_note": "דף נחיתה של התפריט עם מחירים, פרטי קשר ואינסטגרם. go.madpesa.co.il/liraz",
+  "destination": "landing",
+  "destination_label": "דף נחיתה",
+  "dates": {
+    "start": "2026-11-17"
+  },
+  "landing_slug": "liraz",
+  "final_creatives": [],
+  "results": "",
+  "next_step": "מתן עובר על הדף המלא (כיוון ב׳ \"לאטה בחושך\") ומאשר; אחר כך פרסום ל-go.madpesa.co.il/liraz/.",
+  "updated": "2026-11-17"
+}

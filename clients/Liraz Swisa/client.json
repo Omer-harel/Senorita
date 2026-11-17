@@ -4,9 +4,20 @@
   "title": "לירז סויסה",
   "eyebrow": "LIRAZ SWISA",
   "tagline": "קונדיטוריה ובית קפה, עפולה",
-  "handle": "lirazswisa",
+  "handle": "liraz_swisa1",
   "links": [
-    {"label": "הפייסבוק של לירז סויסה", "short": "פייסבוק", "url": "https://www.facebook.com/www.lirazswisa12.co.il/", "icon": "facebook"}
+    {
+      "label": "האינסטגרם של לירז סויסה",
+      "short": "אינסטגרם",
+      "url": "https://www.instagram.com/liraz_swisa1/",
+      "icon": "instagram"
+    },
+    {
+      "label": "הפייסבוק של לירז סויסה",
+      "short": "פייסבוק",
+      "url": "https://www.facebook.com/www.lirazswisa12.co.il/",
+      "icon": "facebook"
+    }
   ],
   "meta": null,
   "_meta_note": "meta=null: אין חיבור Meta ללקוחה הזו (שלב א׳ - היא מפרסמת בעצמה). meta-organic.py ו-meta-upload.js מסרבים לעבוד עליה עד שמוגדר כאן חיבור משלה (שלב ב׳)."
