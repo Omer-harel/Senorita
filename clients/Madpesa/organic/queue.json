@@ -416,8 +416,10 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-08T14:30:25+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-08T14:30:25+02:00",
+      "post_id": "3080528775614396",
+      "published_at": "2026-11-17T13:01:39+02:00"
     },
     {
       "key": "organic/2026-11-22#winter-treat-story",
@@ -432,8 +434,11 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-08T14:30:25+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-08T14:30:25+02:00",
+      "media_id": "18110068859260306",
+      "published_at": "2026-11-17T13:02:01+02:00",
+      "permalink": "https://www.instagram.com/stories/madpesa_workshop/4032347489054882154"
     },
     {
       "key": "organic/2026-11-15#event-shirt",
