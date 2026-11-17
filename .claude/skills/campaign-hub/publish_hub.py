@@ -4,13 +4,13 @@
 #
 # מה קורה:
 #   1. build_hub.py בונה את index.html ואת team.html (כרגיל).
-#   2. commit רק של clients/<לקוח>/hub/{index.html,team.html,thumbs/} - נבנה ישר על הגרסה האחרונה ב-GitHub
+#   2. commit רק של הדפים: clients/<לקוח>/hub/... של כל לקוח (או --client אחד) ו-machine/hub/... (המשותפים) - נבנה ישר על הגרסה האחרונה ב-GitHub
 #      (origin/main) באינדקס זמני, בלי לגעת בתיקיית העבודה ובלי למשוך. כך עבודה פתוחה של סשנים אחרים
 #      לא נכנסת, ו-commit-ים של שעון האינסטגרם (queue.json) לא מתנגשים.
 #   3. push ל-main ← DigitalOcean פורס את madpesa-hub (כ-2 דקות).
 # עצירות בטיחות: לא על main, או שיש ב-main המקומי commit שלא נדחף ושאינו של דף הבית - עוצר ומבקש ממתן.
 #
-# שימוש: python3 .claude/skills/campaign-hub/publish_hub.py [--client Madpesa] [--no-push]
+# שימוש: python3 .claude/skills/campaign-hub/publish_hub.py [--client madpesa] [--no-push]   (בלי --client: כל הלקוחות)
 
 import argparse
 import os
@@ -44,11 +44,16 @@ def main():
     r = subprocess.run(build, cwd=ROOT)
     if r.returncode != 0:
         sys.exit("הבנייה נכשלה - לא מעדכן אונליין.")
-    clients = [p.name for p in (ROOT / "clients").iterdir() if p.is_dir() and not p.name.startswith("_")]
-    client = a.client or clients[0]
-    hub = f"clients/{client}/hub"
-    paths = [f"{hub}/index.html", f"{hub}/team.html", f"{hub}/control.html", f"{hub}/subscriptions.html", f"{hub}/studio.html", f"{hub}/radar.html", f"{hub}/radar-weeks", f"{hub}/landings.html", f"{hub}/approvals.html", f"{hub}/portal.html", f"{hub}/leads.html", f"{hub}/assets",
-             f"{hub}/thumbs"]
+    # מה נדחף: הדפים של כל לקוח שנבנה (clients/<לקוח>/hub/...) + הדפים המשותפים (machine/hub/...)
+    sys.path.insert(0, str(ROOT / "live"))
+    import clients as reg
+    targets = [reg.resolve(a.client)] if a.client else reg.all_clients()
+    paths = []
+    for c in targets:
+        hub = f"clients/{c.dirname}/hub"
+        paths += [f"{hub}/{n}" for n in ("index.html", "studio.html", "radar.html", "radar-weeks", "landings.html",
+                                          "approvals.html", "portal.html", "leads.html", "thumbs")]
+    paths += [f"machine/hub/{n}" for n in ("portal.html", "team.html", "control.html", "subscriptions.html", "assets", "thumbs")]
     paths = [p for p in paths if (ROOT / p).exists()]   # radar-weeks/ קיים רק מהשבוע השני של הרדאר
 
     try:
@@ -70,7 +75,7 @@ def main():
         if tree == git("rev-parse", f"{base}^{{tree}}"):
             print("אונליין כבר מעודכן - אין שינוי בדפים.")
             return
-        changed = git("diff", "--stat", base, tree, "--", hub).splitlines()
+        changed = git("diff", "--stat", base, tree, "--", "clients", "machine").splitlines()
         print("ישתנה אונליין:\n  " + "\n  ".join(changed[-6:]))
         if a.no_push:
             print("(--no-push: לא נדחף)")

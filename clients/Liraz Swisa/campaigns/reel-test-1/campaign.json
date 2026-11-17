@@ -1,0 +1,16 @@
+{
+  "name": "ריל טסט - בוקר אצל לירז",
+  "status": "draft",
+  "status_label": "מוכן - אצל לירז",
+  "status_note": "ריל אורגני ראשון, 22 שנ׳, קריינות ומוזיקה. לירז מפרסמת בעצמה (אין חיבור Meta).",
+  "destination": "organic",
+  "destination_label": "אורגני - אינסטגרם ופייסבוק של לירז",
+  "dates": {"start": "2026-11-17"},
+  "final_creatives": [
+    {"label": "ריל 22 שנ׳ - כל בוקר מתחיל כאן", "path": "creatives/morning-b3-reel.jpg", "video": "creatives/morning-b3-reel.mp4"}
+  ],
+  "copy": "caption.md",
+  "results": "",
+  "next_step": "לשלוח ללירז את הריל ואת שתי גרסאות הכיתוב; לאמת כתובת, שעות ואינסטגרם.",
+  "updated": "2026-11-17"
+}

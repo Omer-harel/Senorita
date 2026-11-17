@@ -50,7 +50,7 @@ svg.ni{inline-size:20px;block-size:20px;fill:none;stroke:currentColor;stroke-wid
 border:1px solid var(--edge);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 40px rgba(0,0,0,.35);padding:22px 24px}
 /* רקע: התמונה של דף השער, חלשה, עם מעבר לכהה */
 .bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg)}
-.bg::before{content:"";position:absolute;inset:-24px;background:url("assets/portal-hero-desktop.jpg") left center/cover no-repeat;opacity:var(--bg-o);filter:blur(var(--bg-blur)) saturate(1.1)}
+.bg::before{content:"";position:absolute;inset:-24px;background:url("/machine/assets/portal-hero-desktop.jpg") left center/cover no-repeat;opacity:var(--bg-o);filter:blur(var(--bg-blur)) saturate(1.1)}
 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(11,20,24,.6) 0%,rgba(11,20,24,.25) 55%,rgba(11,20,24,.35))}
 .bg.glow::before{background:radial-gradient(60% 50% at 15% 0%,rgba(46,196,201,.18),transparent 70%),radial-gradient(40% 40% at 85% 100%,rgba(255,159,28,.10),transparent 70%);opacity:1}
 .bg.glow::after{display:none}
@@ -59,13 +59,14 @@ border:1px solid var(--edge);border-radius:20px;box-shadow:inset 0 1px 0 rgba(25
 .topbar .in{max-inline-size:1320px;margin-inline:auto;padding:12px 24px;display:flex;align-items:center;gap:18px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
 .brand img{block-size:30px;inline-size:auto;display:block}
+.brandText{font-weight:800;font-size:18px;white-space:nowrap}
 .here{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:var(--ink);padding-inline-start:16px;border-inline-start:1px solid var(--line)}
 .here svg{color:var(--brand)}
 .upd{font-size:13px;color:var(--muted);white-space:nowrap;margin-inline-start:auto}
 .back{display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding:0 18px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;
 border:1.5px solid rgba(46,196,201,.55);background:rgba(11,20,24,.5);transition:border-color .2s,box-shadow .2s;white-space:nowrap}
 .back:hover{color:var(--ink);border-color:var(--brand);box-shadow:0 0 18px rgba(46,196,201,.35)}
-@media (max-width:760px){.bg::before{background-image:url("assets/portal-hero-mobile.jpg");background-position:center top}}
+@media (max-width:760px){.bg::before{background-image:url("/machine/assets/portal-hero-mobile.jpg");background-position:center top}}
 @media (max-width:700px){.topbar .in{padding:10px 16px;gap:10px}.brand img{block-size:26px}.upd{display:none}.here{font-size:16px;padding-inline-start:10px;margin-inline-end:auto}
 .back{padding:0 14px}.back span{display:none}.back::after{content:"לראשי";font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -88,12 +89,35 @@ def _page(active):
     return "", "bars"
 
 
-def nav_html(active, updated, logo_src, back="/"):
+# הלקוח שהדפים נבנים עבורו עכשיו (מ-17/11/2026, כמה לקוחות). build_hub קובע לפני כל לקוח: set_client(...).
+# slug=None = דף משותף של המכונה (חדר הצוות, מרכז הבקרה, המנויים) - חוזר לשער המכונה (/), בלי סינון לקוח.
+CTX = {"slug": None, "name": "מדפסה", "back": "/"}
+
+
+def set_client(slug=None, name="מדפסה"):
+    CTX.update(slug=slug, name=name, back=f"/c/{slug}/" if slug else "/")
+
+
+def client_script():
+    """בדף של לקוח: כל קריאה ל-/api/ מקבלת client=<slug>, כדי שהשרת יחזיר רק את הנתונים שלו."""
+    if not CTX["slug"]:
+        return ""
+    return ('<script>(function(){var s=' + repr(CTX["slug"]).replace("'", '"') + ',f=window.fetch;window.fetch=function(u,o){'
+            'if(typeof u==="string"&&u.indexOf("/api/")===0&&!/[?&]client=/.test(u)){u+=(u.indexOf("?")<0?"?":"&")+"client="+encodeURIComponent(s)}'
+            'return f.call(this,u,o)}})();</script>')
+
+
+def nav_html(active, updated, logo_src, back=None):
     """הפס העליון של כל דף פנימי (הכרעת מתן 05/11/2026): בלי קישורים לדפים אחרים - רק הלוגו, שם הדף הנוכחי,
-    מתי עודכן (updated=None - בלי, למשל בדף חי כמו הסטודיו), וכפתור אחד חזרה לדף הראשי (דף השער, /). המעבר בין דפים הוא תמיד דרך דף השער."""
+    מתי עודכן (updated=None - בלי, למשל בדף חי כמו הסטודיו), וכפתור אחד חזרה לדף הראשי.
+    דף של לקוח חוזר לשער של הלקוח (/c/<slug>/), דף משותף - לשער המכונה (/)."""
+    back = back or CTX["back"]
+    who = CTX["name"]
     name, ic = _page(active)
-    return (f'<header class="topbar"><div class="in">'
-            f'<a class="brand" href="{back}" aria-label="מדפסה - לדף הראשי"><img src="{logo_src}" alt="מדפסה" width="96" height="30"></a>'
+    logo = (f'<img src="{logo_src}" alt="{who}" width="96" height="30">' if logo_src
+            else f'<span class="brandText">{who}</span>')
+    return (client_script() + f'<header class="topbar"><div class="in">'
+            f'<a class="brand" href="{back}" aria-label="{who} - לדף הראשי">{logo}</a>'
             f'<span class="here">{_icon(ic)}<span>{name}</span></span>'
             + (f'<span class="upd">עודכן {updated.day}/{updated.month} {updated:%H:%M}</span>' if updated else '<span class="upd"></span>')
             + f'<a class="back" href="{back}">{_icon("back")}<span>לדף הראשי</span></a></div></header>')

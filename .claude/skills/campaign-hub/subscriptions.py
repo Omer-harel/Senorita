@@ -262,7 +262,7 @@ def collect(client_dir):
     month = t.strftime("%Y-%m")
     prev = (t.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
     safety = control.read_json(ROOT / "config" / "safety.json") or {}
-    images = control.image_costs(client_dir, control.campaign_names(client_dir))
+    images = [i for d in control.all_client_dirs() for i in control.image_costs(d, control.campaign_names(d))]   # כל הלקוחות - מנוי אחד
     usage = {
         "openai_month": sum(i["usd"] for i in images if i["at"].strftime("%Y-%m") == month),
         "openai_prev": sum(i["usd"] for i in images if i["at"].strftime("%Y-%m") == prev),
@@ -289,7 +289,7 @@ if __name__ == "__main__":
     elif len(sys.argv) > 3 and sys.argv[1] == "record":
         record(sys.argv[2], sys.argv[3])
     else:
-        d = collect(ROOT / "clients" / "Madpesa")
+        d = collect(control.all_client_dirs()[0])
         print("שירותים:", ", ".join(s["name"] for s in d["services"]))
         print("תמונת מצב:", "אין - להריץ refresh" if d["live_age"] is None else f"לפני {d['live_age']:.1f} שעות")
         print("שימוש:", json.dumps(d["usage"], ensure_ascii=False))

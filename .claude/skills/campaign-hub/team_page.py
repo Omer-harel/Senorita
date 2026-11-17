@@ -6,6 +6,7 @@
 # הסטטוס, "עכשיו: ..." והפיד, ושולח משימות לביצוע ל-/api/commands (ה-runner במק). בלי השרת - הדף נשאר סטטי כמו קודם.
 
 import datetime as dt
+import sys
 import html
 import json
 import os
@@ -262,6 +263,20 @@ def view_board(d, hub_dir, thumb):
 # קו הייצור
 # =====================================================================
 def work_items(d, client_dir):
+    """קו הייצור - מכל הלקוחות (חדר הצוות משותף, מ-17/11/2026). פריט של לקוח שאינו מדפסה מקבל את שמו בכותרת."""
+    sys.path.insert(0, str(team.ROOT / "live"))
+    import clients
+    items = []
+    for c in clients.all_clients():
+        part = _work_items(d, c.dir)
+        if c.slug != clients.DEFAULT_SLUG:
+            for it in part:
+                it["title"] = f"{c.name} · {it['title']}"
+        items += part
+    return items
+
+
+def _work_items(d, client_dir):
     items, today = [], team.now().date()
     for folder in sorted((client_dir / "organic").glob("2*")):
         try:
@@ -400,6 +415,13 @@ def drawer(d):
 </section>"""
 
 
+def client_options():
+    """בורר הלקוח של המשימות (חדר הצוות משותף, מ-17/11/2026) - הלקוח נכנס לשורת המשימה, וה-runner מוסיף אותו לפרומפט."""
+    sys.path.insert(0, str(team.ROOT / "live"))
+    import clients
+    return "".join(f'<option value="{esc(c.slug)}">{esc(c.name)}</option>' for c in clients.all_clients())
+
+
 def post_box(d):
     """פנייה חדשה לאיתן - שורה כמו "מה חדש?" ברשתות (מתן ביקש 04/11). רק כשהשכבה החיה עובדת; בלעדיה - התיבה שלמטה.
     מעליה שורת הסוכנים (מתן, 04/11): אייקון לכל סוכן, מונה אדום למי שמחכה לתשובה, לחיצה פותחת את חלון השיחה איתו."""
@@ -413,7 +435,7 @@ def post_box(d):
 <label class="sr" for="post-text">מה צריך מאיתן</label>
 <textarea id="post-text" rows="1" placeholder="מה צריך מאיתן היום?"></textarea>
 <button type="submit" class="btn"><svg aria-hidden="true"><use href="#i-send"/></svg>שליחה</button></form>
-<div class="post-foot"><p class="hint" id="post-st" role="status">איתן ינתב לצוות. כל פנייה כאן פותחת שיחה חדשה. בלי פעולות בתשלום או בפרסום - אלה רק בסשן במק.</p>
+<div class="post-foot"><label class="to cl-pick">לקוח <select id="client-pick">{client_options()}</select></label><p class="hint" id="post-st" role="status">איתן ינתב לצוות. כל פנייה כאן פותחת שיחה חדשה. בלי פעולות בתשלום או בפרסום - אלה רק בסשן במק.</p>
 <button type="button" class="btn ghost" data-chat="manager"><svg aria-hidden="true"><use href="#i-chat"/></svg>להמשך השיחה עם איתן</button></div>
 </section>"""
 
@@ -613,6 +635,7 @@ body.noscroll{overflow:hidden}
 .post-row textarea:focus{outline:2px solid var(--b700);outline-offset:1px}
 .post-row textarea.multi{border-radius:14px}
 .post-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 6px 0}
+.cl-pick{display:inline-flex;align-items:center;gap:6px;font-weight:700}.cl-pick select{min-height:40px}
 .post-foot .hint{flex:1;min-inline-size:220px}.post-foot .hint.ok{color:var(--b800)}.post-foot .hint.err{color:var(--a700)}
 .post-foot .btn{min-block-size:40px}
 @media (max-width:620px){.post-row{flex-wrap:wrap}.post-row textarea{flex-basis:calc(100% - 64px)}.post-row .btn{inline-size:100%;justify-content:center}}
@@ -794,6 +817,7 @@ window.teamNeed({});
 
 # שכבה חיה: רק כשהדף מוגש משרת ה-hub (/api/live עונה). 404/503 = אין שרת או ש-Supabase לא מחובר - נשאר סטטי.
 LIVE_JS = """<script>
+function CL(){var s=document.getElementById('client-pick');return s?s.value:'madpesa'}
 (function(){
 if(!/^https?:$/.test(location.protocol))return;
 var D=JSON.parse(document.getElementById('team-data').textContent),A={};D.agents.forEach(function(a){A[a.id]=a;});
@@ -936,7 +960,7 @@ document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!chat.hid
 ct.addEventListener('input',function(){ct.style.height='auto';ct.style.height=Math.min(140,ct.scrollHeight)+'px';});
 ct.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!coarse){ev.preventDefault();cf.requestSubmit();}});
 cf.addEventListener('submit',function(ev){ev.preventDefault();var t=ct.value.trim();if(!t||!cAg)return;var btn=cf.querySelector('button');btn.disabled=true;
-fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({agent:cAg,prompt:t,resume:cHas})})
+fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({agent:cAg,prompt:t,resume:cHas,client:CL()})})
 .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
 .then(function(res){btn.disabled=false;if(res.ok){ct.value='';ct.style.height='auto';cSig='';loadThread(true);poll();}
 else{cb.insertAdjacentHTML('beforeend','<li class="sys">לא נשלח: '+e(res.j.error||'שגיאה')+'</li>');cb.scrollTop=cb.scrollHeight;}})
@@ -950,7 +974,7 @@ else if(c.status==='done')postSay('איתן ענה: '+cut(r,160),'ok');else post
 pt.addEventListener('input',function(){pt.style.height='auto';pt.style.height=Math.min(160,pt.scrollHeight)+'px';pt.classList.toggle('multi',pt.scrollHeight>52);});
 pt.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!coarse){ev.preventDefault();pf.requestSubmit();}});
 pf.addEventListener('submit',function(ev){ev.preventDefault();var t=pt.value.trim();if(!t)return;var b=pf.querySelector('button');b.disabled=true;postSay('שולח...');
-fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({agent:'manager',prompt:t,resume:false})})
+fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({agent:'manager',prompt:t,resume:false,client:CL()})})
 .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
 .then(function(res){b.disabled=false;if(res.ok){pid=res.j.id;pt.value='';pt.style.height='auto';pt.classList.remove('multi');
 postSay(runnerOn?'נשלח לאיתן - עוד רגע מתחיל. אפשר להמשיך איתו בשיחה.':'נשלח לאיתן - ירוץ כשהמק יתעורר.','ok');poll();}
@@ -958,7 +982,7 @@ else postSay(res.status===401?'צריך להתחבר מחדש - רעננו את 
 .catch(function(){b.disabled=false;postSay('אין חיבור. נסו שוב בעוד רגע.','err');});});
 window.teamSendCommand=function(p,btn){btn.disabled=true;st.textContent='שולח...';
 fetch('/api/commands',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({agent:p.to,prompt:(p.kind==='question'?'שאלה ממתן: ':'')+p.text,resume:rs.checked})})
+body:JSON.stringify({agent:p.to,prompt:(p.kind==='question'?'שאלה ממתן: ':'')+p.text,resume:rs.checked,client:CL()})})
 .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
 .then(function(res){btn.disabled=false;
 if(res.ok){var n=A[p.to];st.textContent='נשלח ל'+(n?n.name:'סוכן')+' (משימה '+res.j.id+'). '+(runnerOn?'זה רץ עכשיו - התשובה תופיע למטה.':'המק לא מחובר - זה ירוץ כשהוא יתעורר.');

@@ -378,13 +378,17 @@ def main():
     ap.add_argument("--browser-path", help="נתיב ל-Chrome/Chromium אחר (ברירת מחדל: Google Chrome של המק)")
     a = ap.parse_args()
 
-    clients = [p for p in CLIENTS.iterdir() if p.is_dir() and p.name != "_template"]
+    # רק לקוחות שיש להם רשימת מתחרים (radar/competitors.md). אחד כזה = ברירת המחדל, גם כשיש כמה לקוחות.
+    clients = [p for p in CLIENTS.iterdir() if p.is_dir() and not p.name.startswith(("_", "."))
+               and (p / "radar" / "competitors.md").exists()]
     if a.client:
-        client_dir = CLIENTS / a.client
+        sys.path.insert(0, str(CLIENTS.parent / "live"))
+        import clients as reg
+        client_dir = reg.resolve(a.client).dir
     elif len(clients) == 1:
         client_dir = clients[0]
     else:
-        sys.exit("יש כמה לקוחות - ציין --client")
+        sys.exit("יש כמה לקוחות עם רדאר - ציין --client")
     comp = client_dir / "radar" / "competitors.md"
     if not comp.exists():
         sys.exit(f"חסר {comp}")

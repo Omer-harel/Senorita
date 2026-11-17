@@ -11,8 +11,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-HUB = ROOT / "clients" / "Madpesa" / "hub"
-ORGANIC = ROOT / "clients" / "Madpesa" / "organic"
+sys.path.insert(0, str(ROOT / "live"))
+import clients  # noqa: E402
+CDIR = clients.by_slug(clients.DEFAULT_SLUG).dir      # נתוני הדמה - מהתמונות של מדפסה
+HUB = CDIR / "hub"
+ORGANIC = CDIR / "organic"
 TZ = ZoneInfo("Asia/Jerusalem")
 now = dt.datetime.now(TZ).replace(tzinfo=None)
 day = lambda n, hm: (now + dt.timedelta(days=n)).strftime("%Y-%m-%d") + "T" + hm
@@ -74,7 +77,7 @@ class H(BaseHTTPRequestHandler):
             f = ORGANIC / "2026-11-15" / IMG.get((q.get("p") or [""])[0], "post-thermos.jpg")
             return self.out(200, f.read_bytes(), "image/jpeg")
         if u.path.startswith("/organic/"):
-            f = ROOT / "clients" / "Madpesa" / urllib.parse.unquote(u.path.lstrip("/"))
+            f = CDIR / urllib.parse.unquote(u.path.lstrip("/"))
             return self.out(200, f.read_bytes(), "image/jpeg") if f.exists() else self.js(404, {})
         self.js(404, {"error": "not found"})
 

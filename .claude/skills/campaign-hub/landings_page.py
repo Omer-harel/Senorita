@@ -41,11 +41,12 @@ def probe(url, timeout=5):
         return "problem"
 
 
-def collect(client_dir, public_dir, campaigns, make_thumb, hub_dir, base_url):
+def collect(client_dir, public_dir, campaigns, make_thumb, hub_dir, base_url, only_matched=False):
+    """only_matched - לקוח שאינו מדפסה: רק הדפים שמשויכים לקמפיינים שלו (public/ משותף לכל הלקוחות)."""
     by_slug = {c["landing_slug"]: c for c in campaigns if c.get("landing_slug")}
     live, general = [], []
     for d in sorted(p for p in public_dir.iterdir() if p.is_dir() and (p / "index.html").exists()):
-        if d.name in NOT_PAGES:
+        if d.name in NOT_PAGES or (only_matched and d.name not in by_slug):
             continue
         m = page_meta(d / "index.html")
         url = m["url"] or f"{base_url}/{d.name}/"
@@ -169,8 +170,8 @@ def render(d, logo):
 """
 
 
-def build(client_dir, hub_dir, campaigns, make_thumb, public_dir, base_url):
-    d = collect(client_dir, public_dir, campaigns, make_thumb, hub_dir, base_url)
+def build(client_dir, hub_dir, campaigns, make_thumb, public_dir, base_url, only_matched=False):
+    d = collect(client_dir, public_dir, campaigns, make_thumb, hub_dir, base_url, only_matched)
     out = hub_dir / "landings.html"
     out.write_text(render(d, control_page.logo_src(client_dir)), encoding="utf-8")
     return out, d

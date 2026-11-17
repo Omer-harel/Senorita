@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # לידים (docs/leads.md) - קריאה בלבד מטבלת leads ב-Supabase. לאנליסט (רועי) ולמתן.
 #
-#   python3 live/leads.py list [--since 30] [--status new|replied|quote|won|lost] [--campaign hitech-tshirts-a] [--slug X] [--json]
-#   python3 live/leads.py stats [--since 30] [--json] [--client Madpesa]
+#   python3 live/leads.py list --client madpesa [--since 30] [--status new|replied|quote|won|lost] [--campaign hitech-tshirts-a] [--slug X] [--json]
+#   python3 live/leads.py stats --client madpesa [--since 30] [--json]
+#   (--client: slug או שם תיקייה. לקוח יחיד = ברירת מחדל; כמה לקוחות - חובה. כל לקוח רואה רק את הלידים שלו.)
 #
 # list  - טבלה: #id · תאריך · קוד · סוג · קמפיין · מצב · שם. בלי סכומים - אלה רק ב---json.
 # stats - לכל קמפיין (utm_campaign): כמה לידים, לפי סוג ולפי מצב, כמה נסגרו, סכום העסקאות (רק ב---json),
@@ -23,6 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import supa  # noqa: E402
+import clients  # noqa: E402
 
 ROOT = HERE.parent
 SCANNER_NOTE = "סורק אוטומטי"   # הערה שמתחילה כך על ליד "לא רלוונטי" = סורק, לא פנייה (docs/leads.md)
@@ -35,8 +37,10 @@ def since_iso(days):
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - days * 86400))
 
 
-def fetch(days, select, status=None, campaign=None, slug=None):
+def fetch(days, select, status=None, campaign=None, slug=None, client=None):
     q = {"select": select, "created_at": f"gte.{since_iso(days)}", "order": "created_at.desc", "limit": "1000"}
+    if client is not None:
+        q["client"] = f"eq.{client.slug}"
     if status:
         q["status"] = f"eq.{status}"
     if campaign:
@@ -46,22 +50,20 @@ def fetch(days, select, status=None, campaign=None, slug=None):
     try:
         return supa.rest("GET", "leads", q) or []
     except supa.SupaError as e:
+        if "client" in q and str(e).startswith("400") and "client" in str(e):
+            # live/schema_clients.sql עוד לא הורץ - כל הלידים עדיין של מדפסה
+            if client.slug != clients.DEFAULT_SLUG:
+                return []
+            q.pop("client")
+            return supa.rest("GET", "leads", q) or []
         if str(e).startswith("404"):
             sys.exit("טבלת leads עוד לא קיימת ב-Supabase - להריץ פעם אחת את live/schema_leads.sql ב-SQL Editor.")
         raise
 
 
 def client_dir(name):
-    """חוק הניתוב: לקוח יחיד = ברירת מחדל; יותר מאחד - חייבים --client."""
-    clients = sorted(p for p in (ROOT / "clients").iterdir() if p.is_dir() and p.name != "_template")
-    if name:
-        for p in clients:
-            if p.name.lower() == name.lower():
-                return p
-        sys.exit(f"אין לקוח בשם '{name}'. יש: {', '.join(p.name for p in clients)}")
-    if len(clients) == 1:
-        return clients[0]
-    sys.exit("יש יותר מלקוח אחד ב-clients/ - צריך --client <שם>.")
+    """חוק הניתוב: לקוח יחיד = ברירת מחדל; יותר מאחד - חייבים --client (slug או שם תיקייה)."""
+    return clients.resolve(name).dir
 
 
 def meta_names(cdir):
@@ -84,7 +86,7 @@ def day(iso):
 
 def cmd_list(a):
     rows = fetch(a.since, "id,code,created_at,kind,slug,campaign,utm_content,status,name,phone,email,note,deal_value_ils",
-                 a.status, a.campaign, a.slug)
+                 a.status, a.campaign, a.slug, clients.resolve(a.client))
     if a.json:
         print(json.dumps({"since": since_iso(a.since), "days": a.since, "items": rows}, ensure_ascii=False, indent=2))
         return
@@ -99,8 +101,9 @@ def cmd_list(a):
 
 
 def cmd_stats(a):
-    names = meta_names(client_dir(a.client))
-    rows = fetch(a.since, "campaign,slug,kind,status,deal_value_ils,note")
+    c = clients.resolve(a.client)
+    names = meta_names(c.dir)
+    rows = fetch(a.since, "campaign,slug,kind,status,deal_value_ils,note", client=c)
     groups = {}
     scanner = 0
     for r in rows:
@@ -144,6 +147,7 @@ def main():
     l.add_argument("--campaign")
     l.add_argument("--slug")
     l.add_argument("--json", action="store_true")
+    l.add_argument("--client")
     l.set_defaults(fn=cmd_list)
     s = sub.add_parser("stats")
     s.add_argument("--since", type=int, default=30)

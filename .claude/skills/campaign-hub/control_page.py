@@ -261,7 +261,7 @@ def logo_src(client_dir):
 
 
 def build(client_dir, hub_dir):
-    d = control.collect(client_dir)
+    d = control.collect_all(control.all_client_dirs())   # משותף לכל הלקוחות; client_dir - הלוגו (מדפסה)
     out = hub_dir / "control.html"
     out.write_text(render(d, logo_src(client_dir)), encoding="utf-8")
     return out, d

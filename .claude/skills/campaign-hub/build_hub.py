@@ -1145,58 +1145,104 @@ def render(data, hub_dir):
 """
 
 
-def main():
-    ap = argparse.ArgumentParser(description="בונה את דף הבית של מכונת הקמפיינים")
-    ap.add_argument("--client", help="שם תיקיית הלקוח (ברירת מחדל: הלקוח היחיד)")
-    a = ap.parse_args()
-    clients = [p.name for p in CLIENTS.iterdir() if p.is_dir() and not p.name.startswith("_")]
-    client = a.client or (clients[0] if len(clients) == 1 else None)
-    if not client:
-        sys.exit(f"יש כמה לקוחות ({', '.join(clients)}) - ציינו --client")
-    data = collect(client)
-    hub_dir = CLIENTS / client / "hub"
+MACHINE_HUB = ROOT / "machine" / "hub"     # הדפים המשותפים (מ-17/11/2026): /machine/* ושער המכונה /
+CLIENT_FILES = ["index.html", "leads.html", "studio.html", "radar.html", "landings.html", "approvals.html", "portal.html"]
+
+
+def brandify(hub_dir, client):
+    """הדפים נכתבו עם "- מדפסה" בכותרת ו-madpesa כשם החשבון בתצוגת הפוסט - מחליפים לשם של הלקוח."""
+    if client.slug == "madpesa":
+        return
+    for name in CLIENT_FILES:
+        f = hub_dir / name
+        if not f.exists():
+            continue
+        t = f.read_text(encoding="utf-8")
+        t2 = re.sub(r"(<title>[^<]*?) - מדפסה</title>", rf"\1 - {client.name}</title>", t)
+        t2 = t2.replace("<b>madpesa</b>", f"<b>{esc(client.handle)}</b>")
+        if t2 != t:
+            f.write_text(t2, encoding="utf-8")
+
+
+def build_client(client):
+    """כל הדפים של לקוח אחד: clients/<לקוח>/hub/ (אונליין: /c/<slug>/hub/)."""
+    import hub_theme
+    hub_theme.set_client(client.slug, client.name)
+    cdir = client.dir
+    data = collect(client.dirname)
+    hub_dir = client.hub_dir
     hub_dir.mkdir(parents=True, exist_ok=True)
     out = hub_dir / "index.html"
     out.write_text(render(data, hub_dir), encoding="utf-8")
+    print(f"\n— {client.name} ({client.slug}) —")
     print(f"✅ {out.relative_to(ROOT)} · {len(data['campaigns'])} קמפיינים · {len(data['organic'])} פוסטים · "
           f"{len(data['reports'])} דוחות · עלות AI ${sum(data['costs'].values()):.2f}")
-    # חדר הצוות (team_page.py) - אותה הרצה, דף שני. גם אוסף משימות ממתן מתיקיית ההורדות לתיבה.
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    # הלידים (leads_page.py) - הנתונים חיים מ-/api/leads?client=<slug> אחרי כניסה.
+    import leads_page
+    print(f"✅ {leads_page.build(cdir, hub_dir).relative_to(ROOT)} · הלידים (חי רק אונליין)")
+    # הסטודיו (studio_page.py) - מעטפת סטטית; הנתונים חיים מ-/api/studio?client=<slug>.
+    import studio_page
+    print(f"✅ {studio_page.build(hub_dir).relative_to(ROOT)} · הסטודיו (חי רק אונליין)")
+    # הרדאר (radar_page.py) - הבריף השבועי של רועי ללקוח הזה.
+    import radar_page
+    rout, rd = radar_page.build(cdir, hub_dir)
+    print(f"✅ {rout.relative_to(ROOT)} · " + (f"רדאר של {rd['cur']['date']}, {len(rd['weeks'])} שבועות" if rd else "אין עדיין בריף"))
+    # דפי הנחיתה (landings_page.py) - public/ משותף; ללקוח שאינו מדפסה רק הדפים של הקמפיינים שלו.
+    import landings_page
+    lout, ld = landings_page.build(cdir, hub_dir, data["campaigns"], make_thumb, PUBLIC, TEMP_BASE,
+                                   only_matched=client.slug != "madpesa")
+    print(f"✅ {lout.relative_to(ROOT)} · {len(ld['live']) + len(ld['general'])} דפים באוויר, {len(ld['drafts'])} בעבודה")
+    # מרכז האישורים (approvals_page.py) - מעטפת; הנתונים חיים מ-/api/approvals?client=<slug>.
+    import approvals_page
+    print(f"✅ {approvals_page.build(cdir, hub_dir).relative_to(ROOT)} · מרכז האישורים (חי רק אונליין)")
+    # השער של הלקוח (portal_page.py) - /c/<slug>/, הכרטיסים נעולים עד הכניסה.
+    import portal_page
+    print(f"✅ {portal_page.build_client(client).relative_to(ROOT)} · השער של {client.name}")
+    brandify(hub_dir, client)
+
+
+def build_machine(all_clients):
+    """הדפים המשותפים: machine/hub/ (אונליין: /machine/*), ושער המכונה (/). הלוגו - של מדפסה."""
+    import hub_theme
+    hub_theme.set_client(None, "מדפסה")
+    home = next(c for c in all_clients if c.slug == "madpesa")
+    MACHINE_HUB.mkdir(parents=True, exist_ok=True)
+    print("\n— המכונה (דפים משותפים) —")
+    # חדר הצוות (team_page.py) - צוות אחד לכל הלקוחות; גם אוסף משימות ממתן מתיקיית ההורדות לתיבה.
     import team_page
-    tout, td = team_page.build(CLIENTS / client, hub_dir, make_thumb)
+    tout, td = team_page.build(home.dir, MACHINE_HUB, make_thumb)
     opened = sum(1 for t in td["tasks"] if t.get("status") != "done")
     print(f"✅ {tout.relative_to(ROOT)} · {len(td['agents'])} סוכנים · {len(td['waiting'])} מחכים למתן · "
           f"{opened} משימות פתוחות בתיבה" + (f" (הועברו {td['moved']} מההורדות)" if td["moved"] else ""))
-    # הלידים (leads_page.py) - דף בפני עצמו מ-06/11/2026 (קודם טאב בחדר הצוות); הנתונים חיים מ-/api/leads אחרי כניסה.
-    import leads_page
-    print(f"✅ {leads_page.build(CLIENTS / client, hub_dir).relative_to(ROOT)} · הלידים (חי רק אונליין)")
-    # מרכז הבקרה (control_page.py) - עלויות ותקלות. כולל בדיקות חיים לאתרים (בלי רשת: "לא עונה").
+    # מרכז הבקרה (control_page.py) - עלויות ותקלות מכל הלקוחות.
     import control_page
-    cout, cd = control_page.build(CLIENTS / client, hub_dir)
+    cout, cd = control_page.build(home.dir, MACHINE_HUB)
     probs = sum(1 for i in cd["incidents"] if i["severity"] == "problem")
     print(f"✅ {cout.relative_to(ROOT)} · AI החודש ${cd['month']['total']:.2f} · {probs} תקלות פתוחות")
-    # המנויים (subscriptions_page.py) - קורא את תמונת המצב שכבר נשלפה; לא קורא את .env ולא פונה לספקים.
+    # המנויים (subscriptions_page.py) - קורא את תמונת המצב שכבר נשלפה; לא קורא את .env.
     import subscriptions_page
-    sout, sd = subscriptions_page.build(CLIENTS / client, hub_dir)
+    sout, sd = subscriptions_page.build(home.dir, MACHINE_HUB)
     age = "אין נתונים חיים" if sd["live_age"] is None else f"נתונים חיים לפני {sd['live_age']:.0f} שעות"
     print(f"✅ {sout.relative_to(ROOT)} · {len(sd['services'])} שירותים · {age}")
-    # הסטודיו (studio_page.py) - מעטפת סטטית; הנתונים חיים מ-/api/studio אחרי כניסה.
-    import studio_page
-    print(f"✅ {studio_page.build(hub_dir).relative_to(ROOT)} · הסטודיו (חי רק אונליין)")
-    # הרדאר (radar_page.py) - הבריף השבועי של רועי כדף קריא.
-    import radar_page
-    rout, rd = radar_page.build(CLIENTS / client, hub_dir)
-    print(f"✅ {rout.relative_to(ROOT)} · " + (f"רדאר של {rd['cur']['date']}, {len(rd['weeks'])} שבועות" if rd else "אין עדיין בריף"))
-    # דפי הנחיתה (landings_page.py) - כל מה שבאוויר ב-public/ + טיוטות, עם בדיקת "עונה" ולידים חיים.
-    import landings_page
-    lout, ld = landings_page.build(CLIENTS / client, hub_dir, data["campaigns"], make_thumb, PUBLIC, TEMP_BASE)
-    print(f"✅ {lout.relative_to(ROOT)} · {len(ld['live']) + len(ld['general'])} דפים באוויר, {len(ld['drafts'])} בעבודה")
-    # מרכז האישורים (approvals_page.py) - מעטפת; הנתונים חיים מ-/api/approvals אחרי כניסה.
-    import approvals_page
-    print(f"✅ {approvals_page.build(CLIENTS / client, hub_dir).relative_to(ROOT)} · מרכז האישורים (חי רק אונליין)")
-    # דף השער (portal_page.py) - ציבורי בשורש של hub.madpesa.co.il, הכרטיסים נעולים עד הכניסה.
+    # שער המכונה (portal_page.py) - / : כרטיס לכל לקוח + שלושת הדפים המשותפים.
     import portal_page
-    print(f"✅ {portal_page.build(CLIENTS / client, hub_dir).relative_to(ROOT)} · דף השער")
+    print(f"✅ {portal_page.build_machine(all_clients, MACHINE_HUB, home.dir).relative_to(ROOT)} · שער המכונה")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="בונה את דפי ההאב: כל לקוח בתיקייה שלו + הדפים המשותפים של המכונה")
+    ap.add_argument("--client", help="slug או שם תיקייה - רק הלקוח הזה (והדפים המשותפים). בלי - כל הלקוחות")
+    ap.add_argument("--no-machine", action="store_true", help="בלי הדפים המשותפים")
+    a = ap.parse_args()
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(0, str(ROOT / "live"))
+    import clients as reg
+    all_clients = reg.all_clients()
+    targets = [reg.resolve(a.client)] if a.client else all_clients
+    for c in targets:
+        build_client(c)
+    if not a.no_machine:
+        build_machine(all_clients)
 
 
 if __name__ == "__main__":

@@ -39,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import supa  # noqa: E402
+import clients  # noqa: E402  (רישום הלקוחות - client.json)
 
 TOOL = ROOT / "tools" / "meta-organic.py"
 MAKE_IMAGE = ROOT / ".claude" / "skills" / "social-post" / "make_post_image.py"
@@ -49,6 +50,7 @@ NEW_COLS = ("kind", "video", "cta", "publish_now")     # live/schema_studio_v2.s
 FIELDS_V1 = FIELDS.replace(",kind,video,cta,publish_now", "")     # לפני ה-SQL - עובדים כמו קודם (רק פוסטים, רק תזמון)
 TZ_IL = ZoneInfo("Asia/Jerusalem")
 LEGACY = [False]
+NO_CLIENT_COL = [False]    # live/schema_clients.sql עוד לא הורץ - כל השורות של מדפסה
 KIND_LABELS = {"post": "פוסט", "story": "סטורי", "reel": "ריל"}
 MAX_SECONDS = {"story": 60, "reel": 90}
 MIN_SECONDS = 3
@@ -65,15 +67,20 @@ def iso():
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
 
-def client_dir():
-    clients = [p for p in (ROOT / "clients").iterdir() if p.is_dir() and not p.name.startswith("_")]
-    if len(clients) != 1:
-        sys.exit("הסטודיו עובד עם לקוח אחד - יש כמה לקוחות ב-clients/.")
-    return clients[0]
+def client_of(row=None):
+    """הלקוח של שורה בסטודיו (עמודת client; שורה בלי עמודה - מדפסה). מ-17/11/2026: כמה לקוחות."""
+    c = clients.by_slug(clients.slug_of_row(row))
+    if c is None:
+        raise RuntimeError(f"לקוח לא מוכר בשורה #{(row or {}).get('id')}: {clients.slug_of_row(row)}")
+    return c
+
+
+def client_dir(row=None):
+    return client_of(row).dir
 
 
 def folder_of(row):
-    return client_dir() / "organic" / "studio" / f"p{row['id']}"
+    return client_dir(row) / "organic" / "studio" / f"p{row['id']}"
 
 
 def kind_of(row):
@@ -88,7 +95,8 @@ def image_fmt(row):
 
 
 def fields():
-    return FIELDS_V1 if LEGACY[0] else FIELDS
+    f = FIELDS_V1 if LEGACY[0] else FIELDS
+    return f if NO_CLIENT_COL[0] else f + ",client"
 
 
 def rows(method, query, body=None, prefer=None):
@@ -101,6 +109,11 @@ def rows(method, query, body=None, prefer=None):
         if not LEGACY[0] and str(e).startswith("400") and any(c in str(e) for c in NEW_COLS):
             LEGACY[0] = True
             log("טבלת הסטודיו בלי העמודות של סטורי/ריל - להריץ live/schema_studio_v2.sql ב-SQL Editor. בינתיים פוסטים בלבד.")
+            q["select"] = fields()
+            return supa.rest(method, "studio_posts", q, body, prefer)
+        if not NO_CLIENT_COL[0] and str(e).startswith("400") and "client" in str(e):
+            NO_CLIENT_COL[0] = True
+            log("טבלת הסטודיו בלי עמודת client - להריץ live/schema_clients.sql ב-SQL Editor. בינתיים הכל של מדפסה.")
             q["select"] = fields()
             return supa.rest(method, "studio_posts", q, body, prefer)
         raise
@@ -162,7 +175,7 @@ def process_images(row):
                     src = jpg
             tok = Path(im["path"]).stem
             out = folder / f"post-{tok}.jpg"
-            cmd = [sys.executable, str(MAKE_IMAGE), "--src", str(src), "--out", str(out), "--client", client_dir().name]
+            cmd = [sys.executable, str(MAKE_IMAGE), "--src", str(src), "--out", str(out), "--client", client_dir(row).name]
             if fmt != "post":
                 cmd += ["--format", "story"]
                 if fmt[len("story:"):]:
@@ -425,9 +438,9 @@ def git(*args, env=None, check=True):
     return r.stdout.strip()
 
 
-def refresh_queue():
-    """queue.json המקומי ← הגרסה ב-GitHub (השעון בענן מעדכן אותו), אבל רק אם אין בו שינוי מקומי שלא נשמר."""
-    rel = f"clients/{client_dir().name}/organic/queue.json"
+def refresh_queue(cdir):
+    """queue.json המקומי של הלקוח ← הגרסה ב-GitHub (השעון בענן מעדכן אותו), אבל רק אם אין בו שינוי מקומי שלא נשמר."""
+    rel = f"clients/{cdir.name}/organic/queue.json"
     try:
         git("fetch", "-q", "origin", "main")
         if subprocess.run(["git", "-C", str(ROOT), "diff", "--quiet", "HEAD", "--", rel]).returncode != 0:
@@ -466,7 +479,7 @@ def push(paths, message):
 
 
 def push_paths(row):
-    rel = f"clients/{client_dir().name}"
+    rel = f"clients/{client_dir(row).name}"
     return [f"{rel}/organic/studio/p{row['id']}", f"{rel}/organic/queue.json"]
 
 
@@ -474,7 +487,11 @@ def push_paths(row):
 
 def cleanup(keep_ids):
     """תיקיות של פוסטים שנמחקו מהדף ולא נכנסו ל-git (טיוטות) - נמחקות. מה שכבר ב-git נשאר (השעון בענן צריך את התמונות)."""
-    base = client_dir() / "organic" / "studio"
+    for c in clients.all_clients():
+        cleanup_dir(c.dir / "organic" / "studio", keep_ids)
+
+
+def cleanup_dir(base, keep_ids):
     if not base.is_dir():
         return
     for f in base.iterdir():
@@ -543,7 +560,7 @@ def handle_ready(row):
     plats = row.get("platforms") or []
     kind = kind_of(row)
     if "instagram" in plats or kind == "story":
-        refresh_queue()
+        refresh_queue(client_dir(row))
     # ה"כן" של מתן: הלחיצה "לתזמון" / "לפרסם עכשיו" מאחורי הכניסה (הכרעה 04/11/2026, "עכשיו" מ-06/11/2026). רק כאן, ורק לשורה הזו.
     now = bool(row.get("publish_now"))
     code, text = run([sys.executable, str(TOOL), "schedule", str(folder_of(row)), "--confirm"], timeout=900 if now else 600)
@@ -616,8 +633,26 @@ def handle_scheduled(row):
 WEEK_ROW = "approve:"
 
 
-def week_dirs():
-    cdir = client_dir()
+def week_key(c, rel):
+    """המזהה של חבילה ב-studio_sync: approve:<תיקייה> למדפסה (כמו קודם), approve:<slug>:<תיקייה> לשאר הלקוחות."""
+    return rel if c.slug == clients.DEFAULT_SLUG else f"{c.slug}:{rel}"
+
+
+def split_key(key):
+    """approve:<...> ← (לקוח, תיקייה יחסית). מפתח בלי slug מוכר = מדפסה."""
+    head, _, rest = key.partition(":")
+    c = clients.by_slug(head) if rest else None
+    if c is not None and c.slug != clients.DEFAULT_SLUG:
+        return c, rest
+    return clients.by_slug(clients.DEFAULT_SLUG), key
+
+
+def publishing_clients():
+    """רק לקוחות עם חיבור Meta - לאחרים הכלי הנעול מסרב לתזמן, אז אין חבילות לבדוק או לאשר."""
+    return [c for c in clients.all_clients() if c.has_meta]
+
+
+def week_dirs(cdir):
     out = []
     for f in sorted((cdir / "organic").glob("*/schedule.json")) + sorted((cdir / "campaigns").glob("*/organic/schedule.json")):
         if "/organic/studio/" in f.as_posix():
@@ -626,8 +661,8 @@ def week_dirs():
     return out
 
 
-def week_rel(d):
-    return d.relative_to(client_dir()).as_posix()
+def week_rel(d, cdir):
+    return d.relative_to(cdir).as_posix()
 
 
 def week_hash(d):
@@ -649,7 +684,7 @@ def week_hash(d):
 ROW_RE = re.compile(r"^(\S+ \d{1,2}/\d{1,2} \d{2}:\d{2})\s+(facebook|instagram)\s+(\S+)\s+(.+?)\s{2,}")
 
 
-def week_check(d):
+def week_check(d, cdir):
     """dry-run של החבילה. מחזיר מה יתוזמן (פריטים שלא ידולגו), שגיאות ואזהרות. בלי --confirm."""
     code, text = run([sys.executable, str(TOOL), "schedule", str(d)], timeout=300)
     errors, warns = parse_tool(text)
@@ -667,7 +702,7 @@ def week_check(d):
     try:
         data = json.loads((d / "schedule.json").read_text(encoding="utf-8"))
         title = data.get("title") or ""
-        rel = week_rel(d)
+        rel = week_rel(d, cdir)
         for p in data.get("posts", []):      # התצוגה המקדימה בסטודיו: הכיתובים המלאים, והמדיה מהריפו (השרת מגיש מאחורי הכניסה)
             media = [f"{rel}/{n}" for n in (p.get("images") or []) if (d / n).is_file()]
             preview.append({"id": p.get("id"), "name": p.get("name") or p.get("id"), "kind": p.get("kind") or "post",
@@ -678,13 +713,16 @@ def week_check(d):
     except ValueError:
         pass
     pending = [x for x in items if not x["skip"]]
-    return {"week": week_rel(d), "title": title, "hash": week_hash(d), "ok": code == 0 and not errors,
+    return {"week": week_rel(d, cdir), "title": title, "hash": week_hash(d), "ok": code == 0 and not errors,
             "errors": errors[:6], "warnings": warns[:6], "items": items, "pending": len(pending), "at": iso(),
             "preview": preview}
 
 
-def weeks_board():
-    """לכל חבילה שיש בה עוד משהו לתזמן (או שאושרה לאחרונה) - תוצאת ה-dry-run, ללוח בסטודיו."""
+def weeks_board(c):
+    """לכל חבילה של הלקוח שיש בה עוד משהו לתזמן (או שאושרה לאחרונה) - תוצאת ה-dry-run, ללוח בסטודיו."""
+    if not c.has_meta:
+        return []
+    cdir = c.dir
     out = []
     now = dt.datetime.now(TZ_IL).strftime("%Y-%m-%dT%H:%M")
     recent = set()
@@ -692,10 +730,12 @@ def weeks_board():
         cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=3)).isoformat()
         for r in supa.rest("GET", "studio_sync", {"select": "id,data", "id": f"like.{WEEK_ROW}*"}):
             if str((r.get("data") or {}).get("done_at") or (r.get("data") or {}).get("at") or "") >= cutoff[:19]:
-                recent.add(r["id"][len(WEEK_ROW):])
+                kc, krel = split_key(r["id"][len(WEEK_ROW):])
+                if kc is not None and kc.slug == c.slug:
+                    recent.add(krel)
     except supa.SupaError:
         pass
-    for d in week_dirs():
+    for d in week_dirs(cdir):
         try:      # רק חבילות שיש בהן עוד משהו קדימה (חבילה שכל התאריכים בה עברו - לא מציגים)
             times = [str(p.get("time") or "") for p in json.loads((d / "schedule.json").read_text(encoding="utf-8")).get("posts", [])]
         except ValueError:
@@ -703,12 +743,12 @@ def weeks_board():
         if not any(t == "now" or t[:16] >= now for t in times):
             continue
         try:
-            c = week_check(d)
+            chk = week_check(d, cdir)
         except subprocess.TimeoutExpired:
-            c = {"week": week_rel(d), "title": "", "hash": week_hash(d), "ok": False, "errors": ["הבדיקה לא סיימה בזמן"],
-                 "warnings": [], "items": [], "pending": 0, "at": iso()}
-        if c["pending"] or c["week"] in recent:
-            out.append(c)
+            chk = {"week": week_rel(d, cdir), "title": "", "hash": week_hash(d), "ok": False, "errors": ["הבדיקה לא סיימה בזמן"],
+                   "warnings": [], "items": [], "pending": 0, "at": iso()}
+        if chk["pending"] or chk["week"] in recent:
+            out.append(chk)
     return out
 
 
@@ -720,17 +760,19 @@ def handle_weeks():
     except supa.SupaError as e:
         log(f"חבילות: Supabase: {e}")
         return
-    cdir = client_dir()
     for r in got:
         data = r.get("data") or {}
         if data.get("status") != "ready":
             continue
+        c, rel = split_key(r["id"][len(WEEK_ROW):])
+        if c is None or not c.has_meta:
+            continue      # לקוח בלי חיבור Meta - לא תופסים (הכלי הנעול היה מסרב בכל מקרה)
+        cdir = c.dir
         took = supa.rest("PATCH", "studio_sync", {"id": f"eq.{r['id']}", "data->>status": "eq.ready", "select": "id,data"},
                          {"data": dict(data, status="working", taken_at=iso()), "updated_at": iso()}, "return=representation")
         if not took:
             continue
         changed = True
-        rel = r["id"][len(WEEK_ROW):]
         d = (cdir / rel).resolve()
 
         def done(status, **kw):
@@ -744,7 +786,7 @@ def handle_weeks():
             done("failed", error="החבילה השתנתה מאז שאישרת (כיתוב, שעה או תמונה). לבדוק ולאשר שוב.")
             log(f"חבילה {rel}: השתנתה מאז האישור - לא תוזמנה")
             continue
-        check = week_check(d)
+        check = week_check(d, cdir)
         if not check["ok"]:
             done("failed", error="; ".join(check["errors"])[:500] or "הבדיקה נכשלה", check=check)
             event(f"חבילת השבוע {check['title'] or rel} לא תוזמנה: {(check['errors'] or ['?'])[0][:200]}")
@@ -753,7 +795,7 @@ def handle_weeks():
             done("scheduled", note="הכול כבר היה מתוזמן או בתור", check=check)
             continue
         if any(x["net"] == "instagram" or x["kind"] == "סטורי" for x in check["items"]):
-            refresh_queue()
+            refresh_queue(cdir)
         # ה"כן" של מתן לחבילה הזו (הלחיצה "לתזמון" מאחורי הכניסה, מתן 08/11/2026). רק כאן, ורק לתיקייה הזו.
         code, text = run([sys.executable, str(TOOL), "schedule", str(d), "--confirm"], timeout=900)
         errors, warns = parse_tool(text)
@@ -772,10 +814,23 @@ def handle_weeks():
 
 # ---------- sync: הלוח ----------
 
+def board_id(c):
+    """הלוח של הלקוח ב-studio_sync: board למדפסה (כמו קודם), board:<slug> לשאר."""
+    return "board" if c.slug == clients.DEFAULT_SLUG else f"board:{c.slug}"
+
+
 def sync():
+    for c in clients.all_clients():
+        try:
+            sync_client(c)
+        except (supa.SupaError, RuntimeError, subprocess.TimeoutExpired) as e:
+            log(f"הלוח של {c.name}: {e}")
+
+
+def sync_client(c):
     sys.path.insert(0, str(HUB_SKILL))
     import build_hub
-    cdir = client_dir()
+    cdir = c.dir
     posts = []
     for i, p in enumerate(build_hub.collect_organic(cdir, build_hub.collect_campaigns(cdir))):
         if "organic/studio/" in p["dir"].as_posix():
@@ -794,7 +849,10 @@ def sync():
                       "image": img if img and img.startswith("thumbs/") else None, "state": e["state"], "warn": bool(e.get("state_warn")),
                       "link": e.get("link"), "campaign": e.get("slug")})
     fb = []
-    code, text = run([sys.executable, str(TOOL), "status"], timeout=120)
+    if c.has_meta:      # המצב ב-Meta (מה מתוזמן בפייסבוק) - רק ללקוח שהמפתחות שלו ב-.env
+        code, text = run([sys.executable, str(TOOL), "status"], timeout=120)
+    else:
+        code, text = 1, "אין חיבור Meta ללקוח הזה - הוא מפרסם בעצמו, המכונה מכינה תוצרים"
     if code == 0 and "📘" in text:
         for l in text.split("📘", 1)[1].splitlines()[1:]:
             m = re.match(r"\s{2}(\S+ \d{1,2}/\d{1,2} \d{2}:\d{2})\s+(.*)", l)
@@ -803,11 +861,11 @@ def sync():
     queue = []
     for it in (json.loads((cdir / "organic" / "queue.json").read_text(encoding="utf-8")) if (cdir / "organic" / "queue.json").exists() else {}).get("items", []):
         queue.append({k: it.get(k) for k in ("key", "name", "time", "status", "permalink", "error")})
-    data = {"posts": posts, "facebook_scheduled": fb, "instagram_queue": queue, "at": iso(), "weeks": weeks_board(),
+    data = {"posts": posts, "facebook_scheduled": fb, "instagram_queue": queue, "at": iso(), "weeks": weeks_board(c), "client": c.slug,
             "meta_ok": code == 0, "meta_note": "" if code == 0 else text[-200:]}
-    supa.rest("POST", "studio_sync", {"on_conflict": "id"}, {"id": "board", "data": data, "updated_at": iso()},
+    supa.rest("POST", "studio_sync", {"on_conflict": "id"}, {"id": board_id(c), "data": data, "updated_at": iso()},
               "resolution=merge-duplicates,return=minimal")
-    log(f"הלוח עודכן: {len(posts)} פוסטים של הצוות, {len(fb)} מתוזמנים בפייסבוק, {len(queue)} בתור של אינסטגרם")
+    log(f"הלוח של {c.name} עודכן: {len(posts)} פוסטים של הצוות, {len(fb)} מתוזמנים בפייסבוק, {len(queue)} בתור של אינסטגרם")
 
 
 def status():
