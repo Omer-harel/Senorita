@@ -65,7 +65,7 @@ function api(path,opts){opts=opts||{};opts.credentials='same-origin';opts.cache=
 function post(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
 var S={},picks={};
 function load(){return api('/api/approvals').then(function(d){S=d;$('#offline').hidden=true;$('#app').hidden=false;render()}).catch(function(e){
- var o=$('#offline');o.hidden=false;o.innerHTML=(e.status===401||e.status===403)?'<b>צריך להיכנס.</b> <a href="/login?next=/hub/approvals.html">לדף הכניסה</a>':'<b>'+esc(e.message)+'</b>'})}
+ var o=$('#offline');o.hidden=false;o.innerHTML=(e.status===401||e.status===403)?'<b>צריך להיכנס.</b> <a href="/login?next='+encodeURIComponent(location.pathname)+'">לדף הכניסה</a>':'<b>'+esc(e.message)+'</b>'})}
 function who(a){return '<span class="who">'+esc(AG[a.agent_name]||a.agent_name)+' · '+when(a.created_at)+'</span>'}
 function askCard(a){var h='<article class="panel card'+(a.kind==='paid'?' paid':'')+'" data-ask="'+a.id+'" data-kind="'+a.kind+'"><h3>'+esc(a.title)+who(a)+'</h3>';
  if(a.body)h+='<div class="body">'+esc(a.body)+'</div>';

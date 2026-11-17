@@ -251,6 +251,23 @@ def week_location(week_dir):
     return rel.parts[0], Path(*rel.parts[1:]).as_posix()
 
 
+def client_meta(client):
+    """חיבור ה-Meta של הלקוח מ-clients/<לקוח>/client.json (רישום הלקוחות, 17/11/2026).
+    {"env": "default"} = המפתחות שב-.env. null / אין קובץ = אין חיבור - לא מפרסמים עבורו בכלל,
+    כדי שפוסט של לקוח אחד לא יעלה לדף של לקוח אחר."""
+    data = read_json(CLIENTS_DIR / client / "client.json", {})
+    return data.get("meta") if isinstance(data, dict) else None
+
+
+def require_client_meta(client):
+    meta = client_meta(client)
+    if not meta:
+        sys.exit(f"❌ ללקוח '{client}' אין חיבור Meta (meta ב-client.json). המכונה לא מתזמנת ולא מפרסמת עבורו - "
+                 "רק מכינה תוצרים. חיבור ל-Meta של הלקוח = שלב נפרד באישור מתן.")
+    if meta.get("env") != "default":
+        sys.exit(f"❌ ללקוח '{client}' מוגדר חיבור Meta שהכלי עוד לא תומך בו ({meta}).")
+
+
 def queue_path(client):
     return CLIENTS_DIR / client / "organic" / "queue.json"
 
@@ -447,6 +464,7 @@ def cmd_schedule(args, env):
         client, week_rel = week_location(week_dir)
     except ValueError:
         sys.exit("❌ תיקיית השבוע חייבת להיות בתוך clients/<לקוח>/.")
+    require_client_meta(client)
     data = load_week(week_dir)
     now = dt.datetime.now(TZ)
     posts, errors, warnings = validate(week_dir, data, now)
@@ -795,6 +813,9 @@ def cmd_run_due(args, env):
     changed = failed = False
     for qfile in sorted(CLIENTS_DIR.glob("*/organic/queue.json")):
         client = qfile.parts[-3]
+        if (client_meta(client) or {}).get("env") != "default":
+            print(f"⏭️ {client}: אין חיבור Meta ב-client.json - התור שלו לא מפורסם")
+            continue
         queue = load_queue(client)
         before = json.dumps(queue, ensure_ascii=False)
         due = []

@@ -469,10 +469,10 @@ def collect(client_dir, sweep=True):
 # ---------- CLI ----------
 
 def only_client():
-    clients = [p.name for p in CLIENTS.iterdir() if p.is_dir() and not p.name.startswith("_")]
-    if len(clients) != 1:
-        sys.exit(f"יש כמה לקוחות ({', '.join(clients)}) - ציינו --client")
-    return clients[0]
+    """חדר הצוות משותף לכל הלקוחות (מ-17/11/2026): היומן והתיבה יושבים אצל מדפסה, אלא אם צוין --client."""
+    sys.path.insert(0, str(ROOT / "live"))
+    import clients
+    return clients.resolve(None, default=clients.DEFAULT_SLUG).dirname
 
 
 def cmd_log(a):

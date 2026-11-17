@@ -1,0 +1,15 @@
+{
+  "slug": "madpesa",
+  "name": "מדפסה",
+  "title": "מדפסה סטודיו סושיאל",
+  "eyebrow": "MADPESA SOCIAL STUDIO",
+  "tagline": "סדנת מיתוג והפקת מוצרים לעסקים",
+  "handle": "madpesa",
+  "links": [
+    {"label": "פייסבוק של מדפסה", "short": "פייסבוק", "url": "https://www.facebook.com/madpesail", "icon": "facebook"},
+    {"label": "אינסטגרם של מדפסה", "short": "אינסטגרם", "url": "https://www.instagram.com/madpesa_workshop/", "icon": "instagram"},
+    {"label": "Meta Business Suite", "short": "Meta Business", "url": "https://business.facebook.com/", "icon": "business"},
+    {"label": "האתר של מדפסה", "short": "madpesa.co.il", "url": "https://madpesa.co.il", "icon": "globe"}
+  ],
+  "meta": {"env": "default"}
+}

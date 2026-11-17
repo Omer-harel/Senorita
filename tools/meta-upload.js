@@ -31,6 +31,22 @@ const campaignDir = resolve(ROOT, dirArg);
 const planPath = join(campaignDir, 'plan.json');
 if (!existsSync(planPath)) die(`לא נמצא plan.json ב-${dirArg}. הקמפיינר אמור לייצר אותו קודם.`);
 
+// חיבור ה-Meta של הלקוח (clients/<לקוח>/client.json, 17/11/2026): המפתחות ב-.env שייכים ללקוח אחד.
+// לקוח בלי "meta" - נעצרים לפני כל קריאה, כדי שמודעה של לקוח אחד לא תיווצר בחשבון של לקוח אחר.
+{
+  const rel = campaignDir.slice(join(ROOT, 'clients').length + 1).split(/[\\/]/);
+  if (!campaignDir.startsWith(join(ROOT, 'clients') + '/') || rel.length < 3) {
+    die('תיקיית הקמפיין חייבת להיות בתוך clients/<לקוח>/campaigns/.');
+  }
+  const clientJson = join(ROOT, 'clients', rel[0], 'client.json');
+  let meta = null;
+  try { meta = existsSync(clientJson) ? JSON.parse(readFileSync(clientJson, 'utf8')).meta : null; }
+  catch (e) { die(`client.json לא תקין ב-${rel[0]}: ${e.message}`); }
+  if (!meta || meta.env !== 'default') {
+    die(`ללקוח '${rel[0]}' אין חיבור Meta (meta ב-client.json). המכונה לא מעלה עבורו מודעות - רק מכינה תוצרים.`);
+  }
+}
+
 loadEnv();
 const safety = readSafety();
 

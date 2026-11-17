@@ -93,3 +93,12 @@ description: בונה ומעדכן את דף הבית של מכונת הקמפי
 
 ## הסטודיו - `hub/studio.html` (מ-04/11/2026)
 מעטפת סטטית מ-`studio_page.py`; הנתונים חיים מ-`/api/studio` אחרי כניסה. בלי השרת - רק הודעה. הצד של המק: `live/studio.py`. בדיקה בלי Supabase: `preview_start studio-mock`. פרטים: `docs/organic-studio-plan.md`.
+
+
+## כמה לקוחות (17/11/2026)
+
+- `build_hub.py` בלי `--client` בונה את כל הלקוחות (לפי `clients/*/client.json`) ואת הדפים המשותפים. `--client <slug>` - לקוח אחד + המשותפים.
+- דפי לקוח: `clients/<לקוח>/hub/` - `index`, `leads`, `studio`, `approvals`, `radar`, `landings`, `portal` (השער של הלקוח, `/c/<slug>/`).
+- דפים משותפים: `machine/hub/` - `team` (קו הייצור מכל הלקוחות, בורר לקוח למשימות), `control` (עלויות ותקלות מכל הלקוחות), `subscriptions`, ו-`portal` (שער המכונה, `/`). תמונות הרקע ב-`machine/hub/assets/`.
+- `hub_theme.set_client(slug, name)` - הפס העליון חוזר לשער הלקוח, וכל `fetch('/api/...')` בדף מקבל `client=<slug>`.
+- `publish_hub.py` דוחף את כל הדפים האלה ב-commit אחד.

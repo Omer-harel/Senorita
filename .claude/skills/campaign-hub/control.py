@@ -300,18 +300,55 @@ def health(client_dir, incs):
 
 # ---------- הרכבה ----------
 
+def collect_all(client_dirs):
+    """מרכז הבקרה משותף לכל הלקוחות (מ-17/11/2026): עלויות התמונות ותקלות מכל תיקיות הלקוחות.
+    client_dirs[0] = מדפסה (הבדיקות של האתרים). תקלה/עלות של לקוח אחר מסומנת בשמו."""
+    out = None
+    for i, cdir in enumerate(client_dirs):
+        names = campaign_names(cdir)
+        items = image_costs(cdir, names)
+        incs = incidents(cdir)
+        if i:
+            label = client_label(cdir)
+            for it in items:
+                it["campaign"] = f"{label} · {it.get('campaign') or ''}".rstrip(" ·")
+            # הלוגים ותקרות הקרדיטים משותפים - כבר נספרו אצל הלקוח הראשון
+            incs = [x for x in incs if not x["id"].startswith(("ledger:", "agent:", "cap:"))]
+            for inc in incs:
+                inc["title"] = f"{label}: {inc['title']}"
+        if out is None:
+            out = {"items": items, "incs": incs}
+        else:
+            out["items"] += items
+            out["incs"] += incs
+    return _assemble(client_dirs[0], out["items"] + media_costs(), out["incs"])
+
+
+def client_label(cdir):
+    data = read_json(cdir / "client.json") or {}
+    return data.get("name") or cdir.name
+
+
 def collect(client_dir):
     names = campaign_names(client_dir)
-    items = image_costs(client_dir, names) + media_costs()
+    return _assemble(client_dir, image_costs(client_dir, names) + media_costs(), incidents(client_dir))
+
+
+def _assemble(client_dir, items, incs):
     t = now()
     month_start = t.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     prev_month_start = (month_start - dt.timedelta(days=1)).replace(day=1)
-    incs = incidents(client_dir)
     return {"items": items, "month": summarize(items, month_start),
             "prev_month": summarize([i for i in items if prev_month_start <= i["at"] < month_start]),
             "all": summarize(items), "daily": daily(items), "caps": credit_caps(), "fixed": FIXED,
             "incidents": incs, "health": health(client_dir, incs), "updated": t,
             "first": min((i["at"] for i in items), default=None)}
+
+
+def all_client_dirs():
+    sys.path.insert(0, str(ROOT / "live"))
+    import clients
+    return [c.dir for c in clients.all_clients()]
 
 
 def cmd_resolve(argv):
@@ -320,7 +357,7 @@ def cmd_resolve(argv):
     ap.add_argument("id")
     ap.add_argument("--note", required=True, help="מה נעשה, במשפט אחד")
     a = ap.parse_args(argv)
-    ids = {i["id"]: i for i in incidents(ROOT / "clients" / "Madpesa")}
+    ids = {i["id"]: i for i in collect_all(all_client_dirs())["incidents"]}
     if a.id not in ids:
         sys.exit("אין תקלה פתוחה עם המזהה הזה. הרשימה: python3 .claude/skills/campaign-hub/control.py incidents")
     row = {"at": now().isoformat(timespec="seconds"), "id": a.id, "note": a.note}
@@ -333,7 +370,7 @@ def cmd_resolve(argv):
 
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "incidents":
-    for i in incidents(ROOT / "clients" / "Madpesa"):
+    for i in collect_all(all_client_dirs())["incidents"]:
         print(f"[{i['id']}] {i['severity']} | {i['title']}")
     sys.exit(0)
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "resolve":
@@ -341,7 +378,7 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "resolve":
     sys.exit(0)
 
 if __name__ == "__main__":
-    d = collect(ROOT / "clients" / "Madpesa")
+    d = collect_all(all_client_dirs())
     f = lambda v: f"${v:,.2f}"
     print("החודש:", f(d["month"]["total"]), "| ישיר:", f(d["month"]["paid"]), "| מהמנויים:", f(d["month"]["prepaid"]))
     print("חודש קודם:", f(d["prev_month"]["total"]), "| מההתחלה:", f(d["all"]["total"]), "| מאז", d["first"])

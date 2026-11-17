@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import supa  # noqa: E402
+import clients  # noqa: E402
 from install import hooks_block  # noqa: E402
 
 CONF = json.loads((HERE / "agents.json").read_text(encoding="utf-8"))
@@ -75,7 +76,11 @@ def last_session(agent):
 
 def build_cmd(c):
     allowed, blocked = tools_for(c["agent_name"])
-    prompt = c["prompt"] if not c["prompt"].startswith("-") else " " + c["prompt"]   # לא שיתפרש כאפשרות
+    prompt = c["prompt"]
+    cl = clients.by_slug(c["client"]) if c.get("client") else None      # עמודת client (schema_clients.sql) - הלקוח של המשימה
+    if cl is not None:
+        prompt = f"לקוח: {cl.name} (clients/{cl.dirname}/). עובדים רק על הלקוח הזה.\n\n{prompt}"
+    prompt = prompt if not prompt.startswith("-") else " " + prompt   # לא שיתפרש כאפשרות
     cmd = [shutil.which("claude") or "claude", "-p", prompt, "--agent", c["agent_name"],
            "--output-format", "json", "--permission-mode", "dontAsk",
            "--setting-sources", "project", "--settings", json.dumps({"hooks": hooks_block()}),

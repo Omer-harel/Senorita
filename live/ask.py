@@ -24,6 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import supa  # noqa: E402
+import clients  # noqa: E402
 
 AGENTS = {p.stem for p in (HERE.parent / ".claude" / "agents").glob("*.md")}
 
@@ -40,7 +41,17 @@ def create(a):
         sys.exit("בקשה מסוג multi צריכה לפחות --item אחד.")
     row = {"agent_name": agent, "kind": a.kind, "title": a.title.strip()[:200], "body": (a.body or "").strip()[:4000] or None,
            "items": items, "source": a.source}
-    got = supa.rest("POST", "asks", None, row, "return=representation")
+    # הלקוח של הבקשה: --client, או לפי הקובץ שב---source (clients/<לקוח>/...). בלי - מדפסה (ברירת המחדל בטבלה).
+    cl = clients.resolve(a.client) if a.client else (clients.by_dir(HERE.parent / a.source) if a.source else None)
+    if cl is not None:
+        row["client"] = cl.slug
+    try:
+        got = supa.rest("POST", "asks", None, row, "return=representation")
+    except supa.SupaError as e:
+        if "client" not in row or not str(e).startswith("400"):
+            raise
+        row.pop("client")      # live/schema_clients.sql עוד לא הורץ
+        got = supa.rest("POST", "asks", None, row, "return=representation")
     print(f"✅ בקשה #{got[0]['id']} נוספה ל\"מחכה לך\" בחדר הצוות. כשמתן יענה - התשובה תגיע אליך כמשימה.")
 
 
@@ -79,6 +90,7 @@ def main():
         s.add_argument("--title", required=True)
         s.add_argument("--body")
         s.add_argument("--source", help="הקובץ שהבקשה עליו")
+        s.add_argument("--client", help="הלקוח (slug או תיקייה). בלי - לפי --source, ואם אין - מדפסה")
         if k == "multi":
             s.add_argument("--item", nargs=3, action="append", metavar=("TITLE", "TEXT", "OPTIONS"),
                            help='OPTIONS: "א|ב|ג", או "" לתשובה חופשית')

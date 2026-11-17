@@ -2,8 +2,10 @@
 # השרת של hub.madpesa.co.il - דף הבית וחדר הצוות של מכונת הקמפיינים, מאחורי הכניסה של מערכת מדפסה.
 #
 # מה הוא עושה:
-#   - מגיש קבצים רק מתוך clients/Madpesa/. הכתובת = הנתיב היחסי לתיקייה, ולכן הקישורים היחסיים
-#     בדפים (../reports/, ../campaigns/...) עובדים בדיוק כמו במק. "/" מפנה ל-"/hub/".
+#   - כמה לקוחות (17/11/2026): /c/<slug>/... מגיש מתוך clients/<תיקיית הלקוח>/ (לפי client.json), ו-/machine/... מתוך
+#     machine/hub/ (חדר הצוות, מרכז הבקרה, המנויים). הקישורים היחסיים בדפים (../reports/, ../campaigns/...) עובדים
+#     כמו במק. "/" = שער המכונה, /c/<slug>/ = השער של הלקוח (שניהם ציבוריים, בלי נתונים). /hub/... הישן מפנה למדפסה.
+#   - כל API מקבל לקוח (?client=<slug>, או לפי הדף ששלח את הבקשה) ומחזיר רק את השורות שלו (עמודת client, schema_clients.sql).
 #   - כל בקשה עוברת שער, עם שתי דרכים להיכנס:
 #     א. שם משתמש וסיסמה (HUB_USER / HUB_PASSWORD) בדף /login. עובד בכל כתובת, גם בזמנית של DO.
 #        אחרי כניסה - עוגייה חתומה (HMAC) ל-30 יום. 5 ניסיונות שגויים ← נעילה של 15 דקות לאותה כתובת IP.
@@ -67,7 +69,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "live"))
 import supa  # noqa: E402
 
-ROOT = (REPO_ROOT / "clients" / "Madpesa").resolve()
+import clients as reg  # noqa: E402  (רישום הלקוחות - clients/<לקוח>/client.json)
+
+# מ-17/11/2026 כמה לקוחות: /c/<slug>/... = clients/<תיקייה>/...; /machine/... = machine/hub/... (הדפים המשותפים);
+# / = שער המכונה (machine/hub/portal.html). /hub/... הישן מפנה ל-/c/madpesa/hub/... (קישורים שמורים).
+DEFAULT_CLIENT = reg.DEFAULT_SLUG
+ROOT = reg.by_slug(DEFAULT_CLIENT).dir.resolve()      # מדפסה - הלוגו של דף הכניסה
+MACHINE_HUB = (REPO_ROOT / "machine" / "hub").resolve()
+SHARED_PAGES = ("team.html", "control.html", "subscriptions.html")   # עברו מ-clients/Madpesa/hub ל-machine/hub
 AGENT_IDS = {p.stem for p in (REPO_ROOT / ".claude" / "agents").glob("*.md")}
 ALLOWED = {e.strip().lower() for e in os.environ.get("HUB_ALLOWED_EMAILS", "").split(",") if e.strip()}
 PUBLIC_URL = os.environ.get("HUB_PUBLIC_URL", "https://hub.madpesa.co.il").rstrip("/")
@@ -139,11 +148,84 @@ def studio_fields():
         except supa.SupaError as e:
             if str(e).startswith("400"):
                 _studio_probe["legacy"] = True
-    return STUDIO_FIELDS_V1 if _studio_probe["legacy"] else STUDIO_FIELDS
+    f = STUDIO_FIELDS_V1 if _studio_probe["legacy"] else STUDIO_FIELDS
+    return f + ",client" if client_col() else f
 
 
 def studio_body(body):
     return {k: v for k, v in body.items() if k not in STUDIO_NEW_COLS} if _studio_probe["legacy"] else body
+
+
+_client_probe = {"ok": False, "at": 0.0}
+
+
+def client_col():
+    """האם live/schema_clients.sql כבר הורץ (עמודת client בטבלאות). בודקים פעם ב-5 דקות. בלי העמודה - הכל של מדפסה."""
+    now = time.time()
+    if now - _client_probe["at"] > 300 and supa.config():
+        _client_probe["at"] = now
+        try:
+            supa.rest("GET", "leads", {"select": "client", "limit": "1"})
+            _client_probe["ok"] = True
+        except supa.SupaError as e:
+            if str(e).startswith("400"):
+                _client_probe["ok"] = False
+    return _client_probe["ok"]
+
+
+def scope(query, client):
+    """מסנן לפי הלקוח. מחזיר None כשאי אפשר להפריד (אין עמודה ולקוח שאינו מדפסה) - ואז מחזירים רשימה ריקה."""
+    if client_col():
+        return dict(query, client=f"eq.{client.slug}")
+    return dict(query) if client.slug == DEFAULT_CLIENT else None
+
+
+def with_client(row, client):
+    """שורה חדשה (ליד ידני, פוסט בסטודיו, משימה) - עם הלקוח, אם העמודה קיימת."""
+    return dict(row, client=client.slug) if client_col() else row
+
+
+def board_id(client):
+    return "board" if client.slug == DEFAULT_CLIENT else f"board:{client.slug}"
+
+
+def week_prefix(client):
+    """approve:<תיקייה> למדפסה, approve:<slug>:<תיקייה> לשאר (live/studio.py, week_key)."""
+    return WEEK_ROW if client.slug == DEFAULT_CLIENT else f"{WEEK_ROW}{client.slug}:"
+
+
+def week_approvals(client):
+    """האישורים של חבילות השבוע של הלקוח: {תיקייה: data}."""
+    out = {}
+    for r in supa.rest("GET", "studio_sync", {"select": "id,data", "id": f"like.{WEEK_ROW}*"}):
+        key = r["id"][len(WEEK_ROW):]
+        head, sep, tail = key.partition(":")
+        other = reg.by_slug(head) if sep else None
+        if other is not None and other.slug != DEFAULT_CLIENT:
+            if other.slug == client.slug:
+                out[tail] = r.get("data") or {}
+        elif client.slug == DEFAULT_CLIENT:
+            out[key] = r.get("data") or {}
+    return out
+
+
+_landing_map = {"at": 0.0, "map": {}}
+
+
+def landing_client(slug):
+    """ליד מדף נחיתה: הלקוח לפי landing_slug ב-clients/*/campaigns/*/campaign.json. דף לא מוכר - מדפסה."""
+    if time.time() - _landing_map["at"] > 300:
+        m = {}
+        for c in reg.all_clients():
+            for f in c.dir.glob("campaigns/*/campaign.json"):
+                try:
+                    ls = json.loads(f.read_text(encoding="utf-8")).get("landing_slug")
+                except (OSError, ValueError):
+                    continue
+                if ls:
+                    m.setdefault(ls, c.slug)
+        _landing_map.update(at=time.time(), map=m)
+    return reg.by_slug(_landing_map["map"].get(slug) or DEFAULT_CLIENT)
 try:
     from zoneinfo import ZoneInfo
     TZ_IL = ZoneInfo("Asia/Jerusalem")
@@ -783,8 +865,8 @@ class Hub(BaseHTTPRequestHandler):
         self.send(code, LOGIN_PAGE.replace("__FORM__", form + google).encode("utf-8"))
 
     def safe_next(self, nxt):
-        nxt = nxt or "/hub/"
-        return nxt if nxt.startswith("/") and not nxt.startswith("//") and "\\" not in nxt else "/hub/"
+        nxt = nxt or "/"
+        return nxt if nxt.startswith("/") and not nxt.startswith("//") and "\\" not in nxt else "/"
 
     def gate(self):
         """מחזיר מי נכנס אם מותר; אחרת כבר ענה ומחזיר None."""
@@ -811,10 +893,24 @@ class Hub(BaseHTTPRequestHandler):
         if path == "/healthz":
             return self.send(200, b"ok", "text/plain; charset=utf-8")
         if path in ("", "/"):
-            # דף השער (hub/portal.html, מ-portal_page.py) - ציבורי: מעטפת בלי נתונים, הכרטיסים נעולים עד הכניסה.
-            if (ROOT / "hub" / "portal.html").is_file():
-                return self.serve_file("/hub/portal.html")
-            return self.redirect("/hub/")
+            # שער המכונה (machine/hub/portal.html) - ציבורי: מעטפת בלי נתונים, הכרטיסים נעולים עד הכניסה.
+            return self.serve_file("/machine/portal.html")
+        if path == "/hub" or path.startswith("/hub/"):
+            # הכתובות הישנות (לפני 17/11/2026): הדפים המשותפים ← /machine/, כל השאר ← מדפסה
+            rest = path[len("/hub/"):] if path.startswith("/hub/") else ""
+            if rest == "portal.html":
+                return self.redirect("/")
+            target = f"/machine/{rest}" if rest in SHARED_PAGES else f"/c/{DEFAULT_CLIENT}/hub/{rest}"
+            query = urllib.parse.urlsplit(self.path).query
+            return self.redirect(urllib.parse.quote(target) + (f"?{query}" if query else ""))
+        m = re.fullmatch(r"/c/([a-z0-9-]+)/?", path)
+        if m:
+            # השער של לקוח (clients/<לקוח>/hub/portal.html) - ציבורי כמו שער המכונה
+            if reg.by_slug(m.group(1)) is None:
+                return self.serve_file("/__missing__")
+            if not path.endswith("/"):
+                return self.redirect(path + "/")
+            return self.serve_file(f"/c/{m.group(1)}/hub/portal.html")
         if path == "/login":
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             nxt = self.safe_next((q.get("next") or [""])[0])
@@ -844,8 +940,8 @@ class Hub(BaseHTTPRequestHandler):
             if self.api_user() is not None:
                 self.send_json(200, {"ok": True})
             return
-        if path == "/hub/portal.html" or path.startswith("/hub/assets/portal-"):
-            return self.serve_file(path)   # דף השער ותמונות הרקע שלו - ציבוריים (בלי נתונים)
+        if path.startswith("/machine/assets/portal-"):
+            return self.serve_file(path)   # תמונות הרקע של השערים - ציבוריות (בלי נתונים)
         if self.gate() is None:
             return
         if not path.endswith("/") and self.is_folder(path):
@@ -856,7 +952,7 @@ class Hub(BaseHTTPRequestHandler):
         target = self.resolve(path)
         if target is None:
             return self.send(404, page("לא נמצא", "<p>הקובץ הזה לא נמצא אונליין. תמונות מלאות והתיבה נשארות רק במק.</p>"
-                                                   "<p><a href=\"/hub/\">לדף הבית</a></p>"))
+                                                   "<p><a href=\"/\">לדף הבית</a></p>"))
         ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         if target.suffix.lower() in (".md", ".txt", ".json", ".jsonl"):
             ctype = "text/plain"
@@ -871,12 +967,25 @@ class Hub(BaseHTTPRequestHandler):
         return index is not None and index.name == "index.html" and index.parent.name == path.rstrip("/").split("/")[-1]
 
     def resolve(self, path):
+        """/c/<slug>/... ← clients/<תיקייה>/...; /machine/... ← machine/hub/...; כל השאר - לא נמצא.
+        חסום: קבצים ותיקיות שמתחילים בנקודה, .., inbox (התיבה של מתן) ומה שמחוץ לשורש."""
         parts = [p for p in path.split("/") if p]
-        if not parts or any(p.startswith(".") or p in ("..",) for p in parts) or parts[0] in BLOCKED_TOP:
+        if len(parts) < 2 or any(p.startswith(".") or p in ("..",) for p in parts):
             return None
-        target = (ROOT.joinpath(*parts)).resolve()
+        if parts[0] == "c":
+            client = reg.by_slug(parts[1])
+            if client is None:
+                return None
+            base, parts = client.dir.resolve(), parts[2:]
+        elif parts[0] == "machine":
+            base, parts = MACHINE_HUB, parts[1:]
+        else:
+            return None
+        if not parts or parts[0] in BLOCKED_TOP:
+            return None
+        target = (base.joinpath(*parts)).resolve()
         try:
-            target.relative_to(ROOT)
+            target.relative_to(base)
         except ValueError:
             return None
         if target.is_dir():
@@ -886,6 +995,20 @@ class Hub(BaseHTTPRequestHandler):
         elif path.endswith("/"):
             return None   # team.html/ - היה שובר את הקישורים היחסיים
         return target if target.is_file() else None
+
+    def req_client(self):
+        """הלקוח של בקשת API: ?client=<slug>, אחרת לפי הדף ששלח אותה (Referer /c/<slug>/...), אחרת מדפסה.
+        slug לא מוכר - עונה 404 ומחזיר None."""
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        slug = (q.get("client") or [""])[0].strip()
+        if not slug:
+            ref = urllib.parse.urlsplit(self.headers.get("Referer") or "").path
+            m = re.match(r"/c/([a-z0-9-]+)/", ref)
+            slug = m.group(1) if m else DEFAULT_CLIENT
+        c = reg.by_slug(slug)
+        if c is None:
+            self.send_json(404, {"error": "לקוח לא מוכר"})
+        return c
 
     def send_json(self, code, obj):
         self.send(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
@@ -960,9 +1083,12 @@ class Hub(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": "הטקסט ריק או ארוך מדי"})
         if not supa.config():
             return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        client = reg.by_slug(str(d.get("client") or DEFAULT_CLIENT))     # בורר הלקוח בחדר הצוות
+        if client is None:
+            return self.send_json(400, {"error": "לקוח לא מוכר"})
         try:
-            row = supa.rest("POST", "commands", None, {"agent_name": agent, "prompt": prompt,
-                                                       "resume": d.get("resume") is True}, "return=representation")
+            row = supa.rest("POST", "commands", None, with_client({"agent_name": agent, "prompt": prompt,
+                                                                   "resume": d.get("resume") is True}, client), "return=representation")
         except supa.SupaError:
             sys.stderr.write("supabase command insert failed\n")
             return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
@@ -1017,8 +1143,10 @@ class Hub(BaseHTTPRequestHandler):
             else:
                 fresh, todo = {}, []
             prompt = ask_prompt(ask, decision, note, fresh)
-            supa.rest("POST", "commands", None, {"agent_name": ask["agent_name"], "prompt": prompt[:4000], "resume": True},
-                      "return=minimal")
+            cmd = {"agent_name": ask["agent_name"], "prompt": prompt[:4000], "resume": True}
+            if ask.get("client") and client_col():
+                cmd["client"] = ask["client"]          # התשובה חוזרת לסוכן על אותו לקוח
+            supa.rest("POST", "commands", None, cmd, "return=minimal")
             body = {"answer": {"decision": decision, "note": note, "items": merged}}
             if not todo:
                 body.update(status="answered", answered_at=now_iso)
@@ -1071,6 +1199,7 @@ class Hub(BaseHTTPRequestHandler):
         if row is None:
             return self.send(204, headers=cors)      # בוט או קלט פסול - שותקים
         row.update(ip_hash=h, user_agent=(self.headers.get("User-Agent") or "")[:300])
+        row = with_client(row, landing_client(row["slug"]))     # הלקוח לפי הדף (campaign.json -> landing_slug)
         if not supa.config():
             return self.send(503, b'{"error":"not connected"}', "application/json", cors)
         if row["kind"] in LEAD_CLICK_KINDS:
@@ -1109,6 +1238,12 @@ class Hub(BaseHTTPRequestHandler):
             query["slug"] = f"eq.{slug}"
         if not supa.config():
             return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        client = self.req_client()
+        if client is None:
+            return
+        query = scope(query, client)
+        if query is None:
+            return self.send_json(200, {"items": [], "now": now_iso()})
         try:
             rows = supa.rest("GET", "leads", query)
         except supa.SupaError as e:
@@ -1152,8 +1287,14 @@ class Hub(BaseHTTPRequestHandler):
         body["updated_at"] = now_iso()
         if not supa.config():
             return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        client = self.req_client()
+        if client is None:
+            return
+        where = scope({"id": f"eq.{lid}", "select": LEAD_PUBLIC}, client)    # רק ליד של הלקוח שהדף שלו פתוח
+        if where is None:
+            return self.send_json(404, {"error": "הליד לא נמצא"})
         try:
-            rows = supa.rest("PATCH", "leads", {"id": f"eq.{lid}", "select": LEAD_PUBLIC}, body, "return=representation")
+            rows = supa.rest("PATCH", "leads", where, body, "return=representation")
         except supa.SupaError:
             sys.stderr.write("supabase lead update failed\n")
             return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
@@ -1181,6 +1322,12 @@ class Hub(BaseHTTPRequestHandler):
                "campaign": campaign or None, "name": name or None, "phone": phone or None, "note": note or None}
         if not supa.config():
             return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        client = self.req_client()
+        if client is None:
+            return
+        if client.slug != DEFAULT_CLIENT and not client_col():
+            return self.send_json(409, {"error": "להריץ קודם live/schema_clients.sql ב-Supabase (עמודת לקוח)"})
+        row = with_client(row, client)
         try:
             rows = insert_lead(row, "return=representation")
         except supa.SupaError:
@@ -1200,12 +1347,15 @@ class Hub(BaseHTTPRequestHandler):
         if not supa.config():
             return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
         since = (il_now() - dt.timedelta(days=45)).strftime("%Y-%m-%dT%H:%M")
+        client = self.req_client()
+        if client is None:
+            return
         try:
-            posts = supa.rest("GET", "studio_posts", {"select": studio_fields(), "or": f"(time.gte.{since},time.is.null)",
-                                                      "order": "time.asc.nullslast,id.desc", "limit": "200"})
-            board = supa.rest("GET", "studio_sync", {"select": "data,updated_at", "id": "eq.board"})
-            approvals = {r["id"][len(WEEK_ROW):]: r.get("data") or {}
-                         for r in supa.rest("GET", "studio_sync", {"select": "id,data", "id": f"like.{WEEK_ROW}*"})}
+            q = scope({"select": studio_fields(), "or": f"(time.gte.{since},time.is.null)",
+                       "order": "time.asc.nullslast,id.desc", "limit": "200"}, client)
+            posts = supa.rest("GET", "studio_posts", q) if q is not None else []
+            board = supa.rest("GET", "studio_sync", {"select": "data,updated_at", "id": f"eq.{board_id(client)}"})
+            approvals = week_approvals(client)
             runner = live_snapshot().get("runner")
         except supa.SupaError as e:
             if str(e).startswith("404"):
@@ -1214,7 +1364,8 @@ class Hub(BaseHTTPRequestHandler):
             return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
         b = board[0] if board else {}
         self.send_json(200, {"posts": posts, "board": b.get("data") or {}, "board_at": b.get("updated_at"),
-                             "approvals": approvals,
+                             "approvals": approvals, "client": client.slug,
+                             "meta": client.has_meta,     # בלי חיבור Meta - הלקוח מפרסם בעצמו, הסטודיו לא מתזמן עבורו
                              "legacy": _studio_probe["legacy"],     # הטבלה עוד בלי סטורי/ריל - הדף מסתיר את בורר הסוג
                              "runner": runner, "now_il": il_now().strftime("%Y-%m-%dT%H:%M"), "now": now_iso(),
                              "limits": {"min_lead_min": STUDIO_MIN_LEAD_MIN, "max_ahead_days": STUDIO_MAX_AHEAD_DAYS,
@@ -1237,19 +1388,24 @@ class Hub(BaseHTTPRequestHandler):
         if err:
             return self.send_json(400, {"error": err})
         pid = d.get("id")
+        client = self.req_client()
+        if client is None:
+            return
+        if not client.has_meta:
+            return self.send_json(409, {"error": f"ל{client.name} אין חיבור Meta - המכונה לא מתזמנת עבורו. הוא מפרסם בעצמו."})
         try:
             if pid in (None, "", 0):
                 if action not in ("save", "ready"):
                     return self.send_json(400, {"error": "הפוסט עוד לא נשמר"})
                 row = supa.rest("POST", "studio_posts", {"select": studio_fields()},
-                                studio_body(dict(fields, created_by=email, status="draft")), "return=representation")[0]
+                                studio_body(with_client(dict(fields, created_by=email, status="draft"), client)), "return=representation")[0]
             else:
                 try:
                     pid = int(pid)
                 except (TypeError, ValueError):
                     return self.send_json(400, {"error": "פוסט לא תקין"})
                 row = studio_get(pid)
-                if not row:
+                if not row or (row.get("client") or DEFAULT_CLIENT) != client.slug:
                     return self.send_json(404, {"error": "הפוסט לא נמצא"})
             now = now_iso()
             if action in ("save", "ready"):
@@ -1302,12 +1458,15 @@ class Hub(BaseHTTPRequestHandler):
         if not supa.config():
             return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
         week_ago = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 7 * 86400))
+        client = self.req_client()
+        if client is None:
+            return
         try:
-            asks = supa.rest("GET", "asks", {"select": "*", "or": f"(status.in.(open,forwarded),answered_at.gt.{week_ago})",
-                                             "order": "created_at.desc", "limit": "80"})
-            board = supa.rest("GET", "studio_sync", {"select": "data,updated_at", "id": "eq.board"})
-            approvals = {r["id"][len(WEEK_ROW):]: r.get("data") or {}
-                         for r in supa.rest("GET", "studio_sync", {"select": "id,data", "id": f"like.{WEEK_ROW}*"})}
+            q = scope({"select": "*", "or": f"(status.in.(open,forwarded),answered_at.gt.{week_ago})",
+                       "order": "created_at.desc", "limit": "80"}, client)
+            asks = supa.rest("GET", "asks", q) if q is not None else []
+            board = supa.rest("GET", "studio_sync", {"select": "data,updated_at", "id": f"eq.{board_id(client)}"})
+            approvals = week_approvals(client)
             runner = live_snapshot().get("runner")
         except supa.SupaError:
             sys.stderr.write("supabase approvals read failed\n")
@@ -1317,7 +1476,7 @@ class Hub(BaseHTTPRequestHandler):
         # תוכניות חודשיות מהריפו (מה שנדחף אחרון): החודש הזה והבאים, ואם אין בהן "✅ אושר" בראש הקובץ - מחכות
         this_month = il_now().strftime("%Y-%m")
         plans = []
-        for f in sorted((ROOT / "organic").glob("plan-*.md")):
+        for f in sorted((client.dir / "organic").glob("plan-*.md")):
             month = f.stem[5:]
             if not re.fullmatch(r"\d{4}-\d{2}", month) or month < this_month:
                 continue
@@ -1347,7 +1506,12 @@ class Hub(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": "בקשה לא תקינה"})
         if not supa.config():
             return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
-        rid = WEEK_ROW + week
+        client = self.req_client()
+        if client is None:
+            return
+        if action == "ready" and not client.has_meta:
+            return self.send_json(409, {"error": f"ל{client.name} אין חיבור Meta - המכונה לא מתזמנת עבורו."})
+        rid = week_prefix(client) + week
         try:
             if action == "unready":
                 rows = supa.rest("PATCH", "studio_sync", {"id": f"eq.{rid}", "data->>status": "eq.ready", "select": "id,data"},
@@ -1359,7 +1523,7 @@ class Hub(BaseHTTPRequestHandler):
                         return self.send_json(409, {"error": "אין אישור פתוח לחבילה הזו"})
                     return self.send_json(409, {"error": "המק כבר לקח את החבילה - אי אפשר לבטל מכאן"})
                 return self.send_json(200, {"ok": True, "approval": rows[0]["data"]})
-            board = supa.rest("GET", "studio_sync", {"select": "data", "id": "eq.board"})
+            board = supa.rest("GET", "studio_sync", {"select": "data", "id": f"eq.{board_id(client)}"})
             weeks = {w.get("week"): w for w in ((board[0].get("data") or {}).get("weeks") or [])} if board else {}
             w = weeks.get(week)
             if not w:
@@ -1564,11 +1728,11 @@ def main():
         sys.stderr.write("אזהרה: אין HUB_USER/HUB_PASSWORD ואין HUB_ALLOWED_EMAILS - אף אחד לא ייכנס.\n")
     elif LOGIN_PASS and len(LOGIN_PASS) < 10:
         sys.stderr.write("אזהרה: HUB_PASSWORD קצרה מ-10 תווים.\n")
-    if not ROOT.is_dir():
-        sys.exit(f"לא נמצאה התיקייה {ROOT}")
+    if not ROOT.is_dir() or not MACHINE_HUB.is_dir():
+        sys.exit(f"לא נמצאו התיקיות {ROOT} / {MACHINE_HUB}")
     srv = ThreadingHTTPServer((BIND, PORT), Hub)
     srv.daemon_threads = True
-    sys.stderr.write(f"madpesa-hub מאזין ב-{BIND}:{PORT}, מגיש את {ROOT.name}, {len(ALLOWED)} מיילים מורשים\n")
+    sys.stderr.write(f"madpesa-hub מאזין ב-{BIND}:{PORT}, {len(reg.all_clients())} לקוחות, {len(ALLOWED)} מיילים מורשים\n")
     srv.serve_forever()
 
 

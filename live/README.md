@@ -113,3 +113,12 @@ python3 live/install.py --uninstall --confirm
 המשימות מחכות בתור, וחדר הצוות מציג "המק לא מחובר". כשהמק מתעורר, ה-runner ממשיך מאיפה שהפסיק.
 
 כדי שהוא ירוץ גם כשאתה לא ליד המחשב: הגדרות מערכת → סוללה → "מניעת שינה אוטומטית כשהמסך כבוי" (במטען).
+
+
+## כמה לקוחות (17/11/2026)
+
+- `live/clients.py` - רישום הלקוחות מתוך `clients/<לקוח>/client.json` (slug, שם, חיבור Meta). כל הסקריפטים והשרת משתמשים בו.
+- `live/schema_clients.sql` - מוסיף `client` (ברירת מחדל `madpesa`) ל-`leads`, `studio_posts`, `asks`, `commands`, `agent_events`. מריצים פעם אחת ב-SQL Editor. עד שהוא רץ הקוד ממשיך לעבוד, והכל נחשב מדפסה.
+- `studio.py`: הלקוח נקבע לפי השורה. הלוח נשמר ב-`studio_sync` כ-`board` (מדפסה) או `board:<slug>`, ואישורי חבילות כ-`approve:<תיקייה>` או `approve:<slug>:<תיקייה>`. לקוח בלי `meta` לא מתוזמן.
+- `runner.py`: משימה עם `client` מקבלת בתחילת הפרומפט "לקוח: <שם> (clients/<תיקייה>/)".
+- `ask.py --client <slug>` (או לפי `--source`). `leads.py --client <slug>` - חובה כשיש כמה לקוחות.

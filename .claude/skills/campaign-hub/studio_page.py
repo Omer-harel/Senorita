@@ -312,7 +312,7 @@ function api(path,opts){opts=opts||{};opts.credentials='same-origin';opts.cache=
 function load(){return api(API).then(function(d){state.posts=d.posts||[];state.board=d.board||{};state.approvals=d.approvals||{};state.nowIL=d.now_il;state.runner=d.runner;state.limits=d.limits||{};state.boardAt=d.board_at;state.legacy=!!d.legacy;state.failed=0;
  $('#offline').hidden=true;$('#app').hidden=false;if(!state.week)state.week=weekStart(dayOf(state.nowIL));renderAll();
  if(state.open&&state.open.id){var fresh=state.posts.filter(function(p){return p.id===state.open.id})[0];if(fresh)refreshOpen(fresh)}
-}).catch(function(e){state.failed++;if(e.status===401||e.status===403){$('#offline').innerHTML='<b>צריך להיכנס.</b> <a href="/login?next=/hub/studio.html">לדף הכניסה</a>';$('#offline').hidden=false}
+}).catch(function(e){state.failed++;if(e.status===401||e.status===403){$('#offline').innerHTML='<b>צריך להיכנס.</b> <a href="/login?next='+encodeURIComponent(location.pathname)+'">לדף הכניסה</a>';$('#offline').hidden=false}
  else if(e.status===503){$('#offline').innerHTML='<b>'+esc(e.message)+'</b>';$('#offline').hidden=false}
  else if(state.failed>2){$('#mac').className='mac off';$('#mac').textContent='אין חיבור לשרת'}})}
 

@@ -15,29 +15,34 @@ import base64
 import sys
 from pathlib import Path
 
-TITLE = "מדפסה סטודיו סושיאל"
-EYEBROW = "MADPESA SOCIAL STUDIO"
+# מ-17/11/2026 (כמה לקוחות): שני סוגי שערים.
+#   שער המכונה  - / (machine/hub/portal.html): כרטיס לכל לקוח + שלושת הדפים המשותפים.
+#   שער לקוח    - /c/<slug>/ (clients/<לקוח>/hub/portal.html): הדפים של הלקוח הזה בלבד, עם השם, הלוגו והקישורים שלו.
+MACHINE_TITLE = "מדפסה סטודיו סושיאל"
+MACHINE_EYEBROW = "MADPESA SOCIAL STUDIO"
 TAGS = ["תוכן", "קמפיינים", "ניהול סושיאל", "תוצאות"]
+ASSETS = "/machine/assets/"     # תמונות הרקע - machine/hub/assets/portal-hero-*.jpg, ציבוריות בשרת
 
-# קישורים חיצוניים (כפתורים עגולים בכותרת) - כתובות העמודים של מדפסה (נשלפו מ-Meta 05/11/2026)
-EXTERNAL = [
-    ("פייסבוק של מדפסה", "פייסבוק", "https://www.facebook.com/madpesail", "facebook"),
-    ("אינסטגרם של מדפסה", "אינסטגרם", "https://www.instagram.com/madpesa_workshop/", "instagram"),
-    ("Meta Business Suite", "Meta Business", "https://business.facebook.com/", "business"),
-    ("האתר של מדפסה", "madpesa.co.il", "https://madpesa.co.il", "globe"),
+# הדפים של כל לקוח: (שם, דף בתוך hub/, גוון, אייקון)
+CLIENT_PAGES = [
+    ("אישורים", "approvals.html", "orange", "check"),   # בדף עצמו: "מרכז האישורים" (הארוך לא נכנס באריח)
+    ("קמפיינים", "index.html", "teal", "calendar"),
+    ("לידים", "leads.html", "teal", "funnel"),
+    ("הסטודיו", "studio.html", "orange", "layers"),
+    ("הרדאר", "radar.html", "teal", "radar"),
+    ("דפי הנחיתה", "landings.html", "orange", "link"),
 ]
-
-# שבעת הדפים: (שם, דף, גוון, אייקון, רחב במובייל)
-PAGES = [
-    ("אישורים", "/hub/approvals.html", "orange", "check", False),   # בדף עצמו: "מרכז האישורים" (הארוך לא נכנס באריח)
-    ("קמפיינים", "/hub/index.html", "teal", "calendar", False),
-    ("חדר הצוות", "/hub/team.html", "orange", "bot", False),
-    ("לידים", "/hub/leads.html", "teal", "funnel", False),
-    ("הסטודיו", "/hub/studio.html", "orange", "layers", False),
-    ("מרכז הבקרה", "/hub/control.html", "teal", "bars", False),
-    ("המנויים", "/hub/subscriptions.html", "orange", "card", False),
-    ("הרדאר", "/hub/radar.html", "teal", "radar", False),
-    ("דפי הנחיתה", "/hub/landings.html", "teal", "link", False),
+# הדפים המשותפים של המכונה (צוות אחד לכל הלקוחות, הוצאות משותפות): /machine/<דף>
+SHARED_PAGES = [
+    ("חדר הצוות", "team.html", "orange", "bot"),
+    ("מרכז הבקרה", "control.html", "teal", "bars"),
+    ("המנויים", "subscriptions.html", "orange", "card"),
+]
+MADPESA_LINKS = [   # הקישורים בכותרת של שער המכונה - העמודים של מדפסה (נשלפו מ-Meta 05/11/2026)
+    {"label": "פייסבוק של מדפסה", "short": "פייסבוק", "url": "https://www.facebook.com/madpesail", "icon": "facebook"},
+    {"label": "אינסטגרם של מדפסה", "short": "אינסטגרם", "url": "https://www.instagram.com/madpesa_workshop/", "icon": "instagram"},
+    {"label": "Meta Business Suite", "short": "Meta Business", "url": "https://business.facebook.com/", "icon": "business"},
+    {"label": "האתר של מדפסה", "short": "madpesa.co.il", "url": "https://madpesa.co.il", "icon": "globe"},
 ]
 
 ICONS = {
@@ -56,6 +61,7 @@ ICONS = {
     "business": '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/>',
     "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 3.6 9A14 14 0 0 1 12 21a14 14 0 0 1-3.6-9A14 14 0 0 1 12 3Z"/>',
     "arrow": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    "store": '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/>',
     "lock": '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     "close": '<path d="M6 6l12 12M18 6 6 18"/>',
     "logout": '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
@@ -122,7 +128,9 @@ html.open .out-h{display:inline-flex}
 color:var(--on-orange);font-size:21px;font-weight:700;text-shadow:none;box-shadow:0 12px 44px rgba(255,159,28,.32);transition:transform .2s,box-shadow .2s;cursor:pointer}
 .cta:hover{transform:translateY(-2px);box-shadow:0 14px 52px rgba(255,159,28,.45)}
 /* אריחי הדפים (זכוכית) */
-.tiles{flex:none;padding:0 var(--pad) 52px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:18px}
+.tiles{flex:none;padding:0 var(--pad) 52px;display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,1fr));gap:18px}
+.logoText{font-size:30px;font-weight:800;letter-spacing:-.5px;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.tile.client .tileLabel{font-size:clamp(15px,1.3vw,19px)}
 .tile{position:relative;overflow:hidden;height:clamp(104px,14.5vh,132px);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
 background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025) 45%,rgba(255,255,255,.04));-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
 border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.35);
@@ -178,7 +186,7 @@ html.open .out-h{display:none}html.open .out-m{display:inline-flex;align-self:fl
 .root{min-height:0;background:var(--bg) url(__ASSETS__portal-hero-mobile.jpg) center top/100% auto no-repeat}
 .root::before{background:none}
 .root::after{background:linear-gradient(to bottom,rgba(11,20,24,.75) 0%,rgba(11,20,24,0) 9%,rgba(11,20,24,0) 56%,rgba(11,20,24,.82) 66%,rgba(11,20,24,.7) 82%)}
-.header{height:68px;gap:8px}.logo{height:36px}
+.header{height:68px;gap:8px}.logo{height:36px}.logoText{font-size:22px}
 .social{gap:6px}.socialBtn{width:44px;height:44px}.socialBtn svg{width:19px;height:19px}
 .hero{align-items:flex-end;padding-bottom:14px}.heroText{width:100%;gap:14px}
 .eyebrow,.tags,.brDesktop{display:none}
@@ -204,10 +212,11 @@ function openLogin(next){if(!dlg||!dlg.showModal)return false;nextInput.value=ne
   var u=document.getElementById('login-user');if(u)setTimeout(function(){u.focus();},50);return true;}
 function open(){h.classList.add('open');
   document.querySelectorAll('.tile[data-page]').forEach(function(a){a.href=a.dataset.page;});
-  /* מרכז האישורים: כמה דברים מחכים (רק אחרי כניסה) */
-  fetch('/api/approvals?count=1',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
-    if(!d||!d.count)return;var t=document.querySelector('.tile[data-page="/hub/approvals.html"]');if(!t||t.querySelector('.cnt'))return;
-    var b=document.createElement('span');b.className='cnt';b.textContent=d.count;b.setAttribute('aria-label',d.count+' מחכים לאישור');t.appendChild(b);}).catch(function(){});
+  /* כמה דברים מחכים לאישור (רק אחרי כניסה): על אריח האישורים בשער לקוח, ועל כרטיס כל לקוח בשער המכונה */
+  document.querySelectorAll('.tile[data-count]').forEach(function(t){
+    fetch(t.dataset.count,{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+      if(!d||!d.count||t.querySelector('.cnt'))return;
+      var b=document.createElement('span');b.className='cnt';b.textContent=d.count;b.setAttribute('aria-label',d.count+' מחכים לאישור');t.appendChild(b);}).catch(function(){});});
 }
 document.addEventListener('click',function(e){
   if(h.classList.contains('open'))return;
@@ -222,38 +231,46 @@ fetch('/api/me',{credentials:'same-origin',cache:'no-store'}).then(function(r){i
 """
 
 
-def tile(name, page, tone, ic, wide):
+def tile(name, page, tone, ic, wide=False, count=None, extra=""):
     login = "/login?next=" + page.replace("#", "%23")
-    return (f'<a class="tile {tone}{" wide" if wide else ""}" href="{login}" data-page="{page}">{icon(ic, "tileIcon")}'
+    cnt = f' data-count="{count}"' if count else ""
+    return (f'<a class="tile {tone}{" wide" if wide else ""}{(" " + extra) if extra else ""}" href="{login}" data-page="{page}"{cnt}>{icon(ic, "tileIcon")}'
             f'<span class="tileLabel">{name}</span><span class="lk" aria-label="נעול עד הכניסה">{icon("lock")}</span></a>')
 
 
-def render(logo, assets="/hub/assets/", app_url="https://app.madpesa.co.il"):
-    social = "".join(f'<a href="{href}" target="_blank" rel="noopener noreferrer" aria-label="{label}" title="{title}" class="socialBtn">{icon(ic)}</a>'
-                     for label, title, href, ic in EXTERNAL)
+def link_buttons(links):
+    return "".join(f'<a href="{l["url"]}" target="_blank" rel="noopener noreferrer" aria-label="{l["label"]}" title="{l["short"]}" class="socialBtn">{icon(l.get("icon") or "globe")}</a>'
+                   for l in links if l.get("icon") in ICONS)
+
+
+def render(logo, tiles_html, n_tiles, *, page_title, eyebrow, headline, brand, links, home="/", back=None,
+           assets=ASSETS, app_url="https://app.madpesa.co.il"):
+    """home - לאן הלוגו מוביל ולאן חוזרים אחרי כניסה; back - (שער לקוח) כפתור "כל הלקוחות" לשער המכונה."""
+    social = link_buttons(links)
     tags = '<span aria-hidden="true">|</span>'.join(f"<span>{t}</span>" for t in TAGS)
-    tiles = "".join(tile(*p) for p in PAGES)
-    logo_html = (f'<img class="logo" src="{logo}" alt="מדפסה" width="1461" height="430">' if logo else '<span class="logoText">מדפסה</span>')
+    tiles = tiles_html
+    logo_html = (f'<img class="logo" src="{logo}" alt="{brand}" width="1461" height="430">' if logo else f'<span class="logoText">{brand}</span>')
+    back_html = (f'<a href="{back}" class="socialBtn" aria-label="כל הלקוחות" title="כל הלקוחות">{icon("store")}</a>' if back else "")
     return f"""<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow"><title>{TITLE}</title>
+<meta name="robots" content="noindex, nofollow"><title>{page_title}</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>{CSS.replace("__ASSETS__", assets)}</style></head>
 <body><a class="skip" href="#main">דילוג לתוכן</a>
 <div class="root">
-<header class="header"><a href="/" class="brand" aria-label="מדפסה סטודיו סושיאל, בית">{logo_html}</a>
-<div class="headerEnd"><nav aria-label="קישורים חיצוניים" class="social">{social}</nav>
-<a href="/login?next=/" class="headerCta in">כניסה למערכת {icon("arrow")}</a><a class="out out-h" href="/logout">יציאה {icon("logout")}</a></div></header>
-<main id="main" class="hero"><div class="heroText"><p class="eyebrow" dir="ltr">{EYEBROW}</p>
-<h1 class="title">סטודיו שיווק <br class="brDesktop">וסושיאל חכם,<br>לעסק <span class="accent">מדפסה.</span></h1>
+<header class="header"><a href="{home}" class="brand" aria-label="{brand}, בית">{logo_html}</a>
+<div class="headerEnd"><nav aria-label="קישורים חיצוניים" class="social">{back_html}{social}</nav>
+<a href="/login?next={home}" class="headerCta in">כניסה למערכת {icon("arrow")}</a><a class="out out-h" href="/logout">יציאה {icon("logout")}</a></div></header>
+<main id="main" class="hero"><div class="heroText"><p class="eyebrow" dir="ltr">{eyebrow}</p>
+<h1 class="title">{headline}</h1>
 <p class="tags">{tags}</p>
-<a href="/login?next=/" class="cta in">כניסה למערכת {icon("arrow")}</a><a class="out out-m" href="/logout">יציאה {icon("logout")}</a></div></main>
-<nav aria-label="דפי המערכת" class="tiles">{tiles}</nav>
+<a href="/login?next={home}" class="cta in">כניסה למערכת {icon("arrow")}</a><a class="out out-m" href="/logout">יציאה {icon("logout")}</a></div></main>
+<nav aria-label="דפי המערכת" class="tiles" style="--n:{n_tiles}">{tiles}</nav>
 </div>
 <dialog id="login" class="login" aria-labelledby="login-title"><div class="box">
 <button type="button" class="x" id="login-close" aria-label="סגירה">{icon("close")}</button>
 <h2 id="login-title">הצוות מחכה לך</h2><p class="sub">כניסה למדפסה סטודיו סושיאל</p>
-<form method="post" action="/login"><input type="hidden" name="next" id="login-next" value="/">
+<form method="post" action="/login"><input type="hidden" name="next" id="login-next" value="{home}">
 <label for="login-user">שם משתמש</label><input id="login-user" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required dir="ltr">
 <label for="login-pass">סיסמה</label><input id="login-pass" name="password" type="password" autocomplete="current-password" required dir="ltr">
 <button type="submit" class="go">כניסה</button></form>
@@ -262,17 +279,41 @@ def render(logo, assets="/hub/assets/", app_url="https://app.madpesa.co.il"):
 <script>{JS}</script></body></html>"""
 
 
-def build(client_dir, hub_dir, variant=None):
+def build_client(client, logo=None):
+    """שער הלקוח: clients/<לקוח>/hub/portal.html, בכתובת /c/<slug>/."""
+    base = f"/c/{client.slug}/hub/"
+    tiles = [tile(n, base + page, tone, ic, count=(f"/api/approvals?count=1&client={client.slug}" if page == "approvals.html" else None))
+             for n, page, tone, ic in CLIENT_PAGES]
+    tiles.append(tile("כל הלקוחות", "/", "teal", "store"))
+    hub_dir = client.hub_dir
+    hub_dir.mkdir(parents=True, exist_ok=True)
     out = hub_dir / "portal.html"
-    out.write_text(render(logo_data(client_dir)), encoding="utf-8")
+    out.write_text(render(logo_data(client.dir) if logo is None else logo, "".join(tiles), len(tiles),
+                          page_title=f"{client.name} - מדפסה סטודיו סושיאל", eyebrow=client.eyebrow,
+                          headline=f'סטודיו שיווק <br class="brDesktop">וסושיאל חכם,<br>לעסק <span class="accent">{client.name}.</span>',
+                          brand=client.name, links=client.links, home=client.url, back="/"), encoding="utf-8")
+    return out
+
+
+def build_machine(all_clients, out_dir, madpesa_dir):
+    """שער המכונה: machine/hub/portal.html, בכתובת /. כרטיס לכל לקוח (עם מונה האישורים שלו) + הדפים המשותפים."""
+    tiles = [tile(c.name, c.url, "teal" if i % 2 == 0 else "orange", "store", count=f"/api/approvals?count=1&client={c.slug}", extra="client")
+             for i, c in enumerate(all_clients)]
+    tiles += [tile(n, "/machine/" + page, tone, ic) for n, page, tone, ic in SHARED_PAGES]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / "portal.html"
+    out.write_text(render(logo_data(madpesa_dir), "".join(tiles), len(tiles), page_title=MACHINE_TITLE, eyebrow=MACHINE_EYEBROW,
+                          headline='סטודיו שיווק <br class="brDesktop">וסושיאל חכם,<br><span class="accent">לכל העסקים שלך.</span>',
+                          brand="מדפסה", links=MADPESA_LINKS, home="/"), encoding="utf-8")
     return out
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="בונה את דף השער")
-    ap.add_argument("--client", default="Madpesa")
-    a = ap.parse_args()
     root = Path(__file__).resolve().parents[3]
-    cdir = root / "clients" / a.client
-    print("✅", build(cdir, cdir / "hub").relative_to(root))
+    sys.path.insert(0, str(root / "live"))
+    import clients as reg
+    cl = reg.all_clients()
+    for c in cl:
+        print("✅", build_client(c).relative_to(root))
+    print("✅", build_machine(cl, root / "machine" / "hub", reg.by_slug(reg.DEFAULT_SLUG).dir).relative_to(root))
     sys.exit(0)
