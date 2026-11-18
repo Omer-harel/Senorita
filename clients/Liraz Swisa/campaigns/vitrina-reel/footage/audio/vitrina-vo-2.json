@@ -1,0 +1,14 @@
+{
+  "saved_at": "2026-11-18T14:44:04.068319+00:00",
+  "client": "Liraz Swisa",
+  "campaign": "vitrina-reel",
+  "kind": "voice",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-v4/b1fa9b3d-faec-4b5d-8f8d-8554b8e3ebed/liraz_vitrina_vo_2.mp3",
+  "bytes": 51034,
+  "duration_sec": 3.12,
+  "tool": "runway generate_speech",
+  "model": "eleven_v4",
+  "voice": "Danit s0T0DT6EAPeX57MQpn3I",
+  "line": 2,
+  "credits": 1
+}

@@ -1,0 +1,147 @@
+{
+  "name": "vitrina-a",
+  "format": "reel",
+  "style": "clean",
+  "transitions": "cut",
+  "fps": 30,
+  "_notes": [
+    "ריל אורגני מהוויטרינה, צילומים אמיתיים מהתיבה של לירז (18/11/2026), עריכה מקומית $0. מוזיקה: music-morning של reel-test-1, שימוש חוזר בלי עלות.",
+    "בלי תגיות מחיר בפריים: 0471 מ-5.0 ו-0472 מ-4.6 בלבד. סיום על השלט האמיתי (IMG_0415) כי אין קובץ לוגו."
+  ],
+  "palette": {
+    "brand": "#B8875A",
+    "accent": "#F2C4CF",
+    "ink": "#111111",
+    "light": "#FFFFFF"
+  },
+  "poster": 0.5,
+  "audio": {
+    "music": {
+      "source": "campaigns/reel-test-1/footage/audio/music-morning.mp3",
+      "volume": 0.6,
+      "duck": false,
+      "fade_out": 1.2
+    },
+    "loudness": -14
+  },
+  "scenes": [
+    {
+      "type": "clip",
+      "source": "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0472.mov",
+      "clip_start": 4.6,
+      "duration": 2.3,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "headline",
+          "text": "מה מחכה היום\nבוויטרינה?",
+          "pos": "top",
+          "anim": "none",
+          "start": 0,
+          "box": "none",
+          "color": "light",
+          "scale": 1.1
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0470.mov",
+      "clip_start": 0.0,
+      "duration": 2.0,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "עוגיות של הבית",
+          "anim": "fade",
+          "start": 0.1,
+          "dur": 0.3,
+          "scale": 1.5
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0470.mov",
+      "clip_start": 4.2,
+      "duration": 1.8,
+      "fit": "cover",
+      "transition": "cut"
+    },
+    {
+      "type": "clip",
+      "source": "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0471.mov",
+      "clip_start": 5.0,
+      "duration": 2.2,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "ארוזות ומוכנות לדרך",
+          "anim": "fade",
+          "start": 0.1,
+          "dur": 0.3,
+          "scale": 1.5
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0469.mov",
+      "clip_start": 0.4,
+      "duration": 2.2,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "וגם משהו מלוח",
+          "anim": "fade",
+          "start": 0.1,
+          "dur": 0.3,
+          "scale": 1.5
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0473.mov",
+      "clip_start": 0.3,
+      "duration": 2.4,
+      "fit": "cover",
+      "transition": "crossfade",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "בואו לטעום",
+          "anim": "fade",
+          "start": 0.1,
+          "dur": 0.3,
+          "scale": 1.5
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0415-shilt.mov",
+      "clip_start": 1.0,
+      "duration": 3.2,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "קונדיטוריה ובית קפה · עפולה",
+          "pos": "bottom",
+          "anim": "fade",
+          "start": 0.3,
+          "scale": 1.4
+        }
+      ]
+    }
+  ]
+}

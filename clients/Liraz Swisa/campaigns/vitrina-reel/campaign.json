@@ -1,0 +1,26 @@
+{
+  "name": "ריל ויטרינה - מה מחכה היום?",
+  "status": "draft",
+  "status_label": "מוכן - אצל לירז",
+  "status_note": "ריל אורגני 19 שנ׳ עם קריינות (דנית) ומוזיקה, וסטורי. לירז מפרסמת בעצמה (אין חיבור Meta). קול AI - לסמן תוכן AI.",
+  "destination": "organic",
+  "destination_label": "אורגני - אינסטגרם ופייסבוק של לירז",
+  "dates": {
+    "start": "2026-11-18"
+  },
+  "final_creatives": [
+    {
+      "label": "ריל 19 שנ׳ - מה מחכה היום בוויטרינה?",
+      "path": "creatives/vitrina-vo-reel.jpg",
+      "video": "creatives/vitrina-vo-reel.mp4"
+    },
+    {
+      "label": "סטורי - בואו לטעום אצלנו בעפולה",
+      "path": "story-vitrina.jpg"
+    }
+  ],
+  "copy": "caption.md",
+  "results": "",
+  "next_step": "לשלוח ללירז את הריל, הסטורי וכיתוב גרסה א׳; לאמת \"אני\"/\"אנחנו\", שמות הקינוחים והכתובת בפייסבוק.",
+  "updated": "2026-11-18"
+}

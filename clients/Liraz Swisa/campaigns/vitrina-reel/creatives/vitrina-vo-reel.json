@@ -1,0 +1,36 @@
+{
+  "created_at": "2026-11-18T14:44:49.692538+00:00",
+  "client": "Liraz Swisa",
+  "campaign": "vitrina-reel",
+  "name": "vitrina-vo",
+  "engine": "ffmpeg (editor)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 19.0,
+  "style": "clean",
+  "transitions": "cut",
+  "scenes": 7,
+  "inputs": [
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0472.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0470.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0470.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0471.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0469.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0473.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Liraz Swisa/inbox/IMG_0415-shilt.mov"
+  ],
+  "spec": "clients/Liraz Swisa/campaigns/vitrina-reel/video/vitrina-vo.json",
+  "poster": "vitrina-vo-reel.jpg",
+  "audio": [
+    "קריינות 1 · footage/audio/vitrina-vo-1.mp3 · 0.3-2.2ש' (1.9ש')",
+    "קריינות 2 · footage/audio/vitrina-vo-2.mp3 · 2.7-5.8ש' (3.1ש')",
+    "קריינות 3 · footage/audio/vitrina-vo-3.mp3 · 6.5-10.1ש' (3.6ש')",
+    "קריינות 4 · footage/audio/vitrina-vo-4.mp3 · 10.2-12.2ש' (2.0ש')",
+    "קריינות 5 · footage/audio/vitrina-vo-5.mp3 · 12.6-13.6ש' (1.0ש')",
+    "קריינות 6 · footage/audio/vitrina-vo-6.mp3 · 14.8-18.7ש' (3.9ש')",
+    "מוזיקה · campaigns/reel-test-1/footage/audio/music-morning.mp3 (22.0ש') · יורדת מתחת לקריינות",
+    "עוצמה סופית: -14 LUFS"
+  ],
+  "render_cost_usd": 0
+}
