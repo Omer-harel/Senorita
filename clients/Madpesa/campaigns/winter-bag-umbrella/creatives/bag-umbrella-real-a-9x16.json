@@ -1,0 +1,36 @@
+{
+  "created_at": "2026-11-17T11:27:08.970087+00:00",
+  "client": "Madpesa",
+  "campaign": "winter-bag-umbrella",
+  "name": "bag-umbrella-real-a-9x16",
+  "engine": "ffmpeg (editor)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 19.9,
+  "style": "clean",
+  "transitions": "cut",
+  "scenes": 11,
+  "inputs": [
+    "footage/IMG_0434.mov",
+    "footage/IMG_0429.mov",
+    "footage/IMG_0431.mov",
+    "footage/IMG_0433.mov",
+    "footage/IMG_0439.mov",
+    "footage/IMG_0436.mov",
+    "footage/IMG_0437.mov",
+    "footage/IMG_0437.mov",
+    "footage/IMG_0438.mov",
+    "footage/IMG_0440.mov"
+  ],
+  "spec": "clients/Madpesa/campaigns/winter-bag-umbrella/video/bag-umbrella-real-a.json",
+  "poster": "bag-umbrella-real-a-9x16.jpg",
+  "audio": {
+    "music": "footage/audio/bag-umbrella-music-20s.mp3",
+    "source": "Runway generate_music (eleven-music-v2.5), 7 credits, 18/11/2026",
+    "mix": "fade in 0.3s, fade out 0.7s, -14 LUFS"
+  },
+  "render_cost_usd": 0,
+  "audio_note": "original camera audio muted; silent AAC track - music (Runway) to be laid in later via generate-video",
+  "footage_note": "real workshop phone footage (Matan, 17/11/2026); customer logo shown with Matan's approval; no AI imagery"
+}

@@ -1,0 +1,14 @@
+{
+  "saved_at": "2026-11-18T11:02:32.649511+00:00",
+  "client": "Madpesa",
+  "campaign": "winter-bag-umbrella",
+  "kind": "music",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-music-v2-5/7875e739-f36d-4d4c-8ce1-290d9f492594/madpesa_bag_umbrella_reel_music_20s.mp3",
+  "bytes": 320618,
+  "duration_sec": 20.04,
+  "tool": "runway generate_music",
+  "model": "eleven-music-v2.5",
+  "seconds": 20,
+  "credits": 7,
+  "task": "7875e739-f36d-4d4c-8ce1-290d9f492594"
+}

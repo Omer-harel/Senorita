@@ -1,0 +1,211 @@
+{
+  "name": "bag-umbrella-real-b-9x16",
+  "format": "reel",
+  "style": "clean",
+  "transitions": "cut",
+  "fps": 30,
+  "audio": null,
+  "palette": {
+    "brand": "#13ABBD",
+    "accent": "#EA591B",
+    "ink": "#181B1E",
+    "light": "#FFFFFF"
+  },
+  "poster": 0.3,
+  "scenes": [
+    {
+      "type": "clip",
+      "source": "footage/IMG_0428.mov",
+      "clip_start": 1.0,
+      "duration": 2.4,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "headline",
+          "text": "להגיע למשרד יבשים.\nגם הלפטופ.",
+          "pos": "top",
+          "anim": "none",
+          "start": 0,
+          "box": "dark",
+          "scale": 0.95
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0429.mov",
+      "clip_start": 0.0,
+      "duration": 2.0,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "תא מרופד ללפטופ ובד עמיד למים",
+          "anim": "fade",
+          "start": 0.1,
+          "dur": 0.3,
+          "scale": 1.5
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0431.mov",
+      "clip_start": 0.0,
+      "duration": 1.2,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "הלוגו שלכם מודפס על התיק",
+          "anim": "fade",
+          "start": 0.1,
+          "dur": 0.3,
+          "scale": 1.5
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0433.mov",
+      "clip_start": 5.0,
+      "duration": 1.6,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "הלוגו שלכם מודפס על התיק",
+          "anim": "none",
+          "start": 0,
+          "dur": 0.3,
+          "scale": 1.5
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0439.mov",
+      "clip_start": 0.3,
+      "duration": 1.8,
+      "fit": "cover",
+      "transition": "cut"
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0436.mov",
+      "clip_start": 0.2,
+      "duration": 1.3,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "בהדפסה צבעונית בחלק העליון של המטרייה",
+          "anim": "fade",
+          "start": 0.1,
+          "dur": 0.3,
+          "scale": 1.5
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0437.mov",
+      "clip_start": 0.9,
+      "duration": 1.8,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "בהדפסה צבעונית בחלק העליון של המטרייה",
+          "anim": "none",
+          "start": 0,
+          "dur": 0.3,
+          "scale": 1.5
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0437.mov",
+      "clip_start": 7.4,
+      "duration": 1.8,
+      "fit": "cover",
+      "transition": "cut",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "ככה רואים אותו כשהיא פתוחה ברחוב.",
+          "anim": "fade",
+          "start": 0.1,
+          "dur": 0.3,
+          "scale": 1.5,
+          "pos": "top"
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0438.mov",
+      "clip_start": 0.0,
+      "duration": 1.4,
+      "fit": "cover",
+      "transition": "cut"
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0440.mov",
+      "clip_start": 0.6,
+      "duration": 2.0,
+      "fit": "cover",
+      "transition": "crossfade",
+      "overlays": [
+        {
+          "kind": "caption",
+          "text": "מתנה לצוות לחורף ולסוף השנה",
+          "anim": "fade",
+          "start": 0.1,
+          "dur": 0.3,
+          "scale": 1.5
+        }
+      ]
+    },
+    {
+      "type": "gradient",
+      "shape": "radial",
+      "bg": "ink",
+      "bg2": "ink",
+      "duration": 3.0,
+      "overlays": [
+        {
+          "kind": "image",
+          "source": "footage/logo-white.png",
+          "w": 0.5,
+          "pos": "top",
+          "anim": "fade",
+          "start": 0.1
+        },
+        {
+          "kind": "headline",
+          "text": "תיק גב ומטרייה עם הלוגו שלכם",
+          "pos": "center",
+          "anim": "slide-up",
+          "start": 0.25
+        },
+        {
+          "kind": "cta",
+          "text": "שולחים לוגו ומקבלים הדמיה והצעה תוך יום עסקים.",
+          "y": 0.62,
+          "anim": "pop",
+          "start": 0.6,
+          "scale": 0.95
+        }
+      ]
+    }
+  ]
+}
