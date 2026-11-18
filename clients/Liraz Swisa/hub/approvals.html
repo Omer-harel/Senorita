@@ -226,7 +226,7 @@ function pvPost(p){var t=p.time==='now'?'מיד':((p.time||'').slice(8,10).repla
  if(p.kind==='story')return head+'<div class="pvs">'+((p.images||[])[0]?img(p.images[0]):'')+'</div>';
  var cap=pvNet==='facebook'?p.caption_facebook:p.caption_instagram,car=ims?'<div class="car">'+ims+'</div>':'';
  return head+(pvNet==='facebook'?'<article class="pvp"><div class="pw"><i></i><div><b>מַּדְפֵּסָה - סדנת דפוס</b><small>'+esc(t)+'</small></div></div><div class="cap">'+capHtml(cap)+'</div>'+car+'</article>'
-  :'<article class="pvp"><div class="pw"><i></i><div><b>lirazswisa</b></div></div>'+car+'<div class="cap"><b>lirazswisa</b> '+capHtml(cap)+'</div></article>')}
+  :'<article class="pvp"><div class="pw"><i></i><div><b>liraz_swisa1</b></div></div>'+car+'<div class="cap"><b>liraz_swisa1</b> '+capHtml(cap)+'</div></article>')}
 function renderPv(){var w=(S.weeks||[]).filter(function(x){return x.week===pvW})[0];if(!w)return;$('#pv-t').textContent=w.title||w.week;
  document.querySelectorAll('[data-pvnet]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.pvnet===pvNet))});
  $('#pv-body').innerHTML=(w.preview||[]).map(function(p){return '<section>'+pvPost(p)+'</section>'}).join('')}
