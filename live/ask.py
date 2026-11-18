@@ -7,6 +7,11 @@
 #        --item "ביגוד חורף (13/12)" "איזה פריט לדחוף?" "קפוצ'ון|סווטשירט|סופטשל" \
 #        --item "פניות בדצמבר" "אתם ערוכים לקלוט יותר פניות?" ""
 #   python3 live/ask.py paid    --agent creative --title "תמונה לקמפיין הכובעים" --body "dry-run מוכן, עלות משוערת..."
+#   python3 live/ask.py action landing --campaign winter-bag-umbrella [--slug bag-umbrella] --title "לפרסם את דף התיק והמטריה"
+#   python3 live/ask.py action ads --campaign winter-bag-umbrella --plan plan-real-a.json --title "ליצור את קמפיין A (מושהה)"
+#        ← בקשת פעולה (docs/eitan-actions.md): המק מריץ dry-run, מתן רואה כרטיס במרכז האישורים ולוחץ "לאשר ולבצע",
+#          והמק מבצע דרך הכלי הנעול. התוצאה חוזרת אליך כמשימה. הסוכן לא מבצע בעצמו ולא שולח פקודה - רק קמפיין וקובץ.
+#   python3 live/ask.py actions                    # בקשות הפעולה האחרונות והמצב שלהן (קריאה בלבד)
 #   python3 live/ask.py list                       # מה פתוח
 #   python3 live/ask.py inbox                      # מה מתן העביר לאיתן במק ("להעביר לאיתן במק") - איתן מריץ בתחילת סשן
 #   python3 live/ask.py handled <id>               # איתן טיפל בבקשה שהועברה (אחרי "כן" של מתן בסשן)
@@ -55,6 +60,44 @@ def create(a):
     print(f"✅ בקשה #{got[0]['id']} נוספה ל\"מחכה לך\" בחדר הצוות. כשמתן יענה - התשובה תגיע אליך כמשימה.")
 
 
+ACTION_KINDS = {"landing": "publish_landing", "ads": "create_ads"}
+ACTION_STATUS = {"pending": "המק בודק", "invalid": "לא עבר בדיקה", "ready": "מחכה למתן", "declined": "מתן: לא עכשיו",
+                 "approved": "אושר, מחכה למק", "working": "בעבודה", "done": "בוצע", "failed": "נכשל", "refused": "המק סירב",
+                 "expired": "פג"}
+
+
+def action(a):
+    """בקשת פעולה: שורה בטבלת actions. בלי פקודה - רק סוג, לקוח, קמפיין, וקובץ תוכנית / כתובת. המק בונה את הפקודה."""
+    agent = a.agent or os.environ.get("AGENT_NAME") or "manager"
+    if agent not in AGENTS:
+        sys.exit(f"אין סוכן בשם '{agent}'. יש: {', '.join(sorted(AGENTS))}")
+    cl = clients.resolve(a.client) if a.client else clients.resolve()
+    if cl is None:
+        sys.exit("לא ברור לאיזה לקוח - להוסיף --client")
+    if not (cl.dir / "campaigns" / a.campaign).is_dir():
+        sys.exit(f"אין קמפיין בשם {a.campaign} אצל {cl.name}")
+    params = {"campaign": a.campaign}
+    if a.what == "landing" and a.slug:
+        params["slug"] = a.slug
+    if a.what == "ads":
+        params["plan"] = a.plan or "plan.json"
+    row = {"client": cl.slug, "agent_name": agent, "kind": ACTION_KINDS[a.what], "params": params,
+           "title": a.title.strip()[:200], "body": (a.body or "").strip()[:4000] or None}
+    got = supa.rest("POST", "actions", None, row, "return=representation")
+    print(f"✅ בקשת פעולה #{got[0]['id']} נשלחה. המק מריץ dry-run (עד דקה), ואז מתן רואה כרטיס במרכז האישורים. "
+          "התוצאה תגיע אליך כמשימה. לא מבצעים בעצמך.")
+
+
+def list_actions(_):
+    rows = supa.rest("GET", "actions", {"select": "id,client,agent_name,kind,title,status,error,created_at",
+                                        "order": "id.desc", "limit": "15"}) or []
+    if not rows:
+        print("אין בקשות פעולה.")
+    for r in rows:
+        print(f"#{r['id']:<4} {r['client']:12} {r['agent_name']:14} {ACTION_STATUS.get(r['status'], r['status']):14} {r['title']}"
+              + (f" - {r['error']}" if r.get("error") else ""))
+
+
 def list_open(_):
     rows = supa.rest("GET", "asks", {"select": "id,agent_name,kind,title,created_at", "status": "eq.open", "order": "created_at.desc"})
     if not rows:
@@ -95,6 +138,17 @@ def main():
             s.add_argument("--item", nargs=3, action="append", metavar=("TITLE", "TEXT", "OPTIONS"),
                            help='OPTIONS: "א|ב|ג", או "" לתשובה חופשית')
         s.set_defaults(fn=create)
+    s = sub.add_parser("action", help="בקשת פעולה: מתן מאשר מהדף, המק מבצע")
+    s.add_argument("what", choices=sorted(ACTION_KINDS), help="landing = פרסום דף נחיתה · ads = יצירת מודעות מושהות ב-Meta")
+    s.add_argument("--campaign", required=True, help="שם תיקיית הקמפיין")
+    s.add_argument("--slug", help="landing: הכתובת ב-go.madpesa.co.il (ברירת מחדל: landing_slug ב-campaign.json, אחרת שם הקמפיין)")
+    s.add_argument("--plan", help="ads: קובץ התוכנית בתיקיית הקמפיין (ברירת מחדל plan.json)")
+    s.add_argument("--agent", help="ברירת מחדל: AGENT_NAME, אחרת manager")
+    s.add_argument("--title", required=True)
+    s.add_argument("--body", help="מה ולמה, בשתי שורות - מופיע בכרטיס")
+    s.add_argument("--client", help="הלקוח (slug או תיקייה). חובה כשיש כמה לקוחות")
+    s.set_defaults(fn=action)
+    sub.add_parser("actions").set_defaults(fn=list_actions)
     sub.add_parser("list").set_defaults(fn=list_open)
     sub.add_parser("inbox").set_defaults(fn=inbox)
     h = sub.add_parser("handled")

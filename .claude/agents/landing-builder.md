@@ -58,6 +58,7 @@ skills:
 
 ## פרסום ל-go.madpesa.co.il (אחרי שהמשתמש אישר את הדף)
 הפרסום עובד כמו כל כלי בפרויקט - dry-run, "כן", ורק אז ביצוע. פרטים מלאים: `docs/landing-hosting.md`.
+**כשהמשימה הגיעה מהממשק (runner), או שמתן לא בסשן:** אחרי שלב 1 (dry-run נקי, האזהרות תוקנו) - לא ממשיכים לשלבים 2-3, אלא פותחים בקשת פעולה: `python3 live/ask.py action landing --campaign <קמפיין> --client <לקוח> --agent landing-builder --title "לפרסם את <הדף>"`. מתן מאשר בכרטיס "לבצע" במרכז האישורים, והמק מפרסם ודוחף (`docs/eitan-actions.md`). התוצאה חוזרת אליך כמשימה - ואז שלבים 4-5.
 1. `python3 tools/publish-landing.py <קמפיין>` - dry-run. הצג למשתמש: מה יועתק, כמה התמונות כווצו, האזהרות (פיקסל / Lead / lead.js / madpesaLead / noindex / og:image), והכתובת. תקן אזהרות בדף המקור לפני שממשיכים.
 2. אחרי "כן" מפורש: אותה פקודה עם `--confirm` → `public/<slug>/`.
 3. הצג `git status`, וחכה ל-"כן" **נוסף** - ה-push הוא פרסום לציבור: `git add public/<slug>` (ו-`landing/` אם השתנה) → commit → push. **לעולם לא `git add -A`.**

@@ -124,3 +124,11 @@ python3 live/install.py --uninstall --confirm
 - `studio.py`: הלקוח נקבע לפי השורה. הלוח נשמר ב-`studio_sync` כ-`board` (מדפסה) או `board:<slug>`, ואישורי חבילות כ-`approve:<תיקייה>` או `approve:<slug>:<תיקייה>`. לקוח בלי `meta` לא מתוזמן.
 - `runner.py`: משימה עם `client` מקבלת בתחילת הפרומפט "לקוח: <שם> (clients/<תיקייה>/)".
 - `ask.py --client <slug>` (או לפי `--source`). `leads.py --client <slug>` - חובה כשיש כמה לקוחות.
+
+## פעולות של איתן מהממשק (18/11/2026)
+
+- `schema_actions.sql` - טבלת `actions`. מריצים פעם אחת ב-SQL Editor.
+- `ask.py action landing|ads ...` - סוכן פותח בקשת פעולה (פרסום דף נחיתה / מודעות מושהות). `ask.py actions` - מה המצב.
+- `actions.py tick` - thread ב-runner: dry-run לבקשות חדשות, וביצוע דרך הכלי הנעול רק של מה שמתן אישר בכרטיס "לבצע" במרכז האישורים (רק בכניסה עם המייל). חסום לסוכנים ב-`agents.json`.
+- בשרת: `/api/approvals` מחזיר גם `actions`, ו-`POST /api/actions` רושם "לאשר ולבצע" / "לא עכשיו".
+- פרטים, בלם הבטיחות והבדיקות: `docs/eitan-actions.md`.

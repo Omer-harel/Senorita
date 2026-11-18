@@ -11,6 +11,7 @@
 # כשהסוכן צריך "כן" - הוא מסיים, כותב מה מחכה, והסטטוס שלו "ממתין לאישור". מתן מאשר בסשן במק.
 # הסטודיו (live/studio.py, מ-04/11/2026): thread נפרד שמריץ כל דקה את הפוסטים של מתן עצמו דרך הכלי הנעול - לא סוכן.
 # כפתורי הקמפיינים (live/ads.py, מ-18/11/2026): עוד thread, לבקשות השהיה / תאריך סיום מהדף - דרך tools/meta-ads-control.py.
+# פעולות של איתן (live/actions.py, מ-18/11/2026): עוד thread - dry-run לבקשות של הסוכנים, וביצוע רק של מה שמתן אישר בדף.
 
 import argparse
 import datetime as dt
@@ -292,6 +293,31 @@ def ads():
         stop.wait(ADS_TICK_S)
 
 
+ACTIONS_TICK_S = 20
+
+
+def actions():
+    """פעולות של איתן (live/actions.py, docs/eitan-actions.md): כל 20 שניות - dry-run לבקשות חדשות של הסוכנים, וביצוע
+    דרך הכלי הנעול רק של מה שמתן אישר בדף ("לאשר ולבצע"). thread נפרד: העלאת סרטונים ל-Meta יכולה לקחת דקות.
+    רץ כסקריפט, לא כסוכן."""
+    while not stop.is_set():
+        try:
+            r = subprocess.run([sys.executable, str(HERE / "actions.py"), "tick"], cwd=ROOT, capture_output=True,
+                               text=True, timeout=3600)
+            out = (r.stdout or "").strip().splitlines()
+            for line in out:
+                if line not in ("changed", "quiet"):
+                    log(line)
+            if r.returncode != 0:
+                err = (r.stderr or r.stdout or "").strip().splitlines()
+                log(f"פעולות (tick): {err[-1][:200] if err else 'נכשל'}")
+            if "changed" in out:
+                dirty.set()      # דף הבית מציג סטטוס וקישורים - שיתעדכן
+        except subprocess.TimeoutExpired:
+            log("פעולות (tick): לא סיים בזמן")
+        stop.wait(ACTIONS_TICK_S)
+
+
 def heartbeat():
     with lock:
         n = len(running)
@@ -339,6 +365,7 @@ def main():
     threading.Thread(target=publisher, daemon=True).start()
     threading.Thread(target=studio, daemon=True).start()
     threading.Thread(target=ads, daemon=True).start()
+    threading.Thread(target=actions, daemon=True).start()
     threads = []
     while not stop.is_set():
         t = time.time()
