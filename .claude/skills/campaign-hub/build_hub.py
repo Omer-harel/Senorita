@@ -1016,6 +1016,13 @@ def render_organic(data, hub_dir):
     return out
 
 
+def ads_box(c, data):
+    """הפס "ב-Meta עכשיו" עם כפתורי השהיה ותאריך סיום (docs/ads-control.md). ריק בדף, ADS_JS ממלא אחרי כניסה."""
+    if not data.get("has_meta") or not c.get("meta_campaigns"):
+        return ""
+    return f'<div class="ads" data-folder="{esc(c["slug"])}" hidden></div>'
+
+
 def render(data, hub_dir):
     active = [c for c in data["campaigns"] if c.get("status") in ACTIVE]
     off = [c for c in data["campaigns"] if c.get("status") not in ACTIVE]
@@ -1043,6 +1050,7 @@ def render(data, hub_dir):
 <p class="meta">{esc(c.get('destination_label'))}{(', ' + esc(span)) if span else ''}. {esc(c.get('budget'))}.</p>
 {posts_html}
 <p class="next"><strong>הצעד הבא:</strong> {esc(c.get('next_step'))}</p>
+{ads_box(c, data)}
 <p class="links">{campaign_links(c, hub_dir)}</p>
 </div></section></div>"""
     if not active:
@@ -1055,12 +1063,12 @@ def render(data, hub_dir):
         pic = f'<img src="{esc(img)}" alt=""{focus}>' if img else "<span></span>"
         rows += (f'<li>{pic}'
                  f'<div><h3>{esc(c.get("name"))}</h3><p>{esc(c.get("results"))}</p>'
-                 f'<p class="links">{campaign_links(c, hub_dir, compact=True)}</p></div></li>')
+                 f'<p class="links">{campaign_links(c, hub_dir, compact=True)}</p>{ads_box(c, data)}</div></li>')
     week_html = render_organic(data, hub_dir)
 
     off_html = (f'<div class="wrap sec"><section class="panel off" aria-labelledby="off-title">'
                 f'<h2 id="off-title">כבויים - מוכנים להדלקה</h2>'
-                f'<p>ההדלקה ידנית ב-Ads Manager. הפרטים והצעד הבא - בקובץ campaign.json של כל קמפיין.</p>'
+                f'<p>ההדלקה ידנית ב-Ads Manager. השהיה ותאריך סיום - גם מהכפתורים בכרטיס. הפרטים והצעד הבא - בקובץ campaign.json של כל קמפיין.</p>'
                 f'<ul class="rows">{rows}</ul></section></div>') if off else ""
 
     rep = "".join(f'<li><a href="../reports/{esc(r["file"])}">{esc(r["title"])}</a><span>{esc(r["date"])}</span></li>'
@@ -1114,7 +1122,7 @@ def render(data, hub_dir):
 <meta name="robots" content="noindex, nofollow">
 <title>מכונת הקמפיינים - מדפסה</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<style>{hub_theme.BASE_CSS}{control_page.CSS}{CSS}{PLAN_CSS}</style>
+<style>{hub_theme.BASE_CSS}{control_page.CSS}{CSS}{PLAN_CSS}{ADS_CSS if data.get('has_meta') else ''}</style>
 </head>
 <body>
 {ICONS}
@@ -1140,9 +1148,148 @@ def render(data, hub_dir):
 </main>
 <footer class="wrap">דף פנימי - לא לפרסום. נבנה ע"י build_hub.py מתוך campaign.json בכל קמפיין.</footer>
 {LIVE_JS}
+{ADS_HTML + ADS_JS if data.get('has_meta') else ''}
 </body>
 </html>
 """
+
+
+# ---------- כפתורי הקמפיינים (docs/ads-control.md, מ-18/11/2026, שלב 1) ----------
+# הפס "ב-Meta עכשיו" בכל כרטיס עם meta_campaigns: מצב, תקציב, תאריכים והוצאה - קריאה בלבד מתמונת המצב שהמק מסנכרן.
+# "להשהות" ו"תאריך סיום" (רק להקדים) ← POST /api/ads/request ← המק מריץ את tools/meta-ads-control.py. הפעלה - לא מכאן.
+ADS_CSS = """
+.ads{margin-block:14px 4px;display:grid;gap:10px}
+.ads .ad{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);display:grid;gap:8px}
+.ads .ad-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.ads .ad-h b{font-size:15.5px;font-weight:700}
+.ads .pill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--edge);color:var(--soft)}
+.ads .pill.on{color:#0B1418;background:var(--brand);border-color:var(--brand)}
+.ads .pill.warn{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.ads .ad-m{font-size:14px;color:var(--soft);line-height:1.5}.ads .ad-m span{white-space:nowrap}
+.ads .ad-b{display:flex;flex-wrap:wrap;gap:8px}
+.ads button{min-block-size:44px;padding:0 16px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;
+background:transparent;color:var(--ink);border:1.5px solid rgba(46,196,201,.55)}
+.ads button:hover{background:rgba(46,196,201,.12)}
+.ads button.stop{border-color:rgba(255,159,28,.7)}.ads button.stop:hover{background:rgba(255,159,28,.12)}
+.ads button:disabled{opacity:.45;cursor:not-allowed;background:transparent}
+.ads .ad-l{font-size:13.5px;color:var(--muted)}.ads .ad-l.bad{color:var(--a700)}
+.ads .ad-f{font-size:13px;color:var(--muted)}.ads .ad-f.bad{color:var(--a700);font-weight:700}
+.ads .ad-f a{color:var(--brand)}
+#ads-dlg{margin:auto;max-inline-size:420px;inline-size:calc(100% - 32px);border:1px solid var(--edge);border-radius:18px;padding:22px;
+background:var(--bg2);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#ads-dlg::backdrop{background:rgba(0,0,0,.6)}
+#ads-dlg h2{font-size:20px;margin-block-end:8px}
+#ads-dlg p{color:var(--soft);line-height:1.55;font-size:15px;margin-block-end:12px}
+#ads-dlg label{display:block;font-weight:700;margin-block-end:6px}
+#ads-dlg input{inline-size:100%;min-block-size:44px;border-radius:12px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);
+font:inherit;padding:0 12px;color-scheme:dark;margin-block-end:12px}
+#ads-dlg .row{display:flex;gap:8px;justify-content:flex-start;margin-block-start:6px}
+#ads-dlg button{min-block-size:44px;padding:0 18px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:1.5px solid rgba(46,196,201,.55);
+background:transparent;color:var(--ink)}
+#ads-dlg button.go{background:var(--brand);color:#0B1418;border-color:var(--brand)}
+#ads-dlg button.go.stop{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#ads-dlg .err{color:var(--a700);font-weight:700;min-block-size:1em}
+"""
+
+ADS_HTML = """<dialog id="ads-dlg" aria-labelledby="ads-dlg-t"><form method="dialog" id="ads-form">
+<h2 id="ads-dlg-t"></h2><p id="ads-dlg-p"></p>
+<div id="ads-dlg-date" hidden><label for="ads-end">תאריך סיום חדש</label><input type="date" id="ads-end" dir="ltr"></div>
+<p class="err" id="ads-dlg-e" role="alert"></p>
+<div class="row"><button type="button" class="go" id="ads-go"></button><button type="button" id="ads-no">ביטול</button></div>
+</form></dialog>"""
+
+ADS_JS = """<script>
+(function(){
+if(location.protocol.indexOf('http')!==0)return;
+var boxes=document.querySelectorAll('.ads[data-folder]');if(!boxes.length)return;
+var ST={ACTIVE:'פעיל',PAUSED:'מושהה',CAMPAIGN_PAUSED:'מושהה',ADSET_PAUSED:'מושהה',IN_PROCESS:'בעיבוד',WITH_ISSUES:'עם בעיות',
+PENDING_REVIEW:'בבדיקה של Meta',DISAPPROVED:'נדחה',PREAPPROVED:'אושר מראש',PENDING_BILLING_INFO:'מחכה לתשלום',DELETED:'נמחק',ARCHIVED:'בארכיון'};
+var AS={requested:'נשלח למק',working:'המק מבצע עכשיו',done:'בוצע',failed:'נכשל',refused:'נחסם',expired:'פג - ללחוץ שוב'};
+var AL={pause:'השהיה',set_end:'תאריך סיום'};
+var D=null,timer=null,cur=null;
+function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dm(d){if(!d)return'';var p=d.split('-');return (+p[2])+'/'+(+p[1])}
+function ago(iso){if(!iso)return'';var m=Math.round((Date.now()-Date.parse(iso))/60000);return m<1?'עכשיו':m<60?'לפני '+m+' דק׳':m<1440?'לפני '+Math.round(m/60)+' שע׳':'לפני '+Math.round(m/1440)+' ימים'}
+function today(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'})}
+function minus1(d){var t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10)}
+function load(){fetch('/api/ads',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+ if(!d||!d.enabled)return;D=d;draw();
+ var open=(d.actions||[]).some(function(a){return a.status==='requested'||a.status==='working'});
+ clearTimeout(timer);timer=setTimeout(load,open?4000:60000);
+}).catch(function(){clearTimeout(timer);timer=setTimeout(load,60000)})}
+function snapOf(id){var c=((D.snapshot||{}).campaigns||[]);for(var i=0;i<c.length;i++)if(c[i].id===id)return c[i];return null}
+function lastOf(id){var a=D.actions||[];for(var i=0;i<a.length;i++)if(a[i].campaign_id===id)return a[i];return null}
+function macDown(){var r=D.runner;return !r||!r.updated_at||Date.now()-Date.parse(r.updated_at)>120000||r.status==='offline'}
+function draw(){
+ boxes.forEach(function(box){
+  var f=box.getAttribute('data-folder'),list=(D.registry||[]).filter(function(x){return x.folder===f});
+  if(!list.length){box.hidden=true;return}
+  var h='';
+  list.forEach(function(x){
+   var s=snapOf(x.id),la=lastOf(x.id),open=la&&(la.status==='requested'||la.status==='working');
+   var ad=(s&&s.adset)||{},probs=(s&&s.problems)||[],err=s&&s.error;
+   var st=s?(ST[s.effective_status]||s.effective_status||'?'):'אין עדיין מצב מהמק';
+   var on=s&&s.effective_status==='ACTIVE',warn=s&&(s.effective_status==='DISAPPROVED'||s.effective_status==='WITH_ISSUES');
+   var meta=[];
+   if(ad.daily_ils)meta.push(ad.daily_ils+' ₪ ליום');
+   if(ad.start_day||ad.end_day)meta.push((dm(ad.start_day)||'?')+' עד '+(ad.end_day?dm(ad.end_day):'בלי תאריך סיום'));
+   if(s&&s.spend_ils!=null)meta.push('הוצא עד היום '+Math.round(s.spend_ils)+' ₪');
+   var lock=!D.table||open||!s||err||probs.length;
+   h+='<div class="ad"><div class="ad-h"><b>'+e(x.label)+'</b><span class="pill'+(on?' on':warn?' warn':'')+'">'+e(st)+'</span></div>';
+   if(meta.length)h+='<div class="ad-m">'+meta.map(function(m){return'<span>'+e(m)+'</span>'}).join(' · ')+'</div>';
+   if(err)h+='<div class="ad-l bad">לא הצלחתי לקרוא מ-Meta: '+e(err)+'</div>';
+   if(probs.length)h+='<div class="ad-l bad">הכפתורים כבויים: '+e(probs[0])+'</div>';
+   h+='<div class="ad-b">';
+   if(s&&s.status==='ACTIVE')h+='<button type="button" class="stop" data-act="pause" data-id="'+e(x.id)+'"'+(lock?' disabled':'')+'>להשהות</button>';
+   if(ad.id)h+='<button type="button" data-act="set_end" data-id="'+e(x.id)+'"'+(lock?' disabled':'')+'>'+(ad.end_day?'להקדים את הסיום':'לקבוע תאריך סיום')+'</button>';
+   h+='</div>';
+   if(la){var bad=la.status==='failed'||la.status==='refused'||la.status==='expired';
+    var what=AL[la.action]+(la.action==='set_end'&&la.params&&la.params.end?' ל-'+dm(la.params.end):'');
+    h+='<div class="ad-l'+(bad?' bad':'')+'" aria-live="polite">'+e(what)+': '+e(AS[la.status]||la.status)+(la.status==='done'?' ✓':'')+
+       (la.error&&bad?' - '+e(la.error):'')+' · '+e(ago(la.done_at||la.created_at))+'</div>'}
+   h+='</div>';
+  });
+  var snapAt=(D.snapshot||{}).at;
+  h+='<div class="ad-f">'+(snapAt?'עודכן מ-Meta '+e(ago(snapAt)):'עוד אין מצב מ-Meta')+'. ההפעלה עצמה - ב-Ads Manager.</div>';
+  if(!D.table)h+='<div class="ad-f bad">הכפתורים עוד לא מחוברים: צריך להריץ את live/schema_ads.sql ב-Supabase.</div>';
+  else if(macDown())h+='<div class="ad-f bad">המק לא מחובר עכשיו, אז לחיצה תחכה לו. לעצירה דחופה: <a href="https://adsmanager.facebook.com/" target="_blank" rel="noopener">Ads Manager</a></div>';
+  box.innerHTML=h;box.hidden=false;
+ });
+}
+var dlg=document.getElementById('ads-dlg'),go=document.getElementById('ads-go'),inp=document.getElementById('ads-end'),er=document.getElementById('ads-dlg-e');
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest&&ev.target.closest('.ads button[data-act]');if(!b||!D)return;
+ var id=b.getAttribute('data-id'),act=b.getAttribute('data-act'),x=(D.registry||[]).filter(function(r){return r.id===id})[0],s=snapOf(id)||{},ad=s.adset||{};
+ cur={id:id,act:act,end_before:ad.end_day||null};er.textContent='';
+ document.getElementById('ads-dlg-date').hidden=act!=='set_end';
+ if(act==='pause'){
+  document.getElementById('ads-dlg-t').textContent='להשהות את הקמפיין?';
+  document.getElementById('ads-dlg-p').textContent='הקמפיין "'+x.label+'" ייעצר תוך דקה-שתיים, וההוצאה תיעצר. להדליק שוב אפשר רק ב-Ads Manager.';
+  go.textContent='כן, להשהות';go.className='go stop';
+ }else{
+  document.getElementById('ads-dlg-t').textContent='תאריך סיום';
+  document.getElementById('ads-dlg-p').textContent='הקמפיין "'+x.label+'" יסתיים בתאריך שתבחר, ב-23:59. '+(ad.end_day?'כרגע הוא מסתיים ב-'+dm(ad.end_day)+'. מכאן אפשר רק להקדים, להאריך אפשר רק ב-Ads Manager.':'כרגע אין לו תאריך סיום.');
+  inp.min=today();inp.value='';if(ad.end_day)inp.max=minus1(ad.end_day);else inp.removeAttribute('max');
+  go.textContent='לקבוע את התאריך';go.className='go';
+ }
+ dlg.showModal();
+});
+document.getElementById('ads-no').addEventListener('click',function(){dlg.close()});
+go.addEventListener('click',function(){
+ if(!cur)return;var body={campaign_id:cur.id,action:cur.act};
+ if(cur.act==='set_end'){if(!inp.value){er.textContent='לבחור תאריך';return}
+  if(inp.max&&inp.value>inp.max){er.textContent='אפשר רק להקדים את הסיום';return}
+  if(inp.value<inp.min){er.textContent='התאריך כבר עבר';return}
+  body.end=inp.value;body.end_before=cur.end_before}
+ go.disabled=true;
+ fetch('/api/ads/request',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(r){
+  go.disabled=false;if(!r.ok){er.textContent=r.j.error||'לא נשלח';return}dlg.close();load();
+ }).catch(function(){go.disabled=false;er.textContent='אין חיבור - לנסות שוב'});
+});
+load();
+})();
+</script>"""
 
 
 MACHINE_HUB = ROOT / "machine" / "hub"     # הדפים המשותפים (מ-17/11/2026): /machine/* ושער המכונה /
@@ -1170,6 +1317,7 @@ def build_client(client):
     hub_theme.set_client(client.slug, client.name)
     cdir = client.dir
     data = collect(client.dirname)
+    data["has_meta"] = client.has_meta     # כפתורי הקמפיינים (docs/ads-control.md) - רק ללקוח עם חיבור Meta
     hub_dir = client.hub_dir
     hub_dir.mkdir(parents=True, exist_ok=True)
     out = hub_dir / "index.html"

@@ -15,11 +15,13 @@
   - `asks`: בקשות של סוכנים למתן ("מחכה לך").
   - `leads`: פניות מדפי הנחיתה והזנה ידנית (ראו `docs/leads.md`, הסכמה ב-`schema_leads.sql`, כלי קריאה `leads.py`).
   - `studio_posts` + `studio_sync` + דלי Storage `studio`: הסטודיו - הפוסטים של מתן עצמו (`docs/organic-studio-plan.md`, הסכמה ב-`schema_studio.sql`, הצד של המק `studio.py`).
+  - `ads_actions`: כפתורי הקמפיינים - "להשהות" ו"תאריך סיום" מדף הקמפיינים (`docs/ads-control.md`, הסכמה ב-`schema_ads.sql`, הצד של המק `ads.py`). המצב מ-Meta נשמר ב-`studio_sync` בשורה `ads:<slug>`.
   - על כל הטבלאות מופעל RLS בלי policies. רק service key עובד מולן, ו-anon לא רואה כלום.
 - **`../.claude/hooks/live_report.py`:** ה-hook שמדווח על כל התחלה, כלי, בקשת אישור וסיום.
   - הוא אף פעם לא מעכב סוכן: יוצא מיד, ותמיד עם 0.
   - הוא כותב גם ל-`logs/agent-status.jsonl`, אבל רק את המשימות של סוכני המשנה ושל ה-runner.
 - **`studio.py`:** הצד של המק של הסטודיו. ה-runner מריץ אותו כל דקה (`tick`) ופעם בשעה (`sync`) ב-thread נפרד - זה סקריפט, לא סוכן: בלי `claude`, בלי `agents.json`. הוא היחיד שמריץ `meta-organic.py --confirm` בלי "כן" בסשן, ורק לשורות `studio_posts` שמתן לחץ עליהן "לתזמון" מאחורי הכניסה (ההכרעה מ-04/11/2026). `python3 live/studio.py status` מראה מה בסטודיו.
+- **`ads.py`:** הצד של המק של כפתורי הקמפיינים (מ-18/11/2026). thread נפרד ב-runner: כל 20 שניות `tick` (בקשות שמתן לחץ ← dry-run ← `tools/meta-ads-control.py --confirm --request <id>`), כל 15 דקות `sync` (המצב ב-Meta, קריאה בלבד). סקריפט, לא סוכן. סוכנים חסומים ממנו ומהכלי ב-`agents.json`. `python3 live/ads.py status` מראה את הלחיצות האחרונות.
 - **`runner.py` + `agents.json`:** ה-runner לוקח משימה מהתור ומריץ:
   ```
   claude -p --agent <סוכן>

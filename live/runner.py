@@ -10,6 +10,7 @@
 #   - בלי ANTHROPIC_API_KEY בסביבה: הריצה על המנוי, לא על חשבון API.
 # כשהסוכן צריך "כן" - הוא מסיים, כותב מה מחכה, והסטטוס שלו "ממתין לאישור". מתן מאשר בסשן במק.
 # הסטודיו (live/studio.py, מ-04/11/2026): thread נפרד שמריץ כל דקה את הפוסטים של מתן עצמו דרך הכלי הנעול - לא סוכן.
+# כפתורי הקמפיינים (live/ads.py, מ-18/11/2026): עוד thread, לבקשות השהיה / תאריך סיום מהדף - דרך tools/meta-ads-control.py.
 
 import argparse
 import datetime as dt
@@ -256,6 +257,41 @@ def studio():
         stop.wait(STUDIO_TICK_S)
 
 
+ADS_TICK_S, ADS_SYNC_S = 20, 900
+
+
+def ads():
+    """כפתורי הקמפיינים (live/ads.py, מ-18/11/2026): כל 20 שניות הבקשות שמתן לחץ בדף (השהיה / תאריך סיום) דרך הכלי
+    הנעול; כל 15 דקות, ומיד אחרי ביצוע, המצב ב-Meta לדף. thread נפרד מהסטודיו - סבב שלו יכול לקחת 15 דקות (וידאו),
+    והשהיה לא מחכה לזה. רץ כסקריפט, לא כסוכן."""
+    last_sync = 0.0
+    while not stop.is_set():
+        force = False
+        try:
+            r = subprocess.run([sys.executable, str(HERE / "ads.py"), "tick"], cwd=ROOT, capture_output=True,
+                               text=True, timeout=600)
+            out = (r.stdout or "").strip().splitlines()
+            for line in out:
+                if line not in ("changed", "quiet"):
+                    log(line)
+            if r.returncode != 0:
+                err = (r.stderr or r.stdout or "").strip().splitlines()
+                log(f"קמפיינים (tick): {err[-1][:200] if err else 'נכשל'}")
+            force = "changed" in out
+        except subprocess.TimeoutExpired:
+            log("קמפיינים (tick): לא סיים בזמן")
+        if force or time.time() - last_sync >= ADS_SYNC_S:
+            try:
+                r = subprocess.run([sys.executable, str(HERE / "ads.py"), "sync"], cwd=ROOT, capture_output=True,
+                                   text=True, timeout=600)
+                for line in ((r.stdout or "") + (r.stderr or "")).strip().splitlines()[-3:]:
+                    log(line[:200])
+            except subprocess.TimeoutExpired:
+                log("קמפיינים (sync): לא סיים בזמן")
+            last_sync = time.time()
+        stop.wait(ADS_TICK_S)
+
+
 def heartbeat():
     with lock:
         n = len(running)
@@ -302,6 +338,7 @@ def main():
     last_beat = last_clean = last_recover = 0.0
     threading.Thread(target=publisher, daemon=True).start()
     threading.Thread(target=studio, daemon=True).start()
+    threading.Thread(target=ads, daemon=True).start()
     threads = []
     while not stop.is_set():
         t = time.time()

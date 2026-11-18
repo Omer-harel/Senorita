@@ -29,6 +29,9 @@
 #     מ-06/11/2026 לפוסט יש kind: post (פיד) · story (9:16, בלי כיתוב, קריאה לפעולה צרובה) · reel (וידאו עם כיתוב).
 #     השרת לא מדבר עם Meta בכלל: הוא רק שומר את הפוסט ב-studio_posts. ה-runner במק (live/studio.py) לוקח שורה
 #     ש"לתזמון" נלחץ עליה ומריץ את הכלי הנעול tools/meta-organic.py. הלחיצה של מתן מאחורי הכניסה היא ה"כן" שלו.
+#   - כפתורי הקמפיינים (docs/ads-control.md, מ-18/11/2026, שלב 1): GET /api/ads (המצב ב-Meta שהמק מסנכרן + הלחיצות
+#     האחרונות), POST /api/ads/request ("להשהות" / "תאריך סיום" ← טבלת ads_actions). גם כאן השרת לא מדבר עם Meta ואין לו
+#     מפתח שלה: ה-runner במק (live/ads.py) מריץ את הכלי הנעול tools/meta-ads-control.py רק לשורות האלה. הפעלה - לא מכאן.
 #
 # משתני סביבה (ב-DigitalOcean; מתן מזין בעצמו, לעולם לא בקובץ):
 #   HUB_USER            שם המשתמש לכניסה עם סיסמה
@@ -134,6 +137,27 @@ STUDIO_NEW_COLS = ("kind", "video", "cta", "publish_now")     # live/schema_stud
 STUDIO_FIELDS_V1 = STUDIO_FIELDS.replace(",kind,video,cta,publish_now", "")
 STUDIO_EDITABLE = ("draft", "failed")
 _studio_probe = {"legacy": False, "at": 0.0}
+
+# כפתורי הקמפיינים (docs/ads-control.md). הכלי הנעול במק בודק הכל שוב - כאן רק סינון ראשון.
+ADS_ACTIONS = ("pause", "set_end")       # שלב 1. activate - שלב 2, באישור נפרד של מתן
+ADS_ID_RE = re.compile(r"\d{6,25}")
+ADS_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+ADS_OPEN = ("requested", "working")
+
+
+def ads_registry(client):
+    """הקמפיינים של המכונה אצל הלקוח: meta_campaigns בכל campaign.json. {id: {label, folder, plan}}."""
+    out = {}
+    for f in sorted((client.dir / "campaigns").glob("*/campaign.json")):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for mc in data.get("meta_campaigns") or []:
+            cid = str(mc.get("id") or "")
+            if ADS_ID_RE.fullmatch(cid):
+                out[cid] = {"id": cid, "label": str(mc.get("label") or cid)[:120], "folder": f.parent.name}
+    return out
 
 
 def studio_fields():
@@ -933,6 +957,8 @@ class Hub(BaseHTTPRequestHandler):
             return self.api_studio()
         if path == "/api/approvals":
             return self.api_approvals()
+        if path == "/api/ads":
+            return self.api_ads()
         if path == "/api/studio/file":
             return self.api_studio_file()
         if path == "/api/me":
@@ -1544,6 +1570,86 @@ class Hub(BaseHTTPRequestHandler):
             return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
         self.send_json(200, {"ok": True, "approval": data})
 
+    def api_ads(self):
+        """הפס "ב-Meta עכשיו" בכרטיסי הקמפיינים: תמונת המצב מהמק (קריאה בלבד), 30 הלחיצות האחרונות, ומתי המק דיבר לאחרונה."""
+        if self.api_user() is None:
+            return
+        client = self.req_client()
+        if client is None:
+            return
+        if not client.has_meta:
+            return self.send_json(200, {"enabled": False})
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        try:
+            snap = supa.rest("GET", "studio_sync", {"select": "data,updated_at", "id": f"eq.ads:{client.slug}"})
+            runner = supa.rest("GET", "agents", {"select": "updated_at,status", "name": "eq.runner"})
+        except supa.SupaError:
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        try:
+            actions = supa.rest("GET", "ads_actions", {"select": "id,created_at,updated_at,action,campaign_id,params,status,error,done_at,result",
+                                                       "client": f"eq.{client.slug}", "order": "id.desc", "limit": "30"})
+            table = True
+        except supa.SupaError:
+            actions, table = [], False
+        for a in actions:      # לדף מספיק מה קרה, לא כל הפלט של הכלי
+            res = a.pop("result", None) or {}
+            a["after"] = res.get("after")
+        self.send_json(200, {"enabled": True, "table": table, "actions_allowed": list(ADS_ACTIONS),
+                             "registry": list(ads_registry(client).values()),
+                             "snapshot": (snap[0].get("data") if snap else None),
+                             "runner": runner[0] if runner else None, "now": now_iso()})
+
+    def api_ads_request(self):
+        """לחיצה על "להשהות" / "תאריך סיום" (מתן 18/11/2026). הלחיצה מאחורי הכניסה היא ה"כן" - המק מבצע דרך הכלי הנעול.
+        כאן: רק קמפיין שברשימה של הלקוח, רק פעולות שלב 1, תאריך בפורמט, ובלי בקשה פתוחה כפולה לאותו קמפיין."""
+        got = self.read_json_body()
+        if got is None:
+            return
+        email, d = got
+        cid, action = str(d.get("campaign_id") or ""), str(d.get("action") or "")
+        if action not in ADS_ACTIONS or not ADS_ID_RE.fullmatch(cid):
+            return self.send_json(400, {"error": "בקשה לא תקינה"})
+        client = self.req_client()
+        if client is None:
+            return
+        if not client.has_meta:
+            return self.send_json(409, {"error": f"ל{client.name} אין חיבור Meta"})
+        entry = ads_registry(client).get(cid)
+        if not entry:
+            return self.send_json(404, {"error": "הקמפיין לא ברשימת הקמפיינים של המכונה"})
+        params, expected = {}, {}
+        if action == "set_end":
+            end = str(d.get("end") or "")
+            if not ADS_DATE_RE.fullmatch(end):
+                return self.send_json(400, {"error": "תאריך לא תקין"})
+            try:
+                if dt.date.fromisoformat(end) < il_now().date():
+                    return self.send_json(400, {"error": "התאריך כבר עבר"})
+            except ValueError:
+                return self.send_json(400, {"error": "תאריך לא תקין"})
+            before = d.get("end_before")
+            if before is not None and not (isinstance(before, str) and ADS_DATE_RE.fullmatch(before)):
+                return self.send_json(400, {"error": "בקשה לא תקינה"})
+            params, expected = {"end": end}, {"end_before": before}
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        try:
+            open_rows = supa.rest("GET", "ads_actions", {"select": "id", "campaign_id": f"eq.{cid}",
+                                                         "status": f"in.({','.join(ADS_OPEN)})", "limit": "1"})
+            if open_rows:
+                return self.send_json(409, {"error": "יש כבר בקשה פתוחה לקמפיין הזה - מחכים שהמק יסיים"})
+            row = supa.rest("POST", "ads_actions", None,
+                            {"client": client.slug, "created_by": email, "action": action, "campaign_id": cid,
+                             "campaign_folder": entry["folder"], "campaign_label": entry["label"],
+                             "params": params, "expected": expected or None}, "return=representation")
+        except supa.SupaError as e:
+            sys.stderr.write("supabase ads write failed\n")
+            if "ads_actions" in str(e) or str(e).startswith("404"):
+                return self.send_json(503, {"error": "הטבלה עוד לא קיימת - צריך להריץ live/schema_ads.sql ב-Supabase"})
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        self.send_json(201, {"ok": True, "id": row[0]["id"] if row else None})
+
     def api_studio_upload(self):
         """תמונה אחת (עד 10MB) או סרטון (עד 50MB, לסטורי/ריל) מהטלפון, בגוף הבקשה כמו שהיא (בלי multipart).
         הסוג נקבע לפי הבייטים. ← דלי studio/<פוסט>/<שם>. סרטון חדש מחליף את הקודם (אחד לפוסט)."""
@@ -1662,6 +1768,8 @@ class Hub(BaseHTTPRequestHandler):
             return self.api_studio_post()
         if path == "/api/studio/week":
             return self.api_studio_week()
+        if path == "/api/ads/request":
+            return self.api_ads_request()
         if path == "/api/studio/upload":
             return self.api_studio_upload()
         if path == "/api/studio/image/remove":

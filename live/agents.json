@@ -20,6 +20,8 @@
     "Bash(*publish_hub.py*)",
     "Bash(*build_hub.py*)",
     "Bash(curl *)",
+    "Bash(*meta-ads-control*)",
+    "Bash(*live/ads.py*)",
     "Edit(./public/**)",
     "Write(./public/**)",
     "WebFetch"
