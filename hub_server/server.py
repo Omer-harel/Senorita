@@ -32,6 +32,9 @@
 #   - כפתורי הקמפיינים (docs/ads-control.md, מ-18/11/2026, שלב 1): GET /api/ads (המצב ב-Meta שהמק מסנכרן + הלחיצות
 #     האחרונות), POST /api/ads/request ("להשהות" / "תאריך סיום" ← טבלת ads_actions). גם כאן השרת לא מדבר עם Meta ואין לו
 #     מפתח שלה: ה-runner במק (live/ads.py) מריץ את הכלי הנעול tools/meta-ads-control.py רק לשורות האלה. הפעלה - לא מכאן.
+#   - פעולות של איתן (docs/eitan-actions.md, מ-18/11/2026): /api/approvals מחזיר גם את בקשות הפעולה (טבלת actions), ו-
+#     POST /api/actions ("לאשר ולבצע" / "לא עכשיו") רושם את האישור - רק בכניסה עם מייל מורשה (לא עם סיסמה), רק לכרטיס
+#     במצב ready, ורק בטביעת האצבע שמתן ראה. השרת לא מריץ כלום: ה-runner במק (live/actions.py) מבצע דרך הכלי הנעול.
 #
 # משתני סביבה (ב-DigitalOcean; מתן מזין בעצמו, לעולם לא בקובץ):
 #   HUB_USER            שם המשתמש לכניסה עם סיסמה
@@ -143,6 +146,9 @@ ADS_ACTIONS = ("pause", "set_end")       # שלב 1. activate - שלב 2, באי
 ADS_ID_RE = re.compile(r"\d{6,25}")
 ADS_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 ADS_OPEN = ("requested", "working")
+ACTION_DECISIONS = ("approve", "decline")
+ACTION_LIVE = ("pending", "working", "ready", "approved")             # בדרך - תמיד בדף
+ACTION_HASH_RE = re.compile(r"^[0-9a-f]{8,64}$")
 
 
 def ads_registry(client):
@@ -741,6 +747,13 @@ def check_user(cookie_header):
             _cache.clear()
         _cache[key] = (now, result)
     return result
+
+
+def approver_ok(user):
+    """מי רשאי לאשר פעולות (מתן 18/11/2026): רק מייל מורשה שנכנס דרך מערכת מדפסה. כניסה עם שם משתמש וסיסמה
+    ("סיסמה:<שם>") רואה את הכרטיסים אבל לא מאשרת."""
+    u = str(user or "").strip().lower()
+    return bool(u) and not u.startswith("סיסמה:") and u in ALLOWED
 
 
 # ---------- עמודים קטנים ----------
@@ -1479,7 +1492,8 @@ class Hub(BaseHTTPRequestHandler):
     def api_approvals(self):
         """מרכז האישורים (מתן 08/11/2026): כל מה שמחכה למתן במקום אחד. קריאה בלבד - התשובות דרך /api/asks ו-/api/studio/week.
         ?count=1 - רק המספר, לתג באריח בדף השער."""
-        if self.api_user() is None:
+        user = self.api_user()
+        if user is None:
             return
         if not supa.config():
             return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
@@ -1497,6 +1511,11 @@ class Hub(BaseHTTPRequestHandler):
         except supa.SupaError:
             sys.stderr.write("supabase approvals read failed\n")
             return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        try:     # בקשות הפעולה (live/schema_actions.sql). עד שהטבלה קיימת - בלי, והדף ממשיך לעבוד
+            actions = supa.rest("GET", "actions", {"select": "*", "client": f"eq.{client.slug}", "order": "id.desc", "limit": "40",
+                                                   "or": f"(status.in.({','.join(ACTION_LIVE)}),updated_at.gt.{week_ago})"}) or []
+        except supa.SupaError:
+            actions = []
         b = board[0] if board else {}
         weeks = (b.get("data") or {}).get("weeks") or []
         # תוכניות חודשיות מהריפו (מה שנדחף אחרון): החודש הזה והבאים, ואם אין בהן "✅ אושר" בראש הקובץ - מחכות
@@ -1512,10 +1531,12 @@ class Hub(BaseHTTPRequestHandler):
         open_asks = [a for a in asks if a["status"] == "open"]
         waiting_weeks = [w for w in weeks if w.get("ok") and w.get("pending")
                          and (approvals.get(w.get("week")) or {}).get("status") not in ("ready", "working")]
-        count = len(open_asks) + len(waiting_weeks) + sum(1 for p in plans if not p["approved"])
+        count = (len(open_asks) + len(waiting_weeks) + sum(1 for p in plans if not p["approved"])
+                 + sum(1 for a in actions if a["status"] == "ready"))
         if "count=1" in (urllib.parse.urlsplit(self.path).query or ""):
             return self.send_json(200, {"count": count})
         self.send_json(200, {"count": count, "asks": asks, "weeks": weeks, "approvals": approvals, "plans": plans,
+                             "actions": actions, "can_act": approver_ok(user),
                              "board_at": b.get("updated_at"), "runner": runner, "now": now_iso(),
                              "now_il": il_now().strftime("%Y-%m-%dT%H:%M")})
 
@@ -1599,6 +1620,50 @@ class Hub(BaseHTTPRequestHandler):
                              "registry": list(ads_registry(client).values()),
                              "snapshot": (snap[0].get("data") if snap else None),
                              "runner": runner[0] if runner else None, "now": now_iso()})
+
+    def api_actions(self):
+        """"לאשר ולבצע" / "לא עכשיו" לבקשת פעולה של איתן (מתן 18/11/2026). הלחיצה, מאחורי הכניסה עם המייל של מתן, היא
+        ה"כן" הטרי - אבל רק לכרטיס במצב ready ורק בטביעת האצבע שבכרטיס (מה שמתן ראה). השרת רק רושם; המק מבצע."""
+        got = self.read_json_body()
+        if got is None:
+            return
+        email, d = got
+        decision, h = str(d.get("decision") or ""), str(d.get("hash") or "")
+        try:
+            aid = int(d.get("id"))
+        except (TypeError, ValueError):
+            return self.send_json(400, {"error": "בקשה לא תקינה"})
+        if decision not in ACTION_DECISIONS or (decision == "approve" and not ACTION_HASH_RE.fullmatch(h)):
+            return self.send_json(400, {"error": "בקשה לא תקינה"})
+        if decision == "approve" and not approver_ok(email):
+            return self.send_json(403, {"error": "אישור פעולות רק בכניסה עם המייל שלך דרך מערכת מדפסה, לא עם שם משתמש וסיסמה"})
+        if not supa.config():
+            return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
+        client = self.req_client()
+        if client is None:
+            return
+        try:
+            rows = supa.rest("GET", "actions", {"select": "id,status,check,client", "id": f"eq.{aid}",
+                                                "client": f"eq.{client.slug}"})
+            if not rows:
+                return self.send_json(404, {"error": "הבקשה לא נמצאה"})
+            row = rows[0]
+            if row["status"] != "ready":
+                return self.send_json(409, {"error": "הבקשה כבר לא מחכה לאישור - לרענן"})
+            if decision == "approve" and h != (row.get("check") or {}).get("hash"):
+                return self.send_json(409, {"error": "הבדיקה במק התעדכנה מאז שהדף נטען - לרענן ולבדוק שוב"})
+            body = ({"status": "approved", "approved_by": email, "approved_at": now_iso(), "approved_hash": h}
+                    if decision == "approve" else {"status": "declined", "approved_by": email, "done_at": now_iso()})
+            body["updated_at"] = now_iso()
+            done = supa.rest("PATCH", "actions", {"id": f"eq.{aid}", "status": "eq.ready"}, body, "return=representation")
+            if not done:
+                return self.send_json(409, {"error": "הבקשה כבר נענתה"})
+        except supa.SupaError as e:
+            sys.stderr.write("supabase actions write failed\n")
+            if "actions" in str(e) or str(e).startswith("404"):
+                return self.send_json(503, {"error": "הטבלה עוד לא קיימת - צריך להריץ live/schema_actions.sql ב-Supabase"})
+            return self.send_json(502, {"error": "אין חיבור ל-Supabase"})
+        self.send_json(200, {"ok": True, "status": done[0]["status"]})
 
     def api_ads_request(self):
         """לחיצה על "להשהות" / "תאריך סיום" (מתן 18/11/2026). הלחיצה מאחורי הכניסה היא ה"כן" - המק מבצע דרך הכלי הנעול.
@@ -1770,6 +1835,8 @@ class Hub(BaseHTTPRequestHandler):
             return self.api_studio_week()
         if path == "/api/ads/request":
             return self.api_ads_request()
+        if path == "/api/actions":
+            return self.api_actions()
         if path == "/api/studio/upload":
             return self.api_studio_upload()
         if path == "/api/studio/image/remove":
