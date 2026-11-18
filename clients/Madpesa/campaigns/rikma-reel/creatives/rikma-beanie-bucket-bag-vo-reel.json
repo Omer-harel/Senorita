@@ -1,0 +1,37 @@
+{
+  "created_at": "2026-11-18T14:26:34.726663+00:00",
+  "client": "Madpesa",
+  "campaign": "rikma-reel",
+  "name": "rikma-beanie-bucket-bag-vo",
+  "engine": "ffmpeg (editor)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 17.8,
+  "style": "clean",
+  "transitions": "cut",
+  "scenes": 10,
+  "inputs": [
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/inbox/2026-11/רקמה - כובע גרב, טמבל ותיק/IMG_0501.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/inbox/2026-11/רקמה - כובע גרב, טמבל ותיק/IMG_0474.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/inbox/2026-11/רקמה - כובע גרב, טמבל ותיק/IMG_0476.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/inbox/2026-11/רקמה - כובע גרב, טמבל ותיק/IMG_0505.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/inbox/2026-11/רקמה - כובע גרב, טמבל ותיק/IMG_0487.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/inbox/2026-11/רקמה - כובע גרב, טמבל ותיק/IMG_0488.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/inbox/2026-11/רקמה - כובע גרב, טמבל ותיק/IMG_0496.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/inbox/2026-11/רקמה - כובע גרב, טמבל ותיק/IMG_0506.mov",
+    "/Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/inbox/2026-11/רקמה - כובע גרב, טמבל ותיק/IMG_0491.mov"
+  ],
+  "spec": "clients/Madpesa/campaigns/rikma-reel/video/rikma-beanie-bucket-bag-vo.json",
+  "poster": "rikma-beanie-bucket-bag-vo-reel.jpg",
+  "audio": [
+    "קריינות 1 · footage/audio/rikma-vo-take1-01.wav · 0.2-1.8ש' (1.6ש')",
+    "קריינות 2 · footage/audio/rikma-vo-take1-02.wav · 2.5-4.2ש' (1.7ש')",
+    "קריינות 3 · footage/audio/rikma-vo-take1-03.wav · 7.7-8.8ש' (1.1ש')",
+    "קריינות 4 · footage/audio/rikma-vo-take1-04.wav · 11.5-14.1ש' (2.6ש')",
+    "קריינות 5 · footage/audio/rikma-vo-take1-05.wav · 14.9-17.7ש' (2.8ש')",
+    "מוזיקה · /Users/madpesa2/code/madpesa-marketing-studio/clients/Madpesa/campaigns/brand-film/footage/audio/music-1.mp3 (18.1ש') · יורדת מתחת לקריינות",
+    "עוצמה סופית: -14 LUFS"
+  ],
+  "render_cost_usd": 0
+}

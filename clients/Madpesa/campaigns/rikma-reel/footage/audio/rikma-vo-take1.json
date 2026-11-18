@@ -1,0 +1,14 @@
+{
+  "saved_at": "2026-11-18T14:25:08.506169+00:00",
+  "client": "Madpesa",
+  "campaign": "rikma-reel",
+  "kind": "voice",
+  "source": "https://elevenlabsusercontent.com/database/workspace/e2848aefca8f4db38a07dcd3044905a9/content_generation/f3tQhQRScUytLRHDDsng/XdwHrE9SUTsMGualJ2tO/content.mp3",
+  "bytes": 192293,
+  "duration_sec": 10.88,
+  "tool": "elevenlabs creative_generate_speech",
+  "model": "eleven_v3",
+  "voice": "Nimrod - Warm and Confident (ZiofZHcEBTn5sRySe5h8)",
+  "credits": 152,
+  "flow_id": "MJerHgYIuOanS6KczZJA"
+}

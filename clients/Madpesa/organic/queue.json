@@ -491,6 +491,55 @@
       "confirmed_at": "2026-11-06T04:22:27+02:00"
     },
     {
+      "key": "organic/2026-11-18-rikma-reel#rikma-workshop-reel",
+      "week": "organic/2026-11-18-rikma-reel",
+      "post": "rikma-workshop-reel",
+      "name": "ריל: מה עלה היום למכונת הרקמה?",
+      "platform": "instagram",
+      "kind": "reel",
+      "time": "2026-11-19T18:30",
+      "images": [],
+      "caption": "מה עלה היום למכונת הרקמה? 🪡\n\nכובע גרב כחול, כובע טמבל ותיק גב מרופד. שלושה בדים שונים לגמרי, ואותה מחט שעוברת חוט אחרי חוט.\n\nעל הטמבל הלוגו שלנו רקום ברקמה שטוחה, טון על טון. רואים אותו כשמתקרבים, וזה בדיוק העניין.\n\nרוצים לראות את הלוגו שלכם רקום? שלחו לנו אותו בדיירקט, ונחזור עם הדמיה.\n\n#רקמה #מוצריםממותגים #כובעיםממותגים #מאחוריהקלעים",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-18T16:28:53+02:00",
+      "video": "clients/Madpesa/organic/2026-11-18-rikma-reel/reel-rikma.mp4",
+      "cover": "clients/Madpesa/organic/2026-11-18-rikma-reel/reel-rikma-cover.jpg",
+      "share_to_feed": true
+    },
+    {
+      "key": "organic/2026-11-18-rikma-reel#rikma-workshop-story",
+      "week": "organic/2026-11-18-rikma-reel",
+      "post": "rikma-workshop-story",
+      "name": "סטורי: כובע טמבל רקום",
+      "platform": "facebook",
+      "kind": "story",
+      "time": "2026-11-19T19:00",
+      "images": [
+        "clients/Madpesa/organic/2026-11-18-rikma-reel/story-rikma-bucket.jpg"
+      ],
+      "caption": "",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-18T16:28:53+02:00"
+    },
+    {
+      "key": "organic/2026-11-18-rikma-reel#rikma-workshop-story",
+      "week": "organic/2026-11-18-rikma-reel",
+      "post": "rikma-workshop-story",
+      "name": "סטורי: כובע טמבל רקום",
+      "platform": "instagram",
+      "kind": "story",
+      "time": "2026-11-19T19:00",
+      "images": [
+        "clients/Madpesa/organic/2026-11-18-rikma-reel/story-rikma-bucket.jpg"
+      ],
+      "caption": "",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-18T16:28:53+02:00"
+    },
+    {
       "key": "organic/2026-11-22#brand-film-reel",
       "week": "organic/2026-11-22",
       "post": "brand-film-reel",
