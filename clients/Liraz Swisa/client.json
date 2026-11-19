@@ -19,6 +19,7 @@
       "icon": "facebook"
     }
   ],
+  "materials_url": "https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr",
   "meta": null,
   "_meta_note": "meta=null: אין חיבור Meta ללקוחה הזו (שלב א׳ - היא מפרסמת בעצמה). meta-organic.py ו-meta-upload.js מסרבים לעבוד עליה עד שמוגדר כאן חיבור משלה (שלב ב׳)."
 }

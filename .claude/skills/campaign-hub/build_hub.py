@@ -312,6 +312,35 @@ def inbox_index(inbox):
     return out
 
 
+SRC_EMOJI = re.compile(r"[📂📥🎨🖼🎬️]")
+
+
+def collect_briefs(client_dir):
+    """הבריפים של מאיה לפי יום: '## פוסט N - ... · <יום> dd/mm, hh:mm' בכל organic/*/briefs.md -> {(יום, חודש): טקסט}."""
+    out = {}
+    files = sorted(glob.glob(str(client_dir / "organic" / "*" / "briefs.md")))
+    files += sorted(glob.glob(str(client_dir / "campaigns" / "*" / "*" / "briefs.md")))
+    for f in files:
+        text = Path(f).read_text(encoding="utf-8", errors="ignore")
+        for m in re.finditer(r"^##\s+([^\n]*)\n(.*?)(?=^##\s|\Z)", text, re.S | re.M):
+            dm = re.search(r"(\d{1,2})/(\d{1,2})", m.group(1))
+            if dm and "פוסט" in m.group(1):
+                out.setdefault((int(dm.group(1)), int(dm.group(2))), {"head": m.group(1).strip(), "body": m.group(2).strip(),
+                                                                    "file": str(Path(f).relative_to(client_dir))})
+    return out
+
+
+def week_folder_files(client_dir, n):
+    """תיבה בנויה לפי שבועות (לירז, גוגל דרייב): כמה קבצים בתיקייה 'שבוע <n> ...', בלי קובץ ה-📌."""
+    inbox = client_dir / "inbox"
+    if not n or not inbox.exists():
+        return None
+    for d in inbox.iterdir():
+        if d.is_dir() and re.match(rf"שבוע\s*{n}\b", d.name):
+            return sum(1 for x in d.rglob("*") if real_file(x) and not x.name.startswith("📌"))
+    return None
+
+
 def parse_plan(path, year, month, client_dir, posts_by_date, inbox_dirs):
     text = path.read_text(encoding="utf-8")
     head = text[:400]
@@ -337,6 +366,7 @@ def parse_plan(path, year, month, client_dir, posts_by_date, inbox_dirs):
             questions[-1] += " " + line.strip()
 
     weeks, order, cur = {}, [], None
+    briefs = collect_briefs(client_dir)
     table = md_table(md_section(text, "לוח החודש"))
     for r in table:
         wk = re.match(r"\s*(\d+)\s*(?:\(([^)]*)\))?\s*(.*)$", md_clean(pick(r, "שבוע")))
@@ -377,9 +407,20 @@ def parse_plan(path, year, month, client_dir, posts_by_date, inbox_dirs):
             "date": day, "dm": dm_txt(day), "weekday": wd, "time": tm.group(0) if tm else "",
             "topic": topic, "short": short or topic[:24], "aud": md_clean(pick(r, "קהל")),
             "src": src, "due": due, "post": posts_by_date.get(day) if day else None,
-            "inbox": inbox_dirs.get((day.day, day.month)) if day else None})
+            "inbox": inbox_dirs.get((day.day, day.month)) if day else None,
+            "product": md_clean(pick(r, "מוצר")), "angle": md_clean(pick(r, "זווית")),
+            "fmt": md_clean(pick(r, "פורמט")), "week_n": cur,
+            "shoot": re.sub(r"^\s*(מהדרייב|מהתיבה)\s*:\s*", "", SRC_EMOJI.sub("", pick(r, "תמונה")).strip()),
+            "brief": briefs.get((day.day, day.month)) if day else None})
 
     tiles = [t for k in order for t in weeks[k]["tiles"]]
+    cj = read_json(client_dir / "client.json") or {}
+    wf = {}
+    for t in tiles:
+        if t["week_n"] not in wf:
+            wf[t["week_n"]] = week_folder_files(client_dir, t["week_n"])
+        t["week_files"] = wf[t["week_n"]]
+        t["drive"] = cj.get("materials_url")
     for k in order:
         w = weeks[k]
         ds = [t["date"] for t in w["tiles"] if t["date"]]
@@ -763,6 +804,35 @@ background:linear-gradient(to bottom,rgba(11,20,24,.65),rgba(11,20,24,0) 32%,rgb
 .tile .st{align-self:flex-start;margin-block-start:6px;padding:3px 9px;border-radius:999px;background:rgba(11,20,24,.82);border:1px solid rgba(46,196,201,.5);color:var(--b700);font-size:13px;font-weight:700;line-height:1.35}
 .tile .st.warn{color:var(--accent);border-color:rgba(255,159,28,.6)}
 .tile a.what::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.tile .hit{position:absolute;inset:0;z-index:2;border:0;border-radius:inherit;background:transparent;cursor:pointer}
+.tile .hit:hover{background:rgba(255,255,255,.05)}
+.tile .hit:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.pd{margin:auto;inline-size:min(560px,calc(100vw - 32px));max-block-size:calc(100dvh - 48px);padding:0;border:1px solid var(--edge);border-radius:16px;
+background:var(--bg2);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.pd::backdrop{background:rgba(4,10,12,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pd-in{position:relative;padding:22px 22px 24px}
+.pd .x{position:absolute;inset-block-start:10px;inset-inline-end:10px;inline-size:40px;block-size:40px;border:0;border-radius:10px;background:transparent;color:var(--soft);font-size:28px;line-height:1;cursor:pointer}
+.pd .x:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+.pd-when{font-size:14px;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.pd h3{margin-block:4px 14px;padding-inline-end:36px;font-size:22px;font-weight:900;line-height:1.25}
+.pd .pic{display:block;inline-size:100%;max-block-size:280px;object-fit:cover;border-radius:12px;margin-block-end:14px}
+.pd .chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-block-end:14px}
+.pd .chips li{padding:4px 10px;border-radius:999px;background:rgba(46,196,201,.08);border:1px solid rgba(46,196,201,.28);font-size:14px;line-height:1.4}
+.pd .chips b{font-weight:700;color:var(--b700);margin-inline-end:6px}
+.pd dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15.5px;line-height:1.5}
+.pd dt{font-weight:700;color:var(--soft);white-space:nowrap}
+.pd dd{margin:0}
+.pd dd a{color:var(--b700)}
+.pd .btn{display:inline-flex;align-items:center;gap:8px;margin-block-start:16px;min-block-size:44px;padding:10px 16px;border-radius:10px;background:var(--brand);color:#06262a;font-weight:800;text-decoration:none}
+.pd .btn .i{inline-size:18px;block-size:18px}
+.pd .brief{margin-block-start:20px;padding-block-start:16px;border-block-start:1px solid var(--line);font-size:15px;line-height:1.6}
+.pd .brief h4{font-size:16px;font-weight:900;margin-block-end:8px}
+.pd .brief h5{font-size:15px;font-weight:800;margin-block:10px 4px}
+.pd .brief ul{padding-inline-start:18px;margin-block:2px}
+.pd .brief li{margin-block:3px}
+.pd .brief p{margin-block:6px}
+.pd .brief .from{font-size:13px;color:var(--muted)}
+.pd .nobrief{margin-block-start:18px;font-size:14.5px;color:var(--soft)}
 .tile a.what:focus-visible{outline:none}
 .tile a.what:focus-visible::after{outline:3px solid var(--accent);outline-offset:-3px}
 .tile a.what:hover{text-decoration:underline}
@@ -802,7 +872,81 @@ def heb_count(n, one, many):
     return one if n == 1 else f"{n} {many}"
 
 
+def brief_html(md):
+    """בריף של מאיה (רשימות ופסקאות) -> HTML פשוט. רשימה מקוננת לפי הזחה."""
+    out, depth = [], 0
+    for line in md.splitlines():
+        if not line.strip() or line.lstrip().startswith(">"):
+            continue
+        m = re.match(r"^(\s*)[-*]\s+(.*)$", line)
+        if m:
+            lvl = len(m.group(1)) // 2 + 1
+            while depth < lvl:
+                out.append("<ul>")
+                depth += 1
+            while depth > lvl:
+                out.append("</ul>")
+                depth -= 1
+            out.append(f"<li>{md_inline(m.group(2))}</li>")
+        else:
+            while depth:
+                out.append("</ul>")
+                depth -= 1
+            h = re.match(r"^#{3,}\s+(.*)$", line)
+            out.append(f"<h5>{md_inline(h.group(1))}</h5>" if h else f"<p>{md_inline(line.strip())}</p>")
+    out += ["</ul>"] * depth
+    return "".join(out)
+
+
+def post_dialog(t, did, hub_dir, img=None):
+    """חלון הפרטים של פוסט בתוכנית: מה, למי, איזה פורמט, מה לצלם ועד מתי, והבריף של מאיה כשנכתב."""
+    post, box = t["post"], t["inbox"]
+    head = " ".join(x for x in (t["weekday"], t["dm"]) if x) + (f", {t['time']}" if t["time"] else "")
+    chips = "".join(f'<li><b>{esc(k)}</b>{esc(v)}</li>' for k, v in
+                    (("קהל", t["aud"]), ("זווית", t["angle"]), ("פורמט", t["fmt"]), ("מוצר", t["product"])) if v)
+    rows = []
+    if post:
+        st = post.get("state") or "הפוסט מוכן"
+        link = f' · <a href="{esc(post["link"])}" target="_blank" rel="noopener">לפוסט שפורסם</a>' if post.get("link") else ""
+        rows.append(("מצב", f"{esc(st)}{link}"))
+    if t["shoot"]:
+        shoot_lab = "מה לצלם" if t["src"].get("kind") in ("need", "maybe") and not post else "התמונה"
+        rows.append((shoot_lab, md_inline(t["shoot"])))
+    if t["due"] and not post:
+        late = t["date"] and _due_passed(t)
+        rows.append(("עד מתי", f'{"עבר היעד, " if late else ""}יום רביעי {esc(t["due"])}' if not late else f"עבר היעד ({esc(t['due'])})"))
+    got = box["files"] if box and box.get("files") else None
+    if got:
+        rows.append(("חומר", esc("הגיע קובץ אחד" if got == 1 else f"הגיעו {got} קבצים")))
+    elif t.get("week_files") is not None:
+        n = t["week_files"]
+        rows.append(("בדרייב", esc("עוד אין קבצים בתיקייה של השבוע" if not n else
+                                   (f"בתיקייה של השבוע יש {heb_count(n, 'קובץ אחד', 'קבצים')}"))))
+    dl = "".join(f"<dt>{esc(k)}</dt><dd>{v}</dd>" for k, v in rows)
+    drive = (f'<a class="btn" href="{esc(t["drive"])}" target="_blank" rel="noopener">'
+             f'<svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a>') if t.get("drive") and not post else ""
+    if t.get("brief"):
+        b = t["brief"]
+        brief = (f'<section class="brief"><h4>הבריף של מאיה</h4>{brief_html(b["body"])}'
+                 f'<p class="from"><code dir="ltr">{esc(b["file"])}</code></p></section>')
+    else:
+        brief = '<p class="nobrief">הבריף המלא נכתב בשבוע של הפוסט, אחרי שהחומרים מגיעים.</p>'
+    pic = f'<img class="pic" src="{esc(img)}" alt="" loading="lazy">' if img else ""
+    return (f'<dialog class="pd" id="{did}" aria-labelledby="{did}-h"><div class="pd-in">'
+            f'<form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form>'
+            f'<p class="pd-when">{esc(head)}</p><h3 id="{did}-h">{esc(t["topic"] or t["short"])}</h3>'
+            f'{pic}<ul class="chips">{chips}</ul><dl>{dl}</dl>{drive}{brief}</div></dialog>')
+
+
 def tile_html(t, hub_dir, ym):
+    did = f"pd-{ym}-{t['dm'].replace('/', '-')}"
+    li = _tile_html(t, hub_dir, ym)
+    img = re.search(r'<img src="([^"]+)"', li)
+    hit = f'<button class="hit" type="button" data-dlg="{did}" aria-haspopup="dialog" aria-label="הפרטים של {esc(t["short"])}"></button>'
+    return li[:-5] + hit + post_dialog(t, did, hub_dir, img.group(1) if img else None) + "</li>"
+
+
+def _tile_html(t, hub_dir, ym):
     """ריבוע של פוסט. סדר העדיפות: פוסט שכבר נבנה (תמונה + תזמון) > חומר שהגיע לתיבה > מקור התמונה בתוכנית."""
     src, post, box = t["src"], t["post"], t["inbox"]
     when = f'<span class="when">{esc(t["weekday"])} {esc(t["dm"])}</span>'
@@ -821,7 +965,7 @@ def tile_html(t, hub_dir, ym):
     name = f"plan-{ym}-{t['dm'].replace('/', '-')}"
     if post:
         img = make_thumb(post["image"], hub_dir, name, 480) if post.get("image") else None
-        href = post.get("link")   # רק קישור לפוסט שפורסם; בלי posts.md
+        href = None   # הקישור לפוסט שפורסם - בחלון הפרטים
         st = post.get("state") or "הפוסט מוכן"
         st_html = f'<span class="st{" warn" if post.get("state_warn") else ""}"{live_attrs(post, label=True)}>{esc(st)}</span>'
         if img:
@@ -899,6 +1043,11 @@ def plan_summary(pl):
         body = rest[0] if len(rest) == 1 else ", ".join(rest[:-1]) + " ו" + rest[-1]
         text += " " + body + "."
     return text
+
+
+PD_JS = ("<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-dlg]');"
+         "if(b){var d=document.getElementById(b.dataset.dlg);if(d&&d.showModal)d.showModal();return}"
+         "if(e.target.classList&&e.target.classList.contains('pd'))e.target.close()});</script>")
 
 
 def render_organic(data, hub_dir):
@@ -981,7 +1130,7 @@ def render_organic(data, hub_dir):
                 f'<p class="links">{"".join(links)}</p></div></div>')
 
         if pl["has_table"]:
-            feed = ""
+            feed = "" if i else PD_JS
             for w in pl["weeks"]:
                 lab = f' <span>{esc(w["label"])}</span>' if w["label"] else ""
                 feed += (f'<div class="week"><h3>{esc(w["range"])}{lab}</h3><ol class="tiles">'
