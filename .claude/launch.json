@@ -73,6 +73,38 @@
         "127.0.0.1"
       ],
       "port": 8768
+    },
+    {
+      "name": "liraz-order",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8769",
+        "--directory",
+        "clients/Liraz Swisa/campaigns/order/landing",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8769
+    },
+    {
+      "name": "orders-demo-dev",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "HUB_BIND=127.0.0.1 HUB_DEV_USER=dev@local HUB_ALLOWED_EMAILS=dev@local ORDERS_DEV_PAY_MODE=demo PORT=8773 exec python3 hub_server/server.py"
+      ],
+      "port": 8773
+    },
+    {
+      "name": "orders-preview-dev",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "HUB_BIND=127.0.0.1 HUB_DEV_USER=dev@local HUB_ALLOWED_EMAILS=dev@local ORDERS_DEV_PREVIEW=1 PORT=8774 exec python3 hub_server/server.py"
+      ],
+      "port": 8774
     }
   ]
 }

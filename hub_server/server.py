@@ -32,6 +32,9 @@
 #   - כפתורי הקמפיינים (docs/ads-control.md, מ-18/11/2026, שלב 1): GET /api/ads (המצב ב-Meta שהמק מסנכרן + הלחיצות
 #     האחרונות), POST /api/ads/request ("להשהות" / "תאריך סיום" ← טבלת ads_actions). גם כאן השרת לא מדבר עם Meta ואין לו
 #     מפתח שלה: ה-runner במק (live/ads.py) מריץ את הכלי הנעול tools/meta-ads-control.py רק לשורות האלה. הפעלה - לא מכאן.
+#   - הזמנות אונליין (docs/orders.md, hub_server/orders.py): הקיוסק של לקוח (דף סטטי ב-go.madpesa.co.il) שולח הזמנות
+#     ל-/api/order (ציבורי, מוגן כמו /api/lead), ומסך המטבח נפתח בקישור סודי /k/<kitchen_token> - בלי כניסה, כמו /s/<token>.
+#     המחיר מחושב בשרת מתוך clients/<לקוח>/order/menu.json. השרת לא רואה פרטי אשראי.
 #   - פעולות של איתן (docs/eitan-actions.md, מ-18/11/2026): /api/approvals מחזיר גם את בקשות הפעולה (טבלת actions), ו-
 #     POST /api/actions ("לאשר ולבצע" / "לא עכשיו") רושם את האישור - רק בכניסה עם מייל מורשה (לא עם סיסמה), רק לכרטיס
 #     במצב ready, ורק בטביעת האצבע שמתן ראה. השרת לא מריץ כלום: ה-runner במק (live/actions.py) מבצע דרך הכלי הנעול.
@@ -76,6 +79,8 @@ sys.path.insert(0, str(REPO_ROOT / "live"))
 import supa  # noqa: E402
 
 import clients as reg  # noqa: E402  (רישום הלקוחות - clients/<לקוח>/client.json)
+
+import orders  # noqa: E402  (הזמנות אונליין - הקיוסק ומסך המטבח, docs/orders.md)
 
 # מ-17/11/2026 כמה לקוחות: /c/<slug>/... = clients/<תיקייה>/...; /machine/... = machine/hub/... (הדפים המשותפים);
 # / = שער המכונה (machine/hub/portal.html). /hub/... הישן מפנה ל-/c/madpesa/hub/... (קישורים שמורים).
@@ -849,6 +854,10 @@ LOGIN_PAGE = _build_login_page()
 WEEK_ROW = "approve:"
 WEEK_RE = re.compile(r"^(organic/\d{4}-\d{2}-\d{2}[\w-]*|campaigns/[\w-]+/organic)$")
 
+orders.setup(origin_ok=lead_origin_ok, ip_hash=lead_ip_hash, dev=DEV_USER, tz=TZ_IL, reg=reg)
+KITCHEN_PAGE = Path(__file__).resolve().parent / "kitchen.html"
+
+
 class Hub(BaseHTTPRequestHandler):
     server_version = "madpesa-hub"
     sys_version = ""
@@ -959,6 +968,14 @@ class Hub(BaseHTTPRequestHandler):
         if m:
             # הדף של לקוח עם קישור סודי (share_page.py) - בלי כניסה, רק clients/<לקוח>/hub/share.html
             return self.serve_share(m.group(1))
+        m = re.fullmatch(r"/k/([A-Za-z0-9_-]{20,64})/?", path)
+        if m:
+            # מסך המטבח של לקוח עם קישור סודי (orders.kitchen_token ב-client.json) - בלי כניסה. הנתונים רק דרך /api/kitchen.
+            if orders.kitchen_client(m.group(1)) is None or not KITCHEN_PAGE.is_file():
+                return self.send(404, page("לא נמצא", "<p>הקישור הזה לא פעיל.</p>"))
+            return self.send(200, KITCHEN_PAGE.read_bytes())
+        if orders.get(self, path, urllib.parse.urlsplit(self.path).query):
+            return
         if path == "/login":
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             nxt = self.safe_next((q.get("next") or [""])[0])
@@ -1232,6 +1249,8 @@ class Hub(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         path = urllib.parse.urlsplit(self.path).path
         origin = self.headers.get("Origin", "")
+        if orders.handles(path):
+            return orders.options(self, path)
         if path != "/api/lead":
             return self.send(404, b'{"error":"not found"}', "application/json")
         if not lead_origin_ok(origin):
@@ -1871,6 +1890,8 @@ class Hub(BaseHTTPRequestHandler):
         path = urllib.parse.urlsplit(self.path).path
         if path == "/login":
             return self.do_login()
+        if orders.post(self, path):
+            return
         if path == "/api/studio/post":
             return self.api_studio_post()
         if path == "/api/studio/week":

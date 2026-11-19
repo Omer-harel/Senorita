@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>סקיצה א׳ - תפריט וחשבון</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --espresso:#1F1814; --crema:#2A201B; --gold:#D4A574; --cream:#F3E6D6; --muted:#CDBBA7; --line:rgba(243,230,214,.16); --serif:'Frank Ruhl Libre',serif; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--espresso); color: var(--cream); font-family: 'Assistant', sans-serif; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 10px; }
+  .brand { color: var(--gold); line-height: 1; }
+  .brand svg { width: 66px; height: 20px; display: block; }
+  .brand b { font-family: var(--serif); font-weight: 500; font-size: 19px; letter-spacing: .14em; }
+  .where { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; font-weight: 600; font-size: 15px; }
+  .where button { min-height: 38px; padding: 0 14px; border-radius: 999px; color: var(--muted); }
+  .where button[aria-pressed="true"] { background: var(--gold); color: var(--espresso); }
+
+  .tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 22px; overflow-x: auto; padding: 0 18px; background: var(--crema); border-block: 1px solid var(--line); scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { flex: none; min-height: 50px; display: flex; align-items: center; color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 2px solid transparent; }
+  .tabs a.on { color: var(--gold); border-color: var(--gold); }
+
+  .menu { padding: 6px 18px 120px; }
+  .cat { padding-top: 26px; break-inside: avoid-column; }
+  .cat h2 { font-family: var(--serif); font-weight: 500; font-size: 30px; color: var(--gold); margin: 0 0 6px; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .row .nm { display: flex; align-items: baseline; gap: 8px; font-family: var(--serif); font-size: 20px; }
+  .row .nm i { flex: 1; border-bottom: 1px dotted rgba(243,230,214,.35); transform: translateY(-4px); }
+  .row .nm span { font-family: 'Assistant', sans-serif; font-weight: 700; color: var(--gold); font-size: 18px; }
+  .row p { grid-column: 1; margin: 0; color: var(--muted); font-size: 15.5px; }
+  .ctl { grid-row: 1 / span 2; grid-column: 2; display: flex; align-items: center; gap: 4px; }
+  .ctl button { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold); font-size: 26px; line-height: 1; display: grid; place-items: center; transition: background .18s, color .18s; }
+  .ctl button.plus:active { background: var(--gold); color: var(--espresso); }
+  .ctl .q { min-width: 24px; text-align: center; font-weight: 700; font-size: 19px; }
+  .ctl.has button.plus { background: var(--gold); color: var(--espresso); }
+
+  /* the bill: the one loud element. Cream paper on a dark room, grows as you order */
+  .bill { background: var(--cream); color: #2A201B; }
+  .bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.45); }
+  .bar small { display: block; font-size: 14.5px; color: #6B5646; }
+  .bar strong { font-family: var(--serif); font-size: 24px; }
+  .pay { background: var(--espresso); color: var(--cream); font-weight: 700; font-size: 18px; min-height: 52px; padding: 0 26px; border-radius: 999px; }
+  .side { display: none; }
+
+  @media (min-width: 900px) {
+    body { display: grid; grid-template-columns: 1fr 360px; grid-template-rows: auto auto 1fr; height: 100vh; overflow: hidden; }
+    .top { grid-column: 1; padding: 20px 34px 14px; }
+    .brand svg { width: 92px; height: 28px; } .brand b { font-size: 26px; }
+    .tabs { grid-column: 1; padding: 0 34px; gap: 30px; }
+    .tabs a { min-height: 58px; font-size: 19px; }
+    .menu { grid-column: 1; overflow-y: auto; padding: 0 34px 40px; columns: 2; column-gap: 44px; }
+    .bar { display: none; }
+    .side { display: flex; flex-direction: column; grid-column: 2; grid-row: 1 / -1; margin: 22px 0 0 22px; padding: 26px 24px 0; border-radius: 6px 6px 0 0; position: relative; box-shadow: 0 0 60px rgba(0,0,0,.5); }
+    .side::before { content: ""; position: absolute; inset-inline: 0; top: -8px; height: 9px; background: conic-gradient(from 135deg at 50% 100%, var(--cream) 90deg, transparent 0) 0 0 / 16px 9px repeat-x; }
+    .side h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 0; }
+    .side .no { color: #6B5646; margin: 2px 0 14px; padding-bottom: 14px; border-bottom: 1px dashed #B9A48E; }
+    .side ul { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; }
+    .side li { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; padding: 9px 0; font-size: 18px; }
+    .side li b { font-family: var(--serif); font-weight: 700; }
+    .side .sum { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed #B9A48E; padding: 14px 0; font-weight: 700; }
+    .side .sum strong { font-family: var(--serif); font-size: 34px; }
+    .side .pay { width: 100%; min-height: 64px; font-size: 21px; margin-bottom: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span id="heart"></span><b lang="en">LIRAZ SWISA</b></div>
+  <div class="where" role="group" aria-label="איפה אוכלים">
+    <button aria-pressed="true">לקחת</button><button aria-pressed="false">לשבת כאן</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs" aria-label="קטגוריות"></nav>
+<main class="menu" id="menu"></main>
+
+<div class="bill bar">
+  <div><small id="bcount"></small><strong id="btotal"></strong></div>
+  <button class="pay">להזמנה ולתשלום</button>
+</div>
+<aside class="bill side" aria-label="ההזמנה שלך">
+  <h2>ההזמנה שלך</h2>
+  <p class="no">לקחת, מוכן בעוד כ-10 דקות</p>
+  <ul id="lines"></ul>
+  <div class="sum"><span>סה"כ לתשלום</span><strong id="stotal"></strong></div>
+  <button class="pay">לתשלום</button>
+</aside>
+
+<script src="kit.js"></script>
+<script>
+  document.getElementById('heart').innerHTML = Kit.heart;
+  var tabs = document.getElementById('tabs'), menu = document.getElementById('menu');
+  MENU.forEach(function (c, n) {
+    tabs.insertAdjacentHTML('beforeend', '<a href="#' + c.id + '"' + (n ? '' : ' class="on"') + '>' + c.name + '</a>');
+    menu.insertAdjacentHTML('beforeend', '<section class="cat" id="' + c.id + '"><h2>' + c.name + '</h2>' + c.items.map(function (i) {
+      return '<div class="row"><div class="nm">' + i.name + '<i></i><span>' + Kit.price(i) + '</span></div>' + (i.desc ? '<p>' + i.desc + '</p>' : '') +
+        '<div class="ctl" data-id="' + i.id + '"></div></div>';
+    }).join('') + '</section>');
+  });
+  function draw() {
+    document.querySelectorAll('.ctl').forEach(function (el) {
+      var id = el.dataset.id, q = Kit.qty(id), nm = Kit.item(id).name;
+      el.className = 'ctl' + (q ? ' has' : '');
+      el.innerHTML = (q ? '<button aria-label="להוריד ' + nm + '" data-a="sub">−</button><span class="q">' + q + '</span>' : '') +
+        '<button class="plus" aria-label="להוסיף ' + nm + '" data-a="add">+</button>';
+    });
+    var n = Kit.count(), t = Kit.total() + ' ₪';
+    document.getElementById('bcount').textContent = n + ' פריטים בהזמנה';
+    document.getElementById('btotal').textContent = t;
+    document.getElementById('stotal').textContent = t;
+    document.getElementById('lines').innerHTML = Kit.lines().map(function (l) {
+      return '<li><span>' + l.qty + '×</span><b>' + l.item.name + '</b><span>' + l.qty * l.item.price + '</span></li>';
+    }).join('');
+  }
+  menu.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    Kit[b.dataset.a](b.parentNode.dataset.id);
+  });
+  tabs.addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a) return;
+    tabs.querySelectorAll('a').forEach(function (x) { x.classList.toggle('on', x === a); });
+  });
+  document.querySelector('.where').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+  });
+  Kit.on(draw); Kit.seed(['hafuch', 'hafuch', 'f-mozz', 's-pink']);
+</script>
+</body>
+</html>

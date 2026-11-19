@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מסך המטבח</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F1814">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- מסך התפעול של המטבח (docs/orders.md): לוח של ארבע עמודות - הזמנה חדשה / בהכנה / מוכן / בהשהייה.
+     נפתח בקישור סודי /k/<token> בלי כניסה. כל הנתונים דרך /api/kitchen עם אותו token. מתרענן לבד כל 4 שניות. -->
+<style>
+  :root {
+    --espresso: #1F1814; --crema: #2A201B; --card: #33271F; --gold: #D4A574; --cream: #F3E6D6; --muted: #CDBBA7;
+    --line: rgba(243,230,214,.16); --danger: #F2A08F; --ok: #A9D1A0; --amber: #EBC078; --serif: 'Frank Ruhl Libre', serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--espresso); color: var(--cream); font-family: 'Assistant', sans-serif; font-size: 17px; line-height: 1.4; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+
+  .top { flex: none; display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: var(--crema); border-bottom: 1px solid var(--line); }
+  .sticker { flex: none; width: 50px; height: 50px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold); display: grid; place-content: center; text-align: center; font-family: var(--serif); font-weight: 700; font-size: 10px; line-height: 1.05; letter-spacing: .06em; transform: rotate(-8deg); }
+  .top h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 24px; flex: 1; line-height: 1.1; }
+  .top h1 small { display: block; font-family: 'Assistant', sans-serif; font-weight: 400; font-size: 14.5px; color: var(--muted); }
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; font-size: 15.5px; white-space: nowrap; }
+  .chip svg { width: 18px; height: 18px; }
+  .chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+  .chip.bad { border-color: var(--danger); color: var(--danger); } .chip.bad .dot { background: var(--danger); }
+  .chip[aria-pressed="false"] { color: var(--muted); }
+  .clock { font-family: var(--serif); font-size: 24px; min-width: 62px; text-align: center; }
+
+  .notice { flex: none; margin: 0; padding: 9px 16px; background: #3A2A1E; color: var(--cream); font-weight: 600; text-align: center; border-bottom: 1px solid var(--line); }
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 12px; }
+  .col { display: flex; flex-direction: column; min-height: 0; background: var(--crema); border-radius: 16px; border-top: 4px solid var(--c); }
+  .col[data-s="new"] { --c: var(--gold); } .col[data-s="preparing"] { --c: var(--amber); } .col[data-s="ready"] { --c: var(--ok); } .col[data-s="hold"] { --c: var(--muted); }
+  .col header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; }
+  .col h2 { margin: 0; font-size: 20px; font-weight: 700; }
+  .col .n { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 16px; background: var(--c); color: var(--espresso); font-weight: 700; display: grid; place-items: center; }
+  .col .cards { flex: 1; overflow-y: auto; padding: 4px 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .col.over { outline: 2px dashed var(--c); outline-offset: -4px; }
+  .none { color: var(--muted); text-align: center; padding: 22px 8px; font-size: 15.5px; }
+
+  .card { background: var(--card); border-radius: 14px; padding: 12px 12px 10px; border: 1px solid var(--line); }
+  .card.fresh { animation: pulse 1.2s ease-in-out 4; }
+  @keyframes pulse { 50% { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,165,116,.35); } }
+  .card .hd { display: flex; align-items: center; gap: 10px; }
+  .card .no { flex: none; min-width: 52px; height: 52px; padding: 0 6px; border-radius: 50%; background: var(--c); color: var(--espresso); font-family: var(--serif); font-weight: 700; font-size: 26px; display: grid; place-items: center; }
+  .card .who { flex: 1; min-width: 0; }
+  .card .who b { display: block; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .who span { color: var(--muted); font-size: 14.5px; }
+  .card .who span.late { color: var(--danger); font-weight: 700; }
+  .badge { flex: none; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 14.5px; font-weight: 700; }
+  .badge.in { border-color: var(--gold); color: var(--gold); }
+  .card ul { list-style: none; margin: 10px 0 0; padding: 0; }
+  .card li { padding: 5px 0; border-top: 1px solid var(--line); font-size: 18px; font-weight: 600; }
+  .card li small { display: block; color: var(--amber); font-size: 15.5px; font-weight: 600; }
+  .card .note { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(235,192,120,.14); color: var(--amber); font-weight: 600; font-size: 16px; }
+  .card .pay { margin: 8px 0 0; font-size: 15.5px; color: var(--muted); }
+  .card .pay.due { color: var(--danger); font-weight: 700; }
+  .card .btns { display: flex; gap: 8px; margin-top: 10px; }
+  .card .main { flex: 1; min-height: 50px; border-radius: 12px; background: var(--c); color: var(--espresso); font-weight: 700; font-size: 17.5px; }
+  .card .more { flex: none; width: 50px; min-height: 50px; border-radius: 12px; border: 1.5px solid var(--line); display: grid; place-items: center; }
+  .card .more svg { width: 22px; height: 22px; }
+  .card[draggable="true"] { cursor: grab; }
+  .card.busy { opacity: .5; pointer-events: none; }
+
+  dialog { border: 0; padding: 0; width: min(92vw, 460px); max-height: 88vh; background: var(--crema); color: var(--cream); border-radius: 20px; overflow: auto; }
+  dialog::backdrop { background: rgba(10,7,5,.72); }
+  .sheet { padding: 18px; }
+  .sheet h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 26px; }
+  .sheet p { margin: 0 0 12px; color: var(--muted); }
+  .sheet .opt { display: block; width: 100%; min-height: 54px; margin-top: 8px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--line); font-weight: 700; text-align: start; }
+  .sheet .opt.warn { border-color: var(--danger); color: var(--danger); }
+  .sheet .opt.close { text-align: center; color: var(--muted); }
+  .hist li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); list-style: none; }
+  .hist ul { margin: 0; padding: 0; }
+  .hist button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; font-size: 15px; }
+
+  .start { position: fixed; inset: 0; z-index: 20; background: var(--espresso); display: grid; place-content: center; text-align: center; padding: 24px; gap: 14px; }
+  .start .sticker { width: 110px; height: 110px; font-size: 20px; margin: 0 auto; }
+  .start h2 { margin: 6px 0 0; font-family: var(--serif); font-size: 34px; }
+  .start p { margin: 0; color: var(--muted); max-width: 420px; }
+  .start button { justify-self: center; min-height: 64px; padding: 0 40px; border-radius: 999px; background: var(--gold); color: var(--espresso); font-weight: 700; font-size: 21px; }
+  .toast { position: fixed; z-index: 30; inset-inline: 0; bottom: 18px; margin-inline: auto; width: max-content; max-width: 90vw; padding: 12px 20px; border-radius: 999px; background: var(--cream); color: var(--espresso); font-weight: 700; }
+
+  @media (max-width: 899px) {
+    .board { grid-template-columns: repeat(4, 86vw); overflow-x: auto; scroll-snap-type: x mandatory; }
+    .col { scroll-snap-align: center; }
+    .top h1 small, .clock { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="sticker" lang="en" aria-hidden="true">LIRAZ<br>SWISA</div>
+  <h1><span id="title">המטבח</span><small id="sub"></small></h1>
+  <button type="button" class="chip" id="histBtn">נמסרו היום: <b id="histN">0</b></button>
+  <button type="button" class="chip" id="soundBtn" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>
+    <span id="soundTxt">צליל פעיל</span>
+  </button>
+  <span class="chip" id="conn" role="status"><span class="dot"></span><span id="connTxt">מחובר</span></span>
+  <span class="clock" id="clock" aria-hidden="true"></span>
+</header>
+
+<p class="notice" id="notice" role="status" hidden>תצוגה מקדימה עם הזמנות לדוגמה. אפשר ללחוץ ולגרור, שום דבר לא נשמר.</p>
+<main class="board" id="board">
+  <section class="col" data-s="new" aria-labelledby="h-new"><header><h2 id="h-new">הזמנה חדשה</h2><span class="n">0</span></header><div class="cards"></div></section>
+  <section class="col" data-s="preparing" aria-labelledby="h-prep"><header><h2 id="h-prep">בהכנה</h2><span class="n">0</span></header><div class="cards"></div></section>
+  <section class="col" data-s="ready" aria-labelledby="h-ready"><header><h2 id="h-ready">מוכן</h2><span class="n">0</span></header><div class="cards"></div></section>
+  <section class="col" data-s="hold" aria-labelledby="h-hold"><header><h2 id="h-hold">בהשהייה</h2><span class="n">0</span></header><div class="cards"></div></section>
+</main>
+
+<dialog id="moreDlg" aria-labelledby="moreTitle"><div class="sheet"><h2 id="moreTitle"></h2><p id="moreSub"></p><div id="moreOpts"></div></div></dialog>
+<dialog id="histDlg" aria-labelledby="histTitle"><div class="sheet hist"><h2 id="histTitle">נמסרו ובוטלו היום</h2><ul id="histList"></ul><button type="button" class="opt close" data-close>לסגור</button></div></dialog>
+
+<div class="start" id="start">
+  <div class="sticker" lang="en" aria-hidden="true">LIRAZ<br>SWISA</div>
+  <h2>מסך המטבח</h2>
+  <p>לחיצה אחת מפעילה את הצליל להזמנות חדשות ומשאירה את המסך דולק.</p>
+  <button type="button" id="startBtn">להתחיל</button>
+</div>
+<div class="toast" id="toast" role="alert" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var K = (location.pathname.match(/^\/k\/([A-Za-z0-9_-]{20,64})/) || [])[1] || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var LABEL = { 'new': 'הזמנה חדשה', preparing: 'בהכנה', ready: 'מוכן', hold: 'בהשהייה', done: 'נמסרה', cancelled: 'בוטלה' };
+  var NEXT = { 'new': ['preparing', 'להתחיל להכין'], preparing: ['ready', 'מוכן'], ready: ['done', 'נמסרה ללקוח'], hold: ['preparing', 'להחזיר להכנה'] };
+  var preview = false;
+  /* תצוגה מקדימה (הלקוח עוד לא "live"): הזמנות לדוגמה שחיות רק בדף הזה. שום דבר לא נשלח לשרת. */
+  function sample() {
+    var t = function (m) { return new Date(Date.now() - m * 60000).toISOString(); };
+    var o = function (id, number, status, place, name, min, total, items, note) {
+      return { id: id, number: number, status: status, place: place, source: 'phone', name: name, phone: '', note: note || '', total: total, pay_mode: 'counter',
+               paid: false, created_at: t(min), ready_at: status === 'ready' ? t(1) : null, items: items };
+    };
+    return [
+      o(1, 14, 'new', 'takeaway', 'נועה', 1, 67, [{ name: 'הפוך', qty: 2, opts: ['גדול', 'שיבולת שועל'] }, { name: 'מאצ\'ה וניל', qty: 1, opts: [] }]),
+      o(2, 13, 'new', 'dinein', 'איתי', 3, 106, [{ name: 'ארוחת בוקר ישראלית', qty: 1, opts: ['עם חביתה'] }, { name: 'טוסט כמהין', qty: 1, opts: [] }]),
+      o(3, 12, 'preparing', 'takeaway', 'שירה', 6, 76, [{ name: 'כריך מוצרלה', qty: 1, opts: [] }, { name: 'כריך טונקדו', qty: 1, opts: [] }], 'בלי פסטו בכריך המוצרלה'),
+      o(4, 11, 'ready', 'takeaway', 'דניאל', 11, 68, [{ name: 'פינק דרים', qty: 2, opts: [] }]),
+      o(5, 10, 'hold', 'dinein', 'מיכל', 16, 52, [{ name: 'קפרזה', qty: 1, opts: [] }], 'הלקוחה ביקשה לחכות לחברה')
+    ];
+  }
+  function localAct(id, action) {
+    var o = find(id); if (!o) return;
+    if (action === 'paid') { o.paid = true; }
+    else if (action === 'done' || action === 'cancelled') { o.status = action; orders = orders.filter(function (x) { return x !== o; }); closed.push(o); }
+    else {
+      if (closed.indexOf(o) >= 0) { closed = closed.filter(function (x) { return x !== o; }); orders.push(o); }
+      o.status = action; if (action === 'ready') o.ready_at = new Date().toISOString();
+    }
+    draw();
+  }
+  var orders = [], closed = [], seen = null, soundOn = true, audio = null, skew = 0, lastRemind = 0, busy = {}, toastT;
+
+  function api(body) {
+    var o = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: K }, body)) } : {};
+    return fetch('/api/kitchen' + (body ? '' : '?k=' + encodeURIComponent(K)), o).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+    }, function () { return { ok: false, status: 0, body: {} }; });
+  }
+  function toast(msg) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { $('toast').hidden = true; }, 3500); }
+  function conn(ok) { $('conn').classList.toggle('bad', !ok); $('connTxt').textContent = ok ? 'מחובר' : 'אין חיבור'; }
+
+  function beep(freqs) {
+    if (!soundOn || !audio) return;
+    freqs.forEach(function (f, n) {
+      var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + n * .22;
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .4);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .45);
+    });
+  }
+  function mins(iso) { return Math.max(0, Math.floor((Date.now() + skew - Date.parse(iso)) / 60000)); }
+  function ago(iso) { var m = mins(iso); return m < 1 ? 'עכשיו' : m < 60 ? 'לפני ' + m + ' דק׳' : 'לפני ' + Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2) + ' שע׳'; }
+
+  function card(o, fresh) {
+    var nx = NEXT[o.status], late = o.status !== 'ready' && o.status !== 'hold' && mins(o.created_at) >= 15;
+    return '<article class="card' + (fresh ? ' fresh' : '') + (busy[o.id] ? ' busy' : '') + '" draggable="true" data-id="' + o.id + '">' +
+      '<div class="hd"><span class="no">' + o.number + '</span><div class="who"><b>' + esc(o.name) + '</b><span class="' + (late ? 'late' : '') + '" data-t="' + esc(o.created_at) + '">' + ago(o.created_at) + '</span></div>' +
+      '<span class="badge' + (o.place === 'dinein' ? ' in' : '') + '">' + (o.place === 'dinein' ? 'לשבת' : 'לקחת') + '</span></div>' +
+      '<ul>' + o.items.map(function (l) { return '<li>' + l.qty + ' × ' + esc(l.name) + (l.opts.length ? '<small>' + esc(l.opts.join(', ')) + '</small>' : '') + '</li>'; }).join('') + '</ul>' +
+      (o.note ? '<p class="note">' + esc(o.note) + '</p>' : '') +
+      '<p class="pay' + (o.paid ? '' : ' due') + '">' + (o.paid ? 'שולם' : 'לגבות בקופה: ' + o.total + ' ₪') + '</p>' +
+      '<div class="btns"><button type="button" class="main" data-go="' + nx[0] + '">' + nx[1] + '</button>' +
+      '<button type="button" class="more" data-more aria-label="עוד פעולות להזמנה ' + o.number + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></article>';
+  }
+  function draw(freshIds) {
+    Array.prototype.forEach.call(document.querySelectorAll('.col'), function (col) {
+      var list = orders.filter(function (o) { return o.status === col.dataset.s; });
+      if (col.dataset.s === 'ready') list.sort(function (a, b) { return Date.parse(a.ready_at || a.created_at) - Date.parse(b.ready_at || b.created_at); });
+      col.querySelector('.n').textContent = list.length;
+      col.querySelector('.cards').innerHTML = list.length ? list.map(function (o) { return card(o, freshIds && freshIds[o.id]); }).join('') : '<p class="none">אין הזמנות כאן</p>';
+    });
+    $('histN').textContent = closed.filter(function (o) { return o.status === 'done'; }).length;
+  }
+
+  function load() {
+    api().then(function (r) {
+      conn(r.ok);
+      if (r.status === 404) { document.body.innerHTML = '<p style="padding:40px;text-align:center">הקישור הזה לא פעיל.</p>'; return; }
+      if (!r.ok) return;
+      var b = r.body, fresh = {}, any = false;
+      skew = Date.parse(b.now) - Date.now();
+      $('title').textContent = 'המטבח - ' + b.name;
+      $('sub').textContent = (b.open ? 'פתוחים להזמנות' : 'סגורים להזמנות כרגע') + (b.hours_today ? ' (' + b.hours_today + ')' : '');
+      document.title = 'המטבח - ' + b.name;
+      if (b.preview) {
+        if (!preview) {
+          preview = true; orders = sample(); closed = []; $('notice').hidden = false; draw();
+          setTimeout(function () {      /* כך נראית ונשמעת הזמנה שנכנסת */
+            var n = { id: 6, number: 15, status: 'new', place: 'takeaway', source: 'phone', name: 'יונתן', phone: '', note: '', total: 58, pay_mode: 'counter', paid: false,
+                      created_at: new Date().toISOString(), ready_at: null, items: [{ name: 'קפה קר בטעמים', qty: 2, opts: ['וניל'] }] };
+            orders.push(n); var f = {}; f[6] = true;
+            if (!document.querySelector('dialog[open]') && !dragging) draw(f);
+            beep([880, 1109, 1319]);
+          }, 15000);
+        }
+        return;
+      }
+      if (seen) b.orders.forEach(function (o) { if (o.status === 'new' && !seen[o.id]) { fresh[o.id] = true; any = true; } });
+      seen = seen || {};
+      b.orders.forEach(function (o) { seen[o.id] = true; });
+      orders = b.orders; closed = b.closed;
+      if (!document.querySelector('dialog[open]') && !dragging) draw(fresh);
+      var waiting = orders.some(function (o) { return o.status === 'new'; });
+      if (any) { beep([880, 1109, 1319]); lastRemind = Date.now(); }
+      else if (waiting && Date.now() - lastRemind > 45000) { beep([880, 880]); lastRemind = Date.now(); }
+    });
+  }
+  function act(id, action) {
+    if (preview) return localAct(id, action);
+    busy[id] = true; draw();
+    return api({ id: id, action: action }).then(function (r) {
+      delete busy[id];
+      if (!r.ok) toast(r.body.error || 'לא הצלחנו לעדכן. בדקו את החיבור.');
+      load();
+    });
+  }
+
+  var find = function (id) { return orders.concat(closed).filter(function (o) { return o.id === +id; })[0]; };
+  $('board').addEventListener('click', function (e) {
+    var c = e.target.closest('.card'); if (!c) return;
+    var go = e.target.closest('[data-go]');
+    if (go) return act(+c.dataset.id, go.dataset.go);
+    if (e.target.closest('[data-more]')) openMore(find(c.dataset.id));
+  });
+  function openMore(o) {
+    if (!o) return;
+    $('moreTitle').textContent = 'הזמנה ' + o.number + ' - ' + o.name;
+    $('moreSub').textContent = LABEL[o.status] + (o.phone ? ' · טלפון: ' + o.phone : '');
+    var opts = ['new', 'preparing', 'ready', 'hold'].filter(function (s) { return s !== o.status; }).map(function (s) {
+      return '<button type="button" class="opt" data-a="' + s + '">להעביר ל"' + LABEL[s] + '"</button>';
+    });
+    if (o.status === 'ready') opts.unshift('<button type="button" class="opt" data-a="done">נמסרה ללקוח</button>');
+    if (!o.paid) opts.push('<button type="button" class="opt" data-a="paid">לסמן ששולם בקופה (' + o.total + ' ₪)</button>');
+    opts.push('<button type="button" class="opt warn" data-a="cancelled">לבטל את ההזמנה</button>');
+    opts.push('<button type="button" class="opt close" data-close>לסגור</button>');
+    $('moreOpts').innerHTML = opts.join('');
+    $('moreDlg').dataset.id = o.id; $('moreDlg').dataset.confirm = '';
+    $('moreDlg').showModal();
+  }
+  $('moreDlg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'cancelled' && this.dataset.confirm !== '1') { this.dataset.confirm = '1'; b.textContent = 'לחיצה נוספת מבטלת את ההזמנה'; return; }
+    this.close(); act(+this.dataset.id, b.dataset.a);
+  });
+  $('histBtn').addEventListener('click', function () {
+    $('histList').innerHTML = closed.length ? closed.slice().reverse().map(function (o) {
+      return '<li><span><b>' + o.number + '</b> · ' + esc(o.name) + ' · ' + LABEL[o.status] + (o.paid ? '' : ' · לא שולם') + '</span>' +
+        '<button type="button" data-back="' + o.id + '">להחזיר ל"מוכן"</button></li>';
+    }).join('') : '<li>עוד לא נמסרו הזמנות היום.</li>';
+    $('histDlg').showModal();
+  });
+  $('histDlg').addEventListener('click', function (e) { var b = e.target.closest('[data-back]'); if (b) { this.close(); act(+b.dataset.back, 'ready'); } });
+  document.addEventListener('click', function (e) { var c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close(); });
+  Array.prototype.forEach.call(document.querySelectorAll('dialog'), function (d) {
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    d.addEventListener('close', function () { draw(); });
+  });
+
+  /* גרירה בין עמודות (עכבר, וגם לחיצה ארוכה בטאבלט). הכפתורים עושים אותו דבר. */
+  var dragging = null;
+  $('board').addEventListener('dragstart', function (e) { var c = e.target.closest('.card'); if (!c) return; dragging = c.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragging); });
+  $('board').addEventListener('dragend', function () { dragging = null; Array.prototype.forEach.call(document.querySelectorAll('.col.over'), function (c) { c.classList.remove('over'); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.col'), function (col) {
+    col.addEventListener('dragover', function (e) { if (dragging) { e.preventDefault(); col.classList.add('over'); } });
+    col.addEventListener('dragleave', function (e) { if (!col.contains(e.relatedTarget)) col.classList.remove('over'); });
+    col.addEventListener('drop', function (e) {
+      e.preventDefault(); col.classList.remove('over');
+      var o = find(dragging); dragging = null;
+      if (o && o.status !== col.dataset.s) act(o.id, col.dataset.s);
+    });
+  });
+
+  $('soundBtn').addEventListener('click', function () {
+    soundOn = !soundOn; this.setAttribute('aria-pressed', soundOn); $('soundTxt').textContent = soundOn ? 'צליל פעיל' : 'צליל כבוי';
+    if (soundOn) beep([880]);
+  });
+  function keepAwake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} }
+  $('startBtn').addEventListener('click', function () {
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    beep([880, 1319]); keepAwake(); $('start').hidden = true;
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { keepAwake(); load(); } });
+
+  function tick() {
+    try { $('clock').textContent = new Date(Date.now() + skew).toLocaleTimeString('he-IL', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = ago(el.dataset.t); });
+  }
+  load(); tick();
+  setInterval(load, 4000); setInterval(tick, 20000);
+})();
+</script>
+</body>
+</html>

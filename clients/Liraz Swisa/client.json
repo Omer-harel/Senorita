@@ -23,5 +23,12 @@
   "share_token": "YWFIxwy4v0mpkVK4v2-vhFEQ",
   "_share_note": "הדף של הלקוחה בלי כניסה: hub.madpesa.co.il/s/<share_token> (התוכנית החודשית בלבד). להחלפת הקישור - טוקן חדש, בנייה ודחיפה.",
   "meta": null,
-  "_meta_note": "meta=null: אין חיבור Meta ללקוחה הזו (שלב א׳ - היא מפרסמת בעצמה). meta-organic.py ו-meta-upload.js מסרבים לעבוד עליה עד שמוגדר כאן חיבור משלה (שלב ב׳)."
+  "_meta_note": "meta=null: אין חיבור Meta ללקוחה הזו (שלב א׳ - היא מפרסמת בעצמה). meta-organic.py ו-meta-upload.js מסרבים לעבוד עליה עד שמוגדר כאן חיבור משלה (שלב ב׳).",
+  "orders": {
+    "live": false,
+    "menu": "order/menu.json",
+    "pay_mode": "counter",
+    "kitchen_token": "G09KOSHxTVO9VVutNF_imcUR0ApTErU3"
+  },
+  "_orders_note": "הזמנות אונליין (docs/orders.md). הקיוסק: go.madpesa.co.il/liraz-order/. מסך המטבח בלי כניסה: hub.madpesa.co.il/k/<kitchen_token>. live: false = תצוגה מקדימה בלבד (הדפים מדגימים בדפדפן, שום הזמנה לא נשלחת ולא נשמרת); true רק אחרי שהטבלה orders קיימת ומתן אישר. pay_mode: counter = תשלום בקופה; card = סליקה (עוד לא מחובר). להחלפת קישור המטבח - טוקן חדש ודחיפה."
 }

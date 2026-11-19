@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סקיצות - קיוסק ההזמנות של לירז</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 26px; background: #E9E4DE; color: #2A201B; font-family: 'Assistant', sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 26px; } p { margin: 0 0 22px; font-size: 17px; }
+  .phones { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
+  figure { margin: 0; } figcaption { font-weight: 700; font-size: 19px; margin-bottom: 8px; }
+  figcaption a { font-weight: 400; font-size: 15px; margin-inline-start: 8px; color: #7A3246; }
+  .phones iframe { width: 375px; height: 740px; border: 8px solid #17110E; border-radius: 34px; background: #fff; display: block; }
+  .tablets figure { margin: 0 auto 30px; width: 1040px; }
+  .tablets iframe { width: 1024px; height: 768px; border: 8px solid #17110E; border-radius: 22px; background: #fff; display: block; }
+  body.phones-only .tablets, body.tablets-only .phones, body.tablets-only .ph { display: none; }
+  body.phones-only .tb { display: none; }
+</style>
+</head>
+<body>
+<h1>קיוסק ההזמנות של לירז - שלוש סקיצות</h1>
+<p class="ph">בטלפון של הלקוח. אפשר ללחוץ: להוסיף מנות, לעבור בין קטגוריות.</p>
+<div class="phones">
+  <figure><figcaption>א׳ - תפריט וחשבון <a href="a-receipt.html" target="_blank">לפתוח לבד</a></figcaption><iframe src="a-receipt.html" title="סקיצה א׳ בטלפון"></iframe></figure>
+  <figure><figcaption>ב׳ - ויטרינה <a href="b-vitrina.html" target="_blank">לפתוח לבד</a></figcaption><iframe src="b-vitrina.html" title="סקיצה ב׳ בטלפון"></iframe></figure>
+  <figure><figcaption>ג׳ - המדבקה הוורודה <a href="c-sticker.html" target="_blank">לפתוח לבד</a></figcaption><iframe src="c-sticker.html" title="סקיצה ג׳ בטלפון"></iframe></figure>
+</div>
+<p class="tb" style="margin-top:34px">בטאבלט שעומד על הדלפק.</p>
+<div class="tablets">
+  <figure><figcaption>א׳ - תפריט וחשבון</figcaption><iframe src="a-receipt.html" title="סקיצה א׳ בטאבלט"></iframe></figure>
+  <figure><figcaption>ב׳ - ויטרינה</figcaption><iframe src="b-vitrina.html" title="סקיצה ב׳ בטאבלט"></iframe></figure>
+  <figure><figcaption>ג׳ - המדבקה הוורודה</figcaption><iframe src="c-sticker.html" title="סקיצה ג׳ בטאבלט"></iframe></figure>
+</div>
+<script>
+  var v = new URLSearchParams(location.search).get('view');
+  if (v) document.body.classList.add(v + '-only');
+</script>
+</body>
+</html>

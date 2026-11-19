@@ -1,0 +1,137 @@
+{
+  "_note": "תפריט ההזמנות של הקיוסק (docs/orders.md). מקור: menu.md (התפריט המודפס, 17/11/2026). השרת מחשב מחירים רק מכאן - הדפדפן לא קובע מחיר. מנה שאזלה: \"off\": true. שעות: לפי שעון ישראל, 0=ראשון ... 6=שבת; יום שלא מופיע = סגור. שישי - לאמת עם לירז.",
+  "prep_minutes": 10,
+  "hours": {
+    "0": ["07:00", "20:00"],
+    "1": ["07:00", "20:00"],
+    "2": ["07:00", "20:00"],
+    "3": ["07:00", "20:00"],
+    "4": ["07:00", "20:00"],
+    "5": ["07:00", "14:00"]
+  },
+  "options": {
+    "size": {
+      "name": "גודל",
+      "choices": [
+        { "id": "s", "name": "קטן", "add": 0 },
+        { "id": "l", "name": "גדול", "add": 2 }
+      ]
+    },
+    "milk": {
+      "name": "חלב",
+      "choices": [
+        { "id": "regular", "name": "חלב רגיל", "add": 0 },
+        { "id": "oat", "name": "שיבולת שועל", "add": 3 },
+        { "id": "almond", "name": "שקדים", "add": 3 },
+        { "id": "soy", "name": "סויה", "add": 3 }
+      ]
+    },
+    "flavor": {
+      "name": "טעם",
+      "choices": [
+        { "id": "caramel", "name": "קרמל", "add": 0 },
+        { "id": "vanilla", "name": "וניל", "add": 0 },
+        { "id": "cinnamon", "name": "קינמון", "add": 0 }
+      ]
+    },
+    "omelette": {
+      "name": "תוספת חביתה",
+      "choices": [
+        { "id": "no", "name": "בלי", "add": 0 },
+        { "id": "yes", "name": "עם חביתה", "add": 10 }
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "hot",
+      "name": "שתייה חמה",
+      "items": [
+        { "id": "hafuch", "name": "הפוך", "desc": "קפה על בסיס חלב", "price": 14, "options": ["size", "milk"] },
+        { "id": "americano", "name": "אמריקנו", "desc": "אספרסו ומים חמים", "price": 14, "options": ["size"] },
+        { "id": "nes", "name": "נס על חלב", "desc": "קפה נס על בסיס חלב", "price": 14, "options": ["size", "milk"] },
+        { "id": "choco", "name": "שוקו חם", "desc": "שוקו עשיר ומפנק", "price": 14, "options": ["size", "milk"] },
+        { "id": "macchiato", "name": "מקיאטו", "desc": "אספרסו עם נגיעת חלב", "price": 12 },
+        { "id": "black", "name": "קפה שחור", "desc": "קלאסי", "price": 10 },
+        { "id": "esp-short", "name": "אספרסו קצר", "desc": "", "price": 10 },
+        { "id": "esp-long", "name": "אספרסו ארוך", "desc": "", "price": 10 },
+        { "id": "tea", "name": "תה", "desc": "חליטה חמה", "price": 10 }
+      ]
+    },
+    {
+      "id": "cold",
+      "name": "קרים",
+      "items": [
+        { "id": "ice-coffee", "name": "קפה קר", "desc": "", "price": 24 },
+        { "id": "ice-coffee-flavor", "name": "קפה קר בטעמים", "desc": "קרמל, וניל או קינמון", "price": 29, "options": ["flavor"] },
+        { "id": "ice-choco", "name": "שוקו קר", "desc": "", "price": 24 },
+        { "id": "ice-americano", "name": "אמריקנו קר", "desc": "", "price": 24 },
+        { "id": "ice-cafe", "name": "אייס קפה", "desc": "", "price": 20 },
+        { "id": "orange", "name": "תפוזים סחוטים טריים", "desc": "", "price": 15 }
+      ]
+    },
+    {
+      "id": "matcha",
+      "name": "מאצ'ה",
+      "items": [
+        { "id": "matcha-caramel", "name": "מאצ'ה קרמל", "desc": "", "price": 29 },
+        { "id": "matcha-vanilla", "name": "מאצ'ה וניל", "desc": "", "price": 29 },
+        { "id": "matcha-strawberry", "name": "מאצ'ה תות", "desc": "", "price": 29 },
+        { "id": "matcha-mango", "name": "מאצ'ה מנגו", "desc": "", "price": 29 },
+        { "id": "matcha-coconut", "name": "מאצ'ה קוקוס", "desc": "", "price": 29 },
+        { "id": "matcha-coconut-water", "name": "מאצ'ה מי קוקוס", "desc": "", "price": 29 },
+        { "id": "matcha-blueberry", "name": "מאצ'ה אוכמניות", "desc": "", "price": 29 },
+        { "id": "matcha-strawberry-vanilla", "name": "מאצ'ה תות וניל", "desc": "", "price": 29 }
+      ]
+    },
+    {
+      "id": "shakes",
+      "name": "שייקים",
+      "items": [
+        { "id": "shake-pink", "name": "פינק דרים", "desc": "תות, ליצ'י, בננה", "price": 34 },
+        { "id": "shake-forest", "name": "קסם היער", "desc": "אוכמניות, דובדבן, בננה", "price": 34 },
+        { "id": "shake-tropical", "name": "טרופיקל שאנשיין", "desc": "מנגו, פסיפלורה, אננס", "price": 34 },
+        { "id": "shake-dates", "name": "פרש תמרים", "desc": "תמר, תות, בננה, קוקוס", "price": 34 },
+        { "id": "shake-purple", "name": "פרפל לאב", "desc": "אפרסק, אננס, פיטאיה", "price": 34 }
+      ]
+    },
+    {
+      "id": "breakfast",
+      "name": "ארוחת בוקר",
+      "items": [
+        { "id": "breakfast-israeli", "name": "ארוחת בוקר ישראלית", "desc": "מטבלים, גבינות ולחם, תפוזים סחוטים טריים, יוגורט עם גרנולה ומוזלי", "price": 48, "options": ["omelette"] }
+      ]
+    },
+    {
+      "id": "toasts",
+      "name": "טוסטים",
+      "items": [
+        { "id": "toast-truffle", "name": "טוסט כמהין", "desc": "גאודה, צ'דר, מחית כמהין, זיתי קלמטה", "price": 48 },
+        { "id": "toast-yasu", "name": "טוסט יאסו", "desc": "בולגרית, צ'דר, גאודה, פסטו אדום, עגבניות מיובשות וחמאה", "price": 48 },
+        { "id": "toast-pesto", "name": "טוסט פסטו", "desc": "גאודה, צ'דר, פסטו, זיתי קלמטה וחמאה", "price": 48 },
+        { "id": "toast-kids", "name": "טוסט ילדים", "desc": "גאודה וחמאה", "price": 39 }
+      ]
+    },
+    {
+      "id": "focaccia",
+      "name": "כריכי פוקאצ'ה",
+      "note": "כל הכריכים נכנסים לחימום עדין בטוסטר.",
+      "items": [
+        { "id": "focaccia-tunacado", "name": "כריך טונקדו", "desc": "פסטו, אבוקדו טרי, טונה במיונז ועגבנייה", "price": 38 },
+        { "id": "focaccia-mozzarella", "name": "כריך מוצרלה", "desc": "מוצרלה, עגבנייה, פסטו ועלים", "price": 38 },
+        { "id": "focaccia-tuna", "name": "כריך טונה קלאסי", "desc": "סלט טונה, מלפפון חמוץ, חסה וביצה קשה", "price": 38 },
+        { "id": "focaccia-omelette", "name": "כריך חביתה", "desc": "גבינת שמנת, מלפפון, עגבנייה, פסטו וחסה", "price": 38 },
+        { "id": "focaccia-eggs", "name": "כריך ביצים", "desc": "סלט ביצים, בצל ירוק וחסה", "price": 38 }
+      ]
+    },
+    {
+      "id": "salads",
+      "name": "סלטים",
+      "items": [
+        { "id": "salad-caprese", "name": "קפרזה", "desc": "חסה לאליק, עגבניות שרי צבעוניות, גבינה, עלי בזיליקום, מוצרלה בייבי ובלסמי", "price": 52 },
+        { "id": "salad-green", "name": "גרין פאוור", "desc": "חסה לאליק, גזר, עגבניות שרי צבעוניות, גמבה, מלפפון, קינואה, גרעיני חמנייה, חמוציות ושקדים", "price": 56 },
+        { "id": "salad-yasu", "name": "יאסו", "desc": "חסה לאליק, עגבניות שרי צבעוניות, מלפפון, גבינה בולגרית וזיתי קלמטה", "price": 52 }
+      ]
+    }
+  ]
+}

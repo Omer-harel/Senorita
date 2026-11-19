@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-client="liraz-swisa">
+<head>
+<meta charset="utf-8">
+<script>
+/* go.madpesa.co.il/liraz-order (no trailing slash) serves this page, but relative files then resolve to the root - normalise the URL */
+(function(l){ if (/^https?:$/.test(l.protocol) && !/\/$|\.html?$/.test(l.pathname)) l.replace(l.pathname + '/' + l.search + l.hash); })(location);
+</script>
+<script src="/accessibility/site-tools.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>הזמנה אונליין - לירז סויסה, קונדיטוריה ובית קפה בעפולה</title>
+<meta name="description" content="מזמינים מהטלפון, ואנחנו מודיעים כשההזמנה מוכנה. לירז סויסה - קונדיטוריה | בית קפה, הנשיא 13, עפולה.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2A201B">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="הזמנה אונליין - לירז סויסה, קונדיטוריה | בית קפה">
+<meta property="og:description" content="בוחרים, מזמינים, ואנחנו מודיעים כשמוכן. הנשיא 13, עפולה.">
+<meta property="og:url" content="https://go.madpesa.co.il/liraz-order/">
+<meta property="og:image" content="https://go.madpesa.co.il/liraz-order/og.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<script src="lead.js" defer data-endpoint="__LEAD_ENDPOINT__" data-slug="liraz-order"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --espresso: #1F1814; --crema: #2A201B; --gold: #D4A574; --cream: #F3E6D6; --muted: #CDBBA7;
+    --line: rgba(243,230,214,.16); --danger: #F2A08F; --serif: 'Frank Ruhl Libre', serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  * { scrollbar-width: thin; scrollbar-color: rgba(243,230,214,.25) transparent; }
+  body { background: var(--espresso); color: var(--cream); font-family: 'Assistant', sans-serif; font-size: 17px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow: hidden; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+  .skip { position: absolute; inset-inline-start: -999px; top: 8px; z-index: 50; }
+  .skip:focus { inset-inline-start: 12px; background: var(--cream); color: var(--espresso); padding: 8px 14px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---------- the ordering screen ---------- */
+  .app { display: grid; grid-template-columns: 92px 1fr; grid-template-rows: auto auto 1fr auto; height: 100vh; height: 100dvh; }
+  .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--crema); border-bottom: 1px solid var(--line); }
+  /* the sticker from the cups, in the gold of the sign */
+  .sticker { flex: none; width: 62px; height: 62px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold); display: grid; place-content: center; text-align: center; font-family: var(--serif); font-weight: 700; font-size: 12.5px; line-height: 1.05; letter-spacing: .06em; transform: rotate(-8deg); }
+  .top h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 23px; line-height: 1.1; flex: 1; }
+  .top h1 small { display: block; margin-top: 3px; font-family: 'Assistant', sans-serif; font-weight: 400; font-size: 14.5px; color: var(--muted); }
+  .where { display: flex; gap: 4px; font-weight: 700; font-size: 14.5px; }
+  .top .where { flex-direction: column; }
+  .where button { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--muted); }
+  .where button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--espresso); }
+  .notice { grid-column: 1 / -1; margin: 0; padding: 10px 16px; background: #3A2A1E; color: var(--cream); font-weight: 600; text-align: center; border-bottom: 1px solid var(--line); }
+
+  .rail { grid-column: 1; grid-row: 3; overflow-y: auto; background: var(--crema); border-inline-end: 1px solid var(--line); padding: 6px 0; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail button { display: block; width: 100%; min-height: 62px; padding: 8px 6px; font-weight: 600; font-size: 15.5px; line-height: 1.2; color: var(--muted); border-inline-start: 4px solid transparent; }
+  .rail button[aria-pressed="true"] { color: var(--gold); background: var(--espresso); border-color: var(--gold); font-weight: 700; }
+
+  .list { grid-column: 2; grid-row: 3; overflow-y: auto; padding: 14px 14px 26px; }
+  .list h2 { font-family: var(--serif); font-weight: 700; font-size: 32px; margin: 0 0 2px; color: var(--gold); }
+  .list .catnote { margin: 0 0 4px; color: var(--muted); font-size: 15px; }
+  .state { padding: 40px 10px; text-align: center; color: var(--muted); }
+  .state button { margin-top: 12px; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 1.5px solid var(--gold); color: var(--gold); font-weight: 700; }
+  .it { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .it h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2; }
+  .it p { margin: 0; color: var(--muted); font-size: 15px; grid-column: 1; }
+  .it .less { grid-column: 1; justify-self: start; margin-top: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; font-size: 14.5px; color: var(--muted); }
+  .it.off h3, .it.off p { opacity: .5; }
+  /* the price is a sticker, and the sticker is the button */
+  .tag { grid-column: 2; grid-row: 1 / span 3; position: relative; width: 66px; height: 66px; border-radius: 50%; background: var(--gold); color: var(--espresso); font-family: var(--serif); font-weight: 700; font-size: 22px; display: grid; place-content: center; text-align: center; line-height: 1; transition: transform .16s; }
+  .tag small { display: block; font-family: 'Assistant', sans-serif; font-size: 12.5px; font-weight: 700; margin-top: 3px; }
+  .tag:active { transform: scale(.94) rotate(-6deg); }
+  .tag.has { background: var(--cream); }
+  .tag em { position: absolute; top: -4px; inset-inline-start: -4px; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; background: var(--espresso); color: var(--gold); border: 1.5px solid var(--gold); font-style: normal; font-family: 'Assistant', sans-serif; font-size: 15px; display: grid; place-items: center; }
+  .tag[disabled] { background: none; border: 1.5px solid var(--line); color: var(--muted); font-family: 'Assistant', sans-serif; font-size: 15px; cursor: default; }
+  .foot { margin-top: 26px; color: var(--muted); font-size: 14.5px; }
+  .foot p { margin: 0 0 6px; }
+
+  .bar { grid-column: 1 / -1; grid-row: 4; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--crema); border-top: 1px solid var(--line); }
+  .bar small { display: block; color: var(--muted); font-size: 14.5px; }
+  .bar strong, .sum strong { font-family: var(--serif); font-size: 25px; }
+  .go { background: var(--gold); color: var(--espresso); font-weight: 700; font-size: 18px; min-height: 54px; padding: 0 26px; border-radius: 999px; }
+  .go[disabled] { opacity: .45; cursor: default; }
+  .side { display: none; }
+
+  /* ---------- sheets ---------- */
+  dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 92dvh; background: var(--crema); color: var(--cream); border-radius: 22px 22px 0 0; overflow: auto; }
+  dialog::backdrop { background: rgba(10,7,5,.7); }
+  .sheet { padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .sheet header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+  .sheet h2 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 27px; line-height: 1.15; }
+  .sheet .sub { margin: 4px 0 0; color: var(--muted); font-size: 15.5px; }
+  .x { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; }
+  .x svg { width: 20px; height: 20px; }
+  fieldset { border: 0; margin: 18px 0 0; padding: 0; }
+  legend, .lbl { padding: 0; font-weight: 700; margin-bottom: 8px; display: block; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pills label { position: relative; }
+  .pills input { position: absolute; opacity: 0; inset: 0; }
+  .pills span { display: flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; }
+  .pills span i { font-style: normal; color: var(--muted); margin-inline-start: 6px; font-weight: 400; }
+  .pills input:checked + span { background: var(--gold); border-color: var(--gold); color: var(--espresso); }
+  .pills input:checked + span i { color: var(--espresso); }
+  .pills input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .act { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+  .step { display: flex; align-items: center; gap: 4px; }
+  .step button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); font-size: 24px; line-height: 1; display: grid; place-items: center; }
+  .step b { min-width: 28px; text-align: center; font-size: 19px; }
+  .act .go { flex: 1; }
+
+  .lines { list-style: none; margin: 14px 0 0; padding: 0; }
+  .lines li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .lines b { font-size: 18px; }
+  .lines .o { grid-column: 1; color: var(--muted); font-size: 15px; }
+  .lines .p { grid-column: 1; color: var(--gold); font-weight: 700; }
+  .lines .step { grid-column: 2; grid-row: 1 / span 3; }
+  .sum { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 0; font-weight: 700; }
+  .sum strong { color: var(--gold); }
+  .field { margin-top: 16px; }
+  .field input, .field textarea { width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--espresso); font-size: 17px; }
+  .field textarea { min-height: 70px; resize: vertical; }
+  .field input:focus, .field textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .field small { display: block; color: var(--muted); font-size: 14.5px; margin-top: 4px; }
+  .hp { position: absolute; inset-inline-start: -9999px; }
+  .err { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--danger); color: var(--danger); font-weight: 600; }
+  .sheet .go.wide { width: 100%; margin-top: 18px; min-height: 58px; }
+  .paynote { margin: 10px 0 0; color: var(--muted); font-size: 15px; text-align: center; }
+
+  /* ---------- tracking ---------- */
+  .track { height: 100vh; height: 100dvh; overflow-y: auto; padding: 22px 20px calc(30px + env(safe-area-inset-bottom)); text-align: center; }
+  .track .in { max-width: 520px; margin-inline: auto; }
+  .track .brand { color: var(--gold); font-family: var(--serif); font-weight: 500; letter-spacing: .16em; font-size: 17px; margin: 0; }
+  .num { width: 168px; height: 168px; margin: 22px auto 0; border-radius: 50%; background: var(--gold); color: var(--espresso); display: grid; place-content: center; transform: rotate(-6deg); }
+  .num small { font-weight: 700; font-size: 15px; }
+  .num b { font-family: var(--serif); font-size: 76px; line-height: .95; }
+  .track.ready .num { background: var(--cream); animation: ring 1.1s ease-in-out 3; }
+  @keyframes ring { 0%, 100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(4deg) scale(1.07); } }
+  .track h1 { font-family: var(--serif); font-weight: 700; font-size: 34px; line-height: 1.15; margin: 22px 0 6px; }
+  .track .msg { margin: 0; color: var(--muted); font-size: 18px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); margin: 26px 0 0; padding: 0; list-style: none; position: relative; }
+  .steps li { position: relative; padding-top: 30px; font-weight: 600; font-size: 15.5px; color: var(--muted); }
+  .steps li::before { content: ""; position: absolute; top: 4px; inset-inline-start: 50%; margin-inline-start: -9px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); background: var(--espresso); z-index: 1; }
+  .steps li::after { content: ""; position: absolute; top: 12px; inset-inline-start: -50%; width: 100%; height: 2px; background: var(--line); }
+  .steps li:first-child::after { display: none; }
+  .steps li.on { color: var(--cream); }
+  .steps li.on::before { background: var(--gold); border-color: var(--gold); }
+  .steps li.on::after { background: var(--gold); }
+  .recap { margin: 26px 0 0; padding: 4px 16px 14px; border: 1px solid var(--line); border-radius: 16px; text-align: start; }
+  .recap ul { list-style: none; margin: 0; padding: 0; }
+  .recap li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .recap li span:first-child small { display: block; color: var(--muted); }
+  .recap .sum strong { font-size: 22px; }
+  .recap .pay { margin: 8px 0 0; color: var(--muted); font-size: 15.5px; }
+  .track .go { margin-top: 22px; }
+  .track .ghost { display: inline-block; margin-top: 18px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; }
+  .track .tiny { margin: 14px 0 0; color: var(--muted); font-size: 14.5px; }
+
+  @media (min-width: 900px) {
+    .app { grid-template-columns: 170px 1fr 350px; }
+    .top { padding: 14px 30px; gap: 18px; }
+    .sticker { width: 86px; height: 86px; font-size: 16.5px; }
+    .top h1 { font-size: 32px; } .top h1 small { font-size: 17px; }
+    .top .where { flex-direction: row; font-size: 17px; } .top .where button { min-height: 46px; padding: 0 22px; }
+    .rail button { min-height: 74px; font-size: 18.5px; padding: 8px 18px; text-align: start; }
+    .list { padding: 22px 30px 30px; }
+    .list h2 { font-size: 42px; }
+    .it h3 { font-size: 21px; } .it p { font-size: 16px; }
+    .tag { width: 78px; height: 78px; font-size: 26px; }
+    .bar { display: none; }
+    .side { display: flex; flex-direction: column; grid-column: 3; grid-row: 3 / 5; background: var(--crema); border-inline-start: 1px solid var(--line); padding: 22px 24px; overflow: hidden; }
+    .side h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 0; }
+    .side .empty { color: var(--muted); margin: 10px 0 0; }
+    .side .lines { flex: 1; overflow-y: auto; margin-top: 8px; }
+    .side .go { min-height: 64px; font-size: 21px; margin-top: 14px; }
+    dialog { margin: auto; border-radius: 22px; }
+  }
+  @media (min-width: 1200px) {
+    .list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; align-content: start; }
+    .list h2, .list .catnote, .list .foot, .list .state { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דלג לתוכן</a>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="sticker" lang="en" aria-hidden="true">LIRAZ<br>SWISA</div>
+    <h1>מה מזמינים היום?<small>בוחרים, מזמינים, ואנחנו מודיעים כשמוכן</small></h1>
+    <div class="where" role="group" aria-label="איפה אוכלים" data-where>
+      <button type="button" data-place="takeaway" aria-pressed="true">לקחת</button>
+      <button type="button" data-place="dinein" aria-pressed="false">לשבת כאן</button>
+    </div>
+  </header>
+  <p class="notice" id="notice" role="status" hidden></p>
+  <nav class="rail" id="rail" aria-label="קטגוריות"></nav>
+  <main class="list" id="main" tabindex="-1">
+    <div class="state" id="state" role="status">טוענים את התפריט...</div>
+  </main>
+  <aside class="side" aria-label="ההזמנה שלך">
+    <h2>ההזמנה שלך</h2>
+    <p class="empty" id="sideEmpty">עוד לא נבחרו מנות. לחיצה על המחיר מוסיפה מנה.</p>
+    <ul class="lines" id="sideLines"></ul>
+    <div class="sum"><span>סה"כ</span><strong id="sideTotal"></strong></div>
+    <button type="button" class="go" data-open-cart disabled>להמשיך להזמנה</button>
+  </aside>
+  <div class="bar">
+    <div><small id="barCount"></small><strong id="barTotal"></strong></div>
+    <button type="button" class="go" data-open-cart disabled>להזמנה</button>
+  </div>
+</div>
+
+<!-- choosing size / milk / flavour -->
+<dialog id="optDlg" aria-labelledby="optTitle">
+  <form class="sheet" method="dialog" id="optForm">
+    <header>
+      <div><h2 id="optTitle"></h2><p class="sub" id="optDesc"></p></div>
+      <button type="button" class="x" data-close aria-label="לסגור"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div id="optGroups"></div>
+    <div class="act">
+      <div class="step"><button type="button" data-q="-1" aria-label="פחות">−</button><b id="optQty" aria-live="polite">1</b><button type="button" data-q="1" aria-label="עוד">+</button></div>
+      <button type="submit" class="go" id="optAdd"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- the order + details -->
+<dialog id="cartDlg" aria-labelledby="cartTitle">
+  <form class="sheet" id="cartForm" novalidate>
+    <header>
+      <div><h2 id="cartTitle">ההזמנה שלך</h2></div>
+      <button type="button" class="x" data-close aria-label="לסגור"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <ul class="lines" id="cartLines"></ul>
+    <div class="sum"><span>סה"כ</span><strong id="cartTotal"></strong></div>
+
+    <div class="field">
+      <span class="lbl" id="whereLbl">איפה אוכלים?</span>
+      <div class="where" role="group" aria-labelledby="whereLbl" data-where>
+        <button type="button" data-place="takeaway" aria-pressed="true" style="min-height:46px;padding:0 20px">לקחת</button>
+        <button type="button" data-place="dinein" aria-pressed="false" style="min-height:46px;padding:0 20px">לשבת כאן</button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="lbl" for="fName">שם להזמנה</label>
+      <input id="fName" name="name" autocomplete="given-name" maxlength="40" required>
+    </div>
+    <div class="field">
+      <label class="lbl" for="fPhone">טלפון <span id="phoneOpt" hidden>(לא חובה)</span></label>
+      <input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" style="text-align:right">
+      <small>רק כדי שנוכל ליצור קשר אם משהו לא ברור בהזמנה.</small>
+    </div>
+    <div class="field">
+      <label class="lbl" for="fNote">הערה למטבח (לא חובה)</label>
+      <textarea id="fNote" name="note" maxlength="200"></textarea>
+    </div>
+    <div class="hp" aria-hidden="true"><label>אתר <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="err" id="cartErr" role="alert" hidden></p>
+    <button type="submit" class="go wide" id="cartSend"></button>
+    <p class="paynote" id="payNote"></p>
+  </form>
+</dialog>
+
+<!-- after ordering: the customer's own status screen -->
+<section class="track" id="track" hidden aria-live="polite">
+  <div class="in">
+    <p class="brand" lang="en">LIRAZ SWISA</p>
+    <div class="num"><small>הזמנה מספר</small><b id="tNum"></b></div>
+    <h1 id="tTitle" tabindex="-1"></h1>
+    <p class="msg" id="tMsg"></p>
+    <button type="button" class="go" id="tPay" hidden>לשלם עכשיו (תשלום לדוגמה)</button>
+    <ol class="steps" id="tSteps"><li>התקבלה</li><li>בהכנה</li><li>מוכנה</li></ol>
+    <div class="recap">
+      <ul id="tLines"></ul>
+      <div class="sum"><span>סה"כ</span><strong id="tTotal"></strong></div>
+      <p class="pay" id="tPayNote"></p>
+    </div>
+    <button type="button" class="ghost" id="tNew">הזמנה חדשה</button>
+    <p class="tiny" id="tTiny">אפשר להשאיר את הדף פתוח. נשמיע צליל כשההזמנה מוכנה.</p>
+    <div class="foot">
+      <p><a href="/accessibility/">הצהרת נגישות</a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  var KIOSK = qs.get('kiosk') === '1';
+  var CLIENT = document.documentElement.dataset.client;
+  var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  var ep = (document.querySelector('script[data-endpoint]') || { dataset: {} }).dataset.endpoint || '';
+  var API = /^https?:\/\//.test(ep) ? ep.replace(/\/api\/lead\/?$/, '') : '';
+  if (LOCAL) API = qs.get('api') || 'http://127.0.0.1:8771';      /* local preview talks to the local hub server */
+  var KEY = 'liraz-order', WHO = 'liraz-order-who';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var nis = function (n) { return (Math.round(n * 100) / 100) + ' ₪'; };
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+
+  var MENU = null, ITEMS = {}, openCat = null, place = 'takeaway', cart = [], order = null, pollTimer = null, audio = null, rang = false;
+
+  function call(path, body) {
+    var o = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+    return fetch(API + path, o).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+    }, function () { return { ok: false, status: 0, body: { error: 'אין חיבור לאינטרנט כרגע. נסו שוב' } }; });
+  }
+
+  /* ---------- menu ---------- */
+  function loadMenu() {
+    if (!MENU) $('main').innerHTML = '<div class="state" role="status">טוענים את התפריט...</div>';
+    call('/api/order/menu?client=' + encodeURIComponent(CLIENT)).then(function (r) {
+      if (!r.ok || !r.body.categories) {
+        if (MENU) return;
+        $('main').innerHTML = '<div class="state" role="alert">לא הצלחנו לטעון את התפריט.<br><button type="button" id="retry">לנסות שוב</button></div>';
+        $('retry').onclick = loadMenu;
+        return;
+      }
+      MENU = r.body; ITEMS = {};
+      MENU.categories.forEach(function (c) { c.items.forEach(function (i) { ITEMS[i.id] = i; }); });
+      cart = cart.filter(function (l) { return ITEMS[l.id] && !ITEMS[l.id].off; });
+      openCat = openCat || MENU.categories[0].id;
+      if (MENU.preview) {
+        MENU.open = true;
+        $('notice').hidden = false;
+        $('notice').textContent = 'תצוגה מקדימה. אפשר לנסות הכול, שום הזמנה לא נשלחת.';
+      } else if (!MENU.open) {
+        $('notice').hidden = false;
+        $('notice').textContent = 'אנחנו סגורים עכשיו' + (MENU.hours_today ? '. שעות הפתיחה היום: ' + MENU.hours_today : '') + '. אפשר לעיין בתפריט.';
+      } else { $('notice').hidden = true; }
+      $('rail').innerHTML = MENU.categories.map(function (c) { return '<button type="button" data-c="' + esc(c.id) + '">' + esc(c.name) + '</button>'; }).join('');
+      draw();
+    });
+  }
+
+  function unit(item, opts) {
+    return (item.options || []).reduce(function (p, g) {
+      var ch = (MENU.options[g] || { choices: [] }).choices, pick = ch.filter(function (c) { return c.id === (opts || {})[g]; })[0] || ch[0];
+      return p + (pick ? pick.add || 0 : 0);
+    }, item.price);
+  }
+  function optNames(item, opts) {
+    return (item.options || []).map(function (g) {
+      var ch = (MENU.options[g] || { choices: [] }).choices, pick = ch.filter(function (c) { return c.id === (opts || {})[g]; })[0] || ch[0];
+      return pick && pick !== ch[0] ? pick.name : '';
+    }).filter(Boolean).join(', ');
+  }
+  function keyOf(id, opts) { return id + '|' + Object.keys(opts || {}).sort().map(function (g) { return g + ':' + opts[g]; }).join(','); }
+  function qtyOf(id) { return cart.reduce(function (n, l) { return n + (l.id === id ? l.qty : 0); }, 0); }
+  function count() { return cart.reduce(function (n, l) { return n + l.qty; }, 0); }
+  function total() { return cart.reduce(function (n, l) { return n + l.qty * unit(ITEMS[l.id], l.opts); }, 0); }
+  function add(id, opts, qty) {
+    var k = keyOf(id, opts), line = cart.filter(function (l) { return l.key === k; })[0];
+    if (line) line.qty = Math.min(20, line.qty + qty); else cart.push({ key: k, id: id, opts: opts || {}, qty: qty });
+    draw();
+  }
+  function bump(k, d) {
+    var line = cart.filter(function (l) { return l.key === k; })[0]; if (!line) return;
+    line.qty = Math.min(20, line.qty + d);
+    if (line.qty <= 0) cart = cart.filter(function (l) { return l !== line; });
+    draw();
+  }
+
+  function linesHtml() {
+    return cart.map(function (l) {
+      var it = ITEMS[l.id], o = optNames(it, l.opts);
+      return '<li><b>' + esc(it.name) + '</b>' + (o ? '<span class="o">' + esc(o) + '</span>' : '') + '<span class="p">' + nis(l.qty * unit(it, l.opts)) + '</span>' +
+        '<div class="step" data-k="' + esc(l.key) + '"><button type="button" data-b="-1" aria-label="להוריד ' + esc(it.name) + '">−</button><b>' + l.qty + '</b>' +
+        '<button type="button" data-b="1" aria-label="להוסיף עוד ' + esc(it.name) + '">+</button></div></li>';
+    }).join('');
+  }
+
+  function draw() {
+    if (!MENU) return;
+    var cat = MENU.categories.filter(function (c) { return c.id === openCat; })[0] || MENU.categories[0];
+    Array.prototype.forEach.call($('rail').children, function (b) { b.setAttribute('aria-pressed', b.dataset.c === cat.id); });
+    $('main').innerHTML = '<h2>' + esc(cat.name) + '</h2>' + (cat.note ? '<p class="catnote">' + esc(cat.note) + '</p>' : '') + cat.items.map(function (i) {
+      var q = qtyOf(i.id), hasOpts = (i.options || []).length > 0;
+      var tag = i.off ? '<button type="button" class="tag" disabled>אזל</button>'
+        : '<button type="button" class="tag' + (q ? ' has' : '') + '" data-add="' + esc(i.id) + '" aria-label="להוסיף ' + esc(i.name) + ', ' + i.price + ' שקלים">' +
+          (q ? '<em>' + q + '</em>' : '') + i.price + '<small>' + (q ? 'עוד אחד' : 'להוסיף') + '</small></button>';
+      return '<article class="it' + (i.off ? ' off' : '') + '"><h3>' + esc(i.name) + '</h3>' + (i.desc ? '<p>' + esc(i.desc) + '</p>' : '') +
+        (q && !hasOpts ? '<button type="button" class="less" data-less="' + esc(i.id) + '">להוריד אחד</button>' : '') + tag + '</article>';
+    }).join('') + '<div class="foot"><p>הנשיא 13, עפולה. כשר למהדרין.</p><p><a href="/accessibility/">הצהרת נגישות</a></p><p>הפרטים שבהזמנה נשמרים אצלנו רק כדי להכין אותה ולעדכן אותך.</p></div>';
+    var n = count(), t = nis(total()), can = n > 0 && MENU.open;
+    $('barCount').textContent = n ? n + ' פריטים בהזמנה' : 'ההזמנה ריקה';
+    $('barTotal').textContent = n ? t : '';
+    $('sideTotal').textContent = t;
+    $('sideEmpty').hidden = n > 0;
+    $('sideLines').innerHTML = linesHtml();
+    $('cartLines').innerHTML = linesHtml();
+    $('cartTotal').textContent = t;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open-cart]'), function (b) { b.disabled = !can; });
+    var counter = MENU.pay_mode === 'counter';
+    $('cartSend').textContent = (counter ? 'לשלוח הזמנה' : 'להמשיך לתשלום') + ' - ' + t;
+    $('payNote').textContent = counter ? 'התשלום בקופה.' : '';
+    if (!n && $('cartDlg').open) $('cartDlg').close();
+  }
+
+  $('rail').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    openCat = b.dataset.c; draw(); $('main').scrollTop = 0;
+  });
+  $('main').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-add]'), l = e.target.closest('[data-less]');
+    if (a) { var it = ITEMS[a.dataset.add]; if ((it.options || []).length) openOptions(it); else add(it.id, {}, 1); }
+    if (l) { var last = cart.filter(function (x) { return x.id === l.dataset.less; }).pop(); if (last) bump(last.key, -1); }
+  });
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest('[data-b]');
+    if (s) bump(s.parentNode.dataset.k, +s.dataset.b);
+    var w = e.target.closest('[data-place]');
+    if (w) {
+      place = w.dataset.place;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-place]'), function (b) { b.setAttribute('aria-pressed', b.dataset.place === place); });
+    }
+    var c = e.target.closest('[data-close]');
+    if (c) c.closest('dialog').close();
+    if (e.target.closest('[data-open-cart]')) openCart();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('dialog'), function (d) {
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });      /* tap outside the sheet */
+  });
+
+  /* ---------- options sheet ---------- */
+  var optItem = null, optQty = 1;
+  function optPick() {
+    var o = {};
+    Array.prototype.forEach.call($('optGroups').querySelectorAll('input:checked'), function (i) { o[i.name] = i.value; });
+    return o;
+  }
+  function optPrice() { $('optAdd').textContent = 'להוסיף - ' + nis(optQty * unit(optItem, optPick())); $('optQty').textContent = optQty; }
+  function openOptions(item) {
+    optItem = item; optQty = 1;
+    $('optTitle').textContent = item.name; $('optDesc').textContent = item.desc || '';
+    $('optGroups').innerHTML = item.options.map(function (g) {
+      var grp = MENU.options[g];
+      return '<fieldset><legend>' + esc(grp.name) + '</legend><div class="pills">' + grp.choices.map(function (c, n) {
+        return '<label><input type="radio" name="' + esc(g) + '" value="' + esc(c.id) + '"' + (n ? '' : ' checked') + '><span>' + esc(c.name) +
+          (c.add ? '<i>+' + c.add + ' ₪</i>' : '') + '</span></label>';
+      }).join('') + '</div></fieldset>';
+    }).join('');
+    optPrice(); $('optDlg').showModal();
+  }
+  $('optGroups').addEventListener('change', optPrice);
+  $('optForm').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-q]'); if (!b) return;
+    optQty = Math.max(1, Math.min(20, optQty + (+b.dataset.q))); optPrice();
+  });
+  $('optForm').addEventListener('submit', function (e) { e.preventDefault(); add(optItem.id, optPick(), optQty); $('optDlg').close(); });
+
+  /* ---------- checkout ---------- */
+  function openCart() {
+    if (!count() || !MENU.open) return;
+    $('cartErr').hidden = true;
+    $('phoneOpt').hidden = !KIOSK;
+    if (!KIOSK) {
+      try { var who = JSON.parse(store.get(WHO) || '{}'); if (!$('fName').value) $('fName').value = who.name || ''; if (!$('fPhone').value) $('fPhone').value = who.phone || ''; } catch (e) {}
+    }
+    $('cartDlg').showModal();
+  }
+  function fail(msg, field) { $('cartErr').textContent = msg; $('cartErr').hidden = false; if (field) field.focus(); }
+  $('cartForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('fName').value.trim(), phone = $('fPhone').value.replace(/[^\d+]/g, '');
+    if (name.length < 2) return fail('צריך שם להזמנה, כדי שנדע למי לקרוא.', $('fName'));
+    if ((!KIOSK || phone) && !/^(\+972|0)\d{8,9}$/.test(phone)) return fail('מספר הטלפון לא תקין. למשל 050-1234567.', $('fPhone'));
+    unlockAudio();
+    if (MENU.preview) {       /* preview: nothing leaves the browser - a made-up order that walks through the stages by itself */
+      var demo = { token: 'preview', preview: true, number: 12, status: 'new', place: place, name: name, total: total(), pay_mode: MENU.pay_mode,
+        paid: false, created_at: new Date().toISOString(), prep_minutes: MENU.prep_minutes,
+        items: cart.map(function (l) { var it = ITEMS[l.id], o = optNames(it, l.opts); return { name: it.name, qty: l.qty, sum: l.qty * unit(it, l.opts), opts: o ? o.split(', ') : [] }; }) };
+      cart = []; $('fNote').value = ''; $('cartDlg').close(); draw();
+      return showOrder(demo, true);
+    }
+    var btn = $('cartSend'); btn.disabled = true; $('cartErr').hidden = true;
+    call('/api/order', {
+      client: CLIENT, place: place, source: KIOSK ? 'kiosk' : 'phone', name: name, phone: phone, note: $('fNote').value,
+      website: this.elements.website.value,
+      items: cart.map(function (l) { return { id: l.id, qty: l.qty, opts: l.opts }; })
+    }).then(function (r) {
+      btn.disabled = false;
+      if (!r.ok || !r.body.token) return fail(r.body.error || 'לא הצלחנו לשלוח את ההזמנה. נסו שוב.');
+      if (!KIOSK) { store.set(KEY, r.body.token); store.set(WHO, JSON.stringify({ name: name, phone: $('fPhone').value.trim() })); }
+      cart = []; $('fNote').value = ''; if (KIOSK) { $('fName').value = ''; $('fPhone').value = ''; }
+      $('cartDlg').close(); draw();
+      showOrder(r.body, true);
+    });
+  });
+
+  /* ---------- tracking ---------- */
+  var TEXT = {
+    awaiting_payment: ['נשאר רק לשלם', 'ההזמנה תיכנס למטבח מיד אחרי התשלום.'],
+    'new': ['קיבלנו את ההזמנה', ''],
+    preparing: ['מכינים עכשיו', 'עוד קצת וזה אצלך.'],
+    hold: ['ההזמנה בהמתנה', 'הצוות יעדכן אותך בדלפק או בטלפון.'],
+    ready: ['ההזמנה מוכנה', 'מחכה לך בדלפק.'],
+    done: ['ההזמנה נמסרה', 'בתיאבון, ותודה שהזמנת.'],
+    cancelled: ['ההזמנה בוטלה', 'לפרטים אפשר לפנות לצוות בדלפק.']
+  };
+  var STEP = { 'new': 1, preparing: 2, hold: 2, ready: 3, done: 3 };
+  function unlockAudio() {
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
+  }
+  function chime() {
+    if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]);
+    if (!audio) return;
+    [0, .28, .56].forEach(function (t, n) {
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sine'; o.frequency.value = [784, 988, 1175][n];
+      g.gain.setValueAtTime(.0001, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.35, audio.currentTime + t + .03);
+      g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + t + .5);
+      o.connect(g); g.connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .55);
+    });
+  }
+  function showOrder(o, fresh) {
+    var was = order && order.status;
+    order = o;
+    $('app').hidden = true; $('track').hidden = false; document.body.style.overflow = 'auto';
+    var tx = TEXT[o.status] || TEXT['new'];
+    $('tNum').textContent = o.number;
+    $('tTitle').textContent = (o.status === 'new' || o.status === 'ready') && o.name ? tx[0] + ', ' + o.name : tx[0];
+    $('tMsg').textContent = o.status === 'new' ? 'נתחיל להכין בקרוב. בדרך כלל כ-' + o.prep_minutes + ' דקות.' : tx[1];
+    $('track').classList.toggle('ready', o.status === 'ready');
+    $('tPay').hidden = !(o.status === 'awaiting_payment' && o.pay_mode === 'demo');
+    $('tSteps').hidden = o.status === 'awaiting_payment' || o.status === 'cancelled';
+    Array.prototype.forEach.call($('tSteps').children, function (li, n) { li.className = n < (STEP[o.status] || 0) ? 'on' : ''; });
+    $('tLines').innerHTML = o.items.map(function (l) {
+      return '<li><span>' + l.qty + ' × ' + esc(l.name) + (l.opts.length ? '<small>' + esc(l.opts.join(', ')) + '</small>' : '') + '</span><span>' + nis(l.sum) + '</span></li>';
+    }).join('');
+    $('tTotal').textContent = nis(o.total);
+    $('tPayNote').textContent = o.paid ? 'שולם. תודה.' : (o.pay_mode === 'counter' ? (o.place === 'dinein' ? 'התשלום בקופה.' : 'התשלום בקופה, כשאוספים את ההזמנה.') : '');
+    var final = o.status === 'done' || o.status === 'cancelled';
+    $('tTiny').hidden = final || (KIOSK && !o.preview);
+    $('tTiny').textContent = o.preview ? 'זו הדמיה: ההזמנה לא נשלחה לאף אחד. השלבים מתקדמים לבד כדי להראות איך זה נראה ללקוח.'
+      : 'אפשר להשאיר את הדף פתוח. נשמיע צליל כשההזמנה מוכנה.';
+    document.title = (o.status === 'ready' ? 'מוכן! ' : '') + 'הזמנה ' + o.number + ' - לירז סויסה';
+    if (o.status === 'ready' && was !== 'ready' && !rang) { rang = true; chime(); }
+    if (o.status !== 'ready') rang = false;
+    if (fresh) { window.scrollTo(0, 0); $('tTitle').focus(); }
+    clearTimeout(pollTimer);
+    if (o.preview) {
+      var nxt = { 'new': 'preparing', preparing: 'ready' }[o.status];
+      if (nxt) pollTimer = setTimeout(function () { var c = {}; for (var k in o) c[k] = o[k]; c.status = nxt; showOrder(c); }, 6000);
+      return;
+    }
+    if (final) { if (!KIOSK) store.set(KEY, null); return; }
+    if (KIOSK) { pollTimer = setTimeout(reset, 30000); return; }       /* the counter tablet goes back to the menu for the next customer */
+    pollTimer = setTimeout(poll, 5000);
+  }
+  function poll() {
+    if (!order) return;
+    call('/api/order?t=' + encodeURIComponent(order.token)).then(function (r) {
+      if (r.ok && r.body.token) return showOrder(r.body);
+      if (r.status === 404) return reset();
+      pollTimer = setTimeout(poll, 8000);
+    });
+  }
+  function reset() {
+    clearTimeout(pollTimer); order = null; rang = false; if (!KIOSK) store.set(KEY, null);
+    $('track').hidden = true; $('app').hidden = false; document.body.style.overflow = '';
+    document.title = 'הזמנה אונליין - לירז סויסה, קונדיטוריה ובית קפה בעפולה';
+    if (!MENU) loadMenu(); else draw();
+  }
+  $('tNew').addEventListener('click', reset);
+  $('tPay').addEventListener('click', function () {
+    var b = this; b.disabled = true; unlockAudio();
+    call('/api/order/pay', { token: order.token }).then(function (r) { b.disabled = false; if (r.ok && r.body.token) showOrder(r.body); });
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && order && !KIOSK) { clearTimeout(pollTimer); poll(); } });
+
+  /* the counter tablet: an abandoned order clears itself */
+  if (KIOSK) {
+    var idle;
+    ['pointerdown', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, function () { clearTimeout(idle); idle = setTimeout(function () { if (!order) { cart = []; Array.prototype.forEach.call(document.querySelectorAll('dialog[open]'), function (d) { d.close(); }); draw(); } }, 120000); });
+    });
+  }
+
+  /* ---------- start ---------- */
+  var saved = KIOSK ? null : store.get(KEY);
+  if (saved && /^[A-Za-z0-9_-]{16,64}$/.test(saved)) {
+    call('/api/order?t=' + encodeURIComponent(saved)).then(function (r) {
+      var o = r.body, fresh = o && o.created_at && (Date.now() - Date.parse(o.created_at) < 6 * 3600 * 1000);
+      if (r.ok && o.token && fresh && o.status !== 'done' && o.status !== 'cancelled') { showOrder(o, true); loadMenu(); }
+      else { store.set(KEY, null); loadMenu(); }
+    });
+  } else { loadMenu(); }
+})();
+</script>
+</body>
+</html>

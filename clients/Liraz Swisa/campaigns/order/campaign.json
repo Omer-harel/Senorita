@@ -1,0 +1,16 @@
+{
+  "name": "קיוסק ההזמנות של לירז",
+  "status": "draft",
+  "status_label": "תצוגה מקדימה",
+  "status_note": "הזמנה עצמית מהטלפון ולוח קנבן למטבח (הזמנה חדשה, בהכנה, מוכן, בהשהייה). כרגע תצוגה מקדימה בלבד: שום הזמנה לא נשלחת. פרטים: docs/orders.md.",
+  "destination": "landing",
+  "destination_label": "דף הזמנות",
+  "dates": {
+    "start": "2026-11-19"
+  },
+  "landing_slug": "liraz-order",
+  "final_creatives": [],
+  "results": "",
+  "next_step": "מתן: להריץ את live/schema_orders.sql ב-madpesa-live, לאשר מיזוג ופרסום, ולברר עם לירז חברת סליקה ושעות יום שישי.",
+  "updated": "2026-11-19"
+}
