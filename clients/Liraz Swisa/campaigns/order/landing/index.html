@@ -40,15 +40,20 @@
   [hidden] { display: none !important; }
   :focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; border-radius: 6px; }
   .skip { position: absolute; inset-inline-start: -999px; top: 8px; z-index: 50; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .skip:focus { inset-inline-start: 12px; background: var(--ink); color: #fff; padding: 8px 14px; }
   .notice { margin: 0; padding: 9px 16px; background: #F1DFC6; color: var(--ink); font-weight: 600; text-align: center; border-bottom: 1px solid var(--line); }
 
   /* ---------- opening screen: sit here or take away ---------- */
   .start { height: 100vh; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; }
   .start .in { flex: 1; width: 100%; max-width: 860px; margin-inline: auto; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
-  .brand { text-align: center; color: var(--copper); }
-  .brand svg { width: 96px; height: 29px; display: block; margin: 0 auto; }
+  /* the mark from the sign: one line that draws a heart. It draws itself when a screen opens, then beats softly */
+  .brand { margin: 0; text-align: center; color: var(--copper); line-height: 1.1; font-weight: 400; }
+  .brand svg { width: 96px; height: 29px; display: block; margin: 0 auto; transform-origin: 50% 62%; animation: beat 5s ease-in-out 2.4s infinite; }
+  .brand svg path { stroke-dasharray: 260; animation: drawline 2s ease-out both; }
   .brand b { font-family: var(--serif); font-weight: 500; letter-spacing: .16em; font-size: 22px; }
+  @keyframes drawline { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+  @keyframes beat { 0%, 14%, 28%, 100% { transform: scale(1); } 7% { transform: scale(1.14); } 21% { transform: scale(1.08); } }
   .start h1 { margin: 16px 0 2px; text-align: center; font-family: var(--serif); font-weight: 700; font-size: 32px; line-height: 1.1; }
   .start .lead { margin: 0 0 16px; text-align: center; color: var(--soft); }
   .ways { flex: 1; display: grid; gap: 14px; grid-template-rows: 1fr 1fr; min-height: 420px; }
@@ -64,12 +69,10 @@
 
   /* ---------- the ordering screen ---------- */
   .app { display: grid; grid-template-columns: 78px 1fr; grid-template-rows: auto auto 1fr auto; height: 100vh; height: 100dvh; }
-  .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--paper); border-bottom: 1px solid var(--line); }
-  /* the sticker from the cups, in the copper of the sign */
-  .sticker { flex: none; width: 58px; height: 58px; border-radius: 50%; border: 1.5px solid var(--copper); color: var(--copper); display: grid; place-content: center; text-align: center; font-family: var(--serif); font-weight: 700; font-size: 11.5px; line-height: 1.05; letter-spacing: .06em; transform: rotate(-8deg); }
-  .top h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 22px; line-height: 1.1; flex: 1; }
-  .top h1 small { display: block; margin-top: 3px; font-family: 'Assistant', sans-serif; font-weight: 400; font-size: 14.5px; color: var(--soft); }
-  .placechip { flex: none; min-height: 46px; padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--ink); font-weight: 700; font-size: 15.5px; line-height: 1.1; text-align: center; }
+  .top { grid-column: 1 / -1; position: relative; padding: 10px 14px 8px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .top .brand svg { width: 84px; height: 26px; }
+  .top .brand b { font-size: 21px; }
+  .placechip { position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); min-height: 46px; padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--ink); font-weight: 700; font-size: 15.5px; line-height: 1.1; text-align: center; }
   .placechip small { display: block; font-weight: 400; font-size: 13px; color: var(--soft); }
   .app .notice { grid-column: 1 / -1; }
 
@@ -190,10 +193,10 @@
   }
   @media (min-width: 900px) {
     .app { grid-template-columns: 170px 1fr 350px; }
-    .top { padding: 14px 30px; gap: 18px; }
-    .sticker { width: 82px; height: 82px; font-size: 16px; }
-    .top h1 { font-size: 32px; } .top h1 small { font-size: 17px; }
-    .placechip { min-height: 54px; padding: 6px 22px; font-size: 18px; } .placechip small { font-size: 14.5px; }
+    .top { padding: 14px 30px 12px; }
+    .top .brand svg { width: 118px; height: 36px; }
+    .top .brand b { font-size: 29px; }
+    .placechip { inset-inline-end: 30px; min-height: 54px; padding: 6px 22px; font-size: 18px; } .placechip small { font-size: 14.5px; }
     .rail button { min-height: 72px; font-size: 18.5px; padding: 8px 18px; text-align: start; }
     .list { padding: 20px 28px 30px; }
     .list h2 { font-size: 42px; }
@@ -239,8 +242,7 @@
 
 <div class="app" id="app" hidden>
   <header class="top">
-    <div class="sticker" lang="en" aria-hidden="true">LIRAZ<br>SWISA</div>
-    <h1>מה מזמינים היום?<small>בוחרים, מזמינים, ואנחנו מודיעים כשמוכן</small></h1>
+    <h1 class="brand"><svg viewBox="0 0 132 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 32 C 22 32, 34 24, 50 25 C 56 26, 61 29, 66 34 C 57 25, 49 16, 55 9 C 60 3, 66 7, 66 12 C 66 7, 72 3, 77 9 C 83 16, 75 25, 66 34 C 71 29, 76 26, 82 25 C 98 24, 110 32, 130 32"/></svg><b lang="en">LIRAZ SWISA</b><span class="vh">, הזמנה אונליין</span></h1>
     <button type="button" class="placechip" id="placeChip" aria-label="לשנות: לשבת או לקחת"><span id="placeTxt">לקחת</span><small>לשנות</small></button>
   </header>
   <p class="notice" id="notice" role="status" hidden></p>
@@ -315,7 +317,7 @@
 <!-- after ordering: the customer's own status screen -->
 <section class="track" id="track" hidden aria-live="polite">
   <div class="in">
-    <div class="brand"><b lang="en">LIRAZ SWISA</b></div>
+    <div class="brand"><svg viewBox="0 0 132 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 32 C 22 32, 34 24, 50 25 C 56 26, 61 29, 66 34 C 57 25, 49 16, 55 9 C 60 3, 66 7, 66 12 C 66 7, 72 3, 77 9 C 83 16, 75 25, 66 34 C 71 29, 76 26, 82 25 C 98 24, 110 32, 130 32"/></svg><b lang="en">LIRAZ SWISA</b></div>
     <div class="num"><small>הזמנה מספר</small><b id="tNum"></b></div>
     <h1 id="tTitle" tabindex="-1"></h1>
     <p class="msg" id="tMsg"></p>
