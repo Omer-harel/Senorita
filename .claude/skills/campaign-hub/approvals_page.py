@@ -110,7 +110,7 @@ function actCard(a){var c=a.check||{},st=a.status,url=(a.kind==='publish_landing
  else if(st==='approved'||st==='working')h+='<span class="msg">אישרת '+when(a.approved_at)+'. המק מבצע עכשיו - התוצאה תופיע כאן.</span>';
  else if(st==='ready'&&S.can_act)h+='<button type="button" class="btn warm" data-run="'+a.id+'" data-hash="'+esc(c.hash)+'">לאשר ולבצע</button><button type="button" class="btn no" data-skip="'+a.id+'">לא עכשיו</button>'+
   '<span class="msg">'+(a.kind==='create_ads'?'נוצר מושהה, בלי עלות עד הפעלה ידנית.':'הדף יהיה ציבורי.')+'</span>';
- else if(st==='ready')h+='<span class="msg">כדי לאשר צריך להיכנס עם המייל שלך דרך מערכת מדפסה (לא עם סיסמה). <a href="/logout">יציאה וכניסה מחדש</a></span>';
+ else if(st==='ready')h+='<span class="msg">כדי לאשר צריך כניסה עם המייל שלך דרך מערכת מדפסה (לא רק עם סיסמה). <a href="'+esc(S.email_login||'/login')+'">כניסה עם Google של מערכת מדפסה</a></span>';
  return h+'<span class="msg" data-msg></span></div></article>'}
 function actDone(a){var r=a.result||{},t={done:'בוצע',failed:'נכשל',refused:'המק סירב',declined:'לא עכשיו',expired:'פג',invalid:'לא עבר בדיקה'}[a.status]||a.status;
  var link=a.status==='done'&&r.url?' · <a href="'+esc(r.url)+'" target="_blank" rel="noopener" dir="ltr">'+esc(r.url.replace(/^https:\/\//,''))+'</a>':'';

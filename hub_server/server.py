@@ -705,11 +705,12 @@ def session_cookies(header):
     return "; ".join(sorted(out))
 
 
-def check_user(cookie_header):
-    """('ok', מי) / ('signin', None) / ('denied', מייל) / ('error', None)."""
+def check_user(cookie_header, email_only=False):
+    """('ok', מי) / ('signin', None) / ('denied', מייל) / ('error', None).
+    email_only - רק הכניסה דרך מערכת מדפסה, גם כשיש בדפדפן גם עוגיית סיסמה (לאישור פעולות - approver_ok)."""
     if DEV_USER:
         return ("ok", DEV_USER) if DEV_USER in ALLOWED else ("denied", DEV_USER)
-    user = read_session(cookie_header)
+    user = None if email_only else read_session(cookie_header)
     if user:
         return ("ok", f"סיסמה:{user}")
     cookies = session_cookies(cookie_header)
@@ -1536,7 +1537,7 @@ class Hub(BaseHTTPRequestHandler):
         if "count=1" in (urllib.parse.urlsplit(self.path).query or ""):
             return self.send_json(200, {"count": count})
         self.send_json(200, {"count": count, "asks": asks, "weeks": weeks, "approvals": approvals, "plans": plans,
-                             "actions": actions, "can_act": approver_ok(user),
+                             "actions": actions, "can_act": self.approver() is not None, "email_login": self.email_login_url(client),
                              "board_at": b.get("updated_at"), "runner": runner, "now": now_iso(),
                              "now_il": il_now().strftime("%Y-%m-%dT%H:%M")})
 
@@ -1621,6 +1622,16 @@ class Hub(BaseHTTPRequestHandler):
                              "snapshot": (snap[0].get("data") if snap else None),
                              "runner": runner[0] if runner else None, "now": now_iso()})
 
+    def approver(self):
+        """המייל של מי שרשאי לאשר פעולות, או None. בודק רק את הכניסה דרך מערכת מדפסה - כניסה עם סיסמה באותו דפדפן
+        לא מסתירה אותה (18/11/2026: מתן היה מחובר בשתיהן, והכפתור לא הופיע)."""
+        status, email = check_user(self.headers.get("Cookie"), email_only=True)
+        return email if status == "ok" and approver_ok(email) else None
+
+    def email_login_url(self, client):
+        back = urllib.parse.quote(f"{PUBLIC_URL}/c/{client.slug}/hub/approvals.html", safe="")
+        return f"{APP_URL}/auth/signin?callbackUrl={back}"
+
     def api_actions(self):
         """"לאשר ולבצע" / "לא עכשיו" לבקשת פעולה של איתן (מתן 18/11/2026). הלחיצה, מאחורי הכניסה עם המייל של מתן, היא
         ה"כן" הטרי - אבל רק לכרטיס במצב ready ורק בטביעת האצבע שבכרטיס (מה שמתן ראה). השרת רק רושם; המק מבצע."""
@@ -1635,7 +1646,9 @@ class Hub(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": "בקשה לא תקינה"})
         if decision not in ACTION_DECISIONS or (decision == "approve" and not ACTION_HASH_RE.fullmatch(h)):
             return self.send_json(400, {"error": "בקשה לא תקינה"})
-        if decision == "approve" and not approver_ok(email):
+        if decision == "approve":
+            email = self.approver()
+        if decision == "approve" and not email:
             return self.send_json(403, {"error": "אישור פעולות רק בכניסה עם המייל שלך דרך מערכת מדפסה, לא עם שם משתמש וסיסמה"})
         if not supa.config():
             return self.send_json(503, {"error": "חדר הצוות החי עוד לא מחובר"})
