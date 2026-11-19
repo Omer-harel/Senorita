@@ -736,6 +736,12 @@ def check_user(cookie_header, email_only=False):
     except (urllib.error.URLError, OSError, ValueError):
         return ("error", None)
     user = data.get("user") if isinstance(data.get("user"), dict) else data
+    # מערכת מדפסה עוטפת את התשובה: {"success": true, "data": {email, isActive, ...}} (ApiResponse). בלי זה המייל
+    # תמיד ריק, וכל כניסת Google נראתה כ"לא מחובר" (נמצא 19/11/2026).
+    if isinstance(user.get("data"), dict):
+        user = user["data"]
+        if isinstance(user.get("user"), dict):
+            user = user["user"]
     email = str(user.get("email") or "").strip().lower()
     if not email:
         result = ("signin", None)
