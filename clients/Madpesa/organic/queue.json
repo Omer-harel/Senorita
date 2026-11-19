@@ -474,8 +474,10 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-06T04:22:27+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-06T04:22:27+02:00",
+      "post_id": "2174545920120600",
+      "published_at": "2026-11-19T13:01:28+02:00"
     },
     {
       "key": "organic/2026-11-15#event-shirt-story",
@@ -490,8 +492,11 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-06T04:22:27+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-06T04:22:27+02:00",
+      "media_id": "18117158546162663",
+      "published_at": "2026-11-19T13:01:35+02:00",
+      "permalink": "https://www.instagram.com/stories/madpesa_workshop/4033796950155762911"
     },
     {
       "key": "organic/2026-11-18-rikma-reel#rikma-workshop-reel",
