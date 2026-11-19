@@ -417,7 +417,7 @@ def collect_organic_desk(client_dir, posts):
             y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
     missing = HEB_MONTHS[mo - 1] if len(plans) < 2 else None
     files = [x for x in inbox.rglob("*") if real_file(x)
-             and x.name not in ("README.md", WHAT_NEEDED)
+             and x.name not in ("README.md", WHAT_NEEDED) and not x.name.startswith("📌")
              and "used" not in x.relative_to(inbox).parts] if inbox.exists() else []
     refs = [x for x in files if "references" in x.relative_to(inbox).parts or x.name.lower().lstrip(".").startswith("reference")]
     shown = {t["date"] for pl in plans for t in pl["tiles"] if t["date"]}
