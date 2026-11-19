@@ -66,8 +66,8 @@ var money=l.status==='quote'||l.status==='won',has=l.note||l.deal_value_ils!=nul
 if(l.note)nt.push(e(l.note));if(l.deal_value_ils!=null)nt.push('<b>'+e(Number(l.deal_value_ils).toLocaleString('he-IL'))+' ₪</b>');
 if(nt.length)h+='<p class="nt">'+nt.join(' · ')+'</p>';
 h+='<div class="ft"><select class="stsel" data-move aria-label="מצב הפנייה">'+Object.keys(LST).map(function(k){return '<option value="'+k+'"'+(k===l.status?' selected':'')+'>'+LST[k]+'</option>';}).join('')+'</select>';
-h+='<button type="button" class="linkbtn ld-edit" data-edit>'+(has?'עריכה':'הערה')+(money?' וסכום':'')+'</button></div>';
-h+='<div class="row" data-fields hidden><input type="text" data-note value="'+e(l.note||'')+'" placeholder="הערה"><input type="number" inputmode="decimal" min="0" step="1" data-value value="'+e(l.deal_value_ils==null?'':l.deal_value_ils)+'" placeholder="סכום העסקה (₪)"'+(money?'':' hidden')+'><button type="button" class="btn ghost" data-save>שמירה</button></div><p class="msg" data-msg hidden></p></article>';return h;}
+h+='<button type="button" class="linkbtn ld-edit" data-edit>'+(has||l.name||l.phone?'עריכה':'פרטים והערה')+(money?' וסכום':'')+'</button></div>';
+h+='<div class="row" data-fields hidden><input type="text" data-name value="'+e(l.name||'')+'" placeholder="שם" autocomplete="off" maxlength="120"><input type="tel" data-phone value="'+e(l.phone||'')+'" placeholder="טלפון" dir="ltr" inputmode="tel" autocomplete="off" maxlength="40"><input type="text" data-note value="'+e(l.note||'')+'" placeholder="הערה"><input type="number" inputmode="decimal" min="0" step="1" data-value value="'+e(l.deal_value_ils==null?'':l.deal_value_ils)+'" placeholder="סכום העסקה (₪)"'+(money?'':' hidden')+'><button type="button" class="btn ghost" data-save>שמירה</button></div><p class="msg" data-msg hidden></p></article>';return h;}
 function ldBoard(items,now){var h='';Object.keys(LST).forEach(function(k){var col=items.filter(function(l){return l.status===k;}),shown=col.slice(0,LD_COL*(ldColPage[k]||1));
 h+='<section class="kb-col c-'+k+'" data-status="'+k+'" aria-label="'+LST[k]+'"><h3 class="kb-h">'+LST[k]+'<span class="n">'+col.length+'</span></h3>'+(shown.length?shown.map(function(l){return leadCard(l,now);}).join(''):'<p class="kb-empty">ריק</p>')+(shown.length<col.length?'<button type="button" class="btn ghost kb-more" data-col="'+k+'">עוד '+(col.length-shown.length)+'</button>':'')+'</section>';});
 ldL.innerHTML=h;ldMore.hidden=true;}
@@ -114,7 +114,7 @@ function ldFail(card,t){card.querySelectorAll('button').forEach(function(x){x.di
 if(ldL)ldL.addEventListener('click',function(ev){var mr=ev.target.closest('.kb-more');if(mr){ldColPage[mr.dataset.col]=(ldColPage[mr.dataset.col]||1)+1;ldDraw();return;}
 var card=ev.target.closest('.lead');if(!card)return;
 var ed=ev.target.closest('[data-edit]');if(ed){var f=card.querySelector('[data-fields]');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus();return;}
-if(ev.target.closest('[data-save]')){var v=card.querySelector('[data-value]').value.trim();saveLead(card,{note:card.querySelector('[data-note]').value,deal_value_ils:v===''?null:v});}});
+if(ev.target.closest('[data-save]')){var v=card.querySelector('[data-value]').value.trim();saveLead(card,{name:card.querySelector('[data-name]').value,phone:card.querySelector('[data-phone]').value,note:card.querySelector('[data-note]').value,deal_value_ils:v===''?null:v});}});
 if(ldL){ldL.addEventListener('change',function(ev){var s=ev.target.closest('[data-move]');if(!s||!s.value)return;var cd=s.closest('.lead');if(s.value===cd.dataset.status)return;saveLead(cd,{status:s.value});});
 /* גרירה בין עמודות (עכבר במחשב) */
 ldL.addEventListener('dragstart',function(ev){var c=ev.target.closest('.lead');if(!c||ldView!=='board'){ev.preventDefault();return;}ldDrag=c;c.classList.add('dragging');try{ev.dataTransfer.setData('text/plain',c.dataset.lead);ev.dataTransfer.effectAllowed='move';}catch(x){}});

@@ -21,7 +21,7 @@
 #   - לידים (docs/leads.md): POST /api/lead - הנתיב הציבורי היחיד. דפי הנחיתה (go.madpesa.co.il) שולחים אליו
 #     כל פנייה (טופס / וואטסאפ / טלפון) עם מקור הקמפיין ← טבלת leads. מוגן ב-Origin מורשה בלבד, 4KB, רשימת שדות
 #     סגורה, honeypot והגבלת קצב לפי IP (נשמר רק hash יומי). לא מחזיר שום דבר מהקלט.
-#     מאחורי הכניסה: GET /api/leads (רשימה), POST /api/leads/update (מצב/הערה/סכום), POST /api/leads/add (ליד ידני).
+#     מאחורי הכניסה: GET /api/leads (רשימה), POST /api/leads/update (מצב/שם/טלפון/הערה/סכום), POST /api/leads/add (ליד ידני).
 #   - הסטודיו (docs/organic-studio-plan.md, hub/studio.html): הפוסטים של מתן עצמו לפייסבוק ולאינסטגרם, מהטלפון.
 #     GET /api/studio (הלוח: הפוסטים שלו + תמונת המצב של הפוסטים של מאיה מהמק), POST /api/studio/post (שמירה /
 #     "לתזמון" / ביטול / מחיקה), GET /api/approvals (מרכז האישורים), POST /api/studio/week ("לתזמון" לחבילת שבוע של מאיה, 08/11/2026), POST /api/studio/upload (תמונה אחת עד 10MB, או סרטון עד 50MB לסטורי/ריל - גוף גולמי
@@ -1300,7 +1300,7 @@ class Hub(BaseHTTPRequestHandler):
         self.send_json(200, {"items": rows, "now": now_iso()})
 
     def api_leads_update(self):
-        """מתן מעדכן ליד מהטאב: מצב, הערה, סכום עסקה. מאחורי כניסה (read_json_body)."""
+        """מתן מעדכן ליד מהטאב: מצב, שם, טלפון, הערה, סכום עסקה. מאחורי כניסה (read_json_body)."""
         got = self.read_json_body()
         if got is None:
             return
@@ -1316,6 +1316,10 @@ class Hub(BaseHTTPRequestHandler):
             body.update(status=d["status"], status_changed_at=now_iso())
         if "note" in d:
             body["note"] = str(d.get("note") or "").strip()[:1000] or None
+        if "name" in d:      # פנייה מוואטסאפ מגיעה בלי פרטים - מתן משלים אותם מהשיחה
+            body["name"] = str(d.get("name") or "").strip()[:120] or None
+        if "phone" in d:
+            body["phone"] = str(d.get("phone") or "").strip()[:40] or None
         if "deal_value_ils" in d:
             v = d.get("deal_value_ils")
             if v in (None, ""):
