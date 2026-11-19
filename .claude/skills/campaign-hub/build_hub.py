@@ -277,6 +277,8 @@ def image_source(cell):
     need  - 📥 בלי חלופה: חייבים צילום ממתן (כתום).
     maybe - 📥 עם 🎨 או עם 'ואם לא/ואם אין': צילום אם יש, ואם לא - יעל (אפור).
     art / old / reel - 🎨 יעל תכין / 🖼️ תמונה קיימת / 🎬 ריל - לפי האימוג'י הראשון בתא."""
+    if "📂" in cell:   # לקוח שמעלה חומרים לגוגל דרייב משלו (לירז), בלי תיבה בריפו
+        return {"kind": "need", "label": "צילום מהדרייב"}
     has_in, has_art = "📥" in cell, "🎨" in cell
     fallback = re.search(r"ואם (לא|אין)|אם אין|אחרת", cell)
     path = re.search(r"`([^`]+)`", cell)
@@ -885,7 +887,9 @@ def plan_summary(pl):
     if got:
         rest.append(f"ל{he_m(got)} מהם הגיע חומר")
     if need:
-        rest.append("אחד מהם מחכה לצילום ממך" if need == 1 else f"{he_m(need)} מהם מחכים לצילום ממך")
+        drive = sum(1 for t in tiles if t["src"].get("label") == "צילום מהדרייב")
+        who = "לחומר מהדרייב" if drive and drive >= need else "לצילום ממך"
+        rest.append(f"אחד מהם מחכה {who}" if need == 1 else f"{he_m(need)} מהם מחכים {who}")
     q = len(pl["questions"])
     if q and pl["status"] != "approved":
         rest.append("למאיה יש שאלה אחת" if q == 1 else
