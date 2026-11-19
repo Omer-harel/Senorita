@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>מסך המטבח</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1F1814">
+<meta name="theme-color" content="#FFFDFA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
@@ -13,81 +13,86 @@
      נפתח בקישור סודי /k/<token> בלי כניסה. כל הנתונים דרך /api/kitchen עם אותו token. מתרענן לבד כל 4 שניות. -->
 <style>
   :root {
-    --espresso: #1F1814; --crema: #2A201B; --card: #33271F; --gold: #D4A574; --cream: #F3E6D6; --muted: #CDBBA7;
-    --line: rgba(243,230,214,.16); --danger: #F2A08F; --ok: #A9D1A0; --amber: #EBC078; --serif: 'Frank Ruhl Libre', serif;
-    color-scheme: dark;
+    /* the light palette of the ordering kiosk (19/11/2026): cream, paper, ink, copper. Column colours stay as fills under ink text. */
+    --bg: #F7EFE4; --paper: #FFFDFA; --card: #FFFFFF; --ink: #2A201B; --soft: #6B5646; --gold: #D4A574; --copper: #8A5A2B;
+    --line: #E6D8C6; --danger: #A8321F; --ok: #A9D1A0; --amber: #EBC078; --hold: #CDBBA7; --serif: 'Frank Ruhl Libre', serif;
+    color-scheme: light;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: rgba(42,32,27,.22) transparent; }
   html, body { margin: 0; height: 100%; }
-  body { background: var(--espresso); color: var(--cream); font-family: 'Assistant', sans-serif; font-size: 17px; line-height: 1.4; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; overflow: hidden; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Assistant', sans-serif; font-size: 17px; line-height: 1.4; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; overflow: hidden; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   [hidden] { display: none !important; }
-  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; border-radius: 6px; }
 
-  .top { flex: none; display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: var(--crema); border-bottom: 1px solid var(--line); }
-  .sticker { flex: none; width: 50px; height: 50px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold); display: grid; place-content: center; text-align: center; font-family: var(--serif); font-weight: 700; font-size: 10px; line-height: 1.05; letter-spacing: .06em; transform: rotate(-8deg); }
+  .top { flex: none; display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .mark { flex: none; width: 76px; height: 23px; color: var(--copper); }
   .top h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 24px; flex: 1; line-height: 1.1; }
-  .top h1 small { display: block; font-family: 'Assistant', sans-serif; font-weight: 400; font-size: 14.5px; color: var(--muted); }
-  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; font-size: 15.5px; white-space: nowrap; }
+  .top h1 small { display: block; font-family: 'Assistant', sans-serif; font-weight: 400; font-size: 14.5px; color: var(--soft); }
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; font-size: 15.5px; white-space: nowrap; }
   .chip svg { width: 18px; height: 18px; }
-  .chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+  .chip .dot { width: 10px; height: 10px; border-radius: 50%; background: #5E9E55; }
   .chip.bad { border-color: var(--danger); color: var(--danger); } .chip.bad .dot { background: var(--danger); }
-  .chip[aria-pressed="false"] { color: var(--muted); }
+  .chip[aria-pressed="false"] { color: var(--soft); }
   .clock { font-family: var(--serif); font-size: 24px; min-width: 62px; text-align: center; }
 
-  .notice { flex: none; margin: 0; padding: 9px 16px; background: #3A2A1E; color: var(--cream); font-weight: 600; text-align: center; border-bottom: 1px solid var(--line); }
+  .notice { flex: none; margin: 0; padding: 9px 16px; background: #F1DFC6; color: var(--ink); font-weight: 600; text-align: center; border-bottom: 1px solid var(--line); }
   .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 12px; }
-  .col { display: flex; flex-direction: column; min-height: 0; background: var(--crema); border-radius: 16px; border-top: 4px solid var(--c); }
-  .col[data-s="new"] { --c: var(--gold); } .col[data-s="preparing"] { --c: var(--amber); } .col[data-s="ready"] { --c: var(--ok); } .col[data-s="hold"] { --c: var(--muted); }
+  .col { display: flex; flex-direction: column; min-height: 0; background: var(--paper); border-radius: 16px; border: 1px solid var(--line); border-top: 5px solid var(--c); }
+  .col[data-s="new"] { --c: var(--gold); } .col[data-s="preparing"] { --c: var(--amber); } .col[data-s="ready"] { --c: var(--ok); } .col[data-s="hold"] { --c: var(--hold); }
   .col header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; }
   .col h2 { margin: 0; font-size: 20px; font-weight: 700; }
-  .col .n { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 16px; background: var(--c); color: var(--espresso); font-weight: 700; display: grid; place-items: center; }
+  .col .n { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 16px; background: var(--c); color: var(--ink); font-weight: 700; display: grid; place-items: center; }
   .col .cards { flex: 1; overflow-y: auto; padding: 4px 10px 12px; display: flex; flex-direction: column; gap: 10px; }
   .col.over { outline: 2px dashed var(--c); outline-offset: -4px; }
-  .none { color: var(--muted); text-align: center; padding: 22px 8px; font-size: 15.5px; }
+  .none { color: var(--soft); text-align: center; padding: 22px 8px; font-size: 15.5px; }
 
   .card { background: var(--card); border-radius: 14px; padding: 12px 12px 10px; border: 1px solid var(--line); }
   .card.fresh { animation: pulse 1.2s ease-in-out 4; }
   @keyframes pulse { 50% { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,165,116,.35); } }
   .card .hd { display: flex; align-items: center; gap: 10px; }
-  .card .no { flex: none; min-width: 52px; height: 52px; padding: 0 6px; border-radius: 50%; background: var(--c); color: var(--espresso); font-family: var(--serif); font-weight: 700; font-size: 26px; display: grid; place-items: center; }
+  .card .no { flex: none; min-width: 52px; height: 52px; padding: 0 6px; border-radius: 50%; background: var(--c); color: var(--ink); font-family: var(--serif); font-weight: 700; font-size: 26px; display: grid; place-items: center; }
   .card .who { flex: 1; min-width: 0; }
   .card .who b { display: block; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .card .who span { color: var(--muted); font-size: 14.5px; }
+  .card .who span { color: var(--soft); font-size: 14.5px; }
   .card .who span.late { color: var(--danger); font-weight: 700; }
   .badge { flex: none; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 14.5px; font-weight: 700; }
-  .badge.in { border-color: var(--gold); color: var(--gold); }
+  .badge.in { border-color: var(--copper); color: var(--copper); }
   .card ul { list-style: none; margin: 10px 0 0; padding: 0; }
   .card li { padding: 5px 0; border-top: 1px solid var(--line); font-size: 18px; font-weight: 600; }
-  .card li small { display: block; color: var(--amber); font-size: 15.5px; font-weight: 600; }
-  .card .note { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(235,192,120,.14); color: var(--amber); font-weight: 600; font-size: 16px; }
-  .card .pay { margin: 8px 0 0; font-size: 15.5px; color: var(--muted); }
+  .card li small { display: block; color: var(--copper); font-size: 15.5px; font-weight: 600; }
+  .card .note { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #F6E7CF; color: var(--ink); font-weight: 600; font-size: 16px; }
+  .card .pay { margin: 8px 0 0; font-size: 15.5px; color: var(--soft); }
   .card .pay.due { color: var(--danger); font-weight: 700; }
   .card .btns { display: flex; gap: 8px; margin-top: 10px; }
-  .card .main { flex: 1; min-height: 50px; border-radius: 12px; background: var(--c); color: var(--espresso); font-weight: 700; font-size: 17.5px; }
-  .card .more { flex: none; width: 50px; min-height: 50px; border-radius: 12px; border: 1.5px solid var(--line); display: grid; place-items: center; }
+  .card .main { flex: 1; min-height: 50px; border-radius: 12px; background: var(--c); color: var(--ink); font-weight: 700; font-size: 17.5px; }
+  .card .more { flex: none; width: 50px; min-height: 50px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--paper); display: grid; place-items: center; }
   .card .more svg { width: 22px; height: 22px; }
   .card[draggable="true"] { cursor: grab; }
   .card.busy { opacity: .5; pointer-events: none; }
 
-  dialog { border: 0; padding: 0; width: min(92vw, 460px); max-height: 88vh; background: var(--crema); color: var(--cream); border-radius: 20px; overflow: auto; }
-  dialog::backdrop { background: rgba(10,7,5,.72); }
+  dialog { border: 0; padding: 0; width: min(92vw, 460px); max-height: 88vh; background: var(--paper); color: var(--ink); border-radius: 20px; overflow: auto; }
+  dialog::backdrop { background: rgba(42,32,27,.55); }
   .sheet { padding: 18px; }
   .sheet h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 26px; }
-  .sheet p { margin: 0 0 12px; color: var(--muted); }
-  .sheet .opt { display: block; width: 100%; min-height: 54px; margin-top: 8px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--line); font-weight: 700; text-align: start; }
+  .sheet p { margin: 0 0 12px; color: var(--soft); }
+  .sheet .opt { display: block; width: 100%; min-height: 54px; margin-top: 8px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-weight: 700; text-align: start; }
   .sheet .opt.warn { border-color: var(--danger); color: var(--danger); }
-  .sheet .opt.close { text-align: center; color: var(--muted); }
+  .sheet .opt.close { text-align: center; color: var(--soft); }
   .hist li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); list-style: none; }
   .hist ul { margin: 0; padding: 0; }
   .hist button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; font-size: 15px; }
 
-  .start { position: fixed; inset: 0; z-index: 20; background: var(--espresso); display: grid; place-content: center; text-align: center; padding: 24px; gap: 14px; }
-  .start .sticker { width: 110px; height: 110px; font-size: 20px; margin: 0 auto; }
+  .start { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: grid; place-content: center; text-align: center; padding: 24px; gap: 14px; }
+  .start .brand { color: var(--copper); line-height: 1.1; }
+  .start .brand svg { width: 132px; height: 40px; display: block; margin: 0 auto; }
+  .start .brand svg path { stroke-dasharray: 260; animation: drawline 2s ease-out both; }
+  .start .brand b { font-family: var(--serif); font-weight: 500; letter-spacing: .16em; font-size: 28px; }
+  @keyframes drawline { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
   .start h2 { margin: 6px 0 0; font-family: var(--serif); font-size: 34px; }
-  .start p { margin: 0; color: var(--muted); max-width: 420px; }
-  .start button { justify-self: center; min-height: 64px; padding: 0 40px; border-radius: 999px; background: var(--gold); color: var(--espresso); font-weight: 700; font-size: 21px; }
-  .toast { position: fixed; z-index: 30; inset-inline: 0; bottom: 18px; margin-inline: auto; width: max-content; max-width: 90vw; padding: 12px 20px; border-radius: 999px; background: var(--cream); color: var(--espresso); font-weight: 700; }
+  .start p { margin: 0; color: var(--soft); max-width: 420px; }
+  .start button { justify-self: center; min-height: 64px; padding: 0 40px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 21px; }
+  .toast { position: fixed; z-index: 30; inset-inline: 0; bottom: 18px; margin-inline: auto; width: max-content; max-width: 90vw; padding: 12px 20px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; }
 
   @media (max-width: 899px) {
     .board { grid-template-columns: repeat(4, 86vw); overflow-x: auto; scroll-snap-type: x mandatory; }
@@ -99,7 +104,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="sticker" lang="en" aria-hidden="true">LIRAZ<br>SWISA</div>
+  <svg class="mark" viewBox="0 0 132 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 32 C 22 32, 34 24, 50 25 C 56 26, 61 29, 66 34 C 57 25, 49 16, 55 9 C 60 3, 66 7, 66 12 C 66 7, 72 3, 77 9 C 83 16, 75 25, 66 34 C 71 29, 76 26, 82 25 C 98 24, 110 32, 130 32"/></svg>
   <h1><span id="title">המטבח</span><small id="sub"></small></h1>
   <button type="button" class="chip" id="histBtn">נמסרו היום: <b id="histN">0</b></button>
   <button type="button" class="chip" id="soundBtn" aria-pressed="true">
@@ -122,7 +127,7 @@
 <dialog id="histDlg" aria-labelledby="histTitle"><div class="sheet hist"><h2 id="histTitle">נמסרו ובוטלו היום</h2><ul id="histList"></ul><button type="button" class="opt close" data-close>לסגור</button></div></dialog>
 
 <div class="start" id="start">
-  <div class="sticker" lang="en" aria-hidden="true">LIRAZ<br>SWISA</div>
+  <div class="brand"><svg viewBox="0 0 132 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 32 C 22 32, 34 24, 50 25 C 56 26, 61 29, 66 34 C 57 25, 49 16, 55 9 C 60 3, 66 7, 66 12 C 66 7, 72 3, 77 9 C 83 16, 75 25, 66 34 C 71 29, 76 26, 82 25 C 98 24, 110 32, 130 32"/></svg><b lang="en">LIRAZ SWISA</b></div>
   <h2>מסך המטבח</h2>
   <p>לחיצה אחת מפעילה את הצליל להזמנות חדשות ומשאירה את המסך דולק.</p>
   <button type="button" id="startBtn">להתחיל</button>
