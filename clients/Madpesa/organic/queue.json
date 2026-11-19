@@ -555,6 +555,62 @@
       "video": "clients/Madpesa/organic/2026-11-22/reel-brand-film-b-v2.mp4",
       "cover": "clients/Madpesa/organic/2026-11-22/reel-brand-film-b-v2-cover.jpg",
       "share_to_feed": true
+    },
+    {
+      "key": "organic/2026-11-24-studio-bags#studio-bags",
+      "week": "organic/2026-11-24-studio-bags",
+      "post": "studio-bags",
+      "name": "תיקי בד לסטודיו (קרוסלה)",
+      "platform": "instagram",
+      "kind": "post",
+      "time": "2026-11-24T12:30",
+      "images": [
+        "clients/Madpesa/organic/2026-11-24-studio-bags/post-conference-bag-1.jpg",
+        "clients/Madpesa/organic/2026-11-24-studio-bags/post-conference-bag-2.jpg",
+        "clients/Madpesa/organic/2026-11-24-studio-bags/post-conference-bag-3.jpg",
+        "clients/Madpesa/organic/2026-11-24-studio-bags/post-conference-bag-4.jpg"
+      ],
+      "caption": "שחור עם לבן, שמנת עם חום. ככה יצאו מהסדנה תיקי הבד שהדפסנו לסטודיו פילאטיס. 👜\n\nעל התיק השחור הלוגו מודפס בלבן, נקי וברור.\n\nעל הבהיר הוא בגווני חום, שמתאימים לשלט שתלוי אצלם על הקיר.\n\nבשני הצבעים הלוגו במידה, באמצע התיק, ויושב על הבד כמו חלק ממנו.\n\nזה בדיוק מסוג המוצרים שאנחנו אוהבים למתג.\n\nהחליקו ←\n\nיש לכם סטודיו או עסק עם לוגו? שלחו לנו אותו בדיירקט ונחזור עם הדמיה.\n\n#מהסדנה #תיקבד #מיתוגלעסקים #הדפסה #ToteBag",
+      "alt_text": [
+        "שני תיקי בד בהירים בצבע שמנת, מקופלים שטוחים על משטח מרופד בחום כהה, ועל כל אחד לוגו מודפס בגווני חום. מאחוריהם מכשירי פילאטיס מעץ בהיר עם רצועות שחורות, קשת מוארת באור חם, ודלת זכוכית שיוצאת למרפסת עם שולחן וכיסאות.",
+        "שני תיקי בד בהירים בצבע שמנת, עם ידיות רחבות באותו צבע, על משטח מרופד בחום כהה. אחד עומד מאחור והשני מונח באלכסון לפניו, ועל שניהם לוגו מודפס בגווני חום. ברקע הסטודיו: קשת לבנה עם תאורה חמה מאחוריה, פסי תאורה בתקרה, וחלונות גדולים עם עצים ירוקים ושמיים כחולים.",
+        "תיק בד שחור עם ידיות שחורות תלוי על קולב עומד שחור, ועליו לוגו מודפס בלבן. מעליו, על הקולב, תלויים תיקים בהירים. ברקע קיר בהיר עם השלט של הסטודיו באותיות חומות, ומשמאל ספה אפורה כהה עם כרית.",
+        "שני תיקי בד עם ידיות ארוכות מונחים זה לצד זה על ספה שחורה מרופדת. משמאל תיק שחור, ועליו לוגו מודפס בלבן. מימין תיק בהיר בצבע שמנת, ועליו לוגו מודפס בגווני חום. מאחורי הספה קיר בהיר ועליו השלט של הסטודיו באותיות גדולות בחום כהה, ובקצה הימני קולב עומד שתלוי עליו תיק בהיר."
+      ],
+      "status": "pending",
+      "confirmed_at": "2026-11-19T11:30:04+02:00"
+    },
+    {
+      "key": "organic/2026-11-24-studio-bags#studio-bags-story",
+      "week": "organic/2026-11-24-studio-bags",
+      "post": "studio-bags-story",
+      "name": "סטורי: תיקי בד לסטודיו",
+      "platform": "facebook",
+      "kind": "story",
+      "time": "2026-11-24T13:00",
+      "images": [
+        "clients/Madpesa/organic/2026-11-24-studio-bags/story-conference-bag.jpg"
+      ],
+      "caption": "",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-19T11:30:04+02:00"
+    },
+    {
+      "key": "organic/2026-11-24-studio-bags#studio-bags-story",
+      "week": "organic/2026-11-24-studio-bags",
+      "post": "studio-bags-story",
+      "name": "סטורי: תיקי בד לסטודיו",
+      "platform": "instagram",
+      "kind": "story",
+      "time": "2026-11-24T13:00",
+      "images": [
+        "clients/Madpesa/organic/2026-11-24-studio-bags/story-conference-bag.jpg"
+      ],
+      "caption": "",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-19T11:30:04+02:00"
     }
   ]
 }
