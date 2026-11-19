@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>התוכנית החודשית - לירז סויסה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#2EC4C9;--b600:#21A9AE;--b700:#7FE3E6;--accent:#FF9F1C;--a700:#FFC170;--on-accent:#1B1206;
+--bg:#0B1418;--bg2:#111E23;--ink:#F5F7F8;--soft:#C9D1D6;--muted:#8B959C;--line:rgba(255,255,255,.09);
+--edge:rgba(255,255,255,.12);
+/* הכרעת מתן 05/11/2026: כרטיסים בשקיפות 15% (אטימות .85) כדי שהרקע ייראה מעט, ורקע הסוכנים מטושטש */
+--panel-a:.85;--bg-o:.7;--bg-blur:7px;
+--glass:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),rgba(17,30,35,var(--panel-a))}
+*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:dark}
+body{font-family:"Heebo","Assistant",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--brand)}a:hover{color:#7FE3E6}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.skip-link{position:absolute;inset-inline-start:16px;top:-60px;background:var(--accent);color:#fff;padding:8px 12px;z-index:30;border-radius:8px}.skip-link:focus{top:12px}
+.num{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}
+svg.ni{inline-size:20px;block-size:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* זכוכית */
+.panel{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+border:1px solid var(--edge);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 40px rgba(0,0,0,.35);padding:22px 24px}
+/* רקע: התמונה של דף השער, חלשה, עם מעבר לכהה */
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg)}
+.bg::before{content:"";position:absolute;inset:-24px;background:url("/machine/assets/portal-hero-desktop.jpg") left center/cover no-repeat;opacity:var(--bg-o);filter:blur(var(--bg-blur)) saturate(1.1)}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(11,20,24,.6) 0%,rgba(11,20,24,.25) 55%,rgba(11,20,24,.35))}
+.bg.glow::before{background:radial-gradient(60% 50% at 15% 0%,rgba(46,196,201,.18),transparent 70%),radial-gradient(40% 40% at 85% 100%,rgba(255,159,28,.10),transparent 70%);opacity:1}
+.bg.glow::after{display:none}
+/* פס עליון: לוגו, שם הדף, חזרה לדף הראשי - בלי קישורים לדפים אחרים */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(11,20,24,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-block-end:1px solid var(--line)}
+.topbar .in{max-inline-size:1320px;margin-inline:auto;padding:12px 24px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand img{block-size:30px;inline-size:auto;display:block}
+.brandText{font-weight:800;font-size:18px;white-space:nowrap}
+.here{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:var(--ink);padding-inline-start:16px;border-inline-start:1px solid var(--line)}
+.here svg{color:var(--brand)}
+.upd{font-size:13px;color:var(--muted);white-space:nowrap;margin-inline-start:auto}
+.back{display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding:0 18px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;
+border:1.5px solid rgba(46,196,201,.55);background:rgba(11,20,24,.5);transition:border-color .2s,box-shadow .2s;white-space:nowrap}
+.back:hover{color:var(--ink);border-color:var(--brand);box-shadow:0 0 18px rgba(46,196,201,.35)}
+@media (max-width:760px){.bg::before{background-image:url("/machine/assets/portal-hero-mobile.jpg");background-position:center top}}
+@media (max-width:700px){.topbar .in{padding:10px 16px;gap:10px}.brand img{block-size:26px}.upd{display:none}.here{font-size:16px;padding-inline-start:10px;margin-inline-end:auto}
+.back{padding:0 14px}.back span{display:none}.back::after{content:"לראשי";font-size:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.wrap{max-inline-size:1320px;margin-inline:auto;padding-inline:24px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;padding:6px 10px 6px 12px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.st svg{inline-size:14px;block-size:14px;flex:none}
+.st-ok,.st-resolved{background:rgba(46,196,201,.12);color:#7FE3E6;border-color:rgba(46,196,201,.35)}
+.st-warning{background:rgba(255,159,28,.14);color:#FFC170;border-color:rgba(255,159,28,.45)}
+.st-problem{background:var(--accent);color:var(--on-accent)}.st-unknown{color:var(--soft);border:1px dashed rgba(255,255,255,.28)}
+.note{font-size:13px;color:var(--muted);margin-block-start:8px}
+.av{border-radius:50%;background:rgba(255,255,255,.9);flex:none}
+h1.say{font-size:clamp(28px,3.4vw,44px);font-weight:900;line-height:1.15;letter-spacing:-.015em;max-inline-size:24ch}
+h2{font-size:17px;font-weight:800;margin-block-end:14px;display:flex;align-items:center;gap:8px}
+.alert{display:inline-flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 16px;border-radius:14px;border:1px solid rgba(255,159,28,.45);background:rgba(255,159,28,.08)}
+.alert.calm{border-color:rgba(46,196,201,.35);background:rgba(46,196,201,.07)}
+.chartbox{position:relative}.chart{display:block;inline-size:100%;block-size:auto;margin-block-end:8px;overflow:visible}
+.chart .day{cursor:pointer;outline:none}.chart .day:hover rect:not(.hit),.chart .day:focus rect:not(.hit){filter:brightness(1.25) drop-shadow(0 0 6px currentColor)}
+.chart .day:focus .hit{fill:rgba(46,196,201,.08)}
+.tip{position:absolute;top:18px;transform:translateX(-50%);direction:rtl;background:#F5F7F8;color:#0B1418;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft)}
+.key i{display:inline-block;inline-size:12px;block-size:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.tbl{margin-block-start:10px;font-size:14px}.tbl summary{cursor:pointer;color:var(--brand);font-weight:700}
+.tbl table{border-collapse:collapse;margin-block-start:8px;min-inline-size:280px}.tbl th,.tbl td{padding:5px 10px;border-block-end:1px solid var(--line);text-align:start}
+.tbl th{font-weight:500;color:var(--muted);font-size:13px}.tbl td.num{text-align:end}
+.agents,.camps,.fixed{list-style:none}
+.agents li{display:grid;grid-template-columns:36px 130px 1fr 70px;gap:12px;align-items:center;padding-block:9px;border-block-end:1px solid var(--line)}
+.agents li:last-child,.camps li:last-child,.fixed li:last-child{border:0}
+.agents .who b{display:block;font-weight:800;line-height:1.2}.agents .who small{color:var(--muted);font-size:13px}
+.agents .bar{block-size:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}.agents .bar i{display:block;block-size:100%;background:var(--brand);border-radius:4px;box-shadow:0 0 12px rgba(46,196,201,.6)}
+.agents .rest{grid-template-columns:1fr 70px}.agents .num{text-align:end;font-weight:700}
+.camps li,.fixed li{display:flex;justify-content:space-between;gap:12px;padding-block:8px;border-block-end:1px solid var(--line);font-size:15px}
+.fixed small{font-size:12.5px}
+.cap{margin-block-end:16px}.capt{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.meter{block-size:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;margin-block:7px 2px}
+.meter i{display:block;block-size:100%;background:var(--brand);border-radius:4px;box-shadow:0 0 12px rgba(46,196,201,.6)}
+.meter.m-warning i{background:var(--accent);box-shadow:0 0 12px rgba(255,159,28,.6)}.meter.m-problem i{background:#FF6B3D}
+.incs{list-style:none;display:grid;gap:10px}.incs li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.incs li.problem{border-color:rgba(255,159,28,.5)}.incs.done b{font-weight:500;color:var(--soft)}
+.sub{font-size:14px;font-weight:700;margin-block:18px 8px;color:var(--soft)}
+.incs b{display:block}.incs span{display:block;font-size:14px;color:var(--soft)}.incs .fix{color:var(--brand);margin-block-start:2px}
+.health{inline-size:100%;border-collapse:collapse;font-size:15px}.health th,.health td{padding:10px 6px;border-block-end:1px solid var(--line);text-align:start;vertical-align:middle}
+.health tr:last-child th,.health tr:last-child td{border:0}
+.health th small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+footer{font-size:13px;color:var(--muted);padding-block:18px 32px}
+@media (max-width:900px){.agents li{grid-template-columns:36px 1fr 64px}.agents .bar{display:none}
+.health td.muted{display:block;padding-block-start:0;border:0}.health tr{display:grid;grid-template-columns:1fr auto;border-block-end:1px solid var(--line)}.health th,.health td{border:0}}
+
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:30px 20px}
+.head h1{font-size:30px;font-weight:900}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-block-end:16px}
+.kpi{padding:18px 20px;display:grid;gap:4px}
+.kpi .l{font-size:14px;color:var(--soft)}.kpi .v{font-size:34px;font-weight:900;line-height:1.1;letter-spacing:-.01em}
+.kpi.hot .v{color:var(--accent)}.kpi .meter{margin-block:8px 0}
+.kpi::after{content:"";position:absolute;inset-inline-end:-30%;bottom:-60%;inline-size:70%;block-size:100%;border-radius:50%;filter:blur(26px);background:rgba(46,196,201,.35);opacity:.45;pointer-events:none}
+.kpi.hot::after{background:rgba(255,159,28,.4)}
+.kpi{overflow:hidden}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.span2{grid-column:span 2}.span3{grid-column:1/-1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.ht{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.035);display:grid;gap:6px}
+.ht b{font-size:15px}.ht small{font-size:13px;color:var(--muted)}.ht .d{font-size:13px;color:var(--soft)}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:1fr}.span2{grid-column:auto}.kpi .v{font-size:28px}}
+
+img{display:block;max-inline-size:100%}
+a{font-weight:700;text-underline-offset:3px}
+summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:3px}
+.sec{margin-block-start:16px}
+.now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;padding:20px}
+.now-shot img{inline-size:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 45%;border-radius:14px}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--soft)}
+.status::before{content:"";inline-size:10px;block-size:10px;border-radius:50%;background:var(--muted)}
+.status.on{color:var(--b700)}.status.on::before{background:var(--brand);box-shadow:0 0 10px var(--brand)}
+.now-body h2{margin-block-start:4px;font-size:40px;line-height:1.08;font-weight:900;letter-spacing:-.6px;max-inline-size:16ch}
+.now .meta{margin-block-start:8px;font-size:15px;color:var(--soft)}
+.posts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-block-start:16px}
+.posts li{list-style:none;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.posts b{display:block;font-size:22px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.posts span{display:block;font-size:13.5px;color:var(--soft);line-height:1.35}
+.posts.extras li{background:transparent;border-style:dashed}
+.state,.posts .state{display:block;font-size:12.5px;font-weight:700;color:var(--b700);margin-block-start:6px}
+.state.warn,.posts .state.warn{color:var(--accent)}
+.next{margin-block-start:14px;font-size:15.5px;color:var(--soft)}.next strong{font-weight:700;color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-block-start:10px;font-size:15px}
+.links a,.links span{padding-block:6px}.links span{color:var(--muted)}
+.block h2,.off h2{font-size:19px;font-weight:900}
+.block h2+p,.off h2+p{font-size:14.5px;color:var(--muted);margin-block-end:4px}
+.rows{list-style:none;margin-block-start:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rows li{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.rows img{inline-size:72px;block-size:72px;object-fit:cover;border-radius:10px}
+.rows h3{font-size:16.5px;font-weight:700;line-height:1.3}
+.rows p{font-size:14.5px;line-height:1.45;color:var(--soft)}
+.rows .links{margin-block-start:2px;font-size:14px;gap:0 14px}
+.rows .links a,.rows .links span{padding-block:4px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-block-start:16px;align-items:start}
+.list{list-style:none;margin-block-start:10px}
+.list li{display:flex;justify-content:space-between;gap:16px;padding-block:10px;border-block-start:1px solid var(--line);font-size:15px}
+.list li span:last-child{color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.list li.total{font-weight:900}
+.bar{block-size:8px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;margin-block-start:6px}
+.bar span{display:block;block-size:100%;background:var(--brand);box-shadow:0 0 10px rgba(46,196,201,.6)}
+.credit{padding-block:10px;border-block-start:1px solid var(--line);font-size:15px}
+.team{list-style:none;margin-block-start:10px}
+.team li{padding-block:8px;border-block-start:1px solid var(--line);font-size:15px;color:var(--soft)}
+.team b{color:var(--ink)}
+.asks{margin-block-start:12px;font-size:15px;color:var(--soft)}
+code{font-size:14px;background:rgba(255,255,255,.08);color:var(--soft);padding:1px 6px;border-radius:4px}
+details.arch{margin-block-start:16px;padding-block:14px}
+summary{cursor:pointer;font-weight:700}
+details ul{margin-block-start:8px;padding-inline-start:20px;color:var(--soft)}
+@media(max-width:900px){.now{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px}.now-shot img{aspect-ratio:16/10}
+.now-body h2{font-size:30px}.rows,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{inline-size:20px;block-size:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.g{inline-size:11px;block-size:11px;flex:none}
+.plan{scroll-margin-block-start:80px;margin-block-start:16px}
+.band{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 40px}
+.band.hot{border-color:rgba(255,159,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 30px rgba(255,159,28,.2),0 14px 40px rgba(0,0,0,.35)}
+.band h2{display:flex;align-items:center;gap:10px;font-size:28px;line-height:1.12;font-weight:900;letter-spacing:-.5px}
+.band.hot h2{color:var(--accent)}
+.band h2 svg{inline-size:28px;block-size:28px;flex:none}
+.band p{margin-block-start:8px;font-size:16px;max-inline-size:52ch;color:var(--soft)}
+.band .links{flex:none;max-inline-size:44%;justify-content:end;margin:0}
+.body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;margin-block-start:16px}
+.feed{padding:4px 20px 20px}
+.week{margin-block-start:16px}
+.week h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:17px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.week h3 span{font-size:14.5px;font-weight:500;color:var(--soft)}
+.tiles{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block-start:8px}
+.tile{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:12px;
+background:rgba(46,196,201,.10);border:1px solid rgba(46,196,201,.28)}
+.tile .when{font-size:14px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--soft)}
+.tile .what{display:block;font-size:19px;font-weight:900;line-height:1.12;letter-spacing:-.2px;color:var(--ink);text-decoration:none}
+.tile .aud{display:flex;align-items:center;gap:5px;margin-block-start:4px;font-size:14px;color:var(--soft);line-height:1.2}
+.tile .src{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:var(--b700);line-height:1.2}
+.tile .due{display:block;font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.tile.need{background:rgba(255,159,28,.05);border:2px dashed rgba(255,159,28,.75)}
+.tile.need .src{color:var(--accent)}
+.tile.maybe{background:rgba(255,255,255,.04);border-color:var(--line)}
+.tile.maybe .src{color:var(--soft)}
+.tile.got{background:rgba(46,196,201,.06);border:2px solid var(--brand);box-shadow:0 0 16px rgba(46,196,201,.2)}
+.tile.img{padding:0;background:#000;border-color:var(--line);color:#fff}
+.tile.img img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 85%}
+.tile.img .over{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:12px;
+background:linear-gradient(to bottom,rgba(11,20,24,.65),rgba(11,20,24,0) 32%,rgba(11,20,24,0) 46%,rgba(11,20,24,.9))}
+.tile.img .when,.tile.img .aud,.tile.img .src{color:#fff}
+.tile .st{align-self:flex-start;margin-block-start:6px;padding:3px 9px;border-radius:999px;background:rgba(11,20,24,.82);border:1px solid rgba(46,196,201,.5);color:var(--b700);font-size:13px;font-weight:700;line-height:1.35}
+.tile .st.warn{color:var(--accent);border-color:rgba(255,159,28,.6)}
+.tile a.what::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.tile .hit{position:absolute;inset:0;z-index:2;border:0;border-radius:inherit;background:transparent;cursor:pointer}
+.tile .hit:hover{background:rgba(255,255,255,.05)}
+.tile .hit:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.pd{margin:auto;inline-size:min(560px,calc(100vw - 32px));max-block-size:calc(100dvh - 48px);padding:0;border:1px solid var(--edge);border-radius:16px;
+background:var(--bg2);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.pd::backdrop{background:rgba(4,10,12,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pd-in{position:relative;padding:22px 22px 24px}
+.pd .x{position:absolute;inset-block-start:10px;inset-inline-end:10px;inline-size:40px;block-size:40px;border:0;border-radius:10px;background:transparent;color:var(--soft);font-size:28px;line-height:1;cursor:pointer}
+.pd .x:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+.pd-when{font-size:14px;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.pd h3{margin-block:4px 14px;padding-inline-end:36px;font-size:22px;font-weight:900;line-height:1.25}
+.pd .pic{display:block;inline-size:100%;max-block-size:280px;object-fit:cover;border-radius:12px;margin-block-end:14px}
+.pd .chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-block-end:14px}
+.pd .chips li{padding:4px 10px;border-radius:999px;background:rgba(46,196,201,.08);border:1px solid rgba(46,196,201,.28);font-size:14px;line-height:1.4}
+.pd .chips b{font-weight:700;color:var(--b700);margin-inline-end:6px}
+.pd dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15.5px;line-height:1.5}
+.pd dt{font-weight:700;color:var(--soft);white-space:nowrap}
+.pd dd{margin:0}
+.pd dd a{color:var(--b700)}
+.pd .btn{display:inline-flex;align-items:center;gap:8px;margin-block-start:16px;min-block-size:44px;padding:10px 16px;border-radius:10px;background:var(--brand);color:#06262a;font-weight:800;text-decoration:none}
+.pd .btn .i{inline-size:18px;block-size:18px}
+.pd .brief{margin-block-start:20px;padding-block-start:16px;border-block-start:1px solid var(--line);font-size:15px;line-height:1.6}
+.pd .brief h4{font-size:16px;font-weight:900;margin-block-end:8px}
+.pd .brief h5{font-size:15px;font-weight:800;margin-block:10px 4px}
+.pd .brief ul{padding-inline-start:18px;margin-block:2px}
+.pd .brief li{margin-block:3px}
+.pd .brief p{margin-block:6px}
+.pd .brief .from{font-size:13px;color:var(--muted)}
+.pd .nobrief{margin-block-start:18px;font-size:14.5px;color:var(--soft)}
+.tile a.what:focus-visible{outline:none}
+.tile a.what:focus-visible::after{outline:3px solid var(--accent);outline-offset:-3px}
+.tile a.what:hover{text-decoration:underline}
+.side h3,.side .split{font-size:16px}
+.queued{padding-block-end:14px;margin-block-end:4px;border-block-end:1px solid var(--line)}
+.queued h3{font-size:16px;font-weight:900}
+.queued h3 span{font-size:14px;font-weight:400;color:var(--soft)}
+.mini{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block-start:10px}
+.mini a,.mini .q{display:block;color:var(--soft);font-weight:400;text-decoration:none}
+.mini img{inline-size:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.05)}
+.mini span{display:block;margin-block-start:3px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+.mini span.warn{color:var(--accent);font-weight:700}
+.split{margin-block-start:14px;font-size:15px;color:var(--soft)}
+.split b{color:var(--ink)}
+.side .key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin-block-start:6px;font-size:14px;color:var(--soft)}
+.side .key li{display:flex;align-items:center;gap:6px}
+.plan details{margin-block:14px 0;border-block-start:1px solid var(--line);padding-block:12px 0}
+.plan summary{font-size:17px;font-weight:900}
+.plan summary span{font-size:14px;font-weight:400;color:var(--muted)}
+.plan details ol,.plan details ul{margin-block-start:8px;padding-inline-start:22px;font-size:15px;color:var(--soft)}
+.plan details ul{list-style:none;padding-inline-start:0}
+.plan details li{padding-block:5px}
+.plan details li b{color:var(--ink)}
+.plan .note{margin-block-start:14px;font-size:15px;color:var(--soft)}
+@media(max-width:900px){.band{display:block}.band h2{font-size:24px}.band .links{max-inline-size:none;justify-content:start;margin-block-start:8px}
+.body{grid-template-columns:minmax(0,1fr)}.feed{padding:2px 12px 14px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:8px;border-radius:10px}
+.tile.img{padding:0}.tile.img .over{padding:8px}.tile .what{font-size:15px}.tile .when,.tile .aud,.tile .src,.tile .due,.tile .st{font-size:12.5px}
+.tile.img .src{display:none}}
+
+@media (max-width:640px){.wrap{padding-inline:16px}}
+.sh{padding-block:28px 6px}
+.sh .eyebrow{font-size:14px;font-weight:700;color:var(--b700)}
+.sh h1{font-size:clamp(28px,6vw,40px);font-weight:900;line-height:1.1}
+.sp{margin-block-start:14px}
+.intro{padding:18px 20px;font-size:16px;line-height:1.6}
+.intro .tips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin-block:12px 4px}
+.intro .tips li{padding:4px 10px;border-radius:999px;background:rgba(46,196,201,.08);border:1px solid rgba(46,196,201,.28);font-size:14px}
+.intro .btn{display:inline-flex;align-items:center;gap:8px;margin-block-start:12px;min-block-size:44px;padding:10px 16px;border-radius:10px;
+background:var(--brand);color:#06262a;font-weight:800;text-decoration:none}
+.intro .btn .i{inline-size:18px;block-size:18px}
+.sp .feed h2{font-size:22px;font-weight:900;padding-block-start:16px}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="ic-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="ic-brush" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L11 18l-5-5z"/><path d="M6 13c-2 0-3 1.5-3 3.5V20h3.5C8.5 20 10 19 10 17"/></symbol>
+<symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+<symbol id="ic-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></symbol>
+<symbol id="ic-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" style="fill:var(--brand)"/><path d="M6.5 12.5l3.8 3.8L17.5 8.8" style="fill:none;stroke:#0B1418" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="aud-gen" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="aud-big" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" fill="currentColor"/></symbol>
+<symbol id="aud-small" viewBox="0 0 12 12"><path d="M6 .5 11.5 6 6 11.5.5 6z" fill="currentColor"/></symbol>
+<symbol id="aud-tech" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="currentColor"/></symbol>
+<symbol id="aud-gov" viewBox="0 0 12 12"><path d="M6 .8 11.5 11H.5z" fill="currentColor"/></symbol>
+<symbol id="aud-res" viewBox="0 0 12 12"><rect x=".5" y="3" width="11" height="6" fill="currentColor"/></symbol>
+<symbol id="aud-edu" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="aud-sec" viewBox="0 0 12 12"><path d="M6 11.2.5 1h11z" fill="currentColor"/></symbol>
+</svg>
+<div class="bg glow" aria-hidden="true"></div>
+<header class="wrap head sh"><p class="eyebrow">לירז סויסה</p><h1>התוכנית החודשית</h1></header>
+<main id="main">
+<section class="wrap sp"><div class="panel intro"><p>כאן כל הפוסטים של החודש. בכל פוסט כתוב מה לצלם ועד איזה יום להעלות לדרייב, לתיקייה של אותו שבוע. מה שמגיע - אנחנו הופכים לפוסט מוכן: תמונות, סטורי, ריל וטקסט.</p><ul class="tips"><li>טלפון עומד, באור יום</li><li>סרטון קצר, 10-20 שניות, בלי לדבר</li><li>לא צריך לביים - רק מה שממילא קורה אצלך</li><li>ילדים רק באישור ההורים, ועדיף בלי פנים</li></ul><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקיית החומרים בדרייב</a></div></section>
+<section class="wrap sp" aria-labelledby="m-2026-12"><div class="panel feed"><h2 id="m-2026-12">דצמבר</h2><p class="muted">15 פוסטים. לוחצים על פוסט כדי לראות מה לצלם ועד מתי.</p><div class="week"><h3>29/11-3/12 <span>לפני חנוכה</span></h3><ol class="tiles"><li class="tile need"><span class="when">ראשון 29/11</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 25/11</span><p class="what">הסופגניות הגיעו<span class="sr">. הסופגניות של השנה הגיעו לוויטרינה: מה יש, ומאיזה יום</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי</span></div><button class="hit" type="button" data-dlg="pd-2026-12-29-11" aria-haspopup="dialog" aria-label="הפרטים של הסופגניות הגיעו"></button><dialog class="pd" id="pd-2026-12-29-11" aria-labelledby="pd-2026-12-29-11-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">ראשון 29/11, 15:30</p><h3 id="pd-2026-12-29-11-h">הסופגניות של השנה הגיעו לוויטרינה: מה יש, ומאיזה יום</h3><ul class="chips"><li><b>קהל</b>כללי</li><li><b>זווית</b>חג</li><li><b>פורמט</b>ריל 10-15 שנ׳ + סטורי</li><li><b>מוצר</b>סופגניות לחנוכה · דונאטס</li></ul><dl><dt>מה לצלם</dt><dd>מגש סופגניות יוצא מהמטבח, מילוי או ציפוי מקרוב. אם אין סופגניות מיוחדות - חיוכי דונאטס</dd><dt>עד מתי</dt><dd>יום רביעי 25/11</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li><li class="tile need"><span class="when">שלישי 1/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 25/11</span><p class="what">מגש למסיבה<span class="sr">. מסיבת חנוכה בגן או בעבודה? מגש מתוק אחד, כולם מרוצים</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>אירועים ומתנות</span></div><button class="hit" type="button" data-dlg="pd-2026-12-1-12" aria-haspopup="dialog" aria-label="הפרטים של מגש למסיבה"></button><dialog class="pd" id="pd-2026-12-1-12" aria-labelledby="pd-2026-12-1-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">שלישי 1/12, 15:30</p><h3 id="pd-2026-12-1-12-h">מסיבת חנוכה בגן או בעבודה? מגש מתוק אחד, כולם מרוצים</h3><ul class="chips"><li><b>קהל</b>אירועים ומתנות</li><li><b>זווית</b>טיפ</li><li><b>פורמט</b>קרוסלה 3-4 + סטורי</li><li><b>מוצר</b>מארז מסיבה · מגש סופגניות · חיוכי דונאטס</li></ul><dl><dt>מה לצלם</dt><dd>המגש המלא מלמעלה, ואז תקריב לכל סוג. בלי פנים של ילדים</dd><dt>עד מתי</dt><dd>יום רביעי 25/11</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li><li class="tile need"><span class="when">חמישי 3/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 25/11</span><p class="what">מתנה לגננת<span class="sr">. מתנה קטנה לגננת לחנוכה: מארז שמגיע ארוז ויפה</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>אירועים ומתנות</span></div><button class="hit" type="button" data-dlg="pd-2026-12-3-12" aria-haspopup="dialog" aria-label="הפרטים של מתנה לגננת"></button><dialog class="pd" id="pd-2026-12-3-12" aria-labelledby="pd-2026-12-3-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">חמישי 3/12, 07:30</p><h3 id="pd-2026-12-3-12-h">מתנה קטנה לגננת לחנוכה: מארז שמגיע ארוז ויפה</h3><ul class="chips"><li><b>קהל</b>אירועים ומתנות</li><li><b>זווית</b>עונה</li><li><b>פורמט</b>קרוסלה 3 + סטורי</li><li><b>מוצר</b>קופסת אריזה למתנה · מארז מיקס מתוק</li></ul><dl><dt>מה לצלם</dt><dd>הקופסה סגורה עם סרט, פתוחה, ובידיים של לירז</dd><dt>עד מתי</dt><dd>יום רביעי 25/11</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li></ol></div><div class="week"><h3>6-11/12 <span>חנוכה</span></h3><ol class="tiles"><li class="tile need"><span class="when">ראשון 6/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 2/12</span><p class="what">בוקר של חופש<span class="sr">. בוקר ראשון של חופשת חנוכה: קפה להורים, משהו מתוק לילדים</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>משפחות</span></div><button class="hit" type="button" data-dlg="pd-2026-12-6-12" aria-haspopup="dialog" aria-label="הפרטים של בוקר של חופש"></button><dialog class="pd" id="pd-2026-12-6-12" aria-labelledby="pd-2026-12-6-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">ראשון 6/12, 07:30</p><h3 id="pd-2026-12-6-12-h">בוקר ראשון של חופשת חנוכה: קפה להורים, משהו מתוק לילדים</h3><ul class="chips"><li><b>קהל</b>משפחות</li><li><b>זווית</b>חג</li><li><b>פורמט</b>קרוסלה 3-4 + סטורי</li><li><b>מוצר</b>שוקו חם · הפוך · פנקייק לבבות · טוסט ילדים</li></ul><dl><dt>מה לצלם</dt><dd>שולחן בוקר במקום, כוס שוקו, פנקייק לבבות. בלי פנים של ילדים</dd><dt>עד מתי</dt><dd>יום רביעי 2/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li><li class="tile need"><span class="when">שלישי 8/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 2/12</span><p class="what">מילוי סופגניות<span class="sr">. מאחורי הקלעים: לירז ממלאת סופגניות</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי</span></div><button class="hit" type="button" data-dlg="pd-2026-12-8-12" aria-haspopup="dialog" aria-label="הפרטים של מילוי סופגניות"></button><dialog class="pd" id="pd-2026-12-8-12" aria-labelledby="pd-2026-12-8-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">שלישי 8/12, 15:30</p><h3 id="pd-2026-12-8-12-h">מאחורי הקלעים: לירז ממלאת סופגניות</h3><ul class="chips"><li><b>קהל</b>כללי</li><li><b>זווית</b>מאחורי הקלעים</li><li><b>פורמט</b>ריל 15-20 שנ׳ + סטורי</li><li><b>מוצר</b>סופגניות · דונאטס</li></ul><dl><dt>מה לצלם</dt><dd>סרטון אנכי מהמטבח - שק זילוף, מילוי, אבקת סוכר או ציפוי. רק ידיים זה מספיק</dd><dt>עד מתי</dt><dd>יום רביעי 2/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li><li class="tile need"><span class="when">שישי 11/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 2/12</span><p class="what">חג שמח<span class="sr">. נר שמיני: חג שמח מלירז ומהמטבח</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי</span></div><button class="hit" type="button" data-dlg="pd-2026-12-11-12" aria-haspopup="dialog" aria-label="הפרטים של חג שמח"></button><dialog class="pd" id="pd-2026-12-11-12" aria-labelledby="pd-2026-12-11-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">שישי 11/12, 08:00</p><h3 id="pd-2026-12-11-12-h">נר שמיני: חג שמח מלירז ומהמטבח</h3><ul class="chips"><li><b>קהל</b>כללי</li><li><b>זווית</b>חג</li><li><b>פורמט</b>תמונה אחת + סטורי</li><li><b>מוצר</b>בלי מוצר במוקד</li></ul><dl><dt>מה לצלם</dt><dd>הוויטרינה או המטבח עם חנוכייה. הברכה היחידה של החודש. בבוקר, לפני שבת</dd><dt>עד מתי</dt><dd>יום רביעי 2/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li></ol></div><div class="week"><h3>13-17/12 <span>חורף</span></h3><ol class="tiles"><li class="tile need"><span class="when">ראשון 13/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 9/12</span><p class="what">סופלה בגשם<span class="sr">. יורד גשם בעפולה: סופלה שוקולד חם עם לב נוזלי</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>צעירים וזוגות</span></div><button class="hit" type="button" data-dlg="pd-2026-12-13-12" aria-haspopup="dialog" aria-label="הפרטים של סופלה בגשם"></button><dialog class="pd" id="pd-2026-12-13-12" aria-labelledby="pd-2026-12-13-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">ראשון 13/12, 15:30</p><h3 id="pd-2026-12-13-12-h">יורד גשם בעפולה: סופלה שוקולד חם עם לב נוזלי</h3><ul class="chips"><li><b>קהל</b>צעירים וזוגות</li><li><b>זווית</b>עונה</li><li><b>פורמט</b>ריל 8-12 שנ׳ + סטורי</li><li><b>מוצר</b>סופלה שוקולד</li></ul><dl><dt>מה לצלם</dt><dd>הכפית חותכת והשוקולד זורם, במבט מלמעלה. אחד הרגעים הכי חזקים בווידאו בקטלוג</dd><dt>עד מתי</dt><dd>יום רביעי 9/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li><li class="tile need"><span class="when">שלישי 15/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 9/12</span><p class="what">לב על הקצף<span class="sr">. הקפה של הבוקר: מהאספרסו ועד הלב על הקצף</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי</span></div><button class="hit" type="button" data-dlg="pd-2026-12-15-12" aria-haspopup="dialog" aria-label="הפרטים של לב על הקצף"></button><dialog class="pd" id="pd-2026-12-15-12" aria-labelledby="pd-2026-12-15-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">שלישי 15/12, 07:30</p><h3 id="pd-2026-12-15-12-h">הקפה של הבוקר: מהאספרסו ועד הלב על הקצף</h3><ul class="chips"><li><b>קהל</b>כללי</li><li><b>זווית</b>מאחורי הקלעים</li><li><b>פורמט</b>ריל 10-15 שנ׳ + סטורי</li><li><b>מוצר</b>הפוך · מקיאטו · מאפי בוקר</li></ul><dl><dt>מה לצלם</dt><dd>אספרסו נוזל, הקצפת חלב, לאטה ארט. לא לחזור על צילומים מהריל &quot;בוקר אצל לירז&quot;</dd><dt>עד מתי</dt><dd>יום רביעי 9/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li><li class="tile need"><span class="when">חמישי 17/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 9/12</span><p class="what">איזו מאצ&#x27;ה<span class="sr">. איזו מאצ&#x27;ה אתם? שמונה טעמים בפחיות של לירז</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי</span></div><button class="hit" type="button" data-dlg="pd-2026-12-17-12" aria-haspopup="dialog" aria-label="הפרטים של איזו מאצ&#x27;ה"></button><dialog class="pd" id="pd-2026-12-17-12" aria-labelledby="pd-2026-12-17-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">חמישי 17/12, 15:30</p><h3 id="pd-2026-12-17-12-h">איזו מאצ&#x27;ה אתם? שמונה טעמים בפחיות של לירז</h3><ul class="chips"><li><b>קהל</b>כללי</li><li><b>זווית</b>שאלה</li><li><b>פורמט</b>קרוסלה 4-6 + סטורי</li><li><b>מוצר</b>מאצ&#x27;ה (8 טעמים)</li></ul><dl><dt>מה לצלם</dt><dd>כל הפחיות בשורה, ואז 3-4 טעמים מקרוב. שאלה פתוחה: &quot;איזה טעם, ולמה?&quot;</dd><dt>עד מתי</dt><dd>יום רביעי 9/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li></ol></div><div class="week"><h3>21-24/12</h3><ol class="tiles"><li class="tile need"><span class="when">שני 21/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 16/12</span><p class="what">ערב על הספה<span class="sr">. ערב חורף על הספה: מזמינים מתוק הביתה</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>מזמינים מוולט</span></div><button class="hit" type="button" data-dlg="pd-2026-12-21-12" aria-haspopup="dialog" aria-label="הפרטים של ערב על הספה"></button><dialog class="pd" id="pd-2026-12-21-12" aria-labelledby="pd-2026-12-21-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">שני 21/12, 15:30</p><h3 id="pd-2026-12-21-12-h">ערב חורף על הספה: מזמינים מתוק הביתה</h3><ul class="chips"><li><b>קהל</b>מזמינים מוולט</li><li><b>זווית</b>עונה</li><li><b>פורמט</b>קרוסלה 3-4 + סטורי</li><li><b>מוצר</b>מארז מיקס מתוק · קינוח מפורק בכוס · עוגת פס</li></ul><dl><dt>מה לצלם</dt><dd>המארז פתוח על שולחן, ואז תקריבים. CTA: וולט</dd><dt>עד מתי</dt><dd>יום רביעי 16/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li><li class="tile need"><span class="when">שלישי 22/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 16/12</span><p class="what">טוסט כמהין<span class="sr">. טוסט כמהין: הגבינה נמסה, הזיתים מעל</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי</span></div><button class="hit" type="button" data-dlg="pd-2026-12-22-12" aria-haspopup="dialog" aria-label="הפרטים של טוסט כמהין"></button><dialog class="pd" id="pd-2026-12-22-12" aria-labelledby="pd-2026-12-22-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">שלישי 22/12, 07:30</p><h3 id="pd-2026-12-22-12-h">טוסט כמהין: הגבינה נמסה, הזיתים מעל</h3><ul class="chips"><li><b>קהל</b>כללי</li><li><b>זווית</b>מאחורי הקלעים</li><li><b>פורמט</b>ריל 8-12 שנ׳ + סטורי</li><li><b>מוצר</b>טוסט כמהין · טוסטים</li></ul><dl><dt>מה לצלם</dt><dd>הטוסט במכבש, הרמה, חיתוך עם גבינה נמתחת</dd><dt>עד מתי</dt><dd>יום רביעי 16/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li><li class="tile need"><span class="when">חמישי 24/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 16/12</span><p class="what">פלטה לסוף שבוע<span class="sr">. הפלטה של סוף השבוע: כל השולחן בצלחת אחת</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>משפחות</span></div><button class="hit" type="button" data-dlg="pd-2026-12-24-12" aria-haspopup="dialog" aria-label="הפרטים של פלטה לסוף שבוע"></button><dialog class="pd" id="pd-2026-12-24-12" aria-labelledby="pd-2026-12-24-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">חמישי 24/12, 15:30</p><h3 id="pd-2026-12-24-12-h">הפלטה של סוף השבוע: כל השולחן בצלחת אחת</h3><ul class="chips"><li><b>קהל</b>משפחות</li><li><b>זווית</b>עונה</li><li><b>פורמט</b>קרוסלה 3-4 + סטורי</li><li><b>מוצר</b>פלטה מהחלומות</li></ul><dl><dt>מה לצלם</dt><dd>הפלטה מלמעלה, ואז וופל, פנקייק לבבות ודונאט מקרוב</dd><dt>עד מתי</dt><dd>יום רביעי 16/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li></ol></div><div class="week"><h3>27-31/12</h3><ol class="tiles"><li class="tile need"><span class="when">ראשון 27/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 23/12</span><p class="what">לפני שפותחים<span class="sr">. מה יוצא מהתנור לפני שפותחים: לירז בשש וחצי בבוקר</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>כללי</span></div><button class="hit" type="button" data-dlg="pd-2026-12-27-12" aria-haspopup="dialog" aria-label="הפרטים של לפני שפותחים"></button><dialog class="pd" id="pd-2026-12-27-12" aria-labelledby="pd-2026-12-27-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">ראשון 27/12, 07:30</p><h3 id="pd-2026-12-27-12-h">מה יוצא מהתנור לפני שפותחים: לירז בשש וחצי בבוקר</h3><ul class="chips"><li><b>קהל</b>כללי</li><li><b>זווית</b>מאחורי הקלעים</li><li><b>פורמט</b>ריל 15-20 שנ׳ + סטורי</li><li><b>מוצר</b>מאפי בוקר · דניש מלוח</li></ul><dl><dt>מה לצלם</dt><dd>התנור נפתח, מגשי מאפים, הוויטרינה מתמלאת. לירז במצלמה - אם היא רוצה</dd><dt>עד מתי</dt><dd>יום רביעי 23/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li><li class="tile need"><span class="when">שלישי 29/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 23/12</span><p class="what">שייק בחורף<span class="sr">. שייק בצבע של קיץ באמצע החורף: פינק דרים, קסם היער, פרפל לאב</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>צעירים וזוגות</span></div><button class="hit" type="button" data-dlg="pd-2026-12-29-12" aria-haspopup="dialog" aria-label="הפרטים של שייק בחורף"></button><dialog class="pd" id="pd-2026-12-29-12" aria-labelledby="pd-2026-12-29-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">שלישי 29/12, 15:30</p><h3 id="pd-2026-12-29-12-h">שייק בצבע של קיץ באמצע החורף: פינק דרים, קסם היער, פרפל לאב</h3><ul class="chips"><li><b>קהל</b>צעירים וזוגות</li><li><b>זווית</b>שאלה</li><li><b>פורמט</b>קרוסלה 3-5 + סטורי</li><li><b>מוצר</b>שייקים</li></ul><dl><dt>מה לצלם</dt><dd>שלושה שייקים בפחיות בשורה, ואז כל אחד מקרוב. שאלה: &quot;איזה צבע אתם?&quot;</dd><dt>עד מתי</dt><dd>יום רביעי 23/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li><li class="tile need"><span class="when">חמישי 31/12</span><div><span class="src"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>צילום מהדרייב</span><span class="due">עד 23/12</span><p class="what">עוגה לאירוח<span class="sr">. עוגה לאירוח של סוף השבוע: מלכת הדבש או עקיצת הדבורה?</span></p><span class="aud"><svg class="g" aria-hidden="true"><use href="#aud-gen"/></svg>אירועים ומתנות</span></div><button class="hit" type="button" data-dlg="pd-2026-12-31-12" aria-haspopup="dialog" aria-label="הפרטים של עוגה לאירוח"></button><dialog class="pd" id="pd-2026-12-31-12" aria-labelledby="pd-2026-12-31-12-h"><div class="pd-in"><form method="dialog"><button class="x" aria-label="סגירה">&times;</button></form><p class="pd-when">חמישי 31/12, 15:30</p><h3 id="pd-2026-12-31-12-h">עוגה לאירוח של סוף השבוע: מלכת הדבש או עקיצת הדבורה?</h3><ul class="chips"><li><b>קהל</b>אירועים ומתנות</li><li><b>זווית</b>שאלה</li><li><b>פורמט</b>קרוסלה 3-4 + סטורי</li><li><b>מוצר</b>עוגות פס (רק שמות של לירז, בלי שמות מסחריים)</li></ul><dl><dt>מה לצלם</dt><dd>שתי העוגות שלמות, ואז פרוסה מקרוב עם השכבות</dd><dt>עד מתי</dt><dd>יום רביעי 23/12</dd><dt>בדרייב</dt><dd>עוד אין קבצים בתיקייה של השבוע</dd></dl><a class="btn" href="https://drive.google.com/drive/folders/1iZKKtgUcqnRVl3meKFGiOJa6ouB0kQhr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a></div></dialog></li></ol></div></div></section>
+</main>
+<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-dlg]');if(b){var d=document.getElementById(b.dataset.dlg);if(d&&d.showModal)d.showModal();return}if(e.target.classList&&e.target.classList.contains('pd'))e.target.close()});</script>
+</body>
+</html>

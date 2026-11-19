@@ -955,6 +955,10 @@ class Hub(BaseHTTPRequestHandler):
             if not path.endswith("/"):
                 return self.redirect(path + "/")
             return self.serve_file(f"/c/{m.group(1)}/hub/portal.html")
+        m = re.fullmatch(r"/s/([A-Za-z0-9_-]{20,64})/?", path)
+        if m:
+            # הדף של לקוח עם קישור סודי (share_page.py) - בלי כניסה, רק clients/<לקוח>/hub/share.html
+            return self.serve_share(m.group(1))
         if path == "/login":
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             nxt = self.safe_next((q.get("next") or [""])[0])
@@ -993,6 +997,21 @@ class Hub(BaseHTTPRequestHandler):
         if not path.endswith("/") and self.is_folder(path):
             return self.redirect(urllib.parse.quote(path) + "/")
         self.serve_file(path)
+
+    def serve_share(self, token):
+        """הקישור הסודי של לקוח: share_token ב-client.json. משווים לכל הלקוחות בזמן קבוע; לא נמצא = 404 כמו כל דף."""
+        hit = None
+        for c in reg.all_clients():
+            try:
+                t = (json.loads((c.dir / "client.json").read_text(encoding="utf-8")).get("share_token") or "").strip()
+            except (OSError, ValueError):
+                continue
+            if len(t) >= 20 and hmac.compare_digest(t.encode(), token.encode()):
+                hit = c
+        f = hit.dir / "hub" / "share.html" if hit else None
+        if f is None or not f.is_file():
+            return self.send(404, page("לא נמצא", "<p>הקישור הזה לא פעיל.</p>"))
+        self.send(200, f.read_bytes())
 
     def serve_file(self, path):
         target = self.resolve(path)

@@ -898,7 +898,7 @@ def brief_html(md):
     return "".join(out)
 
 
-def post_dialog(t, did, hub_dir, img=None):
+def post_dialog(t, did, hub_dir, img=None, share=False):
     """חלון הפרטים של פוסט בתוכנית: מה, למי, איזה פורמט, מה לצלם ועד מתי, והבריף של מאיה כשנכתב."""
     post, box = t["post"], t["inbox"]
     head = " ".join(x for x in (t["weekday"], t["dm"]) if x) + (f", {t['time']}" if t["time"] else "")
@@ -925,7 +925,9 @@ def post_dialog(t, did, hub_dir, img=None):
     dl = "".join(f"<dt>{esc(k)}</dt><dd>{v}</dd>" for k, v in rows)
     drive = (f'<a class="btn" href="{esc(t["drive"])}" target="_blank" rel="noopener">'
              f'<svg class="i" aria-hidden="true"><use href="#ic-cam"/></svg>לתיקייה בדרייב</a>') if t.get("drive") and not post else ""
-    if t.get("brief"):
+    if share:
+        brief = ""
+    elif t.get("brief"):
         b = t["brief"]
         brief = (f'<section class="brief"><h4>הבריף של מאיה</h4>{brief_html(b["body"])}'
                  f'<p class="from"><code dir="ltr">{esc(b["file"])}</code></p></section>')
@@ -938,12 +940,24 @@ def post_dialog(t, did, hub_dir, img=None):
             f'{pic}<ul class="chips">{chips}</ul><dl>{dl}</dl>{drive}{brief}</div></dialog>')
 
 
-def tile_html(t, hub_dir, ym):
+def tile_html(t, hub_dir, ym, share=False):
     did = f"pd-{ym}-{t['dm'].replace('/', '-')}"
+    if share:   # הדף של הלקוחה: בלי הערות פנימיות, בלי תמונות (הנתיבים היחסיים לא עובדים מהקישור הסודי)
+        t = dict(t, topic=share_clean(t["topic"]), product=share_clean(t["product"]), shoot=share_clean(t["shoot"]),
+                 post=dict(t["post"], image=None, link=None) if t["post"] else None)
+        if t["src"].get("kind") == "old":
+            t["src"] = {"kind": "", "label": ""}
     li = _tile_html(t, hub_dir, ym)
-    img = re.search(r'<img src="([^"]+)"', li)
+    img = None if share else re.search(r'<img src="([^"]+)"', li)
     hit = f'<button class="hit" type="button" data-dlg="{did}" aria-haspopup="dialog" aria-label="הפרטים של {esc(t["short"])}"></button>'
-    return li[:-5] + hit + post_dialog(t, did, hub_dir, img.group(1) if img else None) + "</li>"
+    return li[:-5] + hit + post_dialog(t, did, hub_dir, img.group(1) if img else None, share) + "</li>"
+
+
+def share_clean(s):
+    """הערות פנימיות בסוגריים (לאמת, שאלה 3, שמות הצוות) לא נכנסות לדף של הלקוחה."""
+    s = re.sub(r"\s*\([^()]*(?:לאמת|שאלה\s*\d|מאיה|יעל|עומר|נועה|איתן|מתן|רועי|טל|דניאל)[^()]*\)", "", s or "")
+    s = re.sub(r"\*\*(.+?)\*\*", r"\1", s)
+    return s.strip()
 
 
 def _tile_html(t, hub_dir, ym):
@@ -1500,6 +1514,11 @@ def build_client(client):
     import portal_page
     print(f"✅ {portal_page.build_client(client).relative_to(ROOT)} · השער של {client.name}")
     brandify(hub_dir, client)
+    # הדף של הלקוח עם קישור סודי (share_page.py) - רק ללקוח עם share_token ב-client.json
+    import share_page
+    sout = share_page.build(client, data, hub_dir)
+    if sout:
+        print(f"✅ {sout.relative_to(ROOT)} · הדף של {client.name} (קישור סודי: /s/<token>)")
 
 
 def build_machine(all_clients):
