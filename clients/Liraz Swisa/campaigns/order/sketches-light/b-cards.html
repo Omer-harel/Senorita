@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<title>בהיר ב׳ - כרטיסי תמונה</title>
+<style>
+  :root { --bg:#FAF8F5; --paper:#FFFFFF; --ink:#16110E; --soft:#6E625A; --gold:#D4A574; --copper:#8A5A2B; --line:#ECE5DD; --serif:'Frank Ruhl Libre',serif; color-scheme: light; }
+  * { box-sizing: border-box; } html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Assistant', sans-serif; font-size: 17px; line-height: 1.4; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 8px; }
+  .top b { font-family: var(--serif); font-weight: 500; letter-spacing: .14em; font-size: 20px; }
+  .top span { color: var(--soft); font-size: 14.5px; }
+  .chips { flex: none; display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 12px; scrollbar-width: none; }
+  .chips button { flex: none; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--paper); font-weight: 600; font-size: 15.5px; color: var(--soft); }
+  .chips button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .grid { flex: 1; overflow-y: auto; padding: 2px 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; align-content: start; }
+  .card { position: relative; }
+  .ph { position: relative; }
+  .ph img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 18px; display: block; }
+  .plus { position: absolute; bottom: -14px; inset-inline-end: 10px; width: 48px; height: 48px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink); font-size: 26px; line-height: 1; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(22,17,14,.18); }
+  .plus.has { background: var(--gold); border-color: var(--gold); font-weight: 700; font-size: 19px; }
+  .card h3 { margin: 12px 0 0; font-size: 17.5px; font-weight: 700; line-height: 1.2; padding-inline-end: 52px; }
+  .card p { margin: 2px 0 0; color: var(--soft); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .pr { margin-top: 4px; font-weight: 700; color: var(--copper); }
+  .bar { flex: none; margin: 0 12px 12px; display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 0 22px 0 8px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 18px; }
+  .bar .n { width: 46px; height: 46px; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<header class="top"><b lang="en">LIRAZ SWISA</b><span>קונדיטוריה | בית קפה</span></header>
+<nav class="chips" id="cats"></nav>
+<main class="grid" id="items"></main>
+<button class="bar"><span>להזמנה</span><span id="t"></span><span class="n" id="n"></span></button>
+<script src="kit.js"></script>
+<script>
+  document.getElementById('cats').innerHTML = CATS.map(function (c, i) { return '<button' + (i ? '' : ' class="on"') + '>' + c + '</button>'; }).join('');
+  var box = document.getElementById('items');
+  Kit.on(function () {
+    box.innerHTML = ITEMS.map(function (i) { var q = Kit.qty(i.id);
+      return '<article class="card"><div class="ph"><img src="' + i.img + '" alt=""><button class="plus' + (q ? ' has' : '') + '" data-id="' + i.id + '" aria-label="להוסיף ' + i.name + '">' + (q || '+') + '</button></div>' +
+        '<h3>' + i.name + '</h3>' + (i.desc ? '<p>' + i.desc + '</p>' : '') + '<div class="pr">' + i.price + ' ₪</div></article>'; }).join('');
+    document.getElementById('n').textContent = Kit.count(); document.getElementById('t').textContent = Kit.total() + ' ₪';
+  });
+  box.addEventListener('click', function (e) { var b = e.target.closest('.plus'); if (b) Kit.add(b.dataset.id); });
+</script>
+</body></html>

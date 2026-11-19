@@ -1,5 +1,5 @@
 {
-  "_note": "תפריט ההזמנות של הקיוסק (docs/orders.md). מקור: menu.md (התפריט המודפס, 17/11/2026). השרת מחשב מחירים רק מכאן - הדפדפן לא קובע מחיר. מנה שאזלה: \"off\": true. שעות: לפי שעון ישראל, 0=ראשון ... 6=שבת; יום שלא מופיע = סגור. שישי - לאמת עם לירז.",
+  "_note": "תפריט ההזמנות של הקיוסק (docs/orders.md). מקור: menu.md (התפריט המודפס, 17/11/2026). השרת מחשב מחירים רק מכאן - הדפדפן לא קובע מחיר. מנה שאזלה: \"off\": true. שעות: לפי שעון ישראל, 0=ראשון ... 6=שבת; יום שלא מופיע = סגור. שישי - לאמת עם לירז. תמונות: \"img\" במנה או בקטגוריה = שם קובץ בתיקיית img של הקיוסק (campaigns/order/landing/img, צילומים אמיתיים בלבד). מנה בלי img מקבלת את תמונת הקטגוריה; \"img\": false = בלי תמונה (אריח עם הלוגו). קובץ חדש צריך גם שורה ב-<template id=\"imgs\"> שבדף, אחרת כלי הפרסום לא מעתיק אותו.",
   "prep_minutes": 10,
   "hours": {
     "0": ["07:00", "20:00"],
@@ -46,16 +46,17 @@
     {
       "id": "hot",
       "name": "שתייה חמה",
+      "img": "latte.jpg",
       "items": [
         { "id": "hafuch", "name": "הפוך", "desc": "קפה על בסיס חלב", "price": 14, "options": ["size", "milk"] },
-        { "id": "americano", "name": "אמריקנו", "desc": "אספרסו ומים חמים", "price": 14, "options": ["size"] },
+        { "id": "americano", "name": "אמריקנו", "desc": "אספרסו ומים חמים", "price": 14, "options": ["size"], "img": "espresso.jpg" },
         { "id": "nes", "name": "נס על חלב", "desc": "קפה נס על בסיס חלב", "price": 14, "options": ["size", "milk"] },
         { "id": "choco", "name": "שוקו חם", "desc": "שוקו עשיר ומפנק", "price": 14, "options": ["size", "milk"] },
         { "id": "macchiato", "name": "מקיאטו", "desc": "אספרסו עם נגיעת חלב", "price": 12 },
-        { "id": "black", "name": "קפה שחור", "desc": "קלאסי", "price": 10 },
-        { "id": "esp-short", "name": "אספרסו קצר", "desc": "", "price": 10 },
-        { "id": "esp-long", "name": "אספרסו ארוך", "desc": "", "price": 10 },
-        { "id": "tea", "name": "תה", "desc": "חליטה חמה", "price": 10 }
+        { "id": "black", "name": "קפה שחור", "desc": "קלאסי", "price": 10, "img": false },
+        { "id": "esp-short", "name": "אספרסו קצר", "desc": "", "price": 10, "img": "espresso.jpg" },
+        { "id": "esp-long", "name": "אספרסו ארוך", "desc": "", "price": 10, "img": "espresso.jpg" },
+        { "id": "tea", "name": "תה", "desc": "חליטה חמה", "price": 10, "img": false }
       ]
     },
     {
@@ -67,12 +68,13 @@
         { "id": "ice-choco", "name": "שוקו קר", "desc": "", "price": 24 },
         { "id": "ice-americano", "name": "אמריקנו קר", "desc": "", "price": 24 },
         { "id": "ice-cafe", "name": "אייס קפה", "desc": "", "price": 20 },
-        { "id": "orange", "name": "תפוזים סחוטים טריים", "desc": "", "price": 15 }
+        { "id": "orange", "name": "תפוזים סחוטים טריים", "desc": "", "price": 15, "img": "orange.jpg" }
       ]
     },
     {
       "id": "matcha",
       "name": "מאצ'ה",
+      "img": "matcha.jpg",
       "items": [
         { "id": "matcha-caramel", "name": "מאצ'ה קרמל", "desc": "", "price": 29 },
         { "id": "matcha-vanilla", "name": "מאצ'ה וניל", "desc": "", "price": 29 },
@@ -87,6 +89,7 @@
     {
       "id": "shakes",
       "name": "שייקים",
+      "img": "shakes.jpg",
       "items": [
         { "id": "shake-pink", "name": "פינק דרים", "desc": "תות, ליצ'י, בננה", "price": 34 },
         { "id": "shake-forest", "name": "קסם היער", "desc": "אוכמניות, דובדבן, בננה", "price": 34 },
@@ -98,6 +101,7 @@
     {
       "id": "breakfast",
       "name": "ארוחת בוקר",
+      "img": "breakfast.jpg",
       "items": [
         { "id": "breakfast-israeli", "name": "ארוחת בוקר ישראלית", "desc": "מטבלים, גבינות ולחם, תפוזים סחוטים טריים, יוגורט עם גרנולה ומוזלי", "price": 48, "options": ["omelette"] }
       ]
@@ -116,10 +120,11 @@
       "id": "focaccia",
       "name": "כריכי פוקאצ'ה",
       "note": "כל הכריכים נכנסים לחימום עדין בטוסטר.",
+      "img": "sandwiches.jpg",
       "items": [
-        { "id": "focaccia-tunacado", "name": "כריך טונקדו", "desc": "פסטו, אבוקדו טרי, טונה במיונז ועגבנייה", "price": 38 },
+        { "id": "focaccia-tunacado", "name": "כריך טונקדו", "desc": "פסטו, אבוקדו טרי, טונה במיונז ועגבנייה", "price": 38, "img": "tunacado.jpg" },
         { "id": "focaccia-mozzarella", "name": "כריך מוצרלה", "desc": "מוצרלה, עגבנייה, פסטו ועלים", "price": 38 },
-        { "id": "focaccia-tuna", "name": "כריך טונה קלאסי", "desc": "סלט טונה, מלפפון חמוץ, חסה וביצה קשה", "price": 38 },
+        { "id": "focaccia-tuna", "name": "כריך טונה קלאסי", "desc": "סלט טונה, מלפפון חמוץ, חסה וביצה קשה", "price": 38, "img": "tuna.jpg" },
         { "id": "focaccia-omelette", "name": "כריך חביתה", "desc": "גבינת שמנת, מלפפון, עגבנייה, פסטו וחסה", "price": 38 },
         { "id": "focaccia-eggs", "name": "כריך ביצים", "desc": "סלט ביצים, בצל ירוק וחסה", "price": 38 }
       ]
@@ -127,8 +132,9 @@
     {
       "id": "salads",
       "name": "סלטים",
+      "img": "salad-bowl.jpg",
       "items": [
-        { "id": "salad-caprese", "name": "קפרזה", "desc": "חסה לאליק, עגבניות שרי צבעוניות, גבינה, עלי בזיליקום, מוצרלה בייבי ובלסמי", "price": 52 },
+        { "id": "salad-caprese", "name": "קפרזה", "desc": "חסה לאליק, עגבניות שרי צבעוניות, גבינה, עלי בזיליקום, מוצרלה בייבי ובלסמי", "price": 52, "img": "salad.jpg" },
         { "id": "salad-green", "name": "גרין פאוור", "desc": "חסה לאליק, גזר, עגבניות שרי צבעוניות, גמבה, מלפפון, קינואה, גרעיני חמנייה, חמוציות ושקדים", "price": 56 },
         { "id": "salad-yasu", "name": "יאסו", "desc": "חסה לאליק, עגבניות שרי צבעוניות, מלפפון, גבינה בולגרית וזיתי קלמטה", "price": 52 }
       ]

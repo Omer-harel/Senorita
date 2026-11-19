@@ -129,8 +129,8 @@ def public_menu(client, menu):
         "open": is_open or _cfg["dev"], "hours_today": today, "pay_mode": settings(client)["pay_mode"],
         "preview": not is_live(client),
         "prep_minutes": menu.get("prep_minutes") or 10, "options": menu.get("options") or {},
-        "categories": [{"id": c["id"], "name": c["name"], "note": c.get("note") or "",
-                        "items": [{k: i[k] for k in ("id", "name", "desc", "price", "options", "off") if k in i}
+        "categories": [{"id": c["id"], "name": c["name"], "note": c.get("note") or "", "img": c.get("img") or "",
+                        "items": [{k: i[k] for k in ("id", "name", "desc", "price", "options", "off", "img") if k in i}
                                   for i in c.get("items") or []]}
                        for c in menu.get("categories") or []],
     }
