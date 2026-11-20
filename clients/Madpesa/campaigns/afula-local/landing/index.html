@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>
+/* /<slug> (no trailing slash) serves this page, but relative assets then resolve to the root - normalise the URL */
+(function(l){ if (/^https?:$/.test(l.protocol) && !/\/$|\.html?$/.test(l.pathname)) l.replace(l.pathname + '/' + l.search + l.hash); })(location);
+</script>
+<script src="/accessibility/site-tools.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מדפסה - חולצות, כובעים, בקבוקים ועוד עם הלוגו שלכם, מהסדנה בעפולה</title>
+<!-- MIN-PENDING --><meta name="description" content="מיתוג לעסקים בעפולה והסביבה: חולצות, כובעים, בקבוקים וכל מה שאפשר למתג, בלי מינימום ובהזמנה מראש. שולחים לוגו בוואטסאפ ומקבלים הדמיה חינם, ואוספים מהסדנה בעפולה."><!-- /MIN-PENDING -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FBF8F3">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="מיתוג של הייטק. סדנה של העמק.">
+<meta property="og:description" content="חולצות, כובעים, בקבוקים ועוד עם הלוגו שלכם, מהסדנה של מתן ויקיר בעפולה. שלחו לוגו בוואטסאפ וקבלו הדמיה, חינם.">
+<meta property="og:url" content="https://go.madpesa.co.il/afula/">
+<meta property="og:image" content="https://go.madpesa.co.il/afula/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="favicon.ico">
+<!-- פיקסל Meta: המזהה מוזרק על ידי tools/publish-landing.py לעותק המפורסם -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '__META_PIXEL_ID__');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=__META_PIXEL_ID__&ev=PageView&noscript=1"></noscript>
+<!-- רישום פניות בחדר הצוות (docs/leads.md): הקובץ המשותף ב-landing-shared/, הכלי מצרף אותו -->
+<script src="lead.js" defer data-endpoint="__LEAD_ENDPOINT__" data-slug="afula"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Karantina:wght@700&display=swap">
+<style>
+/* afula-local - ההמשך של מודעות v2 (מתן, 20/11/2026): שמנת, תמונה מקצה לקצה, מדבקה כתומה,
+   Karantina בדיו וקו טורקיז דק אחד. טורקיז רק בלוגו, בקווים דקים ובקישורים. תוכנית: design-plan.md. */
+:root{
+  color-scheme: light;
+  --brand:#13ABBD; --brand-700:#007D8C;
+  --accent-700:#C44000;
+  --ink:#181B1E; --ink-soft:#3B4146; --muted:#656C73; --white:#FFFFFF;
+  --paper:#FBF8F3; --sand:#F1ECE3; --line:#E2DDD4;
+  --wa:#25D366; --wa-out:#D9FDD3; --chat:#EFE7DC;
+  --on-ink:#FFFFFF; --on-ink-soft:#C9D0D4;
+  --display:'Karantina','Heebo',sans-serif;
+  --wrap:1120px; --gutter:20px;
+}
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Heebo',sans-serif;font-size:16px;line-height:1.65;color:var(--ink);background:var(--paper)}
+img{display:block;max-inline-size:100%;block-size:auto}
+a{color:inherit}
+ul,ol{list-style:none}
+:focus-visible{outline:3px solid var(--accent-700);outline-offset:2px}
+.wrap{max-inline-size:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+.skip{position:absolute;inset-inline-start:12px;inset-block-start:-80px;z-index:60;background:var(--white);color:var(--ink);padding:10px 16px;border-radius:10px;font-weight:700}
+.skip:focus{inset-block-start:12px}
+.ic{inline-size:22px;block-size:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic-wa{inline-size:22px;block-size:22px;flex:none;fill:currentColor}
+
+/* ---------- כפתורים ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-block-size:54px;padding-inline:26px;border:0;border-radius:999px;
+  font:inherit;font-size:19px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;transition:transform .15s ease,background-color .2s ease,border-color .2s ease}
+.btn:active{transform:scale(.98)}
+.btn-wa{background:var(--wa);color:var(--ink)}
+.btn-wa:hover{background:#1FC25C}
+.btn-line{background:transparent;color:var(--ink);border:1.5px solid var(--ink);font-size:17px;min-block-size:50px}
+.btn-line:hover{background:var(--ink);color:var(--white)}
+.btn-ink{background:var(--ink);color:var(--white);font-size:17px;min-block-size:50px}
+.btn-ink:hover{background:#2C3136}
+.link{color:var(--brand-700);font-weight:500;text-underline-offset:4px;cursor:pointer}
+
+/* ---------- כותרת עליונה - דסקטופ בלבד; במובייל שורת המותג יושבת מתחת לתמונה, כמו במודעה ---------- */
+.bar{display:none}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand img{block-size:28px;inline-size:auto}
+.brand span{font-size:15px;font-weight:500;color:var(--muted);padding-inline-start:12px;border-inline-start:1px solid #CFCAC1;line-height:1.3}
+
+/* ---------- הפתיחה ---------- */
+.hero{background:var(--paper)}
+.hero-photo{position:relative;block-size:clamp(200px,36svh,300px)}
+.hero-photo img{inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 0%}
+.hero.v-b .hero-photo img{object-position:50% 12%}
+.tag{position:absolute;inset-inline-start:18px;inset-block-end:-17px;z-index:2;background:var(--accent-700);color:var(--white);font-size:16px;font-weight:700;line-height:1.25;
+  padding:7px 12px;border-radius:7px;transform:rotate(-2deg);box-shadow:0 6px 16px rgba(24,27,30,.22)}
+.hero-sheet{padding-block:30px 22px}
+.hero h1{font-family:var(--display);font-weight:700;line-height:.9;margin-block-start:10px;color:var(--ink)}
+.hero h1 span{display:block;text-wrap:balance}
+.hero h1 .l1{font-size:clamp(46px,13.4vw,58px)}
+.hero h1 .l2{font-size:clamp(34px,10.1vw,44px)}
+.rule{inline-size:64px;block-size:4px;background:var(--brand);border-radius:2px;margin-block:12px}
+.hero .lead{font-size:16.5px;line-height:1.5;color:var(--ink-soft);max-inline-size:40ch}
+.hero .lead b{display:block;color:var(--ink);font-weight:700}
+.hero .btn-wa{inline-size:100%;min-block-size:56px;margin-block-start:14px}
+.under{font-size:14px;line-height:1.45;color:var(--muted);text-align:center;margin-block-start:8px}
+.more{display:block;inline-size:fit-content;margin-inline:auto;margin-block-start:2px;padding:10px 6px;font-size:15px}
+
+/* ---------- סקשנים: הריווח מוגדר רק כאן ---------- */
+.sec{padding-block:60px;border-block-start:1px solid var(--line)}
+.sec.white{background:var(--white)}
+.sec h2{font-family:var(--display);font-weight:700;font-size:46px;line-height:.95;text-wrap:balance;max-inline-size:20ch}
+.sec h2 span{display:block}
+.sec .intro{font-size:18px;line-height:1.6;color:var(--ink-soft);max-inline-size:36ch;margin-block-start:14px}
+
+/* ---------- למה אנחנו ---------- */
+.who{background:var(--ink);color:var(--on-ink);margin-block:40px;padding-block:36px 40px}
+.who-text{font-size:21px;font-weight:700;line-height:1.45;max-inline-size:30ch}
+.who-text span{display:block;font-weight:400;color:var(--on-ink-soft);font-size:18px;margin-block-start:8px}
+.who-pics{display:grid;grid-template-columns:2fr 3fr;gap:8px;margin-block-start:26px}
+.who-pics img{inline-size:100%;block-size:100%;object-fit:cover;border-radius:12px}
+.who-pics .p-cafe{aspect-ratio:2/3}
+.who-pics .p-garage{aspect-ratio:1/1}
+.points{display:grid}
+.points li{padding-block:18px;border-block-end:1px solid var(--line)}
+.points li:first-child{padding-block-start:0}
+.points b{display:block;font-size:22px;font-weight:900;line-height:1.3}
+.points span{display:block;color:var(--ink-soft);max-inline-size:44ch;margin-block-start:4px}
+.people{margin-block-start:32px;padding-inline-start:16px;border-inline-start:3px solid var(--brand);font-size:18px;line-height:1.6;max-inline-size:44ch}
+
+/* ---------- הערכות: סולם, לא שלושה כרטיסים זהים ---------- */
+.kits{display:grid;gap:14px;margin-block-start:30px}
+.kit{position:relative;border-radius:20px;padding:26px 20px 22px}
+.kit-1{background:var(--white);border:1px solid var(--line)}
+.kit-2{background:var(--sand)}
+.kit-3{background:var(--ink);color:var(--on-ink);padding-block:30px 26px}
+.kit h3{font-size:24px;font-weight:900;line-height:1.25;padding-inline-end:96px}
+.badge{position:absolute;inset-block-start:20px;inset-inline-end:18px;transform:rotate(3deg);border:1.5px solid var(--ink);border-radius:7px;padding:2px 9px;font-size:15px;font-weight:700;line-height:1.4;background:var(--paper)}
+.kit-3 .badge{border-color:var(--white);background:var(--ink);color:var(--white)}
+.kit p{margin-block-start:8px;color:var(--ink-soft);max-inline-size:40ch}
+.kit-3 p{color:var(--on-ink-soft)}
+.kit .wink{color:var(--on-ink);font-weight:700;font-size:18px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:14px}
+.pills li{border:1px solid #CFCAC1;border-radius:999px;padding:2px 12px;font-size:15px;background:var(--white)}
+.kit-2 .pills li{background:var(--paper)}
+.kit-3 .pills li{border-color:rgba(255,255,255,.35);background:transparent;color:var(--on-ink)}
+.kit .btn{margin-block-start:18px;inline-size:100%;font-size:16px;padding-inline:16px}
+.kit-3 .btn-line{color:var(--white);border-color:var(--white)}
+.kit-3 .btn-line:hover{background:var(--white);color:var(--ink)}
+.kit .btn .ic-wa{inline-size:20px;block-size:20px}
+.notes{display:grid;gap:12px;margin-block-start:28px;max-inline-size:60ch}
+.notes li{padding-inline-start:16px;border-inline-start:2px solid var(--line);color:var(--ink-soft)}
+.notes li:first-child{color:var(--ink);font-weight:700}
+
+/* ---------- איך זה עובד: רצף אמיתי, לכן ממוספר ---------- */
+.how-grid{display:grid;gap:34px;margin-block-start:30px}
+.steps{display:grid;gap:24px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;counter-increment:s}
+.steps li::before{content:counter(s);grid-row:span 2;font-family:var(--display);font-weight:700;font-size:58px;line-height:.8;color:var(--ink)}
+.steps b{font-size:20px;line-height:1.35}
+.steps span{color:var(--ink-soft)}
+/* השיחה: המחשה, לא תוכן - הטקסט כולו כבר בשלבים */
+.chat{border-radius:20px;overflow:hidden;background:var(--chat);max-inline-size:420px;justify-self:center;inline-size:100%}
+.chat-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--ink);color:var(--white)}
+.chat-bar img{inline-size:36px;block-size:36px;border-radius:50%;background:var(--white);padding:5px}
+.chat-bar strong{display:block;font-size:15px;line-height:1.3}
+.chat-bar small{display:block;font-size:13px;line-height:1.3;color:var(--on-ink-soft)}
+.msgs{display:flex;flex-direction:column;gap:10px;padding:16px 14px 18px}
+.msg{border-radius:12px;padding:6px;box-shadow:0 1px 1px rgba(24,27,30,.13)}
+/* בוואטסאפ בעברית ההודעה שלי בצד שמאל (סוף השורה), והתשובה בצד ימין */
+.msg.out{align-self:flex-end;background:var(--wa-out);border-end-end-radius:3px;inline-size:150px}
+.msg.in{align-self:flex-start;background:var(--white);border-end-start-radius:3px;inline-size:min(290px,90%)}
+.ticks{display:flex;justify-content:flex-end;padding:3px 4px 0;color:#53A6C4}
+.ticks svg{inline-size:18px;block-size:12px}
+.avi{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:900;line-height:1;text-align:center;white-space:nowrap}
+.avi svg{inline-size:1.5em;block-size:1.5em}
+.file{display:grid;place-items:center;background:var(--white);border-radius:8px;block-size:84px;color:var(--ink);font-size:21px}
+.mock{position:relative;border-radius:8px;overflow:hidden;container-type:inline-size}
+.mock img{inline-size:100%;aspect-ratio:900/539}
+.mock .avi{position:absolute;transform:translate(-50%,-50%)}
+.mock .on-white{inset-inline-end:65.5%;inset-block-start:54%;font-size:5.8cqi;color:var(--ink);opacity:.9}
+.mock .on-black{inset-inline-end:20.5%;inset-block-start:49%;font-size:2.56cqi;color:#EDEFF0;opacity:.92}
+.cap{font-size:14px;color:var(--ink-soft);padding:6px 4px 0}
+.js .chat.pre .msg{opacity:0;transform:translateY(8px) scale(.97)}
+.chat .msg{transition:opacity .24s ease-out,transform .24s ease-out}
+.chat .msg.in{transition-delay:.32s}
+
+/* ---------- שתי דרכים להזמין ---------- */
+.ways{display:grid;gap:0;margin-block-start:26px}
+.way{padding-block:22px}
+.way + .way{border-block-start:1px solid var(--line)}
+.way h3{font-size:22px;font-weight:900;line-height:1.3}
+.way p{color:var(--ink-soft);margin-block-start:6px;max-inline-size:40ch}
+.way .btn{margin-block-start:16px;inline-size:100%}
+
+/* ---------- שאלות ---------- */
+.faq{margin-block-start:26px;max-inline-size:760px;border-block-start:1px solid var(--line)}
+.faq details{border-block-end:1px solid var(--line)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-block-size:60px;padding-block:12px;font-size:18px;font-weight:700;line-height:1.4;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .ic{transition:transform .2s ease;color:var(--ink-soft)}
+.faq details[open] summary .ic{transform:rotate(45deg)}
+.faq details p{padding-block-end:18px;color:var(--ink-soft);max-inline-size:60ch}
+
+/* ---------- איך מגיעים ---------- */
+.find-grid{display:grid;gap:28px;margin-block-start:26px}
+.sign{display:inline-flex;align-items:center;gap:10px;background:var(--white);border:2px solid var(--ink);border-radius:12px;padding:12px 18px;font-size:26px;font-weight:900;line-height:1.2}
+.sign .ic{inline-size:26px;block-size:26px}
+.find-note{margin-block-start:12px;color:var(--ink-soft);max-inline-size:40ch}
+.nav-btns{display:grid;gap:10px;margin-block-start:20px;max-inline-size:420px}
+.nav-btns .btn .ic{inline-size:20px;block-size:20px}
+.map{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--sand);aspect-ratio:4/3}
+.map iframe{display:block;inline-size:100%;block-size:100%;border:0}
+
+/* ---------- סיום ---------- */
+.end{background:var(--ink);color:var(--on-ink);padding-block:64px 56px}
+.end h2{font-family:var(--display);font-weight:700;font-size:48px;line-height:.95;text-wrap:balance}
+.end h2 span{display:block}
+.end .rule{margin-block:16px}
+.end p{color:var(--on-ink-soft);font-size:18px;max-inline-size:38ch}
+.end .btn-wa{inline-size:100%;max-inline-size:420px;min-block-size:56px;margin-block-start:22px}
+.end .talk{margin-block-start:14px;font-size:16px}
+.end .talk a{color:var(--on-ink);font-weight:700;text-underline-offset:4px}
+
+/* ---------- פוטר ---------- */
+footer{background:var(--ink);color:var(--on-ink-soft);border-block-start:1px solid rgba(255,255,255,.12);padding-block:34px 110px;font-size:15px;line-height:1.9}  /* 110 = מקום לכפתור הדביק */
+footer .wrap{display:grid;gap:18px}
+footer img{block-size:22px;inline-size:auto;filter:brightness(0) invert(1);margin-block-end:8px}
+footer a{color:var(--on-ink)}
+footer .line{display:block}
+footer .small{display:block;font-size:14px;line-height:1.6;margin-block:6px}
+
+/* ---------- כפתור דביק במובייל: מופיע כשהכפתור של הפתיחה לא גלוי במלואו ---------- */
+.mcta{position:fixed;inset-inline:0;inset-block-end:0;z-index:20;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:rgba(251,248,243,.96);border-block-start:1px solid var(--line);transition:transform .25s ease}
+.mcta .btn{inline-size:100%;min-block-size:56px}
+.mcta.away{transform:translateY(110%)}
+
+/* ---------- טאבלט ---------- */
+@media (min-width:700px){
+  .hero-photo{block-size:clamp(260px,44svh,420px)}
+  .hero .btn-wa{max-inline-size:440px}
+  .under,.more{text-align:start;margin-inline:0}
+  .more{padding-inline:0}
+  .sec h2{font-size:58px}
+  .end h2{font-size:60px}
+  .who-text{font-size:24px}
+  .who-pics{max-inline-size:620px}
+  .ways{grid-template-columns:1fr 1fr;gap:40px}
+  .way + .way{border-block-start:0;border-inline-start:1px solid var(--line);padding-inline-start:40px}
+  .nav-btns{grid-template-columns:auto auto;justify-content:start}
+}
+/* ---------- דסקטופ ---------- */
+@media (min-width:1024px){
+  body{font-size:17px}
+  section[id]{scroll-margin-block-start:72px}
+  footer{padding-block-end:34px}
+  .mcta{display:none}
+  .bar{display:block;position:sticky;inset-block-start:0;z-index:30;background:rgba(251,248,243,.97);border-block-end:1px solid var(--line)}
+  .bar .wrap{display:flex;align-items:center;gap:28px;block-size:72px}
+  .bar nav{display:flex;gap:24px;margin-inline-start:auto}
+  .bar nav a{text-decoration:none;font-size:16px;font-weight:500;color:var(--ink-soft);min-block-size:44px;display:inline-flex;align-items:center}
+  .bar nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+  .bar .btn{min-block-size:44px;font-size:16px;padding-inline:18px}
+  .bar .btn .ic-wa{inline-size:18px;block-size:18px}
+  .hero-sheet .brand{display:none}
+
+  .hero{padding-block:48px 72px}
+  .wrap-desk{max-inline-size:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+  .hero-sheet.wrap{padding-inline:0}
+  .hero-in{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:56px;align-items:center}
+  .hero-photo{order:2;block-size:560px;border-radius:20px}
+  .hero-photo img{border-radius:20px}
+  .tag{inset-inline-start:28px;inset-block-end:-18px;font-size:18px;padding:8px 14px}
+  .hero-sheet{padding:0}
+  .hero h1 .l1{font-size:92px}
+  .hero h1 .l2{font-size:62px}
+  .rule{margin-block:18px}
+  .hero .lead{font-size:19px;max-inline-size:none}
+  .hero .btn-wa{inline-size:auto;min-inline-size:340px;margin-block-start:24px}
+  .under,.more{text-align:start;margin-inline:0}
+  .more{padding-inline:0}
+
+  .sec{padding-block:96px}
+  .sec h2{font-size:72px}
+  .sec .intro{font-size:19px}
+  .why-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+  .who{margin-block:56px;padding-block:56px}
+  .who .wrap{display:grid;grid-template-columns:1fr minmax(0,560px);gap:56px;align-items:center}
+  .who-pics{margin-block-start:0}
+  .kits{grid-template-columns:1fr 1.08fr 1.18fr;gap:18px;align-items:end;margin-block-start:44px}
+  .kit-1{min-block-size:400px}
+  .kit-2{min-block-size:450px}
+  .kit-3{min-block-size:510px}
+  .kit{display:flex;flex-direction:column;padding:30px 26px 26px}
+  .kit .btn{margin-block-start:auto}
+  .kit .pills{margin-block-end:22px}
+  .notes{grid-template-columns:1fr 1fr;max-inline-size:none;gap:16px 48px}
+  .how-grid{grid-template-columns:1fr minmax(0,420px);gap:80px;align-items:center}
+  .find-grid{grid-template-columns:1fr 1.2fr;gap:64px;align-items:center}
+  .end{padding-block:96px 80px}
+  .end h2{font-size:80px}
+  footer .wrap{grid-template-columns:1fr auto;align-items:end}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+</svg>
+<a class="skip" href="#main">דלג לתוכן הראשי</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#main"><img src="logo.png" alt="מדפסה" width="600" height="177"><span>סדנת מיתוג בעפולה</span></a>
+    <nav aria-label="ניווט בדף">
+      <a href="#why">למה אנחנו</a><a href="#kits">הערכות</a><a href="#how">איך זה עובד</a><a href="#faq">שאלות</a><a href="#find">איך מגיעים</a>
+    </nav>
+    <a class="btn btn-line" href="https://wa.me/972502327660" data-wa="general" target="_blank" rel="noopener"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>שלחו לוגו בוואטסאפ</a>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="hero" aria-labelledby="hero-h">
+  <div class="hero-in wrap-desk">
+    <div class="hero-photo">
+      <img id="hero-img" src="img/hero-cafe.webp" width="1024" height="840" fetchpriority="high"
+           alt="צוות של חמישה עובדים בבית קפה וקונדיטוריה, בחולצות שחורות עם הלוגו של העסק על החזה, ליד מגש עוגות">
+      <p class="tag">מיתוג לעסקים בעפולה והסביבה</p>
+    </div>
+    <div class="hero-sheet wrap">
+      <div class="brand"><img src="logo.png" alt="מדפסה" width="600" height="177"><span>סדנת מיתוג בעפולה</span></div>
+      <h1 id="hero-h"><span class="l1">מיתוג כמו בהייטק.</span><span class="l2">עכשיו גם לעסק שלכם בעפולה.</span></h1>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="lead">חולצות, כובעים, בקבוקים וכל מה שאפשר למתג, עם הלוגו שלכם. <b>אותה סדנה שממתגת חברות גדולות, עכשיו גם לעסק שלכם.</b></p>
+      <a class="btn btn-wa" id="hero-cta" href="https://wa.me/972502327660" data-wa="general" target="_blank" rel="noopener"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>שלחו לוגו בוואטסאפ</a>
+      <p class="under">מקבלים הדמיה של המוצרים עם הלוגו שלכם, חינם, תוך יום עסקים.</p>
+      <a class="link more" href="https://madpesa.co.il/marketplace/kiosk?utm_source=afula-landing&amp;utm_medium=landing&amp;utm_campaign=afula-local" data-kiosk>או הזמינו לבד בקיוסק</a>
+    </div>
+  </div>
+</section>
+<script>
+/* התאמת מסר: שתי המודעות מובילות לכאן. utm_content=b או ?v=b - הכותרת והתמונה של מודעה B (המוסך). בלי JS - גרסה A. */
+(function(){
+  var q = new URLSearchParams(location.search), v = (q.get('v') || q.get('utm_content') || '').toLowerCase();
+  if (!/^b([-_]|$)/.test(v)) return;
+  var img = document.getElementById('hero-img');
+  img.width = 1024; img.height = 1024;
+  img.src = 'img/garage.webp';
+  img.alt = 'ארבעה עובדי מוסך בחולצות כהות עם הלוגו "המוסך של אבי" על החזה. אחד בכובע עם אותו לוגו, ואחר מחזיק בקבוק ממותג';
+  document.querySelector('#hero-h .l1').textContent = 'נראים כמו אקזיט.';
+  document.querySelector('#hero-h .l2').textContent = 'יושבים בעפולה.';
+  document.getElementById('hero').classList.add('v-b');
+})();
+document.documentElement.classList.add('js');
+</script>
+
+<section class="sec white" id="why" aria-labelledby="why-h">
+  <div class="wrap why-grid">
+    <div>
+      <h2 id="why-h"><span>מיתוג של הייטק.</span><span>סדנה של העמק.</span></h2>
+      <p class="intro">בהייטק יש לזה מחלקה שלמה. לכם יש אותנו.</p>
+    </div>
+  </div>
+  <div class="who">
+    <div class="wrap">
+      <p class="who-text">מוסכים, מספרות, מסעדות, מאפיות, משרדים, מרפאות פרטיות, מתקינים שמגיעים ללקוח הביתה. <span>כל עסק עם צוות, גם של שניים.</span></p>
+      <div class="who-pics">
+        <img class="p-cafe" src="img/cafe.webp" width="800" height="1200" loading="lazy" alt="צוות של בית קפה וקונדיטוריה בחולצות שחורות עם הלוגו של העסק, מאחורי ויטרינה של עוגות">
+        <img class="p-garage" src="img/garage.webp" width="1024" height="1024" loading="lazy" alt="צוות של מוסך בחולצות כהות עם הלוגו &quot;המוסך של אבי&quot;, אחד בכובע עם אותו לוגו ואחר עם בקבוק ממותג">
+      </div>
+    </div>
+  </div>
+  <div class="wrap why-grid">
+    <ul class="points">
+      <li><b>הסדנה כאן.</b><span>מייצרים אצלנו בעפולה, וכשההזמנה מוכנה - אוספים מאיתנו.</span></li>
+      <!-- MIN-PENDING --><li><b>אין מינימום.</b><span>מזמינים כמה שצריך, גם לצוות של 4. רק מזמינים מראש, ואת הזמן המדויק מקבלים בהצעת המחיר.</span></li><!-- /MIN-PENDING -->
+      <li><b>רואים לפני שמייצרים.</b><span>שולחים לוגו ומקבלים הדמיה של המוצרים עם הלוגו שלכם. לא נכנסים לייצור בלי אישור שלכם.</span></li>
+      <li><b>אפשר לבוא לראות ולגעת.</b><span>מתאמים בוואטסאפ, באים לסדנה, ורואים בדים, צבעים ורקמה מקרוב.</span></li>
+      <li><b>לא צריך לדעת מה לבחור.</b><span>איזה מוצר, באיזו שיטת מיתוג, איפה הלוגו יושב ובאיזה גודל. נסתכל על הלוגו שלכם ונגיד מה היינו עושים.</span></li>
+    </ul>
+    <p class="people">שני אחים, מתן ויקיר, שאתם כבר מכירים. יותר מ-15 שנה במיתוג, ובסדנה שלנו ממתגים גם צוותים של חברות גדולות. אתם מקבלים את אותה עבודה.</p>
+  </div>
+</section>
+
+<section class="sec" id="kits" aria-labelledby="kits-h">
+  <div class="wrap">
+    <h2 id="kits-h">שלוש ערכות, עם שמות שלקחנו מההייטק.</h2>
+    <p class="intro">בהייטק מגייסים כסף בסבבים, ולכל סבב יש שם. אצלנו רק בוחרים ערכה. הנה התרגום לעברית:</p>
+    <div class="kits">
+      <article class="kit kit-1" aria-labelledby="k1-h">
+        <h3 id="k1-h">ערכת בסיס</h3>
+        <span class="badge"><bdi lang="en">Seed</bdi></span>
+        <p>מתחילים מהצוות. חולצות וכוסות, עם הלוגו שלכם.</p>
+        <ul class="pills" aria-label="מה בפנים"><li>חולצות לצוות</li><li>כוסות ממותגות</li></ul>
+        <a class="btn btn-line" href="https://wa.me/972502327660" data-wa="kit1" target="_blank" rel="noopener"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>שלחו לוגו לערכת הבסיס</a>
+      </article>
+      <article class="kit kit-2" aria-labelledby="k2-h">
+        <h3 id="k2-h">ערכה מורחבת</h3>
+        <span class="badge"><bdi lang="en">Round A</bdi></span>
+        <p>כל מה שבערכת הבסיס, ועוד כובעים, בקבוקים ומחברות. הלוגו על הראש, ביד ועל השולחן.</p>
+        <ul class="pills" aria-label="מה בפנים"><li>חולצות לצוות</li><li>כוסות</li><li>כובעים</li><li>בקבוקים</li><li>מחברות</li></ul>
+        <a class="btn btn-line" href="https://wa.me/972502327660" data-wa="kit2" target="_blank" rel="noopener"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>שלחו לוגו לערכה המורחבת</a>
+      </article>
+      <article class="kit kit-3" aria-labelledby="k3-h">
+        <h3 id="k3-h">ערכה בהרכבה אישית</h3>
+        <span class="badge"><bdi lang="en">Unicorn</bdi></span>
+        <p>בוחרים לבד מה נכנס. כל מה שהצוות לובש, מחזיק ולוקח איתו, עם הלוגו שלכם.</p>
+        <p class="wink">גם למוסך של אבי מגיע <span lang="en" dir="ltr">Welcome Kit</span>.</p>
+        <ul class="pills" aria-label="מה בפנים"><li>ביגוד ממותג</li><li>כובעים</li><li>בקבוקים</li><li>מחברות ועטים</li><li>מטריות</li><li>ועוד</li></ul>
+        <a class="btn btn-line" href="https://wa.me/972502327660" data-wa="kit3" target="_blank" rel="noopener"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>שלחו לוגו לערכה בהרכבה אישית</a>
+      </article>
+    </div>
+    <ul class="notes">
+      <li>לא בטוחים איזו ערכה? שלחו לוגו וספרו כמה אתם בצוות. נציע מה מתאים.</li>
+      <li>את החולצות ממתגים ברקמה או בהדפסת <span lang="en" dir="ltr">DTF</span>, הדפסה צבעונית שנצמדת לבד. ברקמה הלוגו תפור בחוט ומקבל מראה קלאסי, ובהדפסה יוצאים טוב גם לוגו צבעוני ופרטים קטנים. נמליץ לפי הלוגו והחולצה.</li>
+      <li>את שאר הפריטים ממתגים כל אחד בשיטה שמתאימה לו.</li>
+      <li>הצעת מחיר לפי הערכה והכמות, יחד עם ההדמיה.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec white" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h">מהלוגו ועד המוצר ביד, בשלושה שלבים.</h2>
+    <div class="how-grid">
+      <ol class="steps">
+        <li><b>שולחים לוגו בוואטסאפ</b><span>קובץ, תמונה או צילום מסך, וכמה אתם בצוות. יש לכם תאריך חשוב, כמו פתיחה או אירוע? כתבו אותו כבר בהודעה הראשונה.</span></li>
+        <li><b>מקבלים הדמיה, חינם</b><span>רואים את המוצרים שבחרתם עם הלוגו, תוך יום עסקים, יחד עם הצעת מחיר. מאשרים, או מבקשים שינוי.</span></li>
+        <li><b>אוספים מהסדנה בעפולה</b><span>מייצרים אצלנו רק אחרי האישור שלכם, ומודיעים כשההזמנה מוכנה.</span></li>
+      </ol>
+      <div class="chat" id="chat" role="img" aria-label="המחשה: שיחת וואטסאפ עם מדפסה. נשלח הלוגו של עסק בדיוני, המוסך של אבי, וחוזרת הדמיה של שתי חולצות, שחורה ולבנה, עם אותו לוגו.">
+        <div class="chat-bar" aria-hidden="true">
+          <img src="icon.png" alt="" width="120" height="120" loading="lazy">
+          <div><strong>מדפסה - סדנת מיתוג</strong><small>התעשיה 3, עפולה</small></div>
+        </div>
+        <div class="msgs" aria-hidden="true">
+          <div class="msg out">
+            <div class="file"><div class="avi"><svg><use href="#i-wrench"/></svg>המוסך של אבי</div></div>
+            <div class="ticks"><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5l3.2 3.2L11 2.5"/><path d="M7 9.2l.6.5L14.5 2.5"/></svg></div>
+          </div>
+          <div class="msg in">
+            <div class="mock">
+              <img src="img/shirts.webp" width="900" height="539" alt="" loading="lazy">
+              <div class="avi on-black"><svg><use href="#i-wrench"/></svg>המוסך של אבי</div>
+              <div class="avi on-white"><svg><use href="#i-wrench"/></svg>המוסך של אבי</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- טקסט של טל (תוספת מתן, 20/11): עוד לא עבר את נועה -->
+<section class="sec" id="order" aria-labelledby="order-h">
+  <div class="wrap">
+    <h2 id="order-h">שתי דרכים להזמין.</h2>
+    <div class="ways">
+      <div class="way">
+        <h3>שולחים לוגו בוואטסאפ</h3>
+        <p>מקבלים הדמיה של המוצרים עם הלוגו שלכם, חינם, ומחליטים יחד מה מתאים.</p>
+        <a class="btn btn-wa" href="https://wa.me/972502327660" data-wa="general" target="_blank" rel="noopener"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>שלחו לוגו בוואטסאפ</a>
+      </div>
+      <div class="way">
+        <h3>יודעים מה רוצים? מזמינים לבד בקיוסק</h3>
+        <p>בוחרים מוצר, כמות ולוגו, ומשלמים אונליין. לפני הייצור מקבלים הדמיה לאישור.</p>
+        <a class="btn btn-line" href="https://madpesa.co.il/marketplace/kiosk?utm_source=afula-landing&amp;utm_medium=landing&amp;utm_campaign=afula-local" data-kiosk>להזמנה בקיוסק</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec white" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <h2 id="faq-h">מה ששואלים אותנו לפני שמזמינים</h2>
+    <div class="faq">
+      <!-- MIN-PENDING --><details open>
+        <summary>יש מינימום להזמנה?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <p>לא. מזמינים כמה שצריך, גם לצוות קטן. רק מזמינים מראש.</p>
+      </details><!-- /MIN-PENDING -->
+      <details>
+        <summary>כמה זמן מראש צריך להזמין?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <p>תלוי בפריטים, בכמות ובשיטת המיתוג. את הזמן המדויק תקבלו בהצעת המחיר, לפני שמחליטים. אם יש לכם תאריך - פתיחה, אירוע, חג - כתבו לנו אותו בהודעה הראשונה.</p>
+      </details>
+      <details>
+        <summary>אפשר לבוא לסדנה ולראות?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <p>כן, בתיאום מראש. כתבו לנו בוואטסאפ, נקבע שעה, ותראו בדים, צבעים ועבודות מקרוב. הכתובת וקישור לוויז נמצאים <a class="link" href="#find">בהמשך הדף</a>.</p>
+      </details>
+      <details>
+        <summary>מה זו הדמיה, וכמה היא עולה?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <p>תמונה של המוצרים שבחרתם עם הלוגו שלכם, במקום ובגודל שאנחנו ממליצים. היא חינם ובלי התחייבות, ומגיעה תוך יום עסקים. לא מייצרים כלום עד שאתם מאשרים אותה. צבע על מסך יכול להיראות קצת אחרת על המוצר, ובשביל זה בדיוק אפשר לבוא לסדנה.</p>
+      </details>
+      <details>
+        <summary>איך מקבלים את ההזמנה?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <p>אוספים מהסדנה שלנו בעפולה, ואנחנו מודיעים כשהיא מוכנה. צריכים משלוח? כתבו לנו ונתאם.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="find" aria-labelledby="find-h">
+  <div class="wrap">
+    <h2 id="find-h"><span>הסדנה שלנו בעפולה.</span><span>קופצים, רואים, אוספים.</span></h2>
+    <div class="find-grid">
+      <div>
+        <p class="sign"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>התעשיה 3, עפולה</p>
+        <p class="find-note">מגיעים בתיאום מראש. כתבו לנו בוואטסאפ ונקבע שעה.</p>
+        <div class="nav-btns">
+          <a class="btn btn-ink" href="https://waze.com/ul?q=%D7%94%D7%AA%D7%A2%D7%A9%D7%99%D7%94%203%2C%20%D7%A2%D7%A4%D7%95%D7%9C%D7%94&amp;navigate=yes" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8-8-2Z"/></svg>נווטו בוויז</a>
+          <a class="btn btn-line" href="https://www.google.com/maps/search/?api=1&amp;query=%D7%94%D7%AA%D7%A2%D7%A9%D7%99%D7%94%203%2C%20%D7%A2%D7%A4%D7%95%D7%9C%D7%94" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>פתחו במפות גוגל</a>
+        </div>
+      </div>
+      <div class="map">
+        <iframe src="https://www.google.com/maps?q=%D7%94%D7%AA%D7%A2%D7%A9%D7%99%D7%94%203%2C%20%D7%A2%D7%A4%D7%95%D7%9C%D7%94&amp;output=embed" title="מפה: הסדנה של מדפסה בעפולה" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="end" id="cta" aria-labelledby="cta-h">
+  <div class="wrap">
+    <h2 id="cta-h"><span>הצוות שלכם כבר משפחה.</span><span>עכשיו שייראה כמו מותג.</span></h2>
+    <div class="rule" aria-hidden="true"></div>
+    <p>שלחו לוגו בוואטסאפ וקבלו הדמיה של המוצרים עם הלוגו שלכם, חינם. תוך יום עסקים, בלי התחייבות.</p>
+    <a class="btn btn-wa" href="https://wa.me/972502327660" data-wa="general" target="_blank" rel="noopener"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>שלחו לוגו בוואטסאפ</a>
+    <p class="talk">מעדיפים לדבר? <a href="tel:0502327660" dir="ltr">050-2327660</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <img src="logo-mono.png" alt="מדפסה" width="420" height="117" loading="lazy">
+      <span class="line">מדפסה - סדנת מיתוג, התעשיה 3, עפולה</span>
+      <span class="line"><a href="tel:0502327660" dir="ltr">050-2327660</a></span>
+      <span class="line"><a href="mailto:office@madpesa.co.il" dir="ltr">office@madpesa.co.il</a></span>
+      <span class="line"><a href="https://madpesa.co.il" target="_blank" rel="noopener" dir="ltr">madpesa.co.il</a></span>
+    </div>
+    <div>
+      <a href="/accessibility/">הצהרת נגישות</a>
+      <span class="small">פנייה דרך הדף נשמרת אצלנו עם מקור הקמפיין, רק כדי לחזור אליכם.</span>
+      © <bdi>2026</bdi> מדפסה
+    </div>
+  </div>
+</footer>
+
+<div class="mcta away" id="mcta"><a class="btn btn-wa" href="https://wa.me/972502327660" data-wa="general" target="_blank" rel="noopener"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>שלחו לוגו בוואטסאפ</a></div>
+
+<script>
+(function(){
+  /* ---------- וואטסאפ: Lead לפני הפתיחה; lead.js מצמיד קוד פנייה אם הוא קיים (copy.md 2.8) ---------- */
+  var WA_NUMBER = '972502327660';
+  var MSG = {
+    general: 'היי, הגעתי מדף העסקים של עפולה. אשמח להדמיה של מוצרים עם הלוגו שלנו. הלוגו בהודעה הבאה.',
+    kit1: 'היי, הגעתי מדף העסקים של עפולה. מעניינת אותי ערכת הבסיס - חולצות לצוות וכוסות עם הלוגו שלנו. הלוגו בהודעה הבאה.',
+    kit2: 'היי, הגעתי מדף העסקים של עפולה. מעניינת אותי הערכה המורחבת - חולצות, כוסות, כובעים, בקבוקים ומחברות עם הלוגו שלנו. הלוגו בהודעה הבאה.',
+    kit3: 'היי, הגעתי מדף העסקים של עפולה. מעניינת אותי ערכה בהרכבה אישית - כמה מוצרים עם הלוגו שלנו. הלוגו בהודעה הבאה.'
+  };
+  function openWA(text){
+    if (window.fbq) fbq('track', 'Lead', {content_name: 'afula'});
+    var L = window.madpesaLead;
+    if (L) text = L.withCode(text, L({kind: 'whatsapp'}));
+    window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text), '_blank');
+  }
+  document.querySelectorAll('[data-wa]').forEach(function(a){
+    var text = MSG[a.getAttribute('data-wa')] || MSG.general;
+    a.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);   /* גם בלחיצה אמצעית / בלי האירוע */
+    a.addEventListener('click', function(ev){ ev.preventDefault(); openWA(text); });
+  });
+
+  /* ---------- כפתור דביק: כשהכפתור של הפתיחה לא גלוי במלואו, ולא כשהסיום על המסך ---------- */
+  var mcta = document.getElementById('mcta');
+  if ('IntersectionObserver' in window){
+    var heroFull = true, endVis = false;
+    function sync(){ mcta.classList.toggle('away', heroFull || endVis); }
+    new IntersectionObserver(function(es){ heroFull = es[0].intersectionRatio > 0.98; sync(); }, {threshold: [0, 0.99, 1]})
+      .observe(document.getElementById('hero-cta'));
+    new IntersectionObserver(function(es){ endVis = es[0].isIntersecting; sync(); }, {threshold: 0.15})
+      .observe(document.getElementById('cta'));
+  } else mcta.classList.remove('away');
+
+  /* ---------- הרגע האחד: הלוגו נשלח, ההדמיה חוזרת - פעם אחת, כשמגיעים לשיחה ---------- */
+  var chat = document.getElementById('chat');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    chat.classList.add('pre');
+    var io = new IntersectionObserver(function(es){
+      if (es[0].isIntersecting){ chat.classList.remove('pre'); io.disconnect(); }
+    }, {threshold: 0.45});
+    io.observe(chat);
+  }
+})();
+</script>
+</body>
+</html>

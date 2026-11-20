@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>סקיצה ג׳ - כרזה של העיר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Karantina:wght@700&display=swap">
+<style>
+/* סקיצה ג׳ - "כרזה של העיר": משטח טורקיז מלא, הכותרת ענקית בגופן כרזות (Karantina),
+   והמילה "ככה." מסתיימת ממש ליד הצילום. הצילום קטן, מודבק כמו תמונה על לוח. מסך ראשון בלבד. */
+:root{
+  color-scheme:light;
+  --brand:#13ABBD; --brand-700:#007D8C; --accent:#EA591B; --accent-700:#C44000;
+  --ink:#181B1E; --ink-soft:#3B4146; --muted:#687077; --white:#FFFFFF; --wa:#25D366;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Heebo",Arial,sans-serif;background:var(--white);color:var(--ink);line-height:1.6;min-block-size:100svh}
+img{display:block;max-inline-size:100%}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.poster{position:relative;background:var(--brand);padding:14px 20px 0;block-size:466px}
+.top{display:flex;align-items:center;gap:12px;margin-block-end:14px}
+.top img{block-size:27px;inline-size:auto}
+.top span{font-size:14px;font-weight:700;color:var(--ink);padding-inline-start:12px;border-inline-start:1.5px solid rgba(24,27,30,.45)}
+
+/* התווית כמדבקה כתומה מתחת ל"ככה." - הכתום היחיד במסך */
+.tag{position:absolute;z-index:3;inset-inline-start:20px;inset-block-start:374px;max-inline-size:124px;background:var(--accent-700);color:var(--white);font-size:14px;font-weight:700;line-height:1.3;padding:6px 10px;border-radius:6px;transform:rotate(2deg)}
+
+/* 83px = הגודל הכי גדול שבו "לא צריך משרד" נכנסת ברוחב 335 */
+h1{font-family:"Karantina","Heebo",sans-serif;font-weight:700;font-size:83px;line-height:.86;color:var(--ink)}
+h1 span{display:block;white-space:nowrap}
+
+/* הצילום: מודבק, מוטה, יושב משמאל ל"ככה." וגולש אל החלק הלבן */
+.snap{position:absolute;z-index:2;inset-inline-end:14px;inset-block-start:290px;inline-size:216px;transform:rotate(-4deg)}
+.snap::before{content:"";position:absolute;inset:0;background:var(--white);border-radius:6px;transform:rotate(7deg) translate(-6px,4px);box-shadow:0 2px 6px rgba(24,27,30,.18)}
+.snap .frame{position:relative;background:var(--white);padding:7px 7px 7px;border-radius:6px;box-shadow:0 10px 24px rgba(24,27,30,.28)}
+.snap img{inline-size:100%;block-size:auto;aspect-ratio:1/1.1;object-fit:cover;object-position:50% 12%;border-radius:3px}
+.snap figcaption{position:absolute;inset-inline:14px;inset-block-end:14px;padding:4px 8px;border:1.5px dashed #FFB38F;border-radius:8px;background:rgba(24,27,30,.84);color:var(--white);font-size:11.5px;line-height:1.35;text-align:center}
+
+.sheet{padding:76px 20px 22px}
+.lead{font-size:16px;color:var(--ink-soft);margin-block-end:16px}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-block-size:56px;border-radius:999px;background:var(--wa);color:var(--ink);font-size:19px;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .15s}
+.wa:active{transform:scale(.98)}
+.wa svg{inline-size:22px;block-size:22px;flex:none}
+.under{font-size:14px;color:var(--muted);text-align:center;margin-block-start:10px}
+.more{display:block;inline-size:fit-content;margin-inline:auto;margin-block-start:4px;padding:8px 6px;font-size:15px;font-weight:500;color:var(--brand-700);text-underline-offset:4px;cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="main">
+  <div class="poster">
+    <header class="top">
+      <img src="logo-ink.png" alt="מדפסה" width="560" height="161">
+      <span>סדנת מיתוג בעפולה</span>
+    </header>
+    <h1><span>לא צריך משרד</span> <span>בהרצליה</span> <span>כדי להיראות</span> <span>ככה.</span></h1>
+    <p class="tag">מיתוג לעסקים בעפולה והסביבה</p>
+    <figure class="snap">
+      <div class="frame">
+        <img src="standin-team.jpg" width="900" height="958" alt="תמונה זמנית: אנשי צוות בחולצות עם לוגו על החזה">
+        <figcaption>תמונה זמנית. כאן תיכנס תמונה של צוות בחולצות ממותגות (יעל תכין).</figcaption>
+      </div>
+    </figure>
+  </div>
+  <div class="sheet">
+    <p class="lead">חולצות לצוות עם הלוגו שלכם, מהסדנה שלנו בעפולה. אותה סדנה שממתגת חברות גדולות, עכשיו גם לעסק שלכם.</p>
+    <a class="wa" href="#">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      שלחו לוגו בוואטסאפ
+    </a>
+    <p class="under">מקבלים הדמיה של החולצות שלכם, חינם, תוך יום עסקים.</p>
+    <a class="more" href="#">או ראו את שלוש הערכות</a>
+  </div>
+</main>
+</body>
+</html>

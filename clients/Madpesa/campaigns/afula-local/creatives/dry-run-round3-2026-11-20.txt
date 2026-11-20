@@ -1,0 +1,38 @@
+הרצה יבשה - קמפיין עפולה, סבב 3 (מוסך, תמונה בלי טקסט לשתי המודעות) - 2026-11-20 14:19 - בלי --confirm, לא נוצר כלום
+
+##### garage-team-v1 - מודעות A ו-B (אותה תמונה בשתיהן), בתוך המסגרת המוטה של כרזת ה-HTML (review-ads/poster/) - מוסך #####
+
+=== יצירת קריאייטיבים ===
+   לקוח:      Madpesa / afula-local
+   מודל:      gpt-image-2.5-sunburst
+   גודל:      1024x1024 (feed)
+   איכות:     high
+   כמות:      1
+   רפרנסים:   reference-shirt-triko.png, reference-cap-dadstone-front.png, reference-bottle-derby-black.png  (עריכה)
+   יעד:       clients/Madpesa/campaigns/afula-local/creatives/
+   פרומפט:    Candid, documentary-style photograph of the team of a small, independent neighbourhood car garage in a small town in nor...
+
+   💰 עלות משוערת: $0.053  (התקרה: $1.00)
+
+🟡 זו הרצת בדיקה (dry-run) - לא נוצר כלום ולא חויב שקל.
+   להרצה אמיתית: אותה פקודה בתוספת --confirm
+
+##### garage-team-v2 - מודעות A ו-B (אותה תמונה בשתיהן), בתוך המסגרת המוטה של כרזת ה-HTML (review-ads/poster/) - מוסך #####
+
+=== יצירת קריאייטיבים ===
+   לקוח:      Madpesa / afula-local
+   מודל:      gpt-image-2.5-sunburst
+   גודל:      1024x1024 (feed)
+   איכות:     high
+   כמות:      1
+   רפרנסים:   reference-shirt-triko.png, reference-cap-dadstone-front.png, reference-bottle-derby-black.png  (עריכה)
+   יעד:       clients/Madpesa/campaigns/afula-local/creatives/
+   פרומפט:    Candid, documentary-style photograph of the team of a small, independent neighbourhood car garage in a small town in nor...
+
+   💰 עלות משוערת: $0.053  (התקרה: $1.00)
+
+🟡 זו הרצת בדיקה (dry-run) - לא נוצר כלום ולא חויב שקל.
+   להרצה אמיתית: אותה פקודה בתוספת --confirm
+
+=== סבב 3: 2 תמונות, עלות משוערת $0.106 ===
+הרצה יבשה בלבד - לא נוצר כלום ולא חויב שקל.

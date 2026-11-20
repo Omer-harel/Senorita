@@ -1,0 +1,96 @@
+הרצה יבשה - קמפיין עפולה - 2026-11-20 11:59 - בלי --confirm, לא נוצר כלום
+
+########## סבב 1 ##########
+
+##### ad-a-garage - מודעה A - מוסך #####
+
+=== יצירת קריאייטיבים ===
+   לקוח:      Madpesa / afula-local
+   מודל:      gpt-image-2.5-sunburst
+   גודל:      1024x1024 (feed)
+   איכות:     high
+   כמות:      1
+   רפרנסים:   reference-shirt-triko.png, logo.png  (עריכה)
+   יעד:       clients/Madpesa/campaigns/afula-local/creatives/
+   פרומפט:    Candid, documentary-style photograph of the three-person team of a small, independent neighbourhood car garage in a smal...
+
+   💰 עלות משוערת: $0.053  (התקרה: $1.00)
+
+🟡 זו הרצת בדיקה (dry-run) - לא נוצר כלום ולא חויב שקל.
+   להרצה אמיתית: אותה פקודה בתוספת --confirm
+
+##### ad-b-restaurant - מודעה B - מסעדה #####
+
+=== יצירת קריאייטיבים ===
+   לקוח:      Madpesa / afula-local
+   מודל:      gpt-image-2.5-sunburst
+   גודל:      1024x1024 (feed)
+   איכות:     high
+   כמות:      1
+   רפרנסים:   reference-shirt-triko.png, logo.png  (עריכה)
+   יעד:       clients/Madpesa/campaigns/afula-local/creatives/
+   פרומפט:    Candid, documentary-style photograph inside a small, family-run neighbourhood restaurant in a small town in northern Isr...
+
+   💰 עלות משוערת: $0.053  (התקרה: $1.00)
+
+🟡 זו הרצת בדיקה (dry-run) - לא נוצר כלום ולא חויב שקל.
+   להרצה אמיתית: אותה פקודה בתוספת --confirm
+
+##### hero-salon - דף הנחיתה - המסך הראשון - מספרה #####
+
+=== יצירת קריאייטיבים ===
+   לקוח:      Madpesa / afula-local
+   מודל:      gpt-image-2.5-sunburst
+   גודל:      1024x1536 (story)
+   איכות:     high
+   כמות:      1
+   רפרנסים:   reference-shirt-triko.png, reference-shirt-triko-women.png  (עריכה)
+   יעד:       clients/Madpesa/campaigns/afula-local/creatives/
+   פרומפט:    Candid, documentary-style vertical photograph of the three-person team of a small neighbourhood hair salon in a small to...
+
+   💰 עלות משוערת: $0.079  (התקרה: $1.00)
+
+🟡 זו הרצת בדיקה (dry-run) - לא נוצר כלום ולא חויב שקל.
+   להרצה אמיתית: אותה פקודה בתוספת --confirm
+
+##### scene-technician - דף הנחיתה - אפשרות שנייה למסך הראשון או תמונה בתוך הדף; מודעה חלופית בהמשך - טכנאי שטח (מזגנים) #####
+
+=== יצירת קריאייטיבים ===
+   לקוח:      Madpesa / afula-local
+   מודל:      gpt-image-2.5-sunburst
+   גודל:      1024x1536 (story)
+   איכות:     high
+   כמות:      1
+   רפרנסים:   reference-shirt-triko.png  (עריכה)
+   יעד:       clients/Madpesa/campaigns/afula-local/creatives/
+   פרומפט:    Candid, documentary-style vertical photograph of a two-person team of air-conditioner installers arriving at a customer'...
+
+   💰 עלות משוערת: $0.079  (התקרה: $1.00)
+
+🟡 זו הרצת בדיקה (dry-run) - לא נוצר כלום ולא חויב שקל.
+   להרצה אמיתית: אותה פקודה בתוספת --confirm
+
+=== סבב 1: 4 תמונות, עלות משוערת $0.264 ===
+הרצה יבשה בלבד - לא נוצר כלום ולא חויב שקל.
+
+########## סבב 2 (אופציונלי) ##########
+
+##### scene-clinic - דף הנחיתה - תמונה בתוך הדף; מודעה חלופית בהמשך - מרפאה פרטית #####
+
+=== יצירת קריאייטיבים ===
+   לקוח:      Madpesa / afula-local
+   מודל:      gpt-image-2.5-sunburst
+   גודל:      1024x1536 (story)
+   איכות:     high
+   כמות:      1
+   רפרנסים:   reference-shirt-triko.png, reference-shirt-triko-women.png  (עריכה)
+   יעד:       clients/Madpesa/campaigns/afula-local/creatives/
+   פרומפט:    Candid, documentary-style vertical photograph of the three-person team of a small private clinic in a small town in nort...
+
+   💰 עלות משוערת: $0.079  (התקרה: $1.00)
+
+🟡 זו הרצת בדיקה (dry-run) - לא נוצר כלום ולא חויב שקל.
+   להרצה אמיתית: אותה פקודה בתוספת --confirm
+
+=== סבב 2: 1 תמונות, עלות משוערת $0.079 ===
+הרצה יבשה בלבד - לא נוצר כלום ולא חויב שקל.

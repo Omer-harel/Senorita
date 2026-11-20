@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>סקיצה א׳ - הצילום מדבר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+/* סקיצה א׳ - "הצילום מדבר": חושך, צילום הצוות מקצה לקצה, הכותרת יושבת עליו. מסך ראשון בלבד. */
+:root{
+  color-scheme:light;
+  --brand:#13ABBD; --brand-700:#007D8C; --accent:#EA591B;
+  --ink:#181B1E; --ink-soft:#3B4146; --white:#FFFFFF; --wa:#25D366;
+  --on-dark:#F5F7F8; --on-dark-soft:#C9D1D6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Heebo",Arial,sans-serif;background:var(--ink);color:var(--on-dark);line-height:1.6;min-block-size:100svh}
+img{display:block;max-inline-size:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;align-items:center;gap:12px;padding:14px 20px 12px}
+.top img{block-size:28px;inline-size:auto}
+.top span{font-size:14px;font-weight:500;color:var(--on-dark-soft);padding-inline-start:12px;border-inline-start:1px solid rgba(255,255,255,.22)}
+
+.shot{position:relative}
+.shot img{inline-size:100%;block-size:auto;aspect-ratio:900/958}
+/* השיפוע עושה עבודה: הכותרת נקראת על תחתית הצילום */
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(24,27,30,0) 46%,rgba(24,27,30,.9) 80%,#181B1E 100%)}
+
+.copy{position:relative;margin-block-start:-104px;padding:0 20px 24px}
+.place{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--brand);margin-block-end:8px}
+.place svg{inline-size:17px;block-size:17px;flex:none}
+h1{font-size:39px;font-weight:900;line-height:1.1;color:var(--white);text-wrap:balance;margin-block-end:12px}
+.lead{font-size:16px;color:var(--on-dark-soft);max-inline-size:36ch;margin-block-end:18px}
+
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-block-size:56px;border-radius:999px;background:var(--wa);color:var(--ink);font-size:19px;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .15s}
+.wa:active{transform:scale(.98)}
+.wa svg{inline-size:22px;block-size:22px;flex:none}
+.under{font-size:14px;color:var(--on-dark-soft);text-align:center;margin-block-start:10px}
+.more{display:block;inline-size:fit-content;margin-inline:auto;margin-block-start:8px;padding:8px 6px;font-size:15px;font-weight:500;color:var(--brand);text-underline-offset:4px;cursor:pointer}
+
+/* הערת סקיצה - לא חלק מהעיצוב */
+.sketch-note{margin:0 20px 8px;padding:5px 10px;border:1.5px dashed #FFB38F;border-radius:10px;color:#FFD9C7;font-size:12px;line-height:1.4}
+.sketch-note b{color:var(--white)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="logo.png" alt="מדפסה" width="560" height="165">
+  <span>סדנת מיתוג בעפולה</span>
+</header>
+<main id="main">
+  <p class="sketch-note"><b>תמונה זמנית.</b> כאן תיכנס תמונה של צוות בחולצות ממותגות (יעל תכין).</p>
+  <figure class="shot">
+    <img src="standin-team.jpg" width="900" height="958" alt="תמונה זמנית: ארבעה אנשי צוות בחולצות עם לוגו על החזה">
+  </figure>
+  <div class="copy">
+    <p class="place">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+      מיתוג לעסקים בעפולה והסביבה
+    </p>
+    <h1>לא צריך משרד בהרצליה כדי להיראות ככה.</h1>
+    <p class="lead">חולצות לצוות עם הלוגו שלכם, מהסדנה שלנו בעפולה. אותה סדנה שממתגת חברות גדולות, עכשיו גם לעסק שלכם.</p>
+    <a class="wa" href="#">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      שלחו לוגו בוואטסאפ
+    </a>
+    <p class="under">מקבלים הדמיה של החולצות שלכם, חינם, תוך יום עסקים.</p>
+    <a class="more" href="#">או ראו את שלוש הערכות</a>
+  </div>
+</main>
+</body>
+</html>

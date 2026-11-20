@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>סקיצה ב׳ - שלחתם לוגו, קיבלתם חולצה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+/* סקיצה ב׳ - "שלחתם לוגו, קיבלתם חולצה": בהיר, בלי צילום צוות. המסך מראה את ההצעה עצמה:
+   שיחת וואטסאפ שבה נשלח לוגו וחוזרת הדמיה. כותרת חלופית מ-copy.md. מסך ראשון בלבד. */
+:root{
+  color-scheme:light;
+  --brand:#13ABBD; --brand-700:#007D8C; --brand-800:#066573; --brand-50:#E6F9FB; --brand-100:#C2F0F4;
+  --accent:#EA591B; --accent-700:#C44000;
+  --ink:#181B1E; --ink-soft:#3B4146; --muted:#687077; --line:#DDE3E6; --surface:#F5F7F8; --white:#FFFFFF; --wa:#25D366;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Heebo",Arial,sans-serif;background:var(--white);color:var(--ink);line-height:1.6;min-block-size:100svh}
+img{display:block;max-inline-size:100%}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;align-items:center;gap:12px;padding:14px 20px 10px}
+.top img{block-size:28px;inline-size:auto}
+.top span{font-size:14px;font-weight:500;color:var(--muted);padding-inline-start:12px;border-inline-start:1px solid var(--line)}
+
+.intro{padding:10px 20px 16px}
+.label{font-size:14px;font-weight:700;color:var(--brand-700);margin-block-end:4px}
+h1{font-size:33px;font-weight:900;line-height:1.12;margin-block-end:10px}
+h1 span{display:block;text-wrap:balance}
+.lead{font-size:16px;color:var(--ink-soft);max-inline-size:38ch}
+
+/* השיחה - האלמנט הבולט של המסך */
+.chat{background:var(--brand-50);border-block:1px solid var(--brand-100);padding:0 0 14px}
+.chat-bar{display:flex;align-items:center;gap:10px;padding:9px 20px;background:var(--brand-800);color:var(--white)}
+.chat-bar img{inline-size:34px;block-size:34px;border-radius:50%;background:var(--white);padding:5px}
+.chat-bar strong{display:block;font-size:15px;font-weight:700;line-height:1.25}
+.chat-bar small{display:block;font-size:13px;line-height:1.25;color:#D6F3F6}
+.msgs{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px 14px 0}
+.msg{position:relative;border-radius:12px;padding:6px;box-shadow:0 1px 1px rgba(24,27,30,.12)}
+/* בוואטסאפ בעברית ההודעה שלי בצד שמאל (סוף השורה), והתשובה בצד ימין */
+.msg.out{align-self:flex-end;background:var(--brand-100);border-end-end-radius:3px;inline-size:148px}
+.msg.in{align-self:flex-start;background:var(--white);border-end-start-radius:3px;inline-size:258px}
+.ticks{display:flex;justify-content:flex-end;padding:3px 4px 0;color:var(--brand-700)}
+.ticks svg{inline-size:18px;block-size:12px}
+
+/* לוגו לדוגמה - עסק בדיוני מהקופי ("המוסך של אבי") */
+.avi{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:900;line-height:1;text-align:center;white-space:nowrap}
+.avi svg{inline-size:1.5em;block-size:1.5em}
+.avi i{font-style:normal;font-size:.62em;font-weight:700;letter-spacing:.04em}
+.file{display:grid;place-items:center;background:var(--white);border-radius:8px;block-size:80px;color:var(--ink);font-size:21px}
+
+.mock{position:relative;border-radius:8px;overflow:hidden}
+.mock img{inline-size:100%;block-size:auto;aspect-ratio:900/539}
+/* מיקום על התמונה: inset-inline-end ב-RTL נמדד מהקצה השמאלי של התמונה */
+.mock .avi{position:absolute;transform:translate(-50%,-50%)}
+.mock .on-white{inset-inline-end:65.5%;inset-block-start:54%;font-size:15px;color:var(--ink);opacity:.9}
+.mock .on-black{inset-inline-end:20.5%;inset-block-start:49%;font-size:6.6px;color:#EDEFF0;opacity:.92}
+
+.act{padding:16px 20px 22px}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-block-size:56px;border-radius:999px;background:var(--wa);color:var(--ink);font-size:19px;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .15s}
+.wa:active{transform:scale(.98)}
+.wa svg{inline-size:22px;block-size:22px;flex:none}
+.under{font-size:14px;color:var(--muted);text-align:center;margin-block-start:10px}
+.more{display:block;inline-size:fit-content;margin-inline:auto;margin-block-start:4px;padding:8px 6px;font-size:15px;font-weight:500;color:var(--brand-700);text-underline-offset:4px;cursor:pointer}
+
+/* הרגע המתוזמר האחד: הלוגו נשלח, ואז ההדמיה חוזרת */
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.msg.out{animation:pop .22s ease-out both}
+.msg.in{animation:pop .26s ease-out .32s both}
+
+/* הערת סקיצה - לא חלק מהעיצוב */
+.sketch-note{position:absolute;inset-inline-start:14px;inset-block-start:18px;inline-size:168px;padding:6px 10px;border:1.5px dashed var(--accent-700);border-radius:10px;color:var(--accent-700);font-size:12px;line-height:1.4;background:var(--white)}
+.sketch-note b{display:block;color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="logo.png" alt="מדפסה" width="560" height="165">
+  <span>סדנת מיתוג בעפולה</span>
+</header>
+<main id="main">
+  <div class="intro">
+    <p class="label">מיתוג לעסקים בעפולה והסביבה</p>
+    <h1><span>מיתוג כמו בהייטק.</span><span>עכשיו גם לעסק שלכם בעפולה.</span></h1>
+    <p class="lead">חולצות לצוות עם הלוגו שלכם, מהסדנה שלנו בעפולה. אותה סדנה שממתגת חברות גדולות, עכשיו גם לעסק שלכם.</p>
+  </div>
+
+  <div class="chat" role="img" aria-label="המחשה: שיחת וואטסאפ עם מדפסה. נשלח לוגו של עסק, וחוזרת הדמיה של שתי חולצות, שחורה ולבנה, עם אותו לוגו.">
+    <div class="chat-bar" aria-hidden="true">
+      <img src="icon.png" alt="" width="120" height="120">
+      <div><strong>מדפסה - סדנת מיתוג</strong><small>התעשיה 3, עפולה</small></div>
+    </div>
+    <div class="msgs" aria-hidden="true">
+      <p class="sketch-note"><b>לוגו לדוגמה</b>עסק בדיוני. בלי צילום צוות: החולצות הן תמונת קטלוג.</p>
+      <div class="msg out">
+        <div class="file">
+          <div class="avi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            המוסך של אבי
+          </div>
+        </div>
+        <div class="ticks"><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5l3.2 3.2L11 2.5"/><path d="M7 9.2l.6.5L14.5 2.5"/></svg></div>
+      </div>
+      <div class="msg in">
+        <div class="mock">
+          <img src="shirts-blank.jpg" width="900" height="539" alt="">
+          <div class="avi on-black">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            המוסך של אבי
+          </div>
+          <div class="avi on-white">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            המוסך של אבי
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="act">
+    <a class="wa" href="#">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      שלחו לוגו בוואטסאפ
+    </a>
+    <p class="under">מקבלים הדמיה של החולצות שלכם, חינם, תוך יום עסקים.</p>
+    <a class="more" href="#">או ראו את שלוש הערכות</a>
+  </div>
+</main>
+</body>
+</html>

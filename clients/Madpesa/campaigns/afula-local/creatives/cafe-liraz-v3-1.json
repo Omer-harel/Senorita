@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-11-20T13:23:38.083377+00:00",
+  "client": "Madpesa",
+  "campaign": "afula-local",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Edit the first reference photo. Keep EVERYTHING else exactly as it is - the same five people, faces, expressions, poses, black t-shirts, café, display case, cakes, clear iced-coffee cups, lighting, colours, framing and composition, as close to pixel for pixel as possible. Make only these changes:\n\n1. Logo: on every t-shirt and on every clear cup, remove the current small Hebrew wordmark and its heart, and put the café's REAL logo from the second reference image in its place. Copy that logo faithfully, do not redesign it: a small looping heart with a thin flowing swash line on both sides at the top, the word \"LIRAZ SWISA\" in elegant gold serif capital letters (exactly L-I-R-A-Z, space, S-W-I-S-A), and under it a thin line with the Hebrew words \"קונדיטוריה | בית קפה\". Keep the logo's gold colour. At this small size the Hebrew line may be tiny, but \"LIRAZ SWISA\" must be crisp and spelled exactly right.\n   - On the t-shirts (wearer's left chest): FLAT embroidery in metallic gold-copper thread, fine satin stitches lying flat against the black cotton, NOT raised, NOT 3D. SMALL, the size of a chest pocket, never large.\n   - On the clear cups: UV digital print in gold with a fine white underlayer, a thin crisp glossy ink layer on the clear plastic, centred on the side facing the camera.\n\n2. The clear cup held by the woman in the centre must have NO handle - it is a plain disposable-style clear cold-drink cup with a flat lid and straw. She holds it with her hand wrapped around the body of the cup, the other hand under its base.\n\nDo not add any other text or objects. no watermark, no extra text, no headline, no Madpesa logo, no third-party brand names or logos.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "cafe-liraz-v2-1.png",
+    "logo-on-black.png"
+  ],
+  "output_tokens_total": 1372,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}

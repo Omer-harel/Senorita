@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-20T13:14:19.482183+00:00",
+  "client": "Madpesa",
+  "campaign": "afula-local",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Edit the reference photo. Keep EVERYTHING else exactly as it is - the same five people, faces, expressions, poses, t-shirts, café, display case, cakes, lighting, colours, framing and composition, as close to pixel for pixel as possible. Make only TWO changes:\n\n1. Replace the three black thermal mugs with clear branded cups. The owner in the centre now holds one clear cup at chest height with its logo turned toward the camera, and the two mugs standing on the marble counter become two clear cups standing in the same places. Each cup: a reusable, crystal-clear transparent plastic cold-drink cup, about 16 cm tall, slightly tapered, with a flat clear lid and a clear straw, filled with iced coffee (light brown, with a few ice cubes and a creamy layer) so the logo stands out against the drink. No sleeve, no other print on the cup.\n   Branding on each cup: UV digital print - a thin, crisp, slightly raised glossy ink layer printed directly on the clear plastic, in gold-copper (#B8875A) with a fine white underlayer so it stays opaque and readable over the coffee. Centred on the side facing the camera, small and elegant.\n\n2. The café wordmark - on every t-shirt and on every new cup - must read exactly \"לירז סויסה\": first word לירז (lamed, yod, resh, zayin), second word סויסה (samekh, vav, yod, samekh, he), with exactly ONE yod in סויסה, never two. Right-to-left Hebrew, no vowel points, with the same small outline heart beside it as now. On the shirts keep each mark in the same place, same small chest-pocket size, same typeface and same gold-copper flat embroidery. Fix in particular the shirt of the man second from the left and the shirt of the woman second from the right, which currently read wrongly.\n\nDo not add any other text or objects. no watermark, no extra text, no headline, no Madpesa logo, no third-party brand names or logos.",
+  "size": "1024x1536",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "cafe-liraz-v1-1.png"
+  ],
+  "output_tokens_total": 1372,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}

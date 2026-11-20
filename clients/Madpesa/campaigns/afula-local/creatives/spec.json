@@ -1,0 +1,191 @@
+{
+  "_about": "קמפיין עפולה - הגדרת התמונות (יעל). סגנון א׳, שקט וריאליסטי. כל תמונה = קריאה אחת לסקיל generate-image עם הפרומפט שבקובץ prompt_file. מריצים עם run_round.py: בלי --confirm זו הרצה יבשה. סבבים 1-2 בוטלו (20/11/2026) ונשארים לתיעוד; הסבב הפעיל הוא 3.",
+  "client": "Madpesa",
+  "campaign": "afula-local",
+  "style": "א׳ - שקט וריאליסטי (מתן, 20/11/2026)",
+  "shirt_model": "חולצת טריקו, גזרה רגילה, שרוול קצר (מהקטלוג של מדפסה).",
+  "images": [
+    {
+      "round": 1,
+      "name": "ad-a-garage",
+      "use": "מודעה A",
+      "business": "מוסך",
+      "fictional_brand": "המוסך של אבי",
+      "branding_method": "DTF - הדפסה לבנה, שכבה דקה ומעט מבריקה על הבד",
+      "shirt_colour": "כחול נייבי",
+      "headline": "גם העסק שלכם סטארטאפ. רק עם לקוחות אמיתיים.",
+      "madpesa_logo": "לשונית לבנה קטנה בפינה השמאלית התחתונה, מצוירת באותה קריאה",
+      "format": "feed",
+      "quality": "high",
+      "n": 1,
+      "refs": [
+        "assets/reference-shirt-triko.png",
+        "assets/logo.png"
+      ],
+      "prompt_file": "ad-a-garage.prompt.txt",
+      "status": "cancelled",
+      "cancelled_note": "בוטל 20/11/2026: מתן אישר כרזת HTML עם הכותרת בקוד. תמונה אחת בלי טקסט לשתי המודעות (סבב 3)."
+    },
+    {
+      "round": 1,
+      "name": "ad-b-restaurant",
+      "use": "מודעה B",
+      "business": "מסעדה",
+      "fictional_brand": "המטבח של רותי",
+      "branding_method": "רקמה שטוחה - חוט בצבע קרם",
+      "shirt_colour": "בורדו",
+      "headline": "בעפולה כבר מכירים אתכם. עכשיו שיכירו גם את הלוגו.",
+      "madpesa_logo": "לשונית לבנה קטנה בפינה השמאלית התחתונה, מצוירת באותה קריאה",
+      "format": "feed",
+      "quality": "high",
+      "n": 1,
+      "refs": [
+        "assets/reference-shirt-triko.png",
+        "assets/logo.png"
+      ],
+      "prompt_file": "ad-b-restaurant.prompt.txt",
+      "status": "cancelled",
+      "cancelled_note": "בוטל 20/11/2026: מתן אישר כרזת HTML עם הכותרת בקוד. תמונה אחת בלי טקסט לשתי המודעות (סבב 3)."
+    },
+    {
+      "round": 1,
+      "name": "hero-salon",
+      "use": "דף הנחיתה - המסך הראשון",
+      "business": "מספרה",
+      "fictional_brand": "המספרה של שני",
+      "branding_method": "רקמה שטוחה - חוט לבן",
+      "shirt_colour": "שחור",
+      "headline": "",
+      "madpesa_logo": "אין בתמונה - הלוגו בכותרת הדף",
+      "format": "story",
+      "quality": "high",
+      "n": 1,
+      "refs": [
+        "assets/reference-shirt-triko.png",
+        "assets/reference-shirt-triko-women.png"
+      ],
+      "prompt_file": "hero-salon.prompt.txt",
+      "status": "cancelled",
+      "cancelled_note": "בוטל 20/11/2026: מתן אישר כרזת HTML עם הכותרת בקוד. תמונה אחת בלי טקסט לשתי המודעות (סבב 3)."
+    },
+    {
+      "round": 1,
+      "name": "scene-technician",
+      "use": "דף הנחיתה - אפשרות שנייה למסך הראשון או תמונה בתוך הדף; מודעה חלופית בהמשך",
+      "business": "טכנאי שטח (מזגנים)",
+      "fictional_brand": "המזגנים של יוסי",
+      "branding_method": "DTF - הדפסה בשני צבעים (תכלת ונייבי)",
+      "shirt_colour": "אפור",
+      "headline": "",
+      "madpesa_logo": "אין בתמונה",
+      "format": "story",
+      "quality": "high",
+      "n": 1,
+      "refs": [
+        "assets/reference-shirt-triko.png"
+      ],
+      "prompt_file": "scene-technician.prompt.txt",
+      "status": "cancelled",
+      "cancelled_note": "בוטל 20/11/2026: מתן אישר כרזת HTML עם הכותרת בקוד. תמונה אחת בלי טקסט לשתי המודעות (סבב 3)."
+    },
+    {
+      "round": 2,
+      "name": "scene-clinic",
+      "use": "דף הנחיתה - תמונה בתוך הדף; מודעה חלופית בהמשך",
+      "business": "מרפאה פרטית",
+      "fictional_brand": "הקליניקה של מיכל",
+      "branding_method": "רקמה שטוחה - חוט ירוק כהה",
+      "shirt_colour": "לבן",
+      "headline": "",
+      "madpesa_logo": "אין בתמונה",
+      "format": "story",
+      "quality": "high",
+      "n": 1,
+      "refs": [
+        "assets/reference-shirt-triko.png",
+        "assets/reference-shirt-triko-women.png"
+      ],
+      "prompt_file": "scene-clinic.prompt.txt",
+      "status": "cancelled",
+      "cancelled_note": "בוטל 20/11/2026: מתן אישר כרזת HTML עם הכותרת בקוד. תמונה אחת בלי טקסט לשתי המודעות (סבב 3)."
+    },
+    {
+      "round": 3,
+      "status": "active",
+      "use": "מודעות A ו-B (אותה תמונה בשתיהן), בתוך המסגרת המוטה של כרזת ה-HTML (review-ads/poster/)",
+      "business": "מוסך",
+      "fictional_brand": "המוסך של אבי (עם אייקון מפתח ברגים)",
+      "products": {
+        "shirt": "טריקו רגיל, שרוול קצר, כחול נייבי - DTF לבן בכיס חזה",
+        "cap": "כובע מצחייה קלאסי (dad cap) מכותנה רחוצה, ירוק-זית דהוי כמו ברפרנס - רקמה שטוחה בחוט קרם-לבן בחזית",
+        "bottle": "בקבוק נירוסטה בציפוי שחור מט עם רצועת נשיאה - חריטת לייזר שחושפת מתכת חשופה"
+      },
+      "headline": "",
+      "madpesa_logo": "אין בתמונה - הלוגו בכרזה",
+      "format": "feed",
+      "quality": "high",
+      "n": 1,
+      "refs": [
+        "assets/reference-shirt-triko.png",
+        "assets/reference-cap-dadstone-front.png",
+        "assets/reference-bottle-derby-black.png"
+      ],
+      "crop_note": "המסגרת בכרזה ביחס רוחב-לגובה של כ-0.92, object-fit cover עם מיקוד למעלה: מריבוע נחתכים כ-4% מכל צד. הצוות ב-85% המרכזיים, פנים ומוצרים בשני השלישים העליונים.",
+      "name": "garage-team-v1",
+      "composition": "ארבעה אנשי צוות עומדים כמו תמונת 'הכירו את הצוות' מול רכב על ליפט; הבעלים עם הכובע, מכונאי מחזיק את הבקבוק",
+      "prompt_file": "garage-team-v1.prompt.txt"
+    },
+    {
+      "round": 4,
+      "status": "active",
+      "use": "מודעות A ו-B (אותה תמונה בשתיהן), בתוך המסגרת המוטה של כרזת ה-HTML (review-ads/poster/)",
+      "business": "מוסך",
+      "fictional_brand": "המוסך של אבי (עם אייקון מפתח ברגים)",
+      "products": {
+        "shirt": "טריקו רגיל, שרוול קצר, כחול נייבי - DTF לבן בכיס חזה",
+        "cap": "כובע מצחייה קלאסי (dad cap) מכותנה רחוצה, ירוק-זית דהוי כמו ברפרנס - רקמה שטוחה בחוט קרם-לבן בחזית",
+        "bottle": "בקבוק נירוסטה בציפוי שחור מט עם רצועת נשיאה - חריטת לייזר שחושפת מתכת חשופה"
+      },
+      "headline": "",
+      "madpesa_logo": "אין בתמונה - הלוגו בכרזה",
+      "format": "feed",
+      "quality": "high",
+      "n": 1,
+      "refs": [
+        "assets/reference-shirt-triko.png",
+        "assets/reference-cap-dadstone-front.png",
+        "assets/reference-bottle-derby-black.png"
+      ],
+      "crop_note": "המסגרת בכרזה ביחס רוחב-לגובה של כ-0.92, object-fit cover עם מיקוד למעלה: מריבוע נחתכים כ-4% מכל צד. הצוות ב-85% המרכזיים, פנים ומוצרים בשני השלישים העליונים.",
+      "name": "garage-team-v2",
+      "composition": "שלושה אנשי צוות צוחקים בהפסקה ליד שולחן העבודה; הבעלים עם הכובע, מכונאי שותה מבקבוק ובקבוק נוסף עומד על השולחן בפוקוס",
+      "prompt_file": "garage-team-v2.prompt.txt",
+      "note": "מתן בחר בקומפוזיציה 1 (20/11). v2 הועברה לסבב 4 ולא תרוץ בלי בקשה ו\"כן\" נפרדים."
+    },
+    {
+      "round": 5,
+      "status": "active",
+      "use": "מודעה A (\"מיתוג כמו בהייטק. עכשיו גם לעסק שלכם בעפולה.\") - לבקשת מתן 20/11, בכרזת ה-HTML (סטורי/ריל 9:16 ופיד)",
+      "business": "קונדיטוריה ובית קפה (לירז סויסה, עסק אמיתי - לפני עלייה לאוויר צריך את ההסכמה שלה)",
+      "real_brand": "לירז סויסה, עם לב קטן, בזהב-נחושת",
+      "products": {
+        "shirt": "טריקו שחור (גבר ונשים) - רקמה שטוחה בחוט זהב-נחושת בכיס חזה",
+        "mug": "ספל תרמי בציפוי שחור מט - חריטת לייזר שחושפת מתכת"
+      },
+      "headline": "",
+      "madpesa_logo": "אין בתמונה - הלוגו בכרזה",
+      "format": "story",
+      "quality": "high",
+      "n": 1,
+      "refs": [
+        "assets/reference-shirt-triko.png",
+        "assets/reference-shirt-triko-women.png",
+        "assets/reference-thermal-mug-colors.jpg"
+      ],
+      "name": "cafe-liraz-v1",
+      "composition": "ארבעה אנשי צוות מאחורי הדלפק כמו 'הכירו את הצוות', הבעלים מחזיקה ספל, ויטרינת עוגות בחזית",
+      "prompt_file": "cafe-liraz-v1.prompt.txt"
+    }
+  ],
+  "active_round": 5
+}
