@@ -230,6 +230,24 @@ footer .small{display:block;font-size:14px;line-height:1.6;margin-block:6px}
 .mcta .btn{inline-size:100%;min-block-size:56px;box-shadow:none}
 .mcta.away{transform:translateY(110%)}
 
+/* ---------- הכלים המשותפים (site-tools.js): הודעת העוגיות בצבעי הדף ולא בשחור וטורקיז.
+   בטלפון היא נמוכה יותר, וכפתור הנגישות עומד לצידה ולא מעליה, כדי שלא יעלו על כפתור ההזמנה ---------- */
+body .mad-cookie{background:var(--cocoa-900);color:var(--on-cocoa);border:1px solid rgba(244,238,223,.18);border-radius:14px;box-shadow:0 2px 4px rgba(40,28,20,.16),0 12px 28px rgba(40,28,20,.24)}
+body .mad-cookie p{color:var(--on-cocoa)}
+body .mad-cookie details,body .mad-cookie details p{color:var(--on-cocoa-soft)}
+body .mad-cookie summary{color:var(--on-cocoa)}
+body .mad-cookie .mad-ok{background:var(--on-cocoa);color:var(--cocoa-900);transition:background-color .2s ease}
+body .mad-cookie .mad-ok:hover{background:var(--card)}
+body .mad-cookie button:focus-visible,body .mad-cookie summary:focus-visible{outline-color:var(--on-cocoa)}
+@media (max-width:699px){
+  body .mad-cookie{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;inset-inline:12px 70px;padding:10px 12px 10px 14px}
+  body .mad-cookie p{grid-column:1;line-height:1.4}
+  body .mad-cookie details{grid-column:1}
+  body .mad-cookie details[open]{grid-column:1/-1;grid-row:3}
+  body .mad-cookie .mad-ok{grid-column:2;grid-row:1/span 2;padding:8px 16px}
+  body .mad-a11y-btn{inset-block-end:calc(var(--mad-bar-h,0px) + 12px)}
+}
+
 /* ---------- טאבלט ---------- */
 @media (min-width:700px){
   .hero-photo{block-size:clamp(260px,44svh,420px)}
@@ -266,13 +284,15 @@ footer .small{display:block;font-size:14px;line-height:1.6;margin-block:6px}
   .hero{padding-block:48px 72px}
   .wrap-desk{max-inline-size:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
   .hero-sheet.wrap{padding-inline:0}
-  .hero-in{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:56px;align-items:center}
-  .hero-photo{order:2;block-size:560px;border-radius:16px}
+  .hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+  /* צילום הצוות ביחס המקורי שלו - אף אחד לא נחתך בצדדים (המאסטר: צילומי אנשים ביחס המקורי) */
+  .hero-photo{order:2;block-size:auto;aspect-ratio:1024/840;border-radius:16px}
+  .hero.v-b .hero-photo{aspect-ratio:1/1}
   .hero-photo img{border-radius:16px}
   .tag{inset-inline-start:28px;inset-block-end:-18px;font-size:18px;padding:8px 14px}
   .hero-sheet{padding:0}
-  .hero h1 .l1{font-size:92px}
-  .hero h1 .l2{font-size:62px}
+  .hero h1 .l1{font-size:clamp(72px,6.4vw,92px)}
+  .hero h1 .l2{font-size:clamp(48px,4vw,58px)}
   .rule{margin-block:18px}
   .hero .lead{font-size:19px;max-inline-size:none}
   .hero .btn-kiosk{inline-size:auto;min-inline-size:340px;margin-block-start:24px}
@@ -532,8 +552,17 @@ footer .small{display:block;font-size:14px;line-height:1.6;margin-block:6px}
   var mcta = document.getElementById('mcta');
   if ('IntersectionObserver' in window){
     var heroFull = true, endVis = false;
-    function sync(){ mcta.classList.toggle('away', heroFull || endVis); }
     var heroBtn = document.getElementById('hero-cta');
+    /* בביקור ראשון הודעת העוגיות יכולה לשבת על כפתור הפתיחה במסך נמוך. אז הפס הדביק נכנס מתחתיה, כדי שתמיד יהיה כפתור הזמנה גלוי.
+       בודקים מול המקום שבו ההודעה נחה (12px מהתחתית), לא מול המקום הנוכחי שלה - אחרת הפס וההודעה היו מזיזים זה את זה בלולאה */
+    function noticeCovers(){
+      var c = document.querySelector('.mad-cookie');
+      return !!c && heroBtn.getBoundingClientRect().bottom > innerHeight - 12 - c.offsetHeight;
+    }
+    function sync(){ mcta.classList.toggle('away', (heroFull && !noticeCovers()) || endVis); }
+    /* site-tools.js מרים את ההודעה ואת כפתור הנגישות מעל הפס - מודיעים לו כשהפס סיים לזוז */
+    mcta.addEventListener('transitionend', function(){ document.dispatchEvent(new Event('mad-layout')); });
+    if ('MutationObserver' in window) new MutationObserver(sync).observe(document.body, {childList: true});
     new IntersectionObserver(function(es){ heroFull = es[0].intersectionRatio > 0.98; sync(); }, {threshold: [0, 0.99, 1]})
       .observe(heroBtn);
     /* הגופנים מזיזים את הכפתור אחרי הטעינה - בודקים שוב כדי שהפס לא יכסה כפתור גלוי */
