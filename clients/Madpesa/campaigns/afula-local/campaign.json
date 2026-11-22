@@ -1,0 +1,33 @@
+{
+  "name": "עפולה והסביבה - מיתוג כמו בהייטק",
+  "status": "ready",
+  "status_label": "מוכן",
+  "status_note": "דף הנחיתה חי ב-https://go.madpesa.co.il/afula/ (22/11/2026, אחרי ליטוש). שתי מודעות A/B מוכנות, בפיד ובסטורי. המודעות עוד לא נוצרו ב-Meta. ההזמנות רק בקיוסק של מדפסה, וואטסאפ לשאלות.",
+  "destination": "landing",
+  "destination_label": "דף נחיתה, ומשם לקיוסק ההזמנות",
+  "dates": {},
+  "budget": "עוד לא נקבע - אין עדיין מודעות ב-Meta",
+  "landing_slug": "afula",
+  "final_creatives": [
+    {
+      "label": "מיתוג כמו בהייטק - הקונדיטוריה של לירז סויסה (סטורי 9:16)",
+      "path": "review-ads/poster/v2-ad-a-story.png"
+    },
+    {
+      "label": "נראים כמו אקזיט - המוסך של אבי (סטורי 9:16)",
+      "path": "review-ads/poster/v2-ad-b-story.png"
+    },
+    {
+      "label": "מיתוג כמו בהייטק - הקונדיטוריה של לירז סויסה (פיד 4:5)",
+      "path": "review-ads/poster/v2-ad-a.png"
+    },
+    {
+      "label": "נראים כמו אקזיט - המוסך של אבי (פיד 4:5)",
+      "path": "review-ads/poster/v2-ad-b.png"
+    }
+  ],
+  "copy": "copy.md",
+  "results": "",
+  "next_step": "תוכנית קמפיין (דניאל): קהל עד 20 ק\"מ מעפולה, תקציב ומשך, ואז יצירת שתי המודעות PAUSED אחרי אישור מתן.",
+  "updated": "2026-11-22"
+}
