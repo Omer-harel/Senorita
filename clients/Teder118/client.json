@@ -1,0 +1,31 @@
+{
+  "slug": "teder118",
+  "name": "תדר 118",
+  "title": "תדר 118 | תעופה מוסברת",
+  "eyebrow": "TEDER 118",
+  "tagline": "תקשורת, ניווט ועיקוב בתעופה, בגובה העיניים",
+  "handle": "teder118.il",
+  "links": [
+    {
+      "label": "האינסטגרם של תדר 118",
+      "short": "אינסטגרם",
+      "url": "https://www.instagram.com/teder118.il/",
+      "icon": "instagram"
+    }
+  ],
+  "meta": null,
+  "_meta_note": "meta=null: הערוץ האישי של מתן. אורגני בלבד, הפרסום ידני (מתן, או Claude דרך Chrome אחרי 'כן' לכל פוסט). הכלים הנעולים לא נוגעים בו.",
+  "board": {
+    "production": "~/code/teder118"
+  },
+  "_board_note": "board = הדף 'לוח התוכן' (board_page.py): הפיד של התוכנית עם מצב לכל פוסט, והתמונות מתיקיית ההפקה שמחוץ לריפו.",
+  "hide_pages": [
+    "approvals.html",
+    "index.html",
+    "leads.html",
+    "studio.html",
+    "radar.html",
+    "landings.html"
+  ],
+  "_hide_note": "אין קמפיינים, לידים, דפי נחיתה או תזמון - בשער מוצג רק לוח התוכן."
+}

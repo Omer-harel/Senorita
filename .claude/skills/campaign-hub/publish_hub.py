@@ -52,7 +52,7 @@ def main():
     for c in targets:
         hub = f"clients/{c.dirname}/hub"
         paths += [f"{hub}/{n}" for n in ("index.html", "studio.html", "radar.html", "radar-weeks", "landings.html",
-                                          "approvals.html", "portal.html", "leads.html", "thumbs")]
+                                          "approvals.html", "portal.html", "leads.html", "board.html", "thumbs")]
     paths += [f"machine/hub/{n}" for n in ("portal.html", "team.html", "control.html", "subscriptions.html", "assets", "thumbs")]
     paths = [p for p in paths if (ROOT / p).exists()]   # radar-weeks/ קיים רק מהשבוע השני של הרדאר
 

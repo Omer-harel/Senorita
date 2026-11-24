@@ -15,9 +15,11 @@ PAGES = [
     ("radar", "הרדאר", "radar.html", "radar"),
     ("landings", "דפי הנחיתה", "landings.html", "link"),
     ("approvals", "מרכז האישורים", "approvals.html", "check"),
+    ("board", "לוח התוכן", "board.html", "instagram"),   # רק ללקוח עם "board" ב-client.json (board_page.py)
 ]
 
 ICONS = {
+    "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/>',
     "calendar": '<rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2v4M16 2v4"/>',
     "bot": '<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M10 3h4"/><circle cx="9" cy="12.5" r="1.3" fill="currentColor"/>'
            '<circle cx="15" cy="12.5" r="1.3" fill="currentColor"/><path d="M9.5 16.2c1.4 1 3.6 1 5 0"/>',

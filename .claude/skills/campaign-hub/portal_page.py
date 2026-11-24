@@ -282,8 +282,11 @@ def render(logo, tiles_html, n_tiles, *, page_title, eyebrow, headline, brand, l
 def build_client(client, logo=None):
     """שער הלקוח: clients/<לקוח>/hub/portal.html, בכתובת /c/<slug>/."""
     base = f"/c/{client.slug}/hub/"
+    hide = set(client.data.get("hide_pages") or [])   # לקוח אורגני בלבד (תדר 118) מסתיר דפים שאין לו בהם תוכן
     tiles = [tile(n, base + page, tone, ic, count=(f"/api/approvals?count=1&client={client.slug}" if page == "approvals.html" else None))
-             for n, page, tone, ic in CLIENT_PAGES]
+             for n, page, tone, ic in CLIENT_PAGES if page not in hide]
+    if client.data.get("board"):                       # לוח התוכן (board_page.py)
+        tiles.insert(0, tile("לוח התוכן", base + "board.html", "orange", "instagram"))
     tiles.append(tile("כל הלקוחות", "/", "teal", "store"))
     hub_dir = client.hub_dir
     hub_dir.mkdir(parents=True, exist_ok=True)

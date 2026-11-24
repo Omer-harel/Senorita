@@ -1460,7 +1460,7 @@ load();
 
 
 MACHINE_HUB = ROOT / "machine" / "hub"     # הדפים המשותפים (מ-17/11/2026): /machine/* ושער המכונה /
-CLIENT_FILES = ["index.html", "leads.html", "studio.html", "radar.html", "landings.html", "approvals.html", "portal.html"]
+CLIENT_FILES = ["index.html", "leads.html", "studio.html", "radar.html", "landings.html", "approvals.html", "portal.html", "board.html"]
 
 
 def brandify(hub_dir, client):
@@ -1510,6 +1510,11 @@ def build_client(client):
     # מרכז האישורים (approvals_page.py) - מעטפת; הנתונים חיים מ-/api/approvals?client=<slug>.
     import approvals_page
     print(f"✅ {approvals_page.build(cdir, hub_dir).relative_to(ROOT)} · מרכז האישורים (חי רק אונליין)")
+    # לוח התוכן (board_page.py) - רק ללקוח עם "board" ב-client.json (ערוץ אורגני, למשל תדר 118).
+    import board_page
+    bout, bd = board_page.build(client, hub_dir)
+    if bout:
+        print(f"✅ {bout.relative_to(ROOT)} · לוח התוכן, {len(bd['tiles'])} פוסטים בתוכנית")
     # השער של הלקוח (portal_page.py) - /c/<slug>/, הכרטיסים נעולים עד הכניסה.
     import portal_page
     print(f"✅ {portal_page.build_client(client).relative_to(ROOT)} · השער של {client.name}")
