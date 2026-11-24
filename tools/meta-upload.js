@@ -13,6 +13,11 @@
 // הכלי קורא plan.json מתיקיית הקמפיין. מבנה לדוגמה: ראו clients/_template/campaigns/plan.example.json
 // מודעת תמונה: "images". מודעת וידאו: "videos" - ולצד כל סרטון הפוסטר שהסקיל generate-video
 // מייצר (אותו שם עם .jpg), שמשמש כתמונה הממוזערת. תוכנית אחת = אחד מהשניים, לא שניהם.
+//
+// קהל מקומי (רשות, נוסף באישור מתן 24/11/2026): במקום כל המדינה, רדיוס סביב נקודה -
+//   "audience": { "center": { "name": "עפולה", "latitude": 32.6078, "longitude": 35.2897, "radius_km": 20 },
+//                 "exclude_countries": ["PS"], "age_min": 25, "age_max": 60 }
+// הנקודה חייבת להיות בישראל, הרדיוס 1-80 ק"מ. exclude_countries מוציא מהרדיוס שטח של מדינה אחרת.
 
 import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
@@ -92,6 +97,20 @@ videoPaths.forEach((p, i) => {
   }
 });
 
+// קהל מקומי: רדיוס סביב נקודה (audience.center). הנקודה חייבת להיות בתוך ישראל.
+const center = plan.audience?.center || null;
+const excludeCountries = plan.audience?.exclude_countries || [];
+if (center) {
+  const { latitude: lat, longitude: lon, radius_km: km } = center;
+  need(Number.isFinite(lat) && Number.isFinite(lon), 'audience.center: חסרים latitude ו-longitude (מספרים)');
+  need(Number.isFinite(lat) && Number.isFinite(lon) && lat >= 29.4 && lat <= 33.4 && lon >= 34.2 && lon <= 35.9,
+    'audience.center: הנקודה מחוץ לישראל - בודקים את הקואורדינטות');
+  need(Number.isFinite(km) && km >= 1 && km <= 80, 'audience.center: radius_km חייב להיות בין 1 ל-80 ק"מ');
+}
+need(Array.isArray(excludeCountries) && excludeCountries.every((c) => /^[A-Z]{2}$/.test(c)),
+  'audience.exclude_countries: רשימה של קודי מדינה בשתי אותיות (למשל ["PS"])');
+need(!excludeCountries.length || center, 'audience.exclude_countries עובד רק יחד עם audience.center');
+
 if (errors.length) {
   title('התוכנית לא עוברת את הבדיקות');
   errors.forEach(bad);
@@ -103,13 +122,21 @@ const audience = {
   age_min: plan.audience?.age_min || 21,
   age_max: plan.audience?.age_max || 65,
 };
+// רדיוס וקהל של מדינה שלמה לא הולכים יחד (Meta דוחה מיקומים חופפים) - כשיש center, הוא המיקום היחיד.
+const geoLocations = center
+  ? { custom_locations: [{ latitude: center.latitude, longitude: center.longitude, radius: center.radius_km, distance_unit: 'kilometer' }] }
+  : { countries: audience.countries };
+const audienceLabel = center
+  ? `${center.name || `${center.latitude},${center.longitude}`} + ${center.radius_km} ק"מ` +
+    (excludeCountries.length ? ` (בלי ${excludeCountries.join(',')})` : '')
+  : audience.countries.join(',');
 
 // --- תצוגת מה-ייווצר (תמיד) ---
 title(confirm ? 'יוצרים ב-Meta (הכל PAUSED)' : 'Dry Run - מה עומד להיווצר (שום דבר עוד לא נוצר)');
 info(`קמפיין:        ${plan.name}`);
 info(`מטרה:          ${plan.objective || 'OUTCOME_LEADS'}`);
 info(`תקציב יומי:    ${plan.daily_budget_ils}₪ (תקרה: ${safety.maxDailyBudgetIls}₪) ✅`);
-info(`קהל:           ${audience.countries.join(',')} · גילאי ${audience.age_min}-${audience.age_max}`);
+info(`קהל:           ${audienceLabel} · גילאי ${audience.age_min}-${audience.age_max}`);
 info(`לינק יעד:      ${plan.link_url}`);
 info(`טקסטים:        ${plan.primary_texts.length} · כותרות: ${plan.headlines.length} · ` +
   (hasVideos ? `סרטונים: ${videoPaths.length} (${plan.videos.map((p) => basename(p)).join(', ')})` : `תמונות: ${imagePaths.length}`));
@@ -166,7 +193,8 @@ try {
     optimization_goal: plan.optimization_goal || (process.env.META_PIXEL_ID ? 'OFFSITE_CONVERSIONS' : 'LINK_CLICKS'),
     bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
     targeting: {
-      geo_locations: { countries: audience.countries },
+      geo_locations: geoLocations,
+      ...(excludeCountries.length ? { excluded_geo_locations: { countries: excludeCountries } } : {}),
       age_min: audience.age_min,
       age_max: audience.age_max,
       targeting_automation: { advantage_audience: 0 },

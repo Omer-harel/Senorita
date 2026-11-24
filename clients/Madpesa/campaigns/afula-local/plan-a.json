@@ -1,5 +1,5 @@
 {
-  "_הסבר": "תוכנית A מתוך A/B (24/11/2026, דניאל). שתי התוכניות זהות חוץ מההוק, התמונה ו-utm_content - ככה ההבדל בתוצאות הוא של ההוק. להרצה: להעתיק ל-plan.json, dry-run עם node tools/meta-upload.js, ורק אחרי 'כן' טרי של מתן --confirm. מטרה OUTCOME_TRAFFIC עם LANDING_PAGE_VIEWS: הכפתור 'להזמנה' (ORDER_NOW) שמתן בחר שייך למודעות תנועה לאתר, והקהל המקומי קטן מדי לאופטימיזציה להמרות. הכלי מכוון לכל ישראל - לפני הדלקה חובה לקבוע ב-Ads Manager מיקום: עפולה + 20 ק\"מ (ראו 'לפני הדלקה' ב-README). התמונה כאן היא גרסת הפיד 4:5; את גרסת הסטורי/ריל 9:16 (review-ads/poster/v2-ad-a-story.png) מתן מוסיף ב-Ads Manager למיקומי סטורי וריל. utm_content=a מחליף בדף את הכותרת והתמונה לפי המודעה.",
+  "_הסבר": "תוכנית A מתוך A/B (24/11/2026, דניאל). שתי התוכניות זהות חוץ מההוק, התמונה ו-utm_content - ככה ההבדל בתוצאות הוא של ההוק. להרצה: להעתיק ל-plan.json, dry-run עם node tools/meta-upload.js, ורק אחרי 'כן' טרי של מתן --confirm. מטרה OUTCOME_TRAFFIC עם LANDING_PAGE_VIEWS: הכפתור 'להזמנה' (ORDER_NOW) שמתן בחר שייך למודעות תנועה לאתר, והקהל המקומי קטן מדי לאופטימיזציה להמרות. קהל: רדיוס 20 ק\"מ סביב עפולה (audience.center, נוסף לכלי באישור מתן 24/11), בלי השטח שמעבר לקו הירוק שנכנס לרדיוס (exclude_countries). Meta אישרה את ההגדרה בבדיקת קריאה בלבד. התמונה כאן היא גרסת הפיד 4:5; את גרסת הסטורי/ריל 9:16 (review-ads/poster/v2-ad-a-story.png) מתן מוסיף ב-Ads Manager למיקומי סטורי וריל. utm_content=a מחליף בדף את הכותרת והתמונה לפי המודעה.",
   "name": "עפולה - מיתוג כמו בהייטק - מיתוג לעסק שלכם, מהסדנה בעפולה",
   "objective": "OUTCOME_TRAFFIC",
   "daily_budget_ils": 10,
@@ -7,8 +7,14 @@
   "cta": "ORDER_NOW",
   "optimization_goal": "LANDING_PAGE_VIEWS",
   "audience": {
-    "countries": [
-      "IL"
+    "center": {
+      "name": "עפולה",
+      "latitude": 32.6078,
+      "longitude": 35.2897,
+      "radius_km": 20
+    },
+    "exclude_countries": [
+      "PS"
     ],
     "age_min": 25,
     "age_max": 60

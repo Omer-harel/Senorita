@@ -4,7 +4,7 @@
    קמפיין:        עפולה - מיתוג כמו בהייטק - מיתוג לעסק שלכם, מהסדנה בעפולה
    מטרה:          OUTCOME_TRAFFIC
    תקציב יומי:    10₪ (תקרה: 30₪) ✅
-   קהל:           IL · גילאי 25-60
+   קהל:           עפולה + 20 ק"מ (בלי PS) · גילאי 25-60
    לינק יעד:      https://go.madpesa.co.il/afula/
    טקסטים:        1 · כותרות: 1 · תמונות: 1
    UTM:           utm_source=facebook&utm_medium=paid&utm_campaign=afula-local-a&utm_content=a&utm_term={{placement}}
@@ -17,7 +17,7 @@
    קמפיין:        עפולה - נראים כמו אקזיט, יושבים בעפולה - מיתוג לעסק שלכם, מהסדנה בעפולה
    מטרה:          OUTCOME_TRAFFIC
    תקציב יומי:    10₪ (תקרה: 30₪) ✅
-   קהל:           IL · גילאי 25-60
+   קהל:           עפולה + 20 ק"מ (בלי PS) · גילאי 25-60
    לינק יעד:      https://go.madpesa.co.il/afula/
    טקסטים:        1 · כותרות: 1 · תמונות: 1
    UTM:           utm_source=facebook&utm_medium=paid&utm_campaign=afula-local-b&utm_content=b&utm_term={{placement}}
