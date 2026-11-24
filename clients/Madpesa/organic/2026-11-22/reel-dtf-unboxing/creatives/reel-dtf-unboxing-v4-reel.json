@@ -1,0 +1,29 @@
+{
+  "created_at": "2026-11-13T11:04:53.687848+00:00",
+  "client": "Madpesa",
+  "campaign": "_organic-dtf-reel",
+  "name": "reel-dtf-unboxing-v4",
+  "engine": "ffmpeg (editor)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 30.0,
+  "style": "clean",
+  "transitions": "cut",
+  "scenes": 9,
+  "inputs": [
+    "footage/picture-clean.mp4",
+    "footage/picture-clean.mp4",
+    "footage/picture-clean.mp4",
+    "footage/picture-clean.mp4",
+    "footage/picture-clean.mp4",
+    "footage/picture-clean.mp4",
+    "footage/picture-clean.mp4",
+    "footage/picture-clean.mp4",
+    "footage/picture-clean.mp4"
+  ],
+  "spec": "clients/Madpesa/organic/2026-11-22/reel-dtf-unboxing-v4.json",
+  "poster": "reel-dtf-unboxing-v4-reel.jpg",
+  "audio": [],
+  "render_cost_usd": 0
+}

@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-11-20T13:44:47.809439+00:00",
+  "client": "Madpesa",
+  "campaign": "kiosk-metal-prints",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Studio product photograph of a single plain natural beige cotton canvas drawstring backpack (gym sack), 140 gsm canvas, square body about 42 x 38 cm, closed at the top by two thin natural cotton drawstring cords that run down both sides to the bottom corners. It has NO handles and NO straps other than the drawstring cords. Shown flat from the front, centred, on a pure white seamless background with a soft natural shadow below. Even soft lighting showing the canvas texture. Completely blank fabric: no text, no letters, no logo, no print, no label, no icons.",
+  "size": "1024x1024",
+  "quality": "high",
+  "endpoint": "images/generations",
+  "references": [],
+  "output_tokens_total": 1756,
+  "run_cost_usd": 0.0527,
+  "images_in_run": 1
+}

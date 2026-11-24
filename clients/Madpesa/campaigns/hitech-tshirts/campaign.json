@@ -2,7 +2,7 @@
   "name": "חולצות היי-טק",
   "status": "off",
   "status_label": "כובה",
-  "status_note": "רץ 26-31/10 וכובה. לפי Meta (08/11) אין מודעה פעילה.",
+  "status_note": "רץ 26-31/10 וכובה. לפי Meta (08/11) אין מודעה פעילה. 19/11: דף הנחיתה פורסם מחדש מכרטיס \"לבצע\" בהאב (בדיקה של הזרימה, באישור מתן) - חי ב-go.madpesa.co.il/hitech-tshirts/.",
   "destination": "website",
   "destination_label": "אתר מדפסה",
   "dates": {"start": "2026-10-26", "end": "2026-10-31"},
@@ -14,6 +14,7 @@
   ],
   "copy": "copy.md",
   "results": "כ-67 ₪ ← 224 קליקים לאתר. B ניצח: CTR 4.31% מול 3.41%, כ-0.28 ₪ לקליק.",
-  "next_step": "בקמפיין הבא להפנות לדף הנחיתה במקום לאתר.",
-  "updated": "2026-10-30"
+  "landing_url": "https://go.madpesa.co.il/hitech-tshirts/",
+  "next_step": "הדף חי. בקמפיין הבא להפנות אליו (go.madpesa.co.il/hitech-tshirts/) במקום לאתר.",
+  "updated": "2026-11-19"
 }

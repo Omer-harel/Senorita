@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-11-20T13:11:12.589403+00:00",
+  "client": "Madpesa",
+  "campaign": "kiosk-metal-prints",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "A 40x60 cm portrait metal print on a warm off-white wall above a small reception desk of a boutique office; the print shows a sunrise over the green fields of the Jezreel Valley. A desk lamp and plant give scale. Photorealistic interior photograph, eye level, natural daylight, shallow depth of field. The print is a thin brushed-aluminium metal panel with a glossy photo printed edge to edge, held a few millimetres off the wall by hidden magnets so it floats with a soft shadow. No text, no letters, no logos anywhere in the image.",
+  "size": "1024x1024",
+  "quality": "high",
+  "endpoint": "images/generations",
+  "references": [],
+  "output_tokens_total": 1756,
+  "run_cost_usd": 0.0527,
+  "images_in_run": 1
+}

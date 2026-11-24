@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dtf-printer - שלוש סקיצות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#F5F7F8;--ink:#181B1E;--muted:#687077;--brand:#13ABBD;--brand-700:#007D8C;--line:#DDE3E6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Heebo",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:24px 32px 32px}
+h1{font-size:22px;font-weight:900;margin-block-end:4px}
+.sub{color:var(--muted);font-size:14px;margin-block-end:20px}
+.row{display:grid;grid-template-columns:repeat(3,390px);gap:36px;justify-content:center}
+.col h2{font-size:17px;font-weight:700;margin-block-end:10px;display:flex;align-items:center;gap:8px}
+.col h2 b{display:inline-grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:var(--brand);color:var(--ink);font-size:15px;font-weight:900}
+iframe{inline-size:390px;block-size:844px;border:1px solid var(--line);border-radius:26px;background:#fff;display:block}
+.note{margin-block-start:10px;font-size:14px;max-inline-size:390px}
+@media (max-width:1300px){.row{grid-template-columns:390px}}
+</style>
+</head>
+<body>
+<h1>דף מדפסת ה-DTF - המסך הראשון במובייל, שלושה כיוונים</h1>
+<p class="sub">390×844. צילומים אמיתיים מהסדנה (פריימים נקיים מהריל). הטקסט זמני עד הקופי של נועה.</p>
+<div class="row">
+  <div class="col">
+    <h2><b>א</b>הסרטון הוא המסך</h2>
+    <iframe src="a-reel-hero.html" title="סקיצה א - הסרטון הוא המסך"></iframe>
+    <p class="note">הריל רץ בלולאה על כל המסך (ראשי הדפסה, רול לוגואים, קילוף, חולצה), והכותרת יושבת על להקה טורקיזית חתוכה באלכסון.</p>
+  </div>
+  <div class="col">
+    <h2><b>ב</b>רצועת הפילם</h2>
+    <iframe src="b-film-strip.html" title="סקיצה ב - רצועת הפילם"></iframe>
+    <p class="note">דף בהיר וטיפוגרפי; לאורך כל הצד רצועת פילם אמיתית מהמדפסת עם חורי הובלה ו-60 ס"מ, ולידה ארבעת שלבי העבודה.</p>
+  </div>
+  <div class="col">
+    <h2><b>ג</b>חולצה שחורה</h2>
+    <iframe src="c-dark-shirt.html" title="סקיצה ג - חולצה שחורה"></iframe>
+    <p class="note">כהה: הבד השחור עם הלוגו בצבע מלא הוא הרקע של הדף, והכותרת "יושבת" על סרגל טורקיז.</p>
+  </div>
+</div>
+</body>
+</html>

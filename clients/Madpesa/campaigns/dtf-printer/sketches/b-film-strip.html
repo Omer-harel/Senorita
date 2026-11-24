@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>סקיצה ב - רצועת הפילם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&display=swap">
+<style>
+:root{color-scheme:light;--brand:#13ABBD;--brand-700:#007D8C;--brand-50:#E6F9FB;--accent:#EA591B;--ink:#181B1E;--ink-soft:#3B4146;--muted:#687077;--line:#DDE3E6;--white:#FFFFFF;--wa:#25D366}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Heebo",Arial,sans-serif;color:var(--ink);background:var(--white);line-height:1.6}
+.skip{position:absolute;inset-inline-start:-9999px}
+.skip:focus{inset-inline-start:16px;inset-block-start:16px;background:var(--white);padding:8px 12px;z-index:9}
+.hero{block-size:100svh;min-block-size:640px;display:grid;grid-template-columns:1fr 112px;overflow:hidden}
+.copy{padding:20px 20px 24px;display:flex;flex-direction:column}
+.copy .logo{block-size:28px;inline-size:auto;align-self:flex-start}
+h1{font-family:"Secular One","Heebo",sans-serif;font-weight:400;font-size:38px;line-height:1.1;margin-block-start:auto}
+.lead{font-size:17px;color:var(--ink-soft);margin-block:12px 18px;max-inline-size:22ch}
+/* הרצף האמיתי: שולחים לוגו - הדמיה - אישור - ייצור. מספור מותר כי זה רצף */
+.steps{list-style:none;display:grid;gap:0;margin-block-end:20px;border-inline-start:3px solid var(--brand);padding-inline-start:12px}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:16px;font-weight:500;padding-block:3px}
+.steps b{font-family:"Secular One",sans-serif;font-weight:400;color:var(--brand-700);font-size:15px;inline-size:14px}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-block-size:56px;border-radius:999px;background:var(--wa);color:var(--ink);font-size:18px;font-weight:700;text-decoration:none;cursor:pointer}
+.wa:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wa:active{transform:scale(.98)}
+/* הפילם: רצועה אנכית מקצה לקצה עם חורי הובלה, כמו הרול שיוצא מהמדפסת */
+.film{position:relative;background:var(--ink);padding-inline:14px}
+.film::before,.film::after{content:"";position:absolute;inset-block:0;inline-size:8px;background:radial-gradient(circle,var(--white) 2.2px,transparent 2.6px) 0 0/8px 16px repeat-y}
+.film::before{inset-inline-start:3px}
+.film::after{inset-inline-end:3px}
+.film img{display:block;inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 10%;filter:contrast(1.25) saturate(1.2)}
+.width{position:absolute;inset-block-end:16px;inset-inline:14px;background:var(--brand);color:var(--ink);font-weight:700;font-size:15px;text-align:center;padding:6px 4px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דלג לתוכן הראשי</a>
+<main id="main">
+<section class="hero">
+  <div class="copy">
+    <img class="logo" src="logo.png" alt="מדפסה">
+    <h1>הלוגו שלכם,<br>על פילם DTF</h1>
+    <p class="lead">צבע מלא גם על בד כהה, ופרטים קטנים שיוצאים חדים.</p>
+    <ol class="steps">
+      <li><b>1</b>שולחים לוגו</li>
+      <li><b>2</b>מקבלים הדמיה</li>
+      <li><b>3</b>מאשרים</li>
+      <li><b>4</b>אנחנו מייצרים</li>
+    </ol>
+    <a class="wa" href="#">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+      שלחו לוגו בוואטסאפ
+    </a>
+  </div>
+  <div class="film">
+    <img src="b-roll.jpg" alt="רול פילם שיוצא מהמדפסת, מלא בלוגו של מדפסה מודפס הפוך, מוכן להעברה לבד">
+    <span class="width">60 ס"מ</span>
+  </div>
+</section>
+</main>
+</body>
+</html>

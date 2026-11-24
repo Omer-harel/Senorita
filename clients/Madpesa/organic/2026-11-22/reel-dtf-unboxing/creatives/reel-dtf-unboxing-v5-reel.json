@@ -1,0 +1,36 @@
+{
+  "created_at": "2026-11-13T11:13:33.846857+00:00",
+  "client": "Madpesa",
+  "campaign": "_organic-dtf-reel",
+  "name": "reel-dtf-unboxing-v5",
+  "engine": "ffmpeg (editor)",
+  "format": "reel",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "duration_sec": 30.0,
+  "style": "clean",
+  "transitions": "cut",
+  "scenes": 2,
+  "inputs": [
+    "organic/2026-11-22/reel-dtf-unboxing-v4.mp4",
+    "organic/2026-11-22/reel-dtf-unboxing-v4.mp4"
+  ],
+  "spec": "clients/Madpesa/organic/2026-11-22/reel-dtf-unboxing-v5.json",
+  "poster": "reel-dtf-unboxing-v5-reel.jpg",
+  "audio": [
+    "קריינות 1 · footage/audio/vo-fix-take1-01.wav · 0.2-1.6ש' (1.4ש')",
+    "קריינות 2 · footage/audio/vo-fix-take1-02.wav · 1.9-2.6ש' (0.7ש')",
+    "קריינות 3 · footage/audio/vo-fix-take1-03.wav · 4.3-5.8ש' (1.6ש')",
+    "קריינות 4 · footage/audio/vo-fix-take1-04.wav · 7.0-8.2ש' (1.3ש')",
+    "קריינות 5 · footage/audio/vo-take2-05.wav · 10.2-13.3ש' (3.1ש')",
+    "קריינות 6 · footage/audio/vo-take2-06.wav · 14.1-15.9ש' (1.8ש')",
+    "קריינות 7 · footage/audio/vo-take2-07.wav · 16.1-17.9ש' (1.9ש')",
+    "קריינות 8 · footage/audio/vo-take2-08.wav · 18.1-19.9ש' (1.8ש')",
+    "קריינות 9 · footage/audio/vo-take2-09.wav · 21.1-24.2ש' (3.1ש')",
+    "קריינות 10 · footage/audio/vo-take2-10.wav · 26.7-28.5ש' (1.8ש')",
+    "קריינות 11 · footage/audio/vo-take2-11.wav · 28.6-29.1ש' (0.5ש')",
+    "מוזיקה · footage/audio/music-120bpm.mp3 (30.0ש') · יורדת מתחת לקריינות",
+    "עוצמה סופית: -14 LUFS"
+  ],
+  "render_cost_usd": 0
+}

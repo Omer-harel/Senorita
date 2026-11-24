@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-11-20T13:31:23.564885+00:00",
+  "client": "Madpesa",
+  "campaign": "kiosk-metal-prints",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Studio product photograph of a single plain natural beige cotton tote bag, thin 110 gsm woven cotton, two long cotton handles, flat rectangular body, shown from the front hanging straight, centred, on a pure white seamless background with a soft natural shadow below. Even soft lighting showing the fabric texture. Completely blank fabric: no text, no letters, no logo, no print, no label.",
+  "size": "1024x1024",
+  "quality": "high",
+  "endpoint": "images/generations",
+  "references": [],
+  "output_tokens_total": 1756,
+  "run_cost_usd": 0.0527,
+  "images_in_run": 1
+}

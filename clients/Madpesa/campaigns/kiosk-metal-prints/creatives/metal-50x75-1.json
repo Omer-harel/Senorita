@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-11-20T13:11:50.237074+00:00",
+  "client": "Madpesa",
+  "campaign": "kiosk-metal-prints",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "A 50x75 cm portrait metal print on a light wall of a calm clinic waiting room above a wooden bench; the print shows an olive tree on a hill in soft evening light. The bench and a potted plant give scale. Photorealistic interior photograph, eye level, natural daylight, shallow depth of field. The print is a thin brushed-aluminium metal panel with a glossy photo printed edge to edge, held a few millimetres off the wall by hidden magnets so it floats with a soft shadow. No text, no letters, no logos anywhere in the image.",
+  "size": "1024x1024",
+  "quality": "high",
+  "endpoint": "images/generations",
+  "references": [],
+  "output_tokens_total": 1756,
+  "run_cost_usd": 0.0527,
+  "images_in_run": 1
+}
