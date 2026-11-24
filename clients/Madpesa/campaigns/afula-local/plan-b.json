@@ -1,0 +1,30 @@
+{
+  "_הסבר": "תוכנית B מתוך A/B (24/11/2026, דניאל). שתי התוכניות זהות חוץ מההוק, התמונה ו-utm_content - ככה ההבדל בתוצאות הוא של ההוק. להרצה: להעתיק ל-plan.json, dry-run עם node tools/meta-upload.js, ורק אחרי 'כן' טרי של מתן --confirm. מטרה OUTCOME_TRAFFIC עם LANDING_PAGE_VIEWS: הכפתור 'להזמנה' (ORDER_NOW) שמתן בחר שייך למודעות תנועה לאתר, והקהל המקומי קטן מדי לאופטימיזציה להמרות. הכלי מכוון לכל ישראל - לפני הדלקה חובה לקבוע ב-Ads Manager מיקום: עפולה + 20 ק\"מ (ראו 'לפני הדלקה' ב-README). התמונה כאן היא גרסת הפיד 4:5; את גרסת הסטורי/ריל 9:16 (review-ads/poster/v2-ad-b-story.png) מתן מוסיף ב-Ads Manager למיקומי סטורי וריל. utm_content=b מחליף בדף את הכותרת והתמונה לפי המודעה.",
+  "name": "עפולה - נראים כמו אקזיט, יושבים בעפולה - מיתוג לעסק שלכם, מהסדנה בעפולה",
+  "objective": "OUTCOME_TRAFFIC",
+  "daily_budget_ils": 10,
+  "link_url": "https://go.madpesa.co.il/afula/",
+  "cta": "ORDER_NOW",
+  "optimization_goal": "LANDING_PAGE_VIEWS",
+  "audience": {
+    "countries": [
+      "IL"
+    ],
+    "age_min": 25,
+    "age_max": 60
+  },
+  "is_dynamic_creative": false,
+  "images": [
+    "review-ads/poster/v2-ad-b.png"
+  ],
+  "url_tags": "utm_source=facebook&utm_medium=paid&utm_campaign=afula-local-b&utm_content=b&utm_term={{placement}}",
+  "primary_texts": [
+    "נראים כמו אקזיט. יושבים בעפולה.\n\nחולצות, כובעים, בקבוקים וכל מה שאפשר למתג, עם הלוגו שלכם. מהסדנה שלנו בעפולה, גם בכמויות קטנות.\n\nמזמינים אונליין בקיוסק של מדפסה, ומקבלים הדמיה לאישור לפני הייצור."
+  ],
+  "headlines": [
+    "מיתוג לעסק שלכם, מהסדנה בעפולה"
+  ],
+  "descriptions": [
+    "בוחרים מוצר, כמות ולוגו, ומשלמים אונליין."
+  ]
+}
