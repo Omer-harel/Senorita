@@ -612,6 +612,19 @@ def probe(path):
         return None, False
 
 
+HDR_TRANSFERS = {"arib-std-b67": "HLG", "smpte2084": "PQ"}
+
+
+def hdr_kind(path):
+    """'HLG' / 'PQ' לקליפ HDR (וידאו מהאייפון), אחרת None. העורך כאן עובד ב-SDR, וקליפ HDR
+    שעובר בו בלי המרה יוצא דהוי ואפור - קודם ממירים עם video-fix (vf.py hdr)."""
+    if not shutil.which("ffprobe"):
+        return None
+    res = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=color_transfer", "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+    return HDR_TRANSFERS.get(res.stdout.strip().rstrip(","))
+
+
 def scene_starts(durs, trans):
     """מתי כל סצנה מתחילה בסרטון הסופי - המעברים חופפים, אז זה לא סכום פשוט של אורכים."""
     starts = [0.0]
@@ -919,6 +932,13 @@ def validate(spec, resolve, palette):
                 source_ok(sc["source"], where)
                 if kind == "image" and Path(sc["source"]).suffix.lower() in VIDEO_EXT:
                     err(f"{where}: {sc['source']} הוא קובץ וידאו - צריך type: clip")
+                if kind == "clip" and resolve(sc["source"]).exists():
+                    hdr = hdr_kind(resolve(sc["source"]))
+                    if hdr:
+                        err(f"{where}: {sc['source']} צולם ב-HDR ({hdr}) ויצא דהוי בעריכה. "
+                            f"להמיר קודם: python3 .claude/skills/video-fix/vf.py hdr --client <לקוח> "
+                            f"--campaign <קמפיין> --clip {sc['source']} --confirm, "
+                            f"ולהשתמש בקובץ מ-footage/fixed/")
         if "crop" in sc:
             box = sc["crop"]
             valid = (kind == "image" and isinstance(box, list) and len(box) == 4

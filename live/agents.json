@@ -59,7 +59,8 @@
     "video": {
       "extra": [
         "Bash(python3 .claude/skills/hyperframes-video/hf.py *)",
-        "Bash(python3 .claude/skills/generate-video/generate_video.py *)"
+        "Bash(python3 .claude/skills/generate-video/generate_video.py *)",
+        "Bash(python3 .claude/skills/video-fix/vf.py *)"
       ]
     },
     "landing-builder": {
