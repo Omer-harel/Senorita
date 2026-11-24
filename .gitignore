@@ -53,3 +53,6 @@ clients/*/campaigns/**/footage/IMG_*.jpg
 
 # חומר ביניים של וידאו בפוסטים אורגניים (קליפ נקי לפני עריכה) - נשאר במק
 clients/*/organic/**/footage/*.mp4
+
+# video-fix: קליפים מתוקנים (HDR->SDR, ייצוב, מהירות) - נבנים מחדש מהמקור, נשארים במק
+clients/*/campaigns/**/footage/fixed/
