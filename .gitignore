@@ -47,3 +47,6 @@ clients/*/campaigns/**/footage/seq-v2/
 clients/*/campaigns/**/footage/*.mov
 clients/*/campaigns/**/footage/*.MOV
 clients/*/campaigns/**/footage/IMG_*.jpg
+
+# video-fix: קליפים מתוקנים (HDR->SDR, ייצוב, מהירות) - נבנים מחדש מהמקור, נשארים במק
+clients/*/campaigns/**/footage/fixed/
