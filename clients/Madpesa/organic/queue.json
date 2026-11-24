@@ -615,8 +615,10 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-19T11:30:04+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-19T11:30:04+02:00",
+      "post_id": "2435132257298119",
+      "published_at": "2026-11-24T13:01:39+02:00"
     },
     {
       "key": "organic/2026-11-24-studio-bags#studio-bags-story",
@@ -631,8 +633,11 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-19T11:30:04+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-19T11:30:04+02:00",
+      "media_id": "18114740804605523",
+      "published_at": "2026-11-24T13:02:02+02:00",
+      "permalink": "https://www.instagram.com/stories/madpesa_workshop/4037420916095296482"
     }
   ]
 }
