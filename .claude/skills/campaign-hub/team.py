@@ -39,10 +39,10 @@ STATE_LABELS = {"working": "עובד עכשיו", "waiting": "מחכה לך", "d
 STALE_HOURS = 6          # "עובד" בלי עדכון יותר מזה = כנראה הסשן נסגר → "בהפסקת קפה"
 FRESH_DONE_DAYS = 3      # "סיים" נשאר מוצג כמה ימים, אחר כך פנוי
 
-# סדר התצוגה = סדר העבודה בקמפיין (manager.md): איתן מנתב, מאיה ונועה כותבות, יעל ועומר מייצרים, טל ודניאל מעלים, רועי מודד.
-ORDER = ["manager", "social", "copywriter", "creative", "video", "landing-builder", "campaigner", "analyst"]
+# סדר התצוגה = סדר העבודה בקמפיין (manager.md): איתן מנתב, מאיה, אורי (לינקדאין) ונועה כותבים, יעל ועומר מייצרים, טל ודניאל מעלים, רועי מודד.
+ORDER = ["manager", "social", "linkedin", "copywriter", "creative", "video", "landing-builder", "campaigner", "analyst"]
 # התפקיד שמוצג מתחת לשם בכל מקום בחדר הצוות (מתן ביקש 03/11: תפקיד מתחת לכל שם)
-ROLES = {"manager": "המנכ\"ל", "social": "סוכנת הסושיאל", "copywriter": "קופירייטרית", "creative": "קריאייטיבית",
+ROLES = {"manager": "המנכ\"ל", "social": "סוכנת הסושיאל", "linkedin": "סוכן הלינקדאין", "copywriter": "קופירייטרית", "creative": "קריאייטיבית",
          "video": "מפיק הווידאו", "landing-builder": "בונה דפי נחיתה", "campaigner": "מנהל הקמפיינים", "analyst": "האנליסט"}
 
 
@@ -180,6 +180,9 @@ def file_signals(client_dir, campaigns, clock):
         ("social", "organic/*/publish-guide.md", lambda p: (f"מדריך פרסום ל{week_label(p.parts[-2])}", None)),
         ("social", "organic/*/schedule.json", lambda p: (f"לוח תזמון ל{week_label(p.parts[-2])}", None)),
         ("social", "organic/plan-*.md", lambda p: (plan_label(p), None)),
+        ("linkedin", "linkedin/*/posts.md", lambda p: (f"פוסטי לינקדאין ל{week_label(p.parts[-2])}", None)),
+        ("linkedin", "linkedin/*/schedule.json", lambda p: (f"לוח לינקדאין ל{week_label(p.parts[-2])}", None)),
+        ("linkedin", "linkedin/plan-*.md", lambda p: (f"לינקדאין: {plan_label(p)}", None)),
         ("creative", "campaigns/*/creatives/*.png", lambda p: (creative_label(p, name), p.parts[-3])),
         ("creative", "campaigns/*/creatives/*.jpg", lambda p: (creative_label(p, name), p.parts[-3])),
         ("creative", "organic/*/post-*.jpg", lambda p: (f"תמונות ל{week_label(p.parts[-2])}", None)),
@@ -311,6 +314,10 @@ def waiting_items(client_dir, tasks):
         if "⏳" in head:
             items.append({"agent": "social", "what": f"{plan_label(Path(f))} מחכה לאישור שלך",
                           "how": "לעבור על הטבלה ולענות לשאלות של מאיה", "path": Path(f)})
+    for f in sorted(glob.glob(str(client_dir / "linkedin" / "plan-*.md"))):
+        if "⏳" in Path(f).read_text(encoding="utf-8")[:400]:
+            items.append({"agent": "linkedin", "what": f"תוכנית הלינקדאין ({plan_label(Path(f))}) מחכה לאישור שלך",
+                          "how": "לעבור על הטבלה ולענות לשאלות של אורי", "path": Path(f)})
     today = now().date()
     for d in sorted(glob.glob(str(client_dir / "organic" / "2*"))):
         p = Path(d)

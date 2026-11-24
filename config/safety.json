@@ -9,11 +9,13 @@
   "maxVideosPerRun": 3,
   "maxVideoCostUsd": 3.0,
   "maxClipSeconds": 10,
-  "maxRunwayCreditsPerMonth": 2250,
+  "maxRunwayCreditsPerMonth": 3000,
   "maxElevenLabsCreditsPerMonth": 30000,
   "allowedVideoModels": ["veo3.1", "kling-3-pro", "seedance2.5", "gen4.5"],
+  "maxLinkedinPostsPerWeek": 3,
   "_הערה": "maxDailyBudgetIls = תקציב יומי מקסימלי בשקלים לכל אד-סט שנוצר דרך tools/meta-upload.js",
   "_הערה2": "maxImagesPerRun / maxImageCostUsd = תקרת כמות ותקרת עלות (בדולרים) להרצה אחת של הסקיל generate-image",
   "_הערה3": "maxVideoSecondsPerRun / maxVideosPerRun / maxVideoCostUsd = תקרת אורך (שניות), כמות ועלות (בדולרים) להרצה אחת של הסקיל generate-video. מושן-גרפיקס מקומי עולה $0",
-  "_הערה4": "יצירה במחברי Runway ו-ElevenLabs: maxVideoCostUsd = תקרה לקריאה אחת, maxClipSeconds = אורך קליפ, maxRunwayCreditsPerMonth / maxElevenLabsCreditsPerMonth = תקרה חודשית לפי המנויים (Pro / Starter), allowedVideoModels = המודלים המורשים. נאכף ע\"י .claude/hooks/media_guard.py"
+  "_הערה4": "יצירה במחברי Runway ו-ElevenLabs: maxVideoCostUsd = תקרה לקריאה אחת, maxClipSeconds = אורך קליפ, maxRunwayCreditsPerMonth / maxElevenLabsCreditsPerMonth = תקרה חודשית לפי המנויים (Pro / Starter), allowedVideoModels = המודלים המורשים. נאכף ע\"י .claude/hooks/media_guard.py",
+  "_הערה5": "maxLinkedinPostsPerWeek = כמה פוסטים לכל היותר בשבוע (ראשון-שבת) בדף החברה בלינקדאין, דרך tools/linkedin-organic.py (ובנוסף פוסט אחד ביום). חסר = הכלי לא מתזמן"
 }

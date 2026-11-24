@@ -48,6 +48,12 @@
         "Bash(python3 tools/meta-organic.py schedule *)"
       ]
     },
+    "linkedin": {
+      "extra": [
+        "Bash(python3 tools/linkedin-organic.py status*)",
+        "Bash(python3 tools/linkedin-organic.py schedule *)"
+      ]
+    },
     "copywriter": {
       "extra": []
     },

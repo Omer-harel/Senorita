@@ -20,7 +20,7 @@ import team_art
 esc = lambda s: html.escape(str(s or ""), quote=True)
 NB = " "
 IMG = (".jpg", ".jpeg", ".png", ".webp")
-LINE = ["social", "copywriter", "creative", "video", "landing-builder", "campaigner", "analyst"]
+LINE = ["social", "linkedin", "copywriter", "creative", "video", "landing-builder", "campaigner", "analyst"]
 ACTIVE = ("running", "organic", "paused", "draft")
 
 
@@ -36,11 +36,15 @@ def avatar(aid, size, cls="av"):
 # =====================================================================
 # המשרד
 # =====================================================================
-# שמונה עמדות: שורה אחורית = תוכן והפקה, שורה קדמית = הנהלה, השקה ומדידה. סוכן חדש בלי עמדה מופיע ברשימה שמתחת.
-SLOTS = {"social": (0, 0), "copywriter": (1, 0), "creative": (2, 0), "video": (3, 0),
+# תשע עמדות בחמישה טורים: שורה אחורית = תוכן והפקה (אורי, לינקדאין, נוסף 08/11/2026 ליד מאיה),
+# שורה קדמית = הנהלה, השקה ומדידה (העמדה החמישית שם פנויה - עציץ). סוכן חדש בלי עמדה מופיע ברשימה שמתחת.
+SLOTS = {"social": (0, 0), "linkedin": (1, 0), "copywriter": (2, 0), "creative": (3, 0), "video": (4, 0),
          "manager": (0, 1), "landing-builder": (1, 1), "campaigner": (2, 1), "analyst": (3, 1)}
-ZONES = [((0, 1), 0, "#E6F9FB"), ((2, 3), 0, "#FFF3EB"), ((0, 0), 1, "#EEF1F3"), ((1, 2), 1, "#E6F9FB"), ((3, 3), 1, "#FFF3EB")]
-S, OX, OY, VW, VH = 200, 712, 162, 1120, 710   # OY/VH הוגדלו ב-20 כדי לפנות מקום לתפקיד מתחת לשם (03/11)
+COLS = 5
+ZONES = [((0, 2), 0, "#E6F9FB"), ((3, 4), 0, "#FFF3EB"), ((0, 0), 1, "#EEF1F3"), ((1, 2), 1, "#E6F9FB"), ((3, 3), 1, "#FFF3EB")]
+# OY/VH הוגדלו ב-20 כדי לפנות מקום לתפקיד מתחת לשם (03/11); OX/VW/VH גדלו ב-200/200/100 לטור החמישי (08/11).
+# VW/VH מופיעים גם ב-CSS (.o-fit/.o-office/.floor) וב-JS (fitOffice) - לשנות יחד.
+S, OX, OY, VW, VH = 200, 912, 162, 1320, 810
 
 
 def P(a, b, lift=30):
@@ -75,11 +79,12 @@ def find_trail(d):
 def office_svg(d, selected, trail):
     ag = {a["id"]: a for a in d["agents"]}
     m, r = .5, .42
-    svg = [f'<polygon points="{poly([P(-m, -m), P(-m, 1 + m), P(3 + m, 1 + m), P(3 + m, -m)])}" fill="#F5F7F8" stroke="#DDE3E6" stroke-width="1.5"/>']
-    for k in range(1, 4):
+    last = COLS - 1
+    svg = [f'<polygon points="{poly([P(-m, -m), P(-m, 1 + m), P(last + m, 1 + m), P(last + m, -m)])}" fill="#F5F7F8" stroke="#DDE3E6" stroke-width="1.5"/>']
+    for k in range(1, COLS):
         (x1, y1), (x2, y2) = P(k - .5, -m), P(k - .5, 1 + m)
         svg.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#E7ECEE"/>')
-    (x1, y1), (x2, y2) = P(-m, .5), P(3 + m, .5)
+    (x1, y1), (x2, y2) = P(-m, .5), P(last + m, .5)
     svg.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#E7ECEE"/>')
     for (a0, a1), b, fill in ZONES:
         svg.append(f'<polygon points="{poly([P(a0 - r, b - r), P(a0 - r, b + r), P(a1 + r, b + r), P(a1 + r, b - r)])}" fill="{fill}"/>')
@@ -88,7 +93,7 @@ def office_svg(d, selected, trail):
         hide = "" if aid == selected else ' style="display:none"'
         svg.append(f'<polygon class="rug" data-for="{aid}"{hide} points="{poly([P(a - q, b - q), P(a - q, b + q), P(a + q, b + q), P(a + q, b - q)])}" '
                    f'fill="#EA591B" fill-opacity=".10" stroke="#EA591B" stroke-width="2"/>')
-    for (a, b) in ((-.35, 1.35), (3.35, -.35)):
+    for (a, b) in ((-.35, 1.35), (last + .35, -.35), (last, 1)):
         x, y = P(a, b)
         svg.append(f'<g transform="translate({x:.0f},{y:.0f})"><path d="M-12 -2h24l-4 18h-16z" fill="#C2C9CE"/>'
                    f'<circle cx="-8" cy="-14" r="11" fill="#066573"/><circle cx="7" cy="-18" r="12" fill="#007D8C"/>'
@@ -495,9 +500,9 @@ font-size:16px;font-weight:500;color:var(--soft);border-block-end:3px solid tran
 /* ---- המשרד ---- */
 .o-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;max-inline-size:1360px;margin-inline:auto}
 .o-stage{padding:12px 12px 14px;overflow:hidden}
-.o-fit{position:relative;overflow:hidden;inline-size:100%;block-size:calc(710px * var(--k,1))}
-.o-office{position:absolute;top:0;left:var(--x,0);inline-size:1120px;block-size:710px;transform:scale(var(--k,1));transform-origin:0 0}
-.floor{display:block;inline-size:1120px;block-size:710px}
+.o-fit{position:relative;overflow:hidden;inline-size:100%;block-size:calc(810px * var(--k,1))}
+.o-office{position:absolute;top:0;left:var(--x,0);inline-size:1320px;block-size:810px;transform:scale(var(--k,1));transform-origin:0 0}
+.floor{display:block;inline-size:1320px;block-size:810px}
 .tag{position:absolute;transform:translate(0,-50%);background:none;border:0;cursor:pointer;padding:0;font:inherit;color:var(--ink)}
 .tag.nm{transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;line-height:1.15;text-shadow:0 1px 10px #000,0 0 2px #000}
 .tag.nm b{font-size:15px;font-weight:800}.tag.nm small{font-size:12.5px;color:var(--soft);font-weight:500}
@@ -743,8 +748,8 @@ display:flex;flex-direction:column;background:#0F1A1F;border:1px solid var(--edg
 JS = """<script>
 (function(){
 var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
-function fitOffice(){var f=document.getElementById('o-fit');if(!f||!f.clientWidth)return;var w=f.clientWidth,k=Math.min(1,w/1120);
-f.style.setProperty('--k',k.toFixed(4));f.style.setProperty('--x',((w-1120*k)/2).toFixed(1)+'px');}
+function fitOffice(){var f=document.getElementById('o-fit');if(!f||!f.clientWidth)return;var w=f.clientWidth,k=Math.min(1,w/1320);
+f.style.setProperty('--k',k.toFixed(4));f.style.setProperty('--x',((w-1320*k)/2).toFixed(1)+'px');}
 function show(id,focus){document.body.dataset.tab=id;tabs.forEach(function(t){var on=t.id==='t-'+id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;
 document.getElementById(t.getAttribute('aria-controls')).hidden=!on;if(on&&focus)t.focus();});
 try{localStorage.setItem('team-tab',id);}catch(e){}if(history.replaceState)history.replaceState(null,'','#'+id);fitOffice();}
