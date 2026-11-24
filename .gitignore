@@ -47,3 +47,9 @@ clients/*/campaigns/**/footage/seq-v2/
 clients/*/campaigns/**/footage/*.mov
 clients/*/campaigns/**/footage/*.MOV
 clients/*/campaigns/**/footage/IMG_*.jpg
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+# חומר ביניים של וידאו בפוסטים אורגניים (קליפ נקי לפני עריכה) - נשאר במק
+clients/*/organic/**/footage/*.mp4

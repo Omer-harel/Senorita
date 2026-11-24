@@ -1,0 +1,134 @@
+{
+  "name": "picture-clean",
+  "format": "reel",
+  "style": "clean",
+  "transitions": "cut",
+  "fps": 30,
+  "_notes": [
+    "פס תמונה נקי (בלי כתוביות ובלי לוגו) של החיתוך מ-v2 - אותם שוטים ואותם זמנים. משמש בסיס לגרסאות עם שכבות, כדי שלא יהיה צורך להוריד שוב את חומרי הגלם."
+  ],
+  "poster": 1.0,
+  "audio": null,
+  "palette": {
+    "brand": "#13ABBD",
+    "accent": "#EA591B",
+    "ink": "#181B1E",
+    "light": "#FFFFFF"
+  },
+  "scenes": [
+    {
+      "type": "clip",
+      "source": "footage/IMG_0129.MOV",
+      "clip_start": 4.2,
+      "duration": 2.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/montage-1-open.mp4",
+      "clip_start": 0,
+      "duration": 2.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/montage-2-wrap.mp4",
+      "clip_start": 0,
+      "duration": 1.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0149.mov",
+      "clip_start": 2.6,
+      "duration": 1.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0150.mov",
+      "clip_start": 2.5,
+      "duration": 1.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/montage-3-move.mp4",
+      "clip_start": 0,
+      "duration": 1.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/montage-4-install.mp4",
+      "clip_start": 0,
+      "duration": 2.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0154.mov",
+      "clip_start": 0.3,
+      "duration": 2.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0176.mov",
+      "clip_start": 0.3,
+      "duration": 1.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0177.mov",
+      "clip_start": 1.5,
+      "duration": 1.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0207.MOV",
+      "clip_start": 3.2,
+      "duration": 2.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0206.MOV",
+      "clip_start": 0.5,
+      "duration": 1.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/montage-5-powder.mp4",
+      "clip_start": 0,
+      "duration": 1.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0211.mov",
+      "clip_start": 7.5,
+      "duration": 1.5
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0210.mov",
+      "clip_start": 2.0,
+      "duration": 1.5
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0273.mov",
+      "clip_start": 0.8,
+      "duration": 1.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0275.mov",
+      "clip_start": 3.5,
+      "duration": 1.5
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0276.mov",
+      "clip_start": 2.83,
+      "duration": 3.0
+    },
+    {
+      "type": "clip",
+      "source": "footage/IMG_0278.MOV",
+      "clip_start": 0.6,
+      "duration": 3.5
+    }
+  ]
+}
