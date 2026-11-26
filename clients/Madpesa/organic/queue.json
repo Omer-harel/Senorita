@@ -638,6 +638,53 @@
       "media_id": "18114740804605523",
       "published_at": "2026-11-24T13:02:02+02:00",
       "permalink": "https://www.instagram.com/stories/madpesa_workshop/4037420916095296482"
+    },
+    {
+      "key": "organic/2026-11-29-מהקטלוג-ועד-הקרטון#catalog-to-carton-reel",
+      "week": "organic/2026-11-29-מהקטלוג-ועד-הקרטון",
+      "post": "catalog-to-carton-reel",
+      "name": "ריל: מהקטלוג ועד הקרטון",
+      "platform": "instagram",
+      "kind": "reel",
+      "time": "2026-11-29T18:30",
+      "images": [],
+      "caption": "מה בעצם קורה אחרי שלוחצים \"שליחה\"? 👀\n\nצילמנו הזמנה מהתחלה ועד הסוף: בוחרים באתר חולצה ומיתוג, הבקשה נכנסת ללוח הייצור בסדנה, הדמיה בוואטסאפ, ורק אחרי האישור שלכם - ייצור, אריזה ומשלוח.\n\nרוצים לראות את הלוגו שלכם על חולצה, כובע או ספל? בקשת הצעת מחיר באתר madpesa.co.il, או שלחו לנו את הלוגו בדיירקט 🔗\n\n#מדפסה #מיתוג #רקמה #מוצריםממותגים #מתנותלעובדים #עפולה",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-26T20:46:37+02:00",
+      "video": "clients/Madpesa/organic/2026-11-29-מהקטלוג-ועד-הקרטון/reel-catalog-to-carton.mp4",
+      "cover": "clients/Madpesa/organic/2026-11-29-מהקטלוג-ועד-הקרטון/reel-catalog-to-carton-cover.jpg",
+      "share_to_feed": true
+    },
+    {
+      "key": "organic/2026-11-29-מהקטלוג-ועד-הקרטון#catalog-to-carton-story",
+      "week": "organic/2026-11-29-מהקטלוג-ועד-הקרטון",
+      "post": "catalog-to-carton-story",
+      "name": "סטורי: מהקטלוג ועד הקרטון (15 שנ׳)",
+      "platform": "facebook",
+      "kind": "story",
+      "time": "2026-11-29T19:00",
+      "images": [],
+      "caption": "",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-26T20:46:37+02:00",
+      "video": "clients/Madpesa/organic/2026-11-29-מהקטלוג-ועד-הקרטון/story-catalog-to-carton.mp4"
+    },
+    {
+      "key": "organic/2026-11-29-מהקטלוג-ועד-הקרטון#catalog-to-carton-story",
+      "week": "organic/2026-11-29-מהקטלוג-ועד-הקרטון",
+      "post": "catalog-to-carton-story",
+      "name": "סטורי: מהקטלוג ועד הקרטון (15 שנ׳)",
+      "platform": "instagram",
+      "kind": "story",
+      "time": "2026-11-29T19:00",
+      "images": [],
+      "caption": "",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-26T20:46:37+02:00",
+      "video": "clients/Madpesa/organic/2026-11-29-מהקטלוג-ועד-הקרטון/story-catalog-to-carton.mp4"
     }
   ]
 }
