@@ -1,8 +1,8 @@
 {
   "name": "מהקטלוג ועד הקרטון - ריל מסע ההזמנה",
   "status": "ready",
-  "status_label": "מאושר - מחכה לגרסה הסופית",
-  "status_note": "טיוטה 2 אושרה ע\"י מתן (26/11/2026): קריינות נימרוד, מוזיקה מקורית, אפקטים וכתוביות. נשאר: הגרסה הסופית של הסרטון (לקוח לדוגמה / העסק שלכם / לקוח אמיתי) - רינדור מחדש בלי שינוי בסאונד ובכתוביות.",
+  "status_label": "גרסה סופית - מוכן לתזמון",
+  "status_note": "טיוטה 2 אושרה ע\"י מתן (26/11/2026). בגרסה הסופית הלקוח בסרטון הוא \"העסק שלכם\" (החלטת מתן, 26/11). הסאונד, הקריינות והכתוביות לא השתנו.",
   "destination": "website",
   "destination_label": "אתר - בקשת הצעת מחיר",
   "dates": {},
@@ -10,17 +10,17 @@
   "final_creatives": [
     {
       "label": "ריל 47 שנ׳ - קריינות וכתוביות",
-      "path": "creatives/catalog-to-carton-draft2.jpg",
-      "video": "creatives/catalog-to-carton-draft2.mp4"
+      "path": "creatives/catalog-to-carton-final.jpg",
+      "video": "creatives/catalog-to-carton-final.mp4"
     },
     {
       "label": "ריל 47 שנ׳ - מוזיקה בלבד (לאתר ולסטורי)",
-      "path": "creatives/catalog-to-carton-draft2-music.jpg",
-      "video": "creatives/catalog-to-carton-draft2-music.mp4"
+      "path": "creatives/catalog-to-carton-final-music.jpg",
+      "video": "creatives/catalog-to-carton-final-music.mp4"
     }
   ],
   "copy": "copy.md",
   "results": "",
-  "next_step": "כשהגרסה הסופית מגיעה: python3 video/build.py --name final (וגם --no-vo), ואז dry-run לתזמון האורגני ולמודעות המושהות, ורק אחרי \"כן\" של מתן - ביצוע.",
+  "next_step": "dry-run לתזמון הריל האורגני ולמודעות המושהות, ורק אחרי \"כן\" של מתן - ביצוע.",
   "updated": "2026-11-26"
 }
