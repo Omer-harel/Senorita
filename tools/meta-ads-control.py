@@ -10,16 +10,32 @@
 #   python3 tools/meta-ads-control.py status [--client X] [--json]            ← קריאה בלבד: מצב, תקציב, תאריכים, הוצאה
 #   python3 tools/meta-ads-control.py pause <id> [--request N]                ← dry-run: מה ישתנה
 #   python3 tools/meta-ads-control.py set-end <id> --end YYYY-MM-DD [--request N]
-#   ... --confirm --request N                                                  ← ביצוע, רק לבקשה מהדף
+#   python3 tools/meta-ads-control.py activate <id> --start now|YYYY-MM-DD --end YYYY-MM-DD   ← dry-run: סכום, תקרות
+#   ... --confirm --request N                                                  ← ביצוע לבקשה מכפתורי הקמפיין (pause / set-end)
+#   ... --confirm --action N                                                   ← ביצוע לכרטיס "לבצע" שמתן אישר (activate)
+#   ... --confirm --chat                                                       ← ביצוע לפי "כן" טרי של מתן בסשן במק
+#
+# activate (אושר ע"י מתן 26/11/2026, "כן, עם כרטיס אישור"; התוכנית והתקרות מ-18/11/2026): קובע תאריכים לאד-סט ומדליק
+#   לפי הסדר מודעות ← אד-סט ← הקמפיין (המתג הראשי אחרון, כך שכשל באמצע לא מוציא שקל). שני נתיבים בלבד:
+#   כרטיס במרכז האישורים (איתן פותח ask.py action activate, המק מריץ dry-run, מתן לוחץ "להפעיל, עד X ₪" עם המייל,
+#   live/actions.py מריץ --confirm --action N), או --chat בסשן במק. הבדיקות: תאריך סיום חובה, תקציב יומי עד
+#   maxDailyBudgetIls, עד maxCampaignDays ימים, סכום יומי של כל הפעילים בחשבון עד maxActiveDailyIls, חשבון תקין ב-ILS,
+#   בלי מודעה שנדחתה. ב---action: הסכום שמתן ראה בכרטיס (check.expect) - אם עכשיו יוצא יותר, מסרב.
+#
+# --chat (אושר ע"י מתן 26/11/2026, "ביטול מלא" של האיסור על סשנים): סשן של קלוד במק, שמתן ביקש ממנו במפורש בצ'אט,
+#   מריץ dry-run, מציג, מקבל "כן" טרי, ורק אז --confirm --chat. בלי שורה ב-ads_actions. בנתיב הזה מותר גם להאריך
+#   תאריך סיום (ה-dry-run מזהיר). כל שאר הבדיקות זהות. סוכנים שרצים מהממשק נשארים חסומים מהכלי (live/agents.json).
 #
 # מה הכלי אוכף (ולא ניתן לעקוף מבחוץ):
-#   - רק השהיה (status=PAUSED לקמפיין) ותאריך סיום (end_time לאד-סט). אין הפעלה (שלב 2, באישור נפרד), אין מחיקה,
-#     אין שינוי תקציב, קהל, קריאייטיב או טקסט. הפונקציות לא קיימות.
-#   - --confirm רק עם --request: שורה ב-ads_actions במצב working, מאותו לקוח, אותה פעולה, אותו קמפיין ואותו תאריך,
-#     שנוצרה ע"י משתמש מחובר, טרייה (השהיה עד 24 שעות, תאריך סיום עד 15 דקות), ושלא בוצעה כבר (יומן).
+#   - רק השהיה (status=PAUSED לקמפיין), תאריך סיום (end_time לאד-סט) והפעלה (למעלה). אין מחיקה, אין שינוי תקציב,
+#     קהל, קריאייטיב או טקסט. הפונקציות לא קיימות.
+#   - --confirm רק עם --request או עם --chat (לא שניהם). --request: שורה ב-ads_actions במצב working, מאותו לקוח,
+#     אותה פעולה, אותו קמפיין ואותו תאריך, שנוצרה ע"י משתמש מחובר, טרייה (השהיה עד 24 שעות, תאריך סיום עד 15 דקות),
+#     ושלא בוצעה כבר (יומן). --chat: נרשם ביומן כ-by="chat".
 #   - רק קמפיינים שברשימה meta_campaigns ב-campaign.json, אצל לקוח עם meta ב-client.json; ובקריאה מ-Meta: שייך
 #     לחשבון המודעות, השם זהה ל-name בקובץ ה-plan שלו, אד-סט אחד בתקציב יומי.
-#   - תאריך סיום: לפחות שעה קדימה, לפחות 24 שעות אחרי ההתחלה (דרישה של Meta), ורק מוקדם מהתאריך הקיים - לא מאריכים.
+#   - תאריך סיום: לפחות שעה קדימה, לפחות 24 שעות אחרי ההתחלה (דרישה של Meta). מהדף (--request): רק מוקדם מהתאריך
+#     הקיים - לא מאריכים. מהצ'אט (--chat): מותר גם להאריך.
 #   - "מה שראית": אם תאריך הסיום ב-Meta שונה ממה שמתן ראה בדף (expected.end_before) - מסרב.
 #   - יומן: logs/ads-control-ledger.jsonl. מפתח: רק META_ADS_ACCESS_TOKEN (+ META_AD_ACCOUNT_ID), לעולם לא מודפס.
 #
@@ -45,10 +61,13 @@ import clients  # noqa: E402  (רישום הלקוחות - client.json)
 import supa  # noqa: E402
 
 LEDGER = ROOT / "logs" / "ads-control-ledger.jsonl"
+SAFETY = ROOT / "config" / "safety.json"
 GRAPH = "https://graph.facebook.com"
 TZ = ZoneInfo("Asia/Jerusalem")
-ACTIONS = {"pause": "pause", "set-end": "set_end"}       # פקודה ← action בטבלה. activate - שלב 2, לא כאן.
+ACTIONS = {"pause": "pause", "set-end": "set_end", "activate": "activate"}   # פקודה ← action
 MAX_AGE_MIN = {"pause": 24 * 60, "set_end": 15}          # בקשה ישנה מזה - לא מתבצעת
+ACTION_APPROVAL_MAX_MIN = 30                            # כרטיס "לבצע" שאושר לפני יותר מזה - לא מתבצע (כמו live/actions.py)
+EMAIL_RE = re.compile(r"^[^@\s:]+@[^@\s]+\.[^@\s]+$")
 MIN_LEAD_MIN = 60                                       # תאריך סיום לפחות שעה קדימה
 MIN_RUN_HOURS = 24                                      # Meta: אד-סט בתקציב יומי רץ לפחות 24 שעות
 ID_RE = re.compile(r"^\d{6,25}$")
@@ -134,8 +153,61 @@ def write_pause(env, campaign_id):
 
 
 def write_end(env, adset_id, end_ts):
-    """הכתיבה השנייה מתוך שתיים: תאריך סיום לאד-סט (unix timestamp)."""
+    """תאריך סיום לאד-סט (unix timestamp)."""
     return _graph_post(env, adset_id, {"end_time": str(int(end_ts))})
+
+
+def write_times(env, adset_id, start_ts, end_ts):
+    """הפעלה, שלב א׳: תאריכים לאד-סט. start_ts=None - לא נוגעים בהתחלה."""
+    fields = {"end_time": str(int(end_ts))}
+    if start_ts is not None:
+        fields["start_time"] = str(int(start_ts))
+    return _graph_post(env, adset_id, fields)
+
+
+def write_active(env, obj_id):
+    """הפעלה, שלב ב׳: מודעה / אד-סט / קמפיין ל-ACTIVE. הקמפיין תמיד אחרון."""
+    return _graph_post(env, obj_id, {"status": "ACTIVE"})
+
+
+def safety_caps():
+    try:
+        s = json.loads(SAFETY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise Blocked("config/safety.json לא נקרא")
+    caps = {k: s.get(k) for k in ("maxDailyBudgetIls", "maxCampaignDays", "maxActiveDailyIls")}
+    missing = [k for k, v in caps.items() if not isinstance(v, (int, float)) or v <= 0]
+    if missing:
+        raise Blocked(f"חסרות תקרות ב-config/safety.json: {', '.join(missing)} - בלי תקרה אין הפעלה")
+    return caps
+
+
+def account_check(env):
+    acc = graph_get(env, f"act_{env['META_AD_ACCOUNT_ID']}", fields="account_status,currency")
+    errs = []
+    if acc.get("account_status") != 1:
+        errs.append(f"חשבון המודעות לא במצב תקין (account_status={acc.get('account_status')}) - לבדוק ב-Ads Manager")
+    if acc.get("currency") != "ILS":
+        errs.append("מטבע החשבון לא ILS")
+    return errs
+
+
+def active_daily_elsewhere(env, cid):
+    """כמה ₪ ליום מוציאים עכשיו כל הקמפיינים הפעילים בחשבון (כולל ידניים), חוץ מהקמפיין הזה."""
+    got = graph_get(env, f"act_{env['META_AD_ACCOUNT_ID']}/campaigns", limit=100,
+                    fields="id,daily_budget,adsets.limit(25){effective_status,daily_budget}",
+                    effective_status=json.dumps(["ACTIVE"]))
+    total = 0.0
+    for c in got.get("data") or []:
+        if str(c.get("id")) == cid:
+            continue
+        if c.get("daily_budget"):
+            total += int(c["daily_budget"]) / 100
+            continue
+        for a in (c.get("adsets") or {}).get("data") or []:
+            if a.get("effective_status") == "ACTIVE" and a.get("daily_budget"):
+                total += int(a["daily_budget"]) / 100
+    return round(total, 2)
 
 
 # ---------- רשימת הקמפיינים של המכונה ----------
@@ -210,7 +282,7 @@ def snapshot(env, cid):
                   "lifetime": bool(a.get("lifetime_budget") and int(a.get("lifetime_budget") or 0)),
                   "start": a.get("start_time"), "end": a.get("end_time"),
                   "start_day": day_of(a.get("start_time")), "end_day": day_of(a.get("end_time"))} if a else None,
-        "ads": [{"id": x.get("id"), "effective_status": x.get("effective_status")} for x in ads],
+        "ads": [{"id": x.get("id"), "status": x.get("status"), "effective_status": x.get("effective_status")} for x in ads],
         "spend_ils": spend,
     }
 
@@ -246,7 +318,7 @@ def ledger(entry):
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
-def already_done(req_id):
+def already_done(req_id, key="request"):
     if not LEDGER.exists():
         return False
     for line in LEDGER.read_text(encoding="utf-8").splitlines():
@@ -254,9 +326,40 @@ def already_done(req_id):
             e = json.loads(line)
         except ValueError:
             continue
-        if e.get("request") == req_id and e.get("result") == "done":
+        if e.get(key) == req_id and e.get("result") == "done":
             return True
     return False
+
+
+def load_action(action_id, cid, entry, start, end):
+    """כרטיס "לבצע" במרכז האישורים (טבלת actions) שמתן אישר עכשיו, בדיוק להפעלה הזו."""
+    try:
+        rows = supa.rest("GET", "actions", {"select": "*", "id": f"eq.{action_id}"})
+    except supa.SupaError as e:
+        raise Blocked(f"אין חיבור ל-Supabase לבדיקת הכרטיס: {e}")
+    if not rows:
+        raise Blocked(f"כרטיס #{action_id} לא נמצא")
+    r = rows[0]
+    p = r.get("params") or {}
+    if r.get("kind") != "activate_ads":
+        raise Blocked(f"כרטיס #{action_id} הוא לא כרטיס הפעלה")
+    if r.get("status") != "working":
+        raise Blocked(f"כרטיס #{action_id} לא במצב ביצוע ({r.get('status')})")
+    if str(p.get("campaign_id")) != cid or p.get("start") != start or p.get("end") != end:
+        raise Blocked(f"כרטיס #{action_id} הוא לקמפיין או לתאריכים אחרים")
+    if (r.get("client") or "") != entry["client"]:
+        raise Blocked(f"כרטיס #{action_id} של לקוח אחר")
+    if not EMAIL_RE.fullmatch(str(r.get("approved_by") or "").strip()):
+        raise Blocked(f"כרטיס #{action_id} לא אושר ע\"י כניסה עם מייל")
+    try:
+        approved = dt.datetime.fromisoformat(str(r.get("approved_at")).replace("Z", "+00:00"))
+    except ValueError:
+        raise Blocked(f"כרטיס #{action_id} בלי זמן אישור")
+    if (dt.datetime.now(dt.timezone.utc) - approved).total_seconds() > ACTION_APPROVAL_MAX_MIN * 60:
+        raise Blocked("האישור ישן מדי - לאשר שוב אחרי בדיקה טרייה")
+    if already_done(action_id, "action"):
+        raise Blocked(f"כרטיס #{action_id} כבר בוצע")
+    return r
 
 
 def load_request(req_id, action, cid, entry, end, confirm):
@@ -321,12 +424,15 @@ def cmd_status(a):
 def cmd_write(a, cmd):
     action = ACTIONS[cmd]
     cid = a.id
-    res = {"ok": False, "action": action, "campaign_id": cid, "confirm": bool(a.confirm), "request": a.request}
+    res = {"ok": False, "action": action, "campaign_id": cid, "confirm": bool(a.confirm), "request": a.request,
+           "chat": bool(a.chat)}
     try:
         if not ID_RE.match(cid):
             raise Blocked("מזהה קמפיין לא תקין")
-        if a.confirm and not a.request:
-            raise Blocked("--confirm רק עם --request <מספר> - בקשה מהכפתור בדף. אין דרך אחרת")
+        if a.request and a.chat:
+            raise Blocked("או --request (בקשה מהדף) או --chat (\"כן\" של מתן בסשן במק) - לא שניהם")
+        if a.confirm and not a.request and not a.chat:
+            raise Blocked("--confirm רק עם --request <מספר> (בקשה מהכפתור בדף) או עם --chat (\"כן\" טרי של מתן בסשן במק, אחרי dry-run)")
         entry = registry().get(cid)
         if not entry:
             raise Blocked("הקמפיין לא ברשימה meta_campaigns של אף campaign.json - לא קמפיין של המכונה")
@@ -368,12 +474,15 @@ def cmd_write(a, cmd):
                 raise Blocked("תאריך הסיום חייב להיות לפחות שעה קדימה")
             if new_end < start + dt.timedelta(hours=MIN_RUN_HOURS):
                 raise Blocked(f"Meta דורשת לפחות 24 שעות ריצה אחרי ההתחלה ({start.astimezone(TZ):%d/%m %H:%M})")
-            if cur_end and new_end >= cur_end:
-                raise Blocked(f"אפשר רק להקדים את תאריך הסיום (היום: {before['end']}). הארכה - ב-Ads Manager")
+            extends = bool(cur_end and new_end >= cur_end)
+            if extends and not a.chat:
+                raise Blocked(f"אפשר רק להקדים את תאריך הסיום (היום: {before['end']}). הארכה - ב-Ads Manager, או בבקשה מפורשת בצ'אט")
             noop = False
             after = dict(before, end=end)
             out(f"{'הרצת ניסיון' if not a.confirm else 'ביצוע'} - תאריך סיום: {entry['label']} ({cid})")
             out(f"  לפני: {before['end'] or 'בלי תאריך סיום'}  ←  אחרי: {end} 23:59 (שעון ישראל)")
+            if extends:
+                out(f"  ⚠️  הארכה: הקמפיין ימשיך להוציא עד {before['daily_ils']} ₪ ליום עד התאריך החדש.")
         res["after"] = after
         res["noop"] = noop
 
@@ -393,7 +502,8 @@ def cmd_write(a, cmd):
                         "daily_ils": (check["adset"] or {}).get("daily_ils")}
         good = check["status"] == "PAUSED" if action == "pause" else res["after"]["end"] == end
         res["ok"] = good
-        ledger({"request": a.request, "by": req.get("created_by") if req else None, "client": entry["client"],
+        ledger({"request": a.request, "by": req.get("created_by") if req else ("chat" if a.chat else None),
+                "client": entry["client"],
                 "action": action, "campaign_id": cid, "adset_id": (snap["adset"] or {}).get("id"),
                 "before": before, "after": res["after"], "noop": noop, "result": "done" if good else "unverified"})
         if not good:
@@ -413,18 +523,153 @@ def cmd_write(a, cmd):
         finish(1, dict(res, error=f"Meta: {e}"))
 
 
+def cmd_activate(a):
+    cid = a.id
+    res = {"ok": False, "action": "activate", "campaign_id": cid, "confirm": bool(a.confirm),
+           "action_id": a.action, "chat": bool(a.chat)}
+    try:
+        if not ID_RE.match(cid):
+            raise Blocked("מזהה קמפיין לא תקין")
+        if a.action and a.chat:
+            raise Blocked("או --action (כרטיס מאושר) או --chat (\"כן\" של מתן בסשן במק) - לא שניהם")
+        if a.confirm and not a.action and not a.chat:
+            raise Blocked("הפעלה עם --confirm רק עם --action <מספר> (כרטיס שמתן אישר במרכז האישורים) או --chat (\"כן\" טרי בסשן במק)")
+        start_arg, end = (a.start or "").strip(), (a.end or "").strip()
+        if start_arg != "now" and not DATE_RE.match(start_arg):
+            raise Blocked("--start: now או YYYY-MM-DD")
+        if not DATE_RE.match(end):
+            raise Blocked("חובה תאריך סיום: --end YYYY-MM-DD")
+        entry = registry().get(cid)
+        if not entry:
+            raise Blocked("הקמפיין לא ברשימה meta_campaigns של אף campaign.json - לא קמפיין של המכונה")
+        res.update(label=entry["label"], client=entry["client"], folder=entry["folder"])
+        card = load_action(a.action, cid, entry, start_arg, end) if a.action else None
+        caps = safety_caps()
+        env = load_env()
+        snap = snapshot(env, cid)
+        errs = problems(env, entry, snap, need_single_adset=True) + account_check(env)
+        if errs:
+            raise Blocked("; ".join(errs))
+        adset = snap["adset"]
+        if snap["status"] == "ACTIVE" and snap["effective_status"] == "ACTIVE":
+            raise Blocked("הקמפיין כבר פעיל. לשינוי תאריך הסיום - set-end")
+        if not snap["ads"]:
+            raise Blocked("אין מודעות בקמפיין")
+        bad = [x["id"] for x in snap["ads"] if x.get("effective_status") in ("DISAPPROVED", "WITH_ISSUES")]
+        if bad:
+            raise Blocked(f"יש מודעה שנדחתה או עם בעיות ({', '.join(bad)}) - לטפל ב-Ads Manager לפני הפעלה")
+
+        now = dt.datetime.now(TZ)
+        cur_start = ts_of(adset.get("start"))
+        if start_arg == "now":
+            start_dt = now
+            # התחלה בעבר נשארת כמו שהיא (Meta לא תמיד מרשה לשנות). התחלה מתוזמנת לעתיד - מקדימים לעכשיו.
+            start_ts = (now + dt.timedelta(minutes=2)).timestamp() if cur_start and cur_start > now else None
+        else:
+            start_dt = dt.datetime.strptime(start_arg, "%Y-%m-%d").replace(tzinfo=TZ)
+            if start_dt.date() < now.date():
+                raise Blocked("תאריך ההתחלה כבר עבר")
+            if start_dt.date() == now.date():
+                start_dt = now
+                start_ts = (now + dt.timedelta(minutes=2)).timestamp() if cur_start and cur_start > now else None
+            else:
+                start_ts = start_dt.timestamp()
+        end_dt = dt.datetime.strptime(end, "%Y-%m-%d").replace(hour=23, minute=59, tzinfo=TZ)
+        if end_dt < now + dt.timedelta(minutes=MIN_LEAD_MIN):
+            raise Blocked("תאריך הסיום חייב להיות לפחות שעה קדימה")
+        if end_dt < start_dt + dt.timedelta(hours=MIN_RUN_HOURS):
+            raise Blocked("Meta דורשת לפחות 24 שעות ריצה בין ההתחלה לסיום")
+        days = -(-int((end_dt - start_dt).total_seconds()) // 86400)        # עיגול כלפי מעלה
+        daily = float(adset["daily_ils"])
+        total = round(daily * days, 2)
+        others = active_daily_elsewhere(env, cid)
+        limits = []
+        if daily > caps["maxDailyBudgetIls"]:
+            limits.append(f"תקציב יומי {daily} ₪ מעל התקרה ({caps['maxDailyBudgetIls']} ₪)")
+        if days > caps["maxCampaignDays"]:
+            limits.append(f"{days} ימים - מעל התקרה ({caps['maxCampaignDays']})")
+        if others + daily > caps["maxActiveDailyIls"]:
+            limits.append(f"עם ההפעלה הזו כל הפעילים יחד יוציאו {others + daily:g} ₪ ליום - מעל התקרה ({caps['maxActiveDailyIls']} ₪)")
+        if limits:
+            raise Blocked("; ".join(limits))
+        expect = {"daily_ils": daily, "days": days, "total_ils": total, "start": start_arg, "end": end,
+                  "start_day": start_dt.strftime("%Y-%m-%d"), "active_after_ils": round(others + daily, 2),
+                  "max_active_ils": caps["maxActiveDailyIls"]}
+        if card is not None:
+            seen = (card.get("check") or {}).get("expect") or {}
+            if seen.get("daily_ils") != daily or float(seen.get("total_ils") or -1) < total:
+                raise Blocked(f"הנתונים ב-Meta השתנו מאז שאישרת (בכרטיס: {seen.get('daily_ils')} ₪ ליום, עד "
+                              f"{seen.get('total_ils')} ₪; עכשיו: {daily} ₪ ליום, עד {total} ₪) - צריך כרטיס חדש")
+        before = {"status": snap["status"], "effective_status": snap["effective_status"], "start": adset.get("start_day"),
+                  "end": adset.get("end_day"), "daily_ils": daily}
+        res.update(before=before, expect=expect)
+        when = "מיד" if start_dt == now else f"{start_dt:%d/%m}"
+        out(f"{'הרצת ניסיון' if not a.confirm else 'ביצוע'} - הפעלה: {entry['label']} ({cid})")
+        out(f"  לפני: {STATUS_HE.get(snap['effective_status'], snap['effective_status'])} · "
+            f"{before['start'] or '-'} עד {before['end'] or 'בלי סוף'}")
+        out(f"  אחרי: פעיל · מ-{when} עד {end_dt:%d/%m} 23:59")
+        out(f"  💰 {daily:g} ₪ ליום × {days} ימים = עד {total:g} ₪")
+        out(f"  כל הפעילים בחשבון אחרי ההפעלה: {others + daily:g} ₪ ליום מתוך {caps['maxActiveDailyIls']}")
+        if not a.confirm:
+            out("👀 הרצת ניסיון בלבד - שום דבר לא השתנה.")
+            res["ok"] = True
+            finish(0, res)
+
+        # הסדר: תאריכים ← מודעות ← אד-סט ← הקמפיין (המתג הראשי אחרון)
+        write_times(env, adset["id"], start_ts, end_dt.timestamp())
+        for ad in snap["ads"]:
+            if ad.get("status") != "ACTIVE":
+                write_active(env, ad["id"])
+        if adset.get("status") != "ACTIVE":
+            write_active(env, adset["id"])
+        write_active(env, cid)
+        check = snapshot(env, cid)
+        res["after"] = {"status": check["status"], "effective_status": check["effective_status"],
+                        "start": (check["adset"] or {}).get("start_day"), "end": (check["adset"] or {}).get("end_day"),
+                        "daily_ils": (check["adset"] or {}).get("daily_ils")}
+        good = check["status"] == "ACTIVE" and res["after"]["end"] == end
+        res["ok"] = good
+        ledger({"action": a.action, "by": (card or {}).get("approved_by") or ("chat" if a.chat else None),
+                "client": entry["client"], "action_kind": "activate", "campaign_id": cid, "adset_id": adset["id"],
+                "before": before, "after": res["after"], "expect": expect, "result": "done" if good else "unverified"})
+        if not good:
+            out("⚠️  Meta קיבלה את הבקשה, אבל הבדיקה אחריה לא מראה קמפיין פעיל עם התאריך הנכון. לבדוק ב-Ads Manager.")
+            finish(1, dict(res, error="ההפעלה לא נראית ב-Meta אחרי הביצוע"))
+        out(f"✅ הופעל: {STATUS_HE.get(check['effective_status'], check['effective_status'])} עד {end_dt:%d/%m}")
+        finish(0, res)
+    except Blocked as e:
+        out(f"⛔ {e}")
+        if a.confirm:
+            ledger({"action": a.action, "action_kind": "activate", "campaign_id": cid, "result": "refused", "error": str(e)})
+        finish(1, dict(res, error=str(e)))
+    except MetaError as e:
+        out(f"❌ Meta: {e}")
+        if a.confirm:
+            ledger({"action": a.action, "action_kind": "activate", "campaign_id": cid, "result": "error", "error": str(e)})
+        finish(1, dict(res, error=f"Meta: {e}"))
+
+
 def main():
-    ap = argparse.ArgumentParser(description="השהיה ותאריך סיום לקמפיינים ממומנים של המכונה (בקשות מהדף בלבד)")
+    ap = argparse.ArgumentParser(description="השהיה, תאריך סיום והפעלה לקמפיינים ממומנים של המכונה (בקשה מהדף, כרטיס מאושר, או כן טרי של מתן בצ׳אט)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("status")
     s.add_argument("--client")
     s.add_argument("--json", action="store_true")
-    for name in ACTIONS:
+    p = sub.add_parser("activate")
+    p.add_argument("id")
+    p.add_argument("--start", required=True, help="now או YYYY-MM-DD")
+    p.add_argument("--end", required=True, help="YYYY-MM-DD (חובה)")
+    p.add_argument("--action", type=int, help="מספר כרטיס \"לבצע\" שמתן אישר (live/actions.py)")
+    p.add_argument("--chat", action="store_true", help="\"כן\" טרי של מתן בסשן במק, אחרי dry-run")
+    p.add_argument("--confirm", action="store_true")
+    for name in ("pause", "set-end"):
         p = sub.add_parser(name)
         p.add_argument("id")
         if name == "set-end":
             p.add_argument("--end", required=True)
         p.add_argument("--request", type=int)
+        p.add_argument("--chat", action="store_true",
+                       help="\"כן\" טרי של מתן בסשן במק, אחרי dry-run (במקום --request)")
         p.add_argument("--confirm", action="store_true")
     a = ap.parse_args()
     if a.cmd == "status":
@@ -433,6 +678,8 @@ def main():
         except (Blocked, MetaError) as e:
             out(f"❌ {e}")
             finish(1, {"ok": False, "error": str(e)})
+    if a.cmd == "activate":
+        cmd_activate(a)
     cmd_write(a, a.cmd)
 
 

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # פעולות של איתן מהממשק - הצד של המק (docs/eitan-actions.md, אושר ע"י מתן 18/11/2026).
 #
-# איתן (או סוכן אחר) מכין פעולה ופותח בקשה: python3 live/ask.py action landing|ads ... ← שורה בטבלת actions (pending).
+# איתן (או סוכן אחר) מכין פעולה ופותח בקשה: python3 live/ask.py action landing|ads|activate ... ← שורה בטבלת actions (pending).
+# activate (מ-26/11/2026): הפעלת קמפיין קיים דרך tools/meta-ads-control.py. הכרטיס מציג את הסכום מה-dry-run (check.expect),
+#   והביצוע עובר --action <id>, שהכלי עצמו בודק מול השורה (אושרה, טרייה, אותם תאריכים, אותו סכום).
 # ה-runner (live/runner.py, thread "actions") מריץ:
 #   python3 live/actions.py tick     כל 20 שניות:
 #       pending  ← dry-run של הכלי הנעול + טביעת אצבע של הקבצים ← ready (כרטיס במרכז האישורים) או invalid
@@ -44,7 +46,8 @@ EMAIL_RE = re.compile(r"^[^@\s:]+@[^@\s]+\.[^@\s]+$")
 APPROVAL_MAX_MIN = 30        # אישור שהמק לא לקח תוך חצי שעה - פג (מתן לוחץ שוב אחרי בדיקה טרייה)
 READY_MAX_H = 72             # כרטיס שלא נענה 3 ימים - פג, איתן פותח מחדש אם עדיין רלוונטי
 STUCK_MIN = 30               # working יותר מזה - ה-runner נפל באמצע
-LABEL = {"publish_landing": "פרסום דף נחיתה", "create_ads": "יצירת מודעות ב-Meta (מושהות)"}
+LABEL = {"publish_landing": "פרסום דף נחיתה", "create_ads": "יצירת מודעות ב-Meta (מושהות)",
+         "activate_ads": "הפעלת קמפיין ב-Meta"}
 
 
 class Refuse(Exception):
@@ -185,7 +188,40 @@ def prepare_ads(client, params):
     }
 
 
-KINDS = {"publish_landing": prepare_landing, "create_ads": prepare_ads}
+ID_RE = re.compile(r"^\d{6,25}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def prepare_activate(client, params):
+    """הפעלת קמפיין קיים (אושר ע"י מתן 26/11/2026). הכלי הנעול בודק תקרות, חשבון ומודעות, ומחשב את הסכום שמוצג בכרטיס."""
+    if not client.has_meta:
+        raise Refuse(f"ל{client.name} אין חיבור Meta")
+    cid, start, end = str(params.get("campaign_id") or ""), str(params.get("start") or ""), str(params.get("end") or "")
+    if not ID_RE.fullmatch(cid):
+        raise Refuse("מזהה קמפיין לא תקין")
+    if start != "now" and not DATE_RE.fullmatch(start):
+        raise Refuse("תאריך התחלה: now או YYYY-MM-DD")
+    if not DATE_RE.fullmatch(end):
+        raise Refuse("חובה תאריך סיום (YYYY-MM-DD)")
+    found = None
+    for f in sorted((client.dir / "campaigns").glob("*/campaign.json")):
+        for e in read_campaign_json(f.parent).get("meta_campaigns") or []:
+            if str(e.get("id")) == cid:
+                found = (f.parent, e)
+    if not found:
+        raise Refuse(f"הקמפיין {cid} לא ברשימה meta_campaigns של {client.name}")
+    d, e = found
+    h = hashlib.sha256(f"activate_ads|{client.slug}|{cid}|{start}|{end}|{json.dumps(e, sort_keys=True)}\n".encode())
+    return {
+        "cmd": [sys.executable, str(ROOT / "tools" / "meta-ads-control.py"), "activate", cid, "--start", start, "--end", end],
+        "hash": h.hexdigest()[:20],
+        "summary": f"{e.get('label') or cid}",
+        "push": [],
+        "campaign": d.name, "dir": d, "campaign_id": cid,
+    }
+
+
+KINDS = {"publish_landing": prepare_landing, "create_ads": prepare_ads, "activate_ads": prepare_activate}
 
 
 @contextlib.contextmanager
@@ -208,7 +244,8 @@ def plan_in_place(prep):
 
 
 def run_tool(prep, confirm=False, timeout=1500):
-    cmd = prep["cmd"] + (["--confirm"] if confirm else [])
+    """מריץ את הכלי. השורה RESULT {json} (של meta-ads-control.py) לא מוצגת בכרטיס - נשמרת ב-prep["result_json"]."""
+    cmd = prep["cmd"] + (["--confirm"] + list(prep.get("confirm_args") or []) if confirm else [])
     with plan_in_place(prep):
         try:
             r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout,
@@ -219,6 +256,17 @@ def run_tool(prep, confirm=False, timeout=1500):
             return 1, [f"הכלי לא רץ: {e}"]
     text = (r.stdout or "") + ("\n" + r.stderr if r.returncode and r.stderr else "")
     text = text.replace(str(ROOT) + "/", "")          # נתיבים יחסיים בכרטיס, בלי התיקייה של המק
+    prep["result_json"] = None
+    keep = []
+    for l in text.splitlines():
+        if l.startswith("RESULT "):
+            try:
+                prep["result_json"] = json.loads(l[7:])
+            except ValueError:
+                pass
+        else:
+            keep.append(l)
+    text = "\n".join(keep)
     lines = [l.rstrip()[:300] for l in text.splitlines() if l.strip()]
     lines = [l for l in lines if "--confirm" not in l and "git add public/" not in l]   # הוראות לטרמינל - לא רלוונטי בכרטיס
     return r.returncode, lines[-40:]
@@ -285,6 +333,17 @@ def handle_pending(row):
     code, lines = run_tool(prep)
     check = {"ok": code == 0, "hash": prep["hash"], "lines": lines, "summary": prep["summary"],
              "warnings": prep.get("warnings") or [], "at": iso()}
+    if row["kind"] == "activate_ads" and code == 0:
+        x = (prep.get("result_json") or {}).get("expect") or {}
+        if not x.get("total_ils"):
+            code = 1
+            lines = lines + ["❌ הכלי לא החזיר סכום - אין כרטיס הפעלה בלי סכום"]
+            check.update(ok=False, lines=lines)
+        else:
+            check["expect"] = x
+            start = "מיד" if x.get("start") == "now" else x.get("start_day")
+            check["summary"] = (f"{prep['summary']} · {x['daily_ils']:g} ₪ ליום × {x['days']} ימים = עד {x['total_ils']:g} ₪ · "
+                                f"מ-{start} עד {x['end']} · כל הפעילים אחרי: {x['active_after_ils']:g} מתוך {x['max_active_ils']:g} ₪ ליום")
     if code != 0:
         err = next((l for l in reversed(lines) if l.startswith("❌")), lines[-1] if lines else "ה-dry-run נכשל")
         patch(row["id"], {"status": "invalid", "check": check, "error": err[:500], "done_at": iso()})
@@ -370,6 +429,13 @@ def handle_approved(row):
     if code != 0:
         return finish(row, "refused", {"lines": lines}, "ה-dry-run הטרי נכשל",
                       notify=f"הפעולה #{row['id']} ({title}) לא בוצעה: ה-dry-run הטרי נכשל.\n" + "\n".join(lines[-8:]))
+    if row["kind"] == "activate_ads":
+        seen = (row.get("check") or {}).get("expect") or {}
+        x = (prep.get("result_json") or {}).get("expect") or {}
+        if x.get("daily_ils") != seen.get("daily_ils") or float(x.get("total_ils") or 1e9) > float(seen.get("total_ils") or -1):
+            return finish(row, "refused", {"lines": lines}, "הנתונים ב-Meta השתנו מאז שמתן ראה את הכרטיס - צריך כרטיס חדש",
+                          notify=f"ההפעלה #{row['id']} ({title}) לא בוצעה: התקציב או הסכום ב-Meta השתנו מאז האישור. לפתוח כרטיס חדש.")
+        prep["confirm_args"] = ["--action", str(row["id"])]
     log(f"#{row['id']}: מבצע ({row['kind']}, אישר {who})")
     code, lines = run_tool(prep, confirm=True)
     result = {"lines": lines}
@@ -381,6 +447,14 @@ def handle_approved(row):
         event(f"פעולות: \"{title}\" נכשלה")
         return finish(row, "failed", result, why + part,
                       notify=f"הפעולה #{row['id']} ({title}) נכשלה באמצע.{part}\n" + "\n".join(lines[-8:]))
+    if row["kind"] == "activate_ads":           # אין קבצים לדחוף - רק Meta
+        x = (row.get("check") or {}).get("expect") or {}
+        result["expect"] = x
+        event(f"פעולות: \"{title}\" - הקמפיין הופעל עד {x.get('end')}, עד {x.get('total_ils')} ₪")
+        log(f"#{row['id']}: הופעל")
+        return finish(row, "done", result, notify=f"ההפעלה #{row['id']} ({title}) בוצעה אחרי אישור של מתן מהדף: "
+                      f"{x.get('daily_ils')} ₪ ליום עד {x.get('end')} (עד {x.get('total_ils')} ₪). "
+                      "לעדכן את campaign.json (סטטוס: פעיל, עד מתי) ולסיים.")
     # הצליח. עכשיו ה-push של הנתיבים של הפעולה בלבד (כמו בסטודיו).
     if row["kind"] == "create_ads" and result["created"].get("campaign"):
         record_campaign(prep, result["created"])

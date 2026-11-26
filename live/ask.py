@@ -9,6 +9,8 @@
 #   python3 live/ask.py paid    --agent creative --title "תמונה לקמפיין הכובעים" --body "dry-run מוכן, עלות משוערת..."
 #   python3 live/ask.py action landing --campaign winter-bag-umbrella [--slug bag-umbrella] --title "לפרסם את דף התיק והמטריה"
 #   python3 live/ask.py action ads --campaign winter-bag-umbrella --plan plan-real-a.json --title "ליצור את קמפיין A (מושהה)"
+#   python3 live/ask.py action activate --campaign winter-bag-umbrella --id 120252946015470512 --start now --end 2026-11-30 \
+#        --title "להפעיל את A - צילום אמיתי עד 30/11"   (מ-26/11/2026: הכרטיס מציג את הסכום, מתן לוחץ "להפעיל, עד X ₪")
 #        ← בקשת פעולה (docs/eitan-actions.md): המק מריץ dry-run, מתן רואה כרטיס במרכז האישורים ולוחץ "לאשר ולבצע",
 #          והמק מבצע דרך הכלי הנעול. התוצאה חוזרת אליך כמשימה. הסוכן לא מבצע בעצמו ולא שולח פקודה - רק קמפיין וקובץ.
 #   python3 live/ask.py actions                    # בקשות הפעולה האחרונות והמצב שלהן (קריאה בלבד)
@@ -60,7 +62,7 @@ def create(a):
     print(f"✅ בקשה #{got[0]['id']} נוספה ל\"מחכה לך\" בחדר הצוות. כשמתן יענה - התשובה תגיע אליך כמשימה.")
 
 
-ACTION_KINDS = {"landing": "publish_landing", "ads": "create_ads"}
+ACTION_KINDS = {"landing": "publish_landing", "ads": "create_ads", "activate": "activate_ads"}
 ACTION_STATUS = {"pending": "המק בודק", "invalid": "לא עבר בדיקה", "ready": "מחכה למתן", "declined": "מתן: לא עכשיו",
                  "approved": "אושר, מחכה למק", "working": "בעבודה", "done": "בוצע", "failed": "נכשל", "refused": "המק סירב",
                  "expired": "פג"}
@@ -81,6 +83,10 @@ def action(a):
         params["slug"] = a.slug
     if a.what == "ads":
         params["plan"] = a.plan or "plan.json"
+    if a.what == "activate":
+        if not (a.id and a.start and a.end):
+            sys.exit("הפעלה צריכה --id (מזהה הקמפיין ב-Meta), --start (now או YYYY-MM-DD) ו---end (YYYY-MM-DD, חובה)")
+        params.update(campaign_id=a.id, start=a.start, end=a.end)
     row = {"client": cl.slug, "agent_name": agent, "kind": ACTION_KINDS[a.what], "params": params,
            "title": a.title.strip()[:200], "body": (a.body or "").strip()[:4000] or None}
     got = supa.rest("POST", "actions", None, row, "return=representation")
@@ -139,7 +145,11 @@ def main():
                            help='OPTIONS: "א|ב|ג", או "" לתשובה חופשית')
         s.set_defaults(fn=create)
     s = sub.add_parser("action", help="בקשת פעולה: מתן מאשר מהדף, המק מבצע")
-    s.add_argument("what", choices=sorted(ACTION_KINDS), help="landing = פרסום דף נחיתה · ads = יצירת מודעות מושהות ב-Meta")
+    s.add_argument("what", choices=sorted(ACTION_KINDS),
+                   help="landing = פרסום דף נחיתה · ads = יצירת מודעות מושהות ב-Meta · activate = הפעלת קמפיין קיים")
+    s.add_argument("--id", help="activate: מזהה הקמפיין ב-Meta (מ-meta_campaigns ב-campaign.json)")
+    s.add_argument("--start", help="activate: now או YYYY-MM-DD")
+    s.add_argument("--end", help="activate: YYYY-MM-DD (חובה)")
     s.add_argument("--campaign", required=True, help="שם תיקיית הקמפיין")
     s.add_argument("--slug", help="landing: הכתובת ב-go.madpesa.co.il (ברירת מחדל: landing_slug ב-campaign.json, אחרת שם הקמפיין)")
     s.add_argument("--plan", help="ads: קובץ התוכנית בתיקיית הקמפיין (ברירת מחדל plan.json)")
