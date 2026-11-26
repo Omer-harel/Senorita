@@ -17,6 +17,11 @@
       "label": "ריל 47 שנ׳ - מוזיקה בלבד (לאתר ולסטורי)",
       "path": "creatives/catalog-to-carton-final-music.jpg",
       "video": "creatives/catalog-to-carton-final-music.mp4"
+    },
+    {
+      "label": "סטורי 15 שנ׳ - קריינות וכתוביות",
+      "path": "creatives/catalog-to-carton-final-story15.jpg",
+      "video": "creatives/catalog-to-carton-final-story15.mp4"
     }
   ],
   "copy": "copy.md",

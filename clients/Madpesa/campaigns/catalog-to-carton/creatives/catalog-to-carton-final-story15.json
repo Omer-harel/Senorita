@@ -1,0 +1,33 @@
+{
+ "format": "story 1080x1920",
+ "seconds": 14.93,
+ "from": "/Users/madpesa2/code/madpesa-video/out/catalog-to-carton-final-picture.mp4",
+ "segments": [
+  [
+   0.0,
+   2.3
+  ],
+  [
+   13.4,
+   16.2
+  ],
+  [
+   25.8,
+   28.4
+  ],
+  [
+   30.9,
+   32.9
+  ],
+  [
+   39.7,
+   41.3
+  ],
+  [
+   44.0,
+   47.63
+  ]
+ ],
+ "audio": "reel SFX + VO lines inside the segments + music bed (head + ending), ducked, -14 LUFS",
+ "cost": "$0"
+}
