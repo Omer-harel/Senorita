@@ -1,5 +1,5 @@
 {
-  "_about": "Voice-over lines of vo-take1.mp3: where each line sits in the take (src), when it plays in the reel (at), and its caption. burn=false = the same words are already on screen, so the line goes to the .srt only. pos=top puts the caption under the step pill where the bottom of the frame is busy.",
+  "_about": "Voice-over lines of vo-take1.mp3: where each line sits in the take (src), when it plays in the reel (at), and its caption. burn=false = the same words are already on screen, so the line goes to the .srt only. pos=top puts the caption under the step pill where the bottom of the frame is busy. source = a line recorded separately (overrides voiceover).",
   "voiceover": "footage/audio/vo-take1.mp3",
   "lines": [
     {
@@ -69,12 +69,13 @@
     },
     {
       "src": [
-        18.2,
-        19.55
+        0.11,
+        1.71
       ],
       "at": 31.2,
       "burn": false,
-      "text": "רוקמים אצלנו, בעפולה."
+      "text": "ממתגים אצלנו, בסדנה.",
+      "source": "footage/audio/vo-line8-mamtagim.mp3"
     },
     {
       "src": [

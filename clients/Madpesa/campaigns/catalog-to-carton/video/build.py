@@ -121,13 +121,15 @@ def main():
             "[mduck][sfx]amix=inputs=2:normalize=0[mix]",
         ]
     else:
-        vo = CAMPAIGN / spec["voiceover"]
-        inputs += ["-i", str(vo)]
+        sources = [spec["voiceover"]] + sorted({ln["source"] for ln in lines if "source" in ln})
+        for src_file in sources:
+            inputs += ["-i", str(CAMPAIGN / src_file)]
         parts = []
         for i, ln in enumerate(lines):
+            idx = 3 + sources.index(ln.get("source", spec["voiceover"]))
             s, e = max(0.0, ln["src"][0] - 0.04), ln["src"][1] + 0.10
             ms = int(round(ln["at"] * 1000))
-            fc.append(f"[3:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
+            fc.append(f"[{idx}:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
                       f"afade=t=in:d=0.02,afade=t=out:st={e - s - 0.06:.3f}:d=0.06,adelay={ms}|{ms}[v{i}]")
             parts.append(f"[v{i}]")
         fc += [

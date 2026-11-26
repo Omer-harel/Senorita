@@ -1,0 +1,18 @@
+{
+  "saved_at": "2026-11-26T18:12:11.559792+00:00",
+  "client": "Madpesa",
+  "campaign": "catalog-to-carton",
+  "kind": "voice",
+  "source": "https://elevenlabsusercontent.com/database/workspace/e2848aefca8f4db38a07dcd3044905a9/content_generation/6CmwidcIqz7zzNY833SS/ZymVXaor97oebNaaP96A/content.mp3",
+  "bytes": 48933,
+  "duration_sec": 1.92,
+  "tool": "elevenlabs creative_generate_speech",
+  "model": "eleven_v3",
+  "voice": "Nimrod - Warm and Confident (ZiofZHcEBTn5sRySe5h8)",
+  "credits": 20,
+  "flow_id": "lCxsVEOSsXYOxcnQoxGX",
+  "take": 1,
+  "license": "ElevenLabs paid plan - commercial use permitted",
+  "text": "ממתגים אצלנו, בסדנה.",
+  "replaces": "line 8 of vo-take1 (רוקמים אצלנו, בעפולה.) - Matan 26/11/2026"
+}

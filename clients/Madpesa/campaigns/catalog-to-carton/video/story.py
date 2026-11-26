@@ -42,6 +42,8 @@ def main():
     picture = VIDEO_REPO / "out" / f"catalog-to-carton-{args.name}-picture.mp4"
     spec = json.loads((CAMPAIGN / "video/captions.json").read_text(encoding="utf-8"))
     vo = CAMPAIGN / spec["voiceover"]
+    # input 2 = the main take, 4.. = lines recorded separately
+    sources = [spec["voiceover"]] + sorted({ln["source"] for ln in spec["lines"] if "source" in ln})
 
     # story timeline
     starts, t = [], 0.0
@@ -85,7 +87,9 @@ def main():
             continue
         s, e = max(0.0, ln["src"][0] - 0.04), ln["src"][1] + 0.10
         ms = int(round(at * 1000))
-        fc.append(f"[2:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
+        src_i = sources.index(ln.get("source", spec["voiceover"]))
+        idx = 2 if src_i == 0 else 3 + src_i
+        fc.append(f"[{idx}:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
                   f"afade=t=in:d=0.02,afade=t=out:st={e - s - 0.06:.3f}:d=0.06,adelay={ms}|{ms}[vo{i}]")
         parts.append(f"[vo{i}]")
         print(f"  {at:5.2f}s  {ln['text']}")
@@ -109,8 +113,11 @@ def main():
     base = f"catalog-to-carton-{args.name}-story15"
     tmp_v = VIDEO_REPO / "out" / f"{base}-v.mp4"
     raw = VIDEO_REPO / "out" / f"{base}-mix.wav"
+    extra = []
+    for src_file in sources[1:]:
+        extra += ["-i", str(CAMPAIGN / src_file)]
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(picture), "-i", str(MUSIC), "-i", str(vo),
-         "-i", str(WHOOSH), "-filter_complex", ";".join(fc),
+         "-i", str(WHOOSH), *extra, "-filter_complex", ";".join(fc),
          "-map", "[v]", "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p", "-r", "30", str(tmp_v),
          "-map", "[mix]", "-c:a", "pcm_s24le", "-ar", "48000", str(raw)])
 
