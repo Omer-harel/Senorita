@@ -11,7 +11,7 @@
 
 ## איך זה עובד
 ```
-סוכן (runner או סשן)            python3 live/ask.py action landing|ads --campaign X ...
+סוכן (runner או סשן)            python3 live/ask.py action landing|ads|activate --campaign X ...
    │                            ← שורה ב-actions (status=pending). בלי פקודה - רק סוג, לקוח, קמפיין, קובץ תוכנית / כתובת
    ▼
 המק: live/actions.py tick       (thread ב-runner, כל 20 שניות. סקריפט, לא סוכן)
@@ -30,6 +30,7 @@ done / failed / refused  ← אירוע בחדר הצוות, שורה ב-logs/ac
 | סוג | הסוכן שולח | המק מריץ | נדחף | אחרי ההצלחה |
 |---|---|---|---|---|
 | `publish_landing` (`ask.py action landing`) | `--campaign`, ו-`--slug` אם שונה מ-`landing_slug` | `tools/publish-landing.py <קמפיין> --client <תיקייה> --slug <slug>` | `public/<slug>` | הדף חי ב-`go.madpesa.co.il/<slug>/` (כדקה) |
+| `activate_ads` (`ask.py action activate`, מ-26/11/2026) | `--campaign`, `--id`, `--start now\|YYYY-MM-DD`, `--end YYYY-MM-DD` | `python3 tools/meta-ads-control.py activate <id> --start --end`, ובביצוע `--confirm --action <id>` | כלום | הקמפיין פעיל עד תאריך הסיום. הכרטיס מציג "X ₪ ליום × Y ימים = עד Z ₪" והכפתור "להפעיל, עד Z ₪". פרטים: `docs/ads-control.md` |
 | `create_ads` (`ask.py action ads`) | `--campaign`, `--plan` (ברירת מחדל `plan.json`) | `node tools/meta-upload.js clients/<תיקייה>/campaigns/<קמפיין>` (תוכנית אחרת מועתקת ל-`plan.json` לזמן הריצה ומוחזרת) | `campaign.json` | נוסף ל-`meta_campaigns` - כפתורי ההשהיה ותאריך הסיום מכירים אותו |
 
 ## מה נשמר מבלם הבטיחות
@@ -40,7 +41,7 @@ done / failed / refused  ← אירוע בחדר הצוות, שורה ב-logs/ac
 - **סוכנים לא מבצעים:** `ask.py action` רק רושם בקשה. `live/actions.py` חסום לכל הסוכנים ב-`live/agents.json`, וגם `--confirm` ו-push נשארו חסומים.
 - **בלי כפילויות ב-Meta:** אותה תוכנית בדיוק (אותה טביעת אצבע) שכבר נוצרה, או נוצרה חלקית - המק מסרב. בכרטיס יש אזהרה אם כבר יש ב-`meta_campaigns` קמפיין מאותו קובץ.
 - **כתובת של קמפיין אחר:** אם `landing_slug` של קמפיין אחר הוא אותה כתובת - המק מסרב לדרוס.
-- **הפעלה, מחיקה, תקציב - לא מכאן.** הפעלה נשארת ידנית ב-Ads Manager.
+- **הפעלה - מ-26/11/2026 כן, בכרטיס עם סכום** (`activate_ads`, למעלה). מחיקה ותקציב - לא מכאן.
 
 ## הקמה (פעם אחת)
 1. מתן מריץ את `live/schema_actions.sql` ב-SQL Editor של Supabase (פרויקט `madpesa-live`).
