@@ -1,0 +1,30 @@
+{
+  "_הסבר": "תוכנית A מתוך A/B (שני קמפיינים נפרדים, 12 ₪ ליום כל אחד). להרצה: להעתיק ל-plan.json, dry-run עם node tools/meta-upload.js clients/Madpesa/campaigns/catalog-to-carton, ורק אחרי 'כן' טרי של מתן --confirm. נוצר PAUSED. ב-Ads Manager לפני הפעלה: תאריכים (מתן מחליט), ולכבות 'שיפורי קריאייטיב' (מוזיקה אוטומטית - יש לנו מוזיקה וקריינות משלנו). קריינות AI (נימרוד) - לסמן AI אם Meta שואלת. לוגו ARAD בצילום הרקמה - אושר ע\"י מתן 26/11.",
+  "name": "מהקטלוג ועד הקרטון - מה קורה אחרי ששולחים - מהקטלוג ועד הקרטון",
+  "objective": "OUTCOME_LEADS",
+  "daily_budget_ils": 12,
+  "link_url": "https://www.madpesa.co.il",
+  "cta": "GET_QUOTE",
+  "optimization_goal": "LANDING_PAGE_VIEWS",
+  "audience": {
+    "countries": [
+      "IL"
+    ],
+    "age_min": 25,
+    "age_max": 55
+  },
+  "is_dynamic_creative": false,
+  "videos": [
+    "creatives/catalog-to-carton-v3.mp4"
+  ],
+  "url_tags": "utm_source=facebook&utm_medium=paid&utm_campaign=catalog-to-carton-a&utm_content={{ad.name}}&utm_term={{placement}}",
+  "primary_texts": [
+    "מה בעצם קורה אחרי שלוחצים \"שליחה\" על בקשה להצעת מחיר? 👀\n\nצילמנו את כל הדרך. בוחרים באתר חולצה, איך למתג אותה וכמה יחידות. הבקשה נכנסת ישר ללוח הייצור בסדנה, ואנחנו שולחים לכם הדמיה בוואטסאפ.\n\nרק אחרי שאישרתם, זה עולה לייצור. לכל מוצר אנחנו בוחרים את השיטה שלו - רקמה, הדפסה או חריטה - ואז אורזים, ויוצא אליכם.\n\nרוצים לראות איך הלוגו שלכם ייראה? בקשת הצעת מחיר באתר, הקישור למטה."
+  ],
+  "headlines": [
+    "מהקטלוג ועד הקרטון"
+  ],
+  "descriptions": [
+    "בוחרים באתר, מאשרים הדמיה בוואטסאפ, ואנחנו ממתגים בסדנה בשיטה שמתאימה למוצר."
+  ]
+}
