@@ -1,0 +1,17 @@
+{
+  "saved_at": "2026-11-26T17:17:30.484959+00:00",
+  "client": "Madpesa",
+  "campaign": "catalog-to-carton",
+  "kind": "music",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-music-v2-5/2f28b8e8-50c3-4085-beb5-13082c947260/madpesa_catalog_to_carton_bed_48s.mp3",
+  "bytes": 768670,
+  "duration_sec": 48.04,
+  "tool": "runway generate_music",
+  "model": "eleven-music-v2.5",
+  "seconds": 48,
+  "credits": 16,
+  "task_id": "2f28b8e8-50c3-4085-beb5-13082c947260",
+  "bpm": 112,
+  "license": "Runway Pro plan - commercial use of generated outputs per Runway Terms of Use (user owns outputs); instrumental, original, no samples of third-party works",
+  "prompt": "upbeat warm pop-electronic bed, 112 BPM, plucks/marimba synth, room for VO, lift 0:29, fill 0:42, ending 0:48"
+}

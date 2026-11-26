@@ -1,0 +1,1 @@
+{"kind": "sfx", "tool": "ffmpeg (local synthesis)", "license": "original - generated locally from filtered noise, no third-party audio", "cost": "$0", "recipe": "anoisesrc pink 0.6s, highpass 400, lowpass 5000, bandpass 1.8k, fade in 0.38 / out 0.22"}

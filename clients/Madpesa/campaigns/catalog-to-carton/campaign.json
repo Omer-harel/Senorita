@@ -1,0 +1,18 @@
+{
+  "name": "מהקטלוג ועד הקרטון - ריל מסע ההזמנה",
+  "status": "ready",
+  "status_label": "טיוטה לאישור",
+  "status_note": "ריל 47 שנ׳ עם קריינות (נימרוד), מוזיקה מקורית, אפקטים וכתוביות. טיוטה 2 מחכה לאישור מתן; הגרסה הסופית (לקוח לדוגמה / העסק שלכם / לקוח אמיתי) עוד בהחלטה.",
+  "destination": "website",
+  "destination_label": "אתר - בקשת הצעת מחיר",
+  "dates": {},
+  "budget": "מוצע: 25 ₪ ליום ל-7 ימים (עוד לא אושר, שום דבר לא הועלה)",
+  "final_creatives": [
+    {"label": "ריל 47 שנ׳ - קריינות וכתוביות", "path": "creatives/catalog-to-carton-draft2.jpg", "video": "creatives/catalog-to-carton-draft2.mp4"},
+    {"label": "ריל 47 שנ׳ - מוזיקה בלבד (לאתר ולסטורי)", "path": "creatives/catalog-to-carton-draft2-music.jpg", "video": "creatives/catalog-to-carton-draft2-music.mp4"}
+  ],
+  "copy": "copy.md",
+  "results": "",
+  "next_step": "מתן צופה ומאשר; אחרי הגרסה הסופית - רינדור מחדש (video/build.py --name final), ואז dry-run לתזמון האורגני ולמודעות המושהות.",
+  "updated": "2026-11-26"
+}

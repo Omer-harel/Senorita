@@ -1,0 +1,15 @@
+{
+ "format": "reel 1080x1920",
+ "seconds": 47.64,
+ "picture": "/Users/madpesa2/code/madpesa-video/out/catalog-to-carton-draft2-picture.mp4",
+ "composition": "CatalogToCartonCaptioned",
+ "music": "footage/audio/music-bed-48s.mp3",
+ "voiceover": "footage/audio/vo-take1.mp3",
+ "captions": "video/captions.json",
+ "mix": {
+  "music_db": -10.0,
+  "duck": "sidechain under VO (10:1) and SFX (4:1)",
+  "loudness": "-14 LUFS, TP -1"
+ },
+ "cost": "$0 edit (music 16 Runway credits, VO 319 ElevenLabs credits - already spent)"
+}

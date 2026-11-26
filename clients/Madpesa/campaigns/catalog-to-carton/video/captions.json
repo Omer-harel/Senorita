@@ -1,0 +1,121 @@
+{
+  "_about": "Voice-over lines of vo-take1.mp3: where each line sits in the take (src), when it plays in the reel (at), and its caption. burn=false = the same words are already on screen, so the line goes to the .srt only. pos=top puts the caption under the step pill where the bottom of the frame is busy.",
+  "voiceover": "footage/audio/vo-take1.mp3",
+  "lines": [
+    {
+      "src": [
+        0.0,
+        1.58
+      ],
+      "at": 0.35,
+      "burn": false,
+      "text": "ככה נראית הזמנה במדפסה."
+    },
+    {
+      "src": [
+        2.07,
+        4.72
+      ],
+      "at": 3.0,
+      "text": "בוחרים באתר כובע וחולצה, צבע וכמות,",
+      "pos": "top"
+    },
+    {
+      "src": [
+        5.1,
+        6.76
+      ],
+      "at": 10.4,
+      "text": "ובוחרים איפה לרקום את הלוגו.",
+      "pos": "top"
+    },
+    {
+      "src": [
+        8.05,
+        9.69
+      ],
+      "at": 13.5,
+      "text": "ושולחים בקשה להצעת מחיר.",
+      "pos": "top"
+    },
+    {
+      "src": [
+        10.11,
+        12.61
+      ],
+      "at": 18.45,
+      "text": "הבקשה נכנסת ישר ללוח הייצור בסדנה.",
+      "pos": "top",
+      "y": 590,
+      "end": 20.85
+    },
+    {
+      "src": [
+        13.21,
+        14.91
+      ],
+      "at": 21.3,
+      "text": "אנחנו שולחים לכם הדמיה בוואטסאפ,",
+      "pos": "top"
+    },
+    {
+      "src": [
+        15.31,
+        17.48
+      ],
+      "at": 26.1,
+      "text": "ורק אחרי שאישרתם, יוצאים לייצור.",
+      "pos": "top"
+    },
+    {
+      "src": [
+        18.2,
+        19.55
+      ],
+      "at": 31.2,
+      "burn": false,
+      "text": "רוקמים אצלנו, בעפולה."
+    },
+    {
+      "src": [
+        19.85,
+        21.29
+      ],
+      "at": 37.2,
+      "text": "אורזים, מדביקים תווית,"
+    },
+    {
+      "src": [
+        21.6,
+        22.39
+      ],
+      "at": 39.8,
+      "burn": false,
+      "text": "ויוצא אליכם."
+    },
+    {
+      "src": [
+        22.92,
+        25.54
+      ],
+      "at": 44.4,
+      "burn": false,
+      "text": "רוצים הצעת מחיר? הכול באתר של מדפסה."
+    }
+  ],
+  "whooshes": {
+    "_about": "soft transition whooshes (footage/audio/sfx-whoosh.wav, synthesised locally, $0); centred on each scene cut",
+    "volume_db": -17,
+    "at": [
+      2.4,
+      17.7,
+      20.9,
+      28.57,
+      30.63,
+      34.83,
+      36.77,
+      41.77,
+      43.97
+    ]
+  }
+}

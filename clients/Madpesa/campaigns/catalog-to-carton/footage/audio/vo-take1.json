@@ -1,0 +1,17 @@
+{
+  "saved_at": "2026-11-26T17:17:45.441214+00:00",
+  "client": "Madpesa",
+  "campaign": "catalog-to-carton",
+  "kind": "voice",
+  "source": "https://elevenlabsusercontent.com/database/workspace/e2848aefca8f4db38a07dcd3044905a9/content_generation/UC5ldQ97vZIghUQZkV82/o7EMzmBqzY7N5R6pvkLY/content.mp3",
+  "bytes": 431784,
+  "duration_sec": 25.84,
+  "tool": "elevenlabs creative_generate_speech",
+  "model": "eleven_v3",
+  "voice": "Nimrod - Warm and Confident (ZiofZHcEBTn5sRySe5h8)",
+  "credits": 319,
+  "flow_id": "lCxsVEOSsXYOxcnQoxGX",
+  "take": 1,
+  "license": "ElevenLabs paid plan - commercial use permitted",
+  "text": "ככה נראית הזמנה במדפסה. / בוחרים באתר כובע וחולצה, צבע וכמות, / ובוחרים איפה לרקום את הלוגו. / ושולחים בקשה להצעת מחיר. / הבקשה נכנסת ישר ללוח הייצור בסדנה. / אנחנו שולחים לכם הדמיה בוואטסאפ, / ורק אחרי שאישרתם, יוצאים לייצור. / רוקמים אצלנו, בעפולה. / אורזים, מדביקים תווית, / ויוצא אליכם. / רוצים הצעת מחיר? הכול באתר של מדפסה."
+}
