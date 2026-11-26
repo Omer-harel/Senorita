@@ -14,19 +14,17 @@ from pathlib import Path
 
 CAMPAIGN = Path(__file__).resolve().parent.parent
 VIDEO_REPO = Path.home() / "code" / "madpesa-video"
-MUSIC = CAMPAIGN / "footage/audio/music-bed-48s.mp3"
 WHOOSH = CAMPAIGN / "footage/audio/sfx-whoosh.wav"
 
 # [start, end] in the full reel. Each one holds whole voice-over lines only.
 SEGMENTS = [
     (0.00, 2.30),    # title - "ככה נראית הזמנה במדפסה."
-    (13.40, 16.20),  # send the quote request → "הבקשה נשלחה"
-    (25.80, 28.40),  # WhatsApp approval - "ורק אחרי שאישרתם, יוצאים לייצור."
-    (30.90, 32.90),  # embroidery - "רוקמים אצלנו, בעפולה."
-    (39.70, 41.30),  # packing - "ויוצא אליכם."
-    (44.00, 47.63),  # end card - "רוצים הצעת מחיר? הכול באתר של מדפסה."
+    (25.10, 27.60),  # send the quote request - "ושולחים בקשה להצעת מחיר." → "הבקשה נשלחה"
+    (36.90, 39.60),  # WhatsApp approval - "ורק אחרי שאישרתם, יוצאים לייצור."
+    (43.00, 45.40),  # production montage - "לכל מוצר, השיטה שלו." on screen, music only
+    (56.20, 57.60),  # packing - "ויוצא אליכם."
+    (59.87, 63.53),  # end card - "רוצים הצעת מחיר? הכול באתר של מדפסה."
 ]
-MUSIC_TAIL_AT = 44.0  # where the bed's ending starts; lines up with the end-card segment
 
 
 def run(cmd):
@@ -42,6 +40,8 @@ def main():
     picture = VIDEO_REPO / "out" / f"catalog-to-carton-{args.name}-picture.mp4"
     spec = json.loads((CAMPAIGN / "video/captions.json").read_text(encoding="utf-8"))
     vo = CAMPAIGN / spec["voiceover"]
+    MUSIC = CAMPAIGN / spec["music"]
+    MUSIC_TAIL_AT = spec["music_tail_at"]  # where the bed's ending starts; lines up with the end card
     # input 2 = the main take, 4.. = lines recorded separately
     sources = [spec["voiceover"]] + sorted({ln["source"] for ln in spec["lines"] if "source" in ln})
 

@@ -21,7 +21,6 @@ from pathlib import Path
 CAMPAIGN = Path(__file__).resolve().parent.parent
 VIDEO_REPO = Path.home() / "code" / "madpesa-video"
 FPS = 30
-MUSIC = CAMPAIGN / "footage/audio/music-bed-48s.mp3"
 
 
 def run(cmd, **kw):
@@ -66,6 +65,7 @@ def main():
     args = ap.parse_args()
 
     spec = json.loads((CAMPAIGN / "video/captions.json").read_text(encoding="utf-8"))
+    MUSIC = CAMPAIGN / spec["music"]
     lines = spec["lines"]
     caps = timeline(lines)
     base = f"catalog-to-carton-{args.name}" + ("-music" if args.no_vo else "")
@@ -158,7 +158,7 @@ def main():
          "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out)])
 
     # 5. poster + loudness check
-    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "45.5", "-i", str(out), "-frames:v", "1", "-q:v", "3",
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-sseof", "-1.2", "-i", str(out), "-frames:v", "1", "-q:v", "3",
          str(creatives / f"{base}.jpg")])
     lufs = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(out), "-af", "ebur128", "-f", "null", "-"],
                           capture_output=True, text=True).stderr

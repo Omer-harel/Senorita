@@ -1,9 +1,9 @@
 {
  "format": "reel 1080x1920",
- "seconds": 47.64,
- "picture": "/Users/madpesa2/code/madpesa-video/out/catalog-to-carton-final-music-picture.mp4",
+ "seconds": 63.55,
+ "picture": "/Users/madpesa2/code/madpesa-video/out/catalog-to-carton-v3-music-picture.mp4",
  "composition": "CatalogToCarton",
- "music": "footage/audio/music-bed-48s.mp3",
+ "music": "footage/audio/music-bed-64s-v3.mp3",
  "voiceover": null,
  "captions": null,
  "mix": {

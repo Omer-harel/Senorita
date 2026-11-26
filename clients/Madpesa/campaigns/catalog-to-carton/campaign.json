@@ -1,31 +1,31 @@
 {
   "name": "מהקטלוג ועד הקרטון - ריל מסע ההזמנה",
   "status": "ready",
-  "status_label": "גרסה סופית - מוכן לתזמון",
-  "status_note": "טיוטה 2 אושרה ע\"י מתן (26/11/2026). בגרסה הסופית הלקוח בסרטון הוא \"העסק שלכם\" (החלטת מתן, 26/11). הסאונד, הקריינות והכתוביות לא השתנו.",
+  "status_label": "v3 - לאישור מתן",
+  "status_note": "v3 (26/11/2026): חולצה אחת, 63.5 שנ׳, הצילומים של מתן בסצנת הייצור (בלי הסאונד המקורי שלהם). 3 שורות קריינות חדשות (136 קרדיטים) ומוזיקה חדשה 64 שנ׳ (21 קרדיטים), באישור מתן. מחכה לאישור הצפייה.",
   "destination": "website",
   "destination_label": "אתר - בקשת הצעת מחיר",
   "dates": {},
   "budget": "מוצע: 25 ₪ ליום ל-7 ימים (עוד לא אושר, שום דבר לא הועלה)",
   "final_creatives": [
     {
-      "label": "ריל 47 שנ׳ - קריינות וכתוביות",
-      "path": "creatives/catalog-to-carton-final.jpg",
-      "video": "creatives/catalog-to-carton-final.mp4"
+      "label": "ריל 63 שנ׳ - קריינות וכתוביות",
+      "path": "creatives/catalog-to-carton-v3.jpg",
+      "video": "creatives/catalog-to-carton-v3.mp4"
     },
     {
-      "label": "ריל 47 שנ׳ - מוזיקה בלבד (לאתר ולסטורי)",
-      "path": "creatives/catalog-to-carton-final-music.jpg",
-      "video": "creatives/catalog-to-carton-final-music.mp4"
+      "label": "ריל 63 שנ׳ - מוזיקה בלבד (לאתר)",
+      "path": "creatives/catalog-to-carton-v3-music.jpg",
+      "video": "creatives/catalog-to-carton-v3-music.mp4"
     },
     {
-      "label": "סטורי 15 שנ׳ - קריינות וכתוביות",
-      "path": "creatives/catalog-to-carton-final-story15.jpg",
-      "video": "creatives/catalog-to-carton-final-story15.mp4"
+      "label": "סטורי 15 שנ׳",
+      "path": "creatives/catalog-to-carton-v3-story15.jpg",
+      "video": "creatives/catalog-to-carton-v3-story15.mp4"
     }
   ],
   "copy": "copy.md",
   "results": "",
-  "next_step": "dry-run לתזמון הריל האורגני ולמודעות המושהות, ורק אחרי \"כן\" של מתן - ביצוע.",
+  "next_step": "מתן צופה ב-v3 ומאשר; אחר כך dry-run לתזמון האורגני ולמודעות המושהות.",
   "updated": "2026-11-26"
 }

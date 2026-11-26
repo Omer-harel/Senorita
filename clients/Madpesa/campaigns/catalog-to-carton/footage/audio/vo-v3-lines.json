@@ -1,0 +1,18 @@
+{
+  "saved_at": "2026-11-26T18:28:36.940524+00:00",
+  "client": "Madpesa",
+  "campaign": "catalog-to-carton",
+  "kind": "voice",
+  "source": "https://elevenlabsusercontent.com/database/workspace/e2848aefca8f4db38a07dcd3044905a9/content_generation/YKqkqga7rq6UbsScUS0i/4Cabu2YseyMKyiCQXbPJ/content.mp3",
+  "bytes": 211520,
+  "duration_sec": 12.08,
+  "tool": "elevenlabs creative_generate_speech",
+  "model": "eleven_v3",
+  "voice": "Nimrod - Warm and Confident (ZiofZHcEBTn5sRySe5h8)",
+  "credits": 136,
+  "flow_id": "lCxsVEOSsXYOxcnQoxGX",
+  "take": 1,
+  "license": "ElevenLabs paid plan - commercial use permitted",
+  "text": "נכנסים לקטלוג באתר, ובוחרים חולצה. / בוחרים איך למתג אותה: רקמה בכיס, הדפסה בגב, וכמה יחידות. / לכל מוצר, השיטה שלו: רקמה, הדפסה או חריטה.",
+  "for": "v3 picture (tee only) - Matan approved 26/11/2026"
+}

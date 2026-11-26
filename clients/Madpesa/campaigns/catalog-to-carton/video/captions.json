@@ -1,6 +1,8 @@
 {
-  "_about": "Voice-over lines of vo-take1.mp3: where each line sits in the take (src), when it plays in the reel (at), and its caption. burn=false = the same words are already on screen, so the line goes to the .srt only. pos=top puts the caption under the step pill where the bottom of the frame is busy. source = a line recorded separately (overrides voiceover).",
+  "_about": "v3 picture (CatalogToCarton @ madpesa-video 7a3a863, 63.53s). Voice-over lines: src = where the line sits in its file, at = when it plays, source = file if not the main take. burn=false = the words are already on screen (srt only). pos/y = caption placement (top = under the step pill; bottom ends at y 1480). end = explicit caption end (scene cut).",
   "voiceover": "footage/audio/vo-take1.mp3",
+  "music": "footage/audio/music-bed-64s-v3.mp3",
+  "music_tail_at": 60.0,
   "lines": [
     {
       "src": [
@@ -13,76 +15,78 @@
     },
     {
       "src": [
-        2.07,
-        4.72
+        0.0,
+        2.54
       ],
       "at": 3.0,
-      "text": "בוחרים באתר כובע וחולצה, צבע וכמות,",
-      "pos": "top"
+      "source": "footage/audio/vo-v3-lines.mp3",
+      "pos": "top",
+      "text": "נכנסים לקטלוג באתר, ובוחרים חולצה."
     },
     {
       "src": [
-        5.1,
-        6.76
+        2.88,
+        7.46
       ],
-      "at": 10.4,
-      "text": "ובוחרים איפה לרקום את הלוגו.",
-      "pos": "top"
+      "at": 13.9,
+      "source": "footage/audio/vo-v3-lines.mp3",
+      "pos": "top",
+      "text": "בוחרים איך למתג אותה: רקמה בכיס, הדפסה בגב, וכמה יחידות."
     },
     {
       "src": [
         8.05,
         9.69
       ],
-      "at": 13.5,
-      "text": "ושולחים בקשה להצעת מחיר.",
-      "pos": "top"
+      "at": 25.2,
+      "pos": "top",
+      "text": "ושולחים בקשה להצעת מחיר."
     },
     {
       "src": [
         10.11,
         12.61
       ],
-      "at": 18.45,
-      "text": "הבקשה נכנסת ישר ללוח הייצור בסדנה.",
+      "at": 29.6,
       "pos": "top",
       "y": 590,
-      "end": 20.85
+      "end": 32.05,
+      "text": "הבקשה נכנסת ישר ללוח הייצור בסדנה."
     },
     {
       "src": [
         13.21,
         14.91
       ],
-      "at": 21.3,
-      "text": "אנחנו שולחים לכם הדמיה בוואטסאפ,",
-      "pos": "top"
+      "at": 32.6,
+      "pos": "top",
+      "text": "אנחנו שולחים לכם הדמיה בוואטסאפ,"
     },
     {
       "src": [
         15.31,
         17.48
       ],
-      "at": 26.1,
-      "text": "ורק אחרי שאישרתם, יוצאים לייצור.",
-      "pos": "top"
+      "at": 37.3,
+      "pos": "top",
+      "text": "ורק אחרי שאישרתם, יוצאים לייצור."
     },
     {
       "src": [
-        0.11,
-        1.71
+        7.72,
+        11.85
       ],
-      "at": 31.2,
+      "at": 43.3,
+      "source": "footage/audio/vo-v3-lines.mp3",
       "burn": false,
-      "text": "ממתגים אצלנו, בסדנה.",
-      "source": "footage/audio/vo-line8-mamtagim.mp3"
+      "text": "לכל מוצר, השיטה שלו: רקמה, הדפסה או חריטה."
     },
     {
       "src": [
         19.85,
         21.29
       ],
-      "at": 37.2,
+      "at": 53.9,
       "text": "אורזים, מדביקים תווית,"
     },
     {
@@ -90,7 +94,7 @@
         21.6,
         22.39
       ],
-      "at": 39.8,
+      "at": 56.45,
       "burn": false,
       "text": "ויוצא אליכם."
     },
@@ -99,7 +103,7 @@
         22.92,
         25.54
       ],
-      "at": 44.4,
+      "at": 60.3,
       "burn": false,
       "text": "רוצים הצעת מחיר? הכול באתר של מדפסה."
     }
@@ -109,14 +113,14 @@
     "volume_db": -17,
     "at": [
       2.4,
-      17.7,
-      20.9,
-      28.57,
-      30.63,
-      34.83,
-      36.77,
-      41.77,
-      43.97
+      28.9,
+      32.1,
+      39.77,
+      41.83,
+      50.73,
+      52.67,
+      57.67,
+      59.87
     ]
   }
 }

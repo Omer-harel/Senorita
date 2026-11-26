@@ -1,0 +1,18 @@
+{
+  "saved_at": "2026-11-26T18:29:42.902484+00:00",
+  "client": "Madpesa",
+  "campaign": "catalog-to-carton",
+  "kind": "music",
+  "source": "https://dnznrvs05pmza.cloudfront.net/eleven-music-v2-5/07deda93-d2b9-49a6-b2b9-02599456aaea/madpesa_catalog_to_carton_bed_64s_v3.mp3",
+  "bytes": 1024461,
+  "duration_sec": 64.03,
+  "tool": "runway generate_music",
+  "model": "eleven-music-v2.5",
+  "seconds": 64,
+  "credits": 21,
+  "task_id": "07deda93-d2b9-49a6-b2b9-02599456aaea",
+  "bpm": 112,
+  "license": "Runway Pro plan - commercial use of generated outputs per Runway Terms of Use (user owns outputs); instrumental, original",
+  "prompt": "same style as the 48s bed; lift 0:40-0:51 for production montage, fill 0:58, ending 1:04",
+  "for": "v3 picture, Matan approved 26/11/2026"
+}
