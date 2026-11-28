@@ -207,7 +207,7 @@ function wkCard(w){var ap=(S.approvals||{})[w.week]||{},busy=ap.status==='ready'
  else if(ap.status==='scheduled'&&!w.pending)h+='<span class="msg">תוזמן '+when(ap.done_at)+'.</span>';
  else if(w.ok&&w.pending)h+='<button type="button" class="btn warm" data-wk="'+esc(w.week)+'" data-hash="'+esc(w.hash)+'">לתזמון ('+w.pending+' פריטים)</button><span class="msg">אורגני בלבד, בלי עלות.</span>';
  return h+'</div></article>'}
-var KL={publish_landing:'פרסום דף נחיתה',create_ads:'מודעות ב-Meta, מושהות',activate_ads:'הפעלת קמפיין - עולה כסף'};
+var KL={publish_landing:'פרסום דף נחיתה',create_ads:'מודעות ב-Meta, מושהות'};
 function actWarn(a){var c=a.check||{},w=(c.warnings||[]).slice();(c.lines||[]).forEach(function(l){if(/^\s*(⚠️|🟡|- )/.test(l)&&!/:\s*$/.test(l)&&w.length<8)w.push(l.replace(/^\s*(⚠️|🟡|-)\s*/,''))});return w}
 function actCard(a){var c=a.check||{},st=a.status,url=(a.kind==='publish_landing'&&c.summary)?c.summary:'';
  var h='<article class="panel card act" data-act="'+a.id+'"><h3>'+esc(a.title)+' <span class="tag">'+esc(KL[a.kind]||a.kind)+'</span>'+who(a)+'</h3>';
@@ -218,9 +218,8 @@ function actCard(a){var c=a.check||{},st=a.status,url=(a.kind==='publish_landing
  h+='<div class="acts">';
  if(st==='pending'||(st==='working'&&!a.approved_at))h+='<span class="msg">המק בודק (dry-run) - עד דקה.</span>';
  else if(st==='approved'||st==='working')h+='<span class="msg">אישרת '+when(a.approved_at)+'. המק מבצע עכשיו - התוצאה תופיע כאן.</span>';
- else if(st==='ready'&&S.can_act){var x=c.expect||{},act=a.kind==='activate_ads';
-  h+='<button type="button" class="btn warm" data-run="'+a.id+'" data-hash="'+esc(c.hash)+'"'+(act?' data-total="'+esc(x.total_ils)+'"':'')+'>'+(act?'להפעיל, עד '+esc(x.total_ils)+' ₪':'לאשר ולבצע')+'</button><button type="button" class="btn no" data-skip="'+a.id+'">לא עכשיו</button>'+
-  '<span class="msg">'+(act?'הקמפיין יתחיל להוציא כסף: '+esc(x.daily_ils)+' ₪ ליום עד '+esc(x.end)+'. עצירה - "להשהות" בדף הקמפיינים או ב-Ads Manager.':a.kind==='create_ads'?'נוצר מושהה, בלי עלות עד הפעלה ידנית.':'הדף יהיה ציבורי.')+'</span>'}
+ else if(st==='ready'&&S.can_act)h+='<button type="button" class="btn warm" data-run="'+a.id+'" data-hash="'+esc(c.hash)+'">לאשר ולבצע</button><button type="button" class="btn no" data-skip="'+a.id+'">לא עכשיו</button>'+
+  '<span class="msg">'+(a.kind==='create_ads'?'נוצר מושהה, בלי עלות עד הפעלה ידנית.':'הדף יהיה ציבורי.')+'</span>';
  else if(st==='ready')h+='<span class="msg">כדי לאשר צריך כניסה עם המייל שלך דרך מערכת מדפסה (לא רק עם סיסמה). <a href="'+esc(S.email_login||'/login')+'">כניסה עם Google של מערכת מדפסה</a></span>';
  return h+'<span class="msg" data-msg></span></div></article>'}
 function actDone(a){var r=a.result||{},t={done:'בוצע',failed:'נכשל',refused:'המק סירב',declined:'לא עכשיו',expired:'פג',invalid:'לא עבר בדיקה'}[a.status]||a.status;
@@ -263,11 +262,8 @@ document.addEventListener('click',function(e){var t;
  if(e.target.closest('#pv-close')||e.target.id==='pv'){$('#pv').close();return}
  if(t=e.target.closest('.opts button')){t.parentNode.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b===t))});return}
  if(t=e.target.closest('[data-run]')){var a=(S.actions||[]).filter(function(x){return x.id===+t.dataset.run})[0];if(!a)return;var c=a.check||{};
-  var x=c.expect||{};
-  var q=a.kind==='publish_landing'?'לפרסם את הדף עכשיו?\n\nהוא יעלה לאוויר ב-'+c.summary+' ויהיה ציבורי לכולם (כדקה אחרי האישור).':
-   a.kind==='activate_ads'?'להפעיל עכשיו את הקמפיין?\n\n'+c.summary+'\n\nזה מוציא כסף אמיתי: עד '+x.total_ils+' ₪ עד '+x.end+'. עצירה - "להשהות" בדף הקמפיינים או ב-Ads Manager.':
-   'ליצור עכשיו ב-Meta את:\n'+c.summary+'\n\nהקמפיין, האד-סט והמודעה נוצרים מושהים. שום שקל לא יוצא עד שתפעיל ידנית ב-Ads Manager.';
-  if(!confirm(q+'\n\nהמק יבצע רק את מה שבכרטיס. אם משהו ישתנה עד אז (קבצים, או התקציב ב-Meta) - הוא יעצור.'))return;
+  var q=a.kind==='publish_landing'?'לפרסם את הדף עכשיו?\n\nהוא יעלה לאוויר ב-'+c.summary+' ויהיה ציבורי לכולם (כדקה אחרי האישור).':'ליצור עכשיו ב-Meta את:\n'+c.summary+'\n\nהקמפיין, האד-סט והמודעה נוצרים מושהים. שום שקל לא יוצא עד שתפעיל ידנית ב-Ads Manager.';
+  if(!confirm(q+'\n\nהמק יבצע רק את מה שבכרטיס. אם משהו בקבצים ישתנה עד אז - הוא יעצור.'))return;
   var cm=t.closest('[data-act]').querySelector('[data-msg]');t.disabled=true;cm.textContent='שולח...';
   post('/api/actions',{id:a.id,decision:'approve',hash:t.dataset.hash}).then(function(){cm.textContent='אושר. המק מבצע בסבב הבא.';setTimeout(load,800)}).catch(function(er){cm.textContent=er.message;cm.classList.add('err');t.disabled=false});return}
  if(t=e.target.closest('[data-skip]')){var sm=t.closest('[data-act]').querySelector('[data-msg]');t.disabled=true;
