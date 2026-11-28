@@ -140,14 +140,19 @@ def state_parts(st):
 def attach_states(posts, client_dir):
     """מצמיד לכל פוסט את מצב התזמון שלו, לפי השעה ב-schedule.json שבתיקיית השבוע."""
     states = schedule_states(client_dir)
+    queue = (read_json(client_dir / "organic" / "queue.json") or {}).get("items", [])
     for p in posts:
         sched = read_json(p["dir"] / "schedule.json") or {}
         week = p["dir"].relative_to(client_dir).as_posix()
         when = f"{p['date']:%Y-%m-%d}T{int(p['time'].split(':')[0]):02d}:{p['time'].split(':')[1]}" \
             if p["date"] and p["time"] else None
         sp = next((s for s in sched.get("posts", []) if s.get("time") == when and (s.get("kind") or "post") == "post"), None)
-        st = states.get(f"{week}#{sp['id']}", {}) if sp else {}
-        p["key"] = f"{week}#{sp['id']}" if sp else None   # לעדכון החי מהתור אונליין (LIVE_JS)
+        key = f"{week}#{sp['id']}" if sp else None
+        if not key and when:   # פוסט שפורסם "עכשיו", או שהתזמון שלו בתיקייה אחרת: מזהים לפי התור - אותה שעה ואותו שם
+            key = next((it["key"] for it in queue if it.get("time") == when and (it.get("kind") or "post") == "post"
+                        and (it.get("name") or "").startswith(p["title"])), None)
+        st = states.get(key, {}) if key else {}
+        p["key"] = key   # לעדכון החי מהתור אונליין (LIVE_JS)
         p["fb"] = bool(st.get("fb"))
         text, warn = state_parts(st)
         p["state"] = text or ("מוכן לתזמון" if sp else "")
