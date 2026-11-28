@@ -1,0 +1,131 @@
+{
+  "name": "reel-power-bank",
+  "format": "reel",
+  "style": "clean",
+  "transitions": "cut",
+  "fps": 30,
+  "poster": 0.5,
+  "_notes": [
+    "ריל אורגני 'סוללת גיבוי', 29/11/2026. צילומים אמיתיים של מתן מתיבת החומרים (inbox/2026-11/29-11 סוללת גיבוי), עריכה מקומית, $0.",
+    "טקסט על המסך: שתי שכבות עם _slot (title = כותרת הפתיחה, end = כרטיס הסיום). מחליפים אותן עם reel-power-bank/build.py --title ... --end ... ולא ביד.",
+    "גרסת טיוטה: הכותרות זמניות. הנוסח הסופי - מה שמתן בוחר מתוך posts.md של נועה.",
+    "הקליפים ב-reel-power-bank/footage/ נחתכו מהמקורות: hand-slow = IMG_7136 0-1.40 בהילוך איטי 0.5 (vf.py speed); head-white = IMG_7138 3.80-6.50; head-dark = IMG_7257 0.25-3.55 (עם הסאונד המקורי); white-close-slow = IMG_7138 2.45-3.72 בהילוך איטי 0.5; dark-ready = IMG_7258 0.5-2.9; white-blue-logo = IMG_6982 0-1.7; still-white-stacks = IMG_6984.JPG.",
+    "לא נכנסו: IMG_7136 מ-1.42 ו-IMG_7138 0-2.43 (ערימת האריזות של הספק), IMG_7138 מ-6.95 (קופסה שחורה בראש הפריים), IMG_6983, IMG_7140.",
+    "מוזיקה: music-120bpm (נוצרה ב-13/11 לריל ה-DTF, מקורית), חתוכה מהשנייה 10 כך שהסיום הטבעי שלה נופל על כרטיס הסיום. 120 BPM - כל החיתוכים על פעימה (כפולות של חצי שנייה).",
+    "סאונד מקורי: רק בסצנה 3 (ראש ההדפסה מעל הכהות), מתחת למוזיקה. לכיבוי: sound: false בסצנה 3.",
+    "סצנה 6 קצרה (שנייה) בכוונה: בהמשך הקליפ הלוגו יורד לחמישית התחתונה של הפריים, שמכוסה בממשק של אינסטגרם."
+  ],
+  "audio": {
+    "music": {
+      "source": "footage/audio/music-120bpm-from10s.mp3",
+      "volume": 0.6,
+      "duck": false,
+      "fade_out": 0.3
+    },
+    "loudness": -14
+  },
+  "palette": {
+    "brand": "#13ABBD",
+    "accent": "#EA591B",
+    "ink": "#181B1E",
+    "light": "#FFFFFF"
+  },
+  "scenes": [
+    {
+      "_shot": "יד מניחה סוללות לבנות על דף הסימון (הילוך איטי)",
+      "type": "clip",
+      "source": "footage/hand-slow.mp4",
+      "clip_start": 0,
+      "duration": 2.5,
+      "fit": "cover",
+      "overlays": [
+        {
+          "_slot": "title",
+          "kind": "headline",
+          "text": "סוללת גיבוי מקבלת לוגו",
+          "anim": "none",
+          "start": 0,
+          "box": "dark",
+          "scale": 1.1,
+          "y": 0.22
+        }
+      ]
+    },
+    {
+      "_shot": "ראש ההדפסה עובר מעל הלבנות",
+      "type": "clip",
+      "source": "footage/head-white.mp4",
+      "clip_start": 0.1,
+      "duration": 2.5,
+      "fit": "cover"
+    },
+    {
+      "_shot": "ראש ההדפסה והאור מעל הכהות",
+      "type": "clip",
+      "source": "footage/head-dark.mp4",
+      "clip_start": 0.1,
+      "duration": 3.0,
+      "fit": "cover",
+      "sound": true,
+      "volume": 1.5
+    },
+    {
+      "_shot": "הלבנות מודפסות, מקרוב (הילוך איטי)",
+      "type": "clip",
+      "source": "footage/white-close-slow.mp4",
+      "clip_start": 0.2,
+      "duration": 2.0,
+      "fit": "cover"
+    },
+    {
+      "_shot": "הכהות מוכנות, מלמעלה",
+      "type": "clip",
+      "source": "footage/dark-ready.mp4",
+      "clip_start": 0.1,
+      "duration": 2.0,
+      "fit": "cover"
+    },
+    {
+      "_shot": "לבנות עם לוגו כחול, מקרוב",
+      "type": "clip",
+      "source": "footage/white-blue-logo.mp4",
+      "clip_start": 0.0,
+      "duration": 1.0,
+      "fit": "cover"
+    },
+    {
+      "_shot": "ערימות לבנות עם שני הלוגואים (תמונה)",
+      "type": "image",
+      "source": "footage/still-white-stacks.jpg",
+      "motion": "kenburns-in",
+      "fit": "cover",
+      "duration": 2.0
+    },
+    {
+      "_shot": "כרטיס סיום",
+      "type": "gradient",
+      "shape": "radial",
+      "bg": "ink",
+      "bg2": "ink",
+      "duration": 3.5,
+      "overlays": [
+        {
+          "kind": "logo",
+          "source": "assets/logo.png",
+          "size": "large",
+          "anim": "fade",
+          "start": 0.1,
+          "y": 0.37
+        },
+        {
+          "_slot": "end",
+          "kind": "headline",
+          "text": "שלחו לוגו, נחזור עם הדמיה",
+          "anim": "slide-up",
+          "start": 0.25,
+          "y": 0.52
+        }
+      ]
+    }
+  ]
+}
