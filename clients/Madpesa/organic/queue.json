@@ -754,6 +754,55 @@
       "error": "HTTP 400 (code None, subcode None)"
     },
     {
+      "key": "organic/2026-11-29-סוללת-גיבוי#power-bank-reel",
+      "week": "organic/2026-11-29-סוללת-גיבוי",
+      "post": "power-bank-reel",
+      "name": "ריל: סוללת גיבוי מקבלת לוגו",
+      "platform": "instagram",
+      "kind": "reel",
+      "time": "2026-11-29T08:30",
+      "images": [],
+      "caption": "ככה נראית סוללת גיבוי ברגע שהיא מקבלת לוגו. 👀\n\nזה קורה אצלנו בסדנה: ראש ההדפסה עובר מעל הסוללות, והלוגו מודפס עליהן בהדפסת UV. קטן ונקי, בצבע, על הלבנות וגם על הכהות.\n\nואיפה פוגשים סוללה כזו? באמצע אירוע סוף השנה, כשקוראים לכולם לתמונה של הצוות והטלפונים כבר על אחוזים בודדים. שם היא עוברת מיד ליד. 🔋\n\nמתכננים את אירוע סוף השנה של הצוות? שלחו לנו את הלוגו בדיירקט ונחזור עם הדמיה.\n\n#מהסדנה #סוללתגיבוי #מאחוריהקלעים #מוצריםממותגים #UVPrinting",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-28T16:21:39+02:00",
+      "video": "clients/Madpesa/organic/2026-11-29-סוללת-גיבוי/reel-power-bank-v2.mp4",
+      "cover": "clients/Madpesa/organic/2026-11-29-סוללת-גיבוי/reel-power-bank-v2-cover.jpg",
+      "share_to_feed": true
+    },
+    {
+      "key": "organic/2026-11-29-סוללת-גיבוי#power-bank-story",
+      "week": "organic/2026-11-29-סוללת-גיבוי",
+      "post": "power-bank-story",
+      "name": "סטורי: סוללת גיבוי",
+      "platform": "facebook",
+      "kind": "story",
+      "time": "2026-11-29T09:00",
+      "images": [
+        "clients/Madpesa/organic/2026-11-29-סוללת-גיבוי/story-power-bank.jpg"
+      ],
+      "caption": "",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-28T16:21:39+02:00"
+    },
+    {
+      "key": "organic/2026-11-29-סוללת-גיבוי#power-bank-story",
+      "week": "organic/2026-11-29-סוללת-גיבוי",
+      "post": "power-bank-story",
+      "name": "סטורי: סוללת גיבוי",
+      "platform": "instagram",
+      "kind": "story",
+      "time": "2026-11-29T09:00",
+      "images": [
+        "clients/Madpesa/organic/2026-11-29-סוללת-גיבוי/story-power-bank.jpg"
+      ],
+      "caption": "",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-28T16:21:39+02:00"
+    },
+    {
       "key": "organic/2026-11-29-מהקטלוג-ועד-הקרטון#catalog-to-carton-reel",
       "week": "organic/2026-11-29-מהקטלוג-ועד-הקרטון",
       "post": "catalog-to-carton-reel",
