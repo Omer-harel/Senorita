@@ -735,6 +735,25 @@
       "error": "HTTP 400 (code None, subcode None)"
     },
     {
+      "key": "organic/2026-11-28-ריל-מהקטלוג-אינסטגרם#catalog-to-carton-reel-ig-59s",
+      "week": "organic/2026-11-28-ריל-מהקטלוג-אינסטגרם",
+      "post": "catalog-to-carton-reel-ig-59s",
+      "name": "ריל: מהקטלוג ועד הקרטון (אינסטגרם, 59 שנ׳)",
+      "platform": "instagram",
+      "kind": "reel",
+      "time": "2026-11-28T14:55",
+      "images": [],
+      "caption": "מה בעצם קורה אחרי שלוחצים \"שליחה\"? 👀\n\nצילמנו הזמנה מהתחלה ועד הסוף: בוחרים באתר חולצה ומיתוג, הבקשה נכנסת ללוח הייצור בסדנה, הדמיה בוואטסאפ, ורק אחרי האישור שלכם - ייצור, אריזה ומשלוח.\n\nרוצים לראות את הלוגו שלכם על חולצה, כובע או ספל? בקשת הצעת מחיר באתר madpesa.co.il, או שלחו לנו את הלוגו בדיירקט 🔗\n\n#מדפסה #מיתוג #רקמה #מוצריםממותגים #מתנותלעובדים #עפולה",
+      "alt_text": [],
+      "status": "failed",
+      "confirmed_at": "2026-11-28T14:55:14+02:00",
+      "video": "clients/Madpesa/organic/2026-11-28-ריל-מהקטלוג-אינסטגרם/reel-catalog-to-carton-59s.mp4",
+      "share_to_feed": true,
+      "now": true,
+      "attempts": 1,
+      "error": "HTTP 400 (code None, subcode None)"
+    },
+    {
       "key": "organic/2026-11-29-מהקטלוג-ועד-הקרטון#catalog-to-carton-reel",
       "week": "organic/2026-11-29-מהקטלוג-ועד-הקרטון",
       "post": "catalog-to-carton-reel",
