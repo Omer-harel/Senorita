@@ -786,8 +786,10 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-28T16:21:39+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-28T16:21:39+02:00",
+      "post_id": "3553227134857286",
+      "published_at": "2026-11-29T09:01:46+02:00"
     },
     {
       "key": "organic/2026-11-29-סוללת-גיבוי#power-bank-story",
@@ -802,8 +804,11 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-28T16:21:39+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-28T16:21:39+02:00",
+      "media_id": "18125679065474432",
+      "published_at": "2026-11-29T09:01:53+02:00",
+      "permalink": "https://www.instagram.com/stories/madpesa_workshop/4040924067128983965"
     },
     {
       "key": "organic/2026-11-29-מהקטלוג-ועד-הקרטון#catalog-to-carton-reel",
