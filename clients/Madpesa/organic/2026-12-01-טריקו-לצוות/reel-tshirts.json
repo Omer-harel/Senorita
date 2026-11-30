@@ -1,0 +1,142 @@
+{
+  "name": "reel-tshirts",
+  "format": "reel",
+  "style": "clean",
+  "transitions": "cut",
+  "fps": 30,
+  "poster": 0.5,
+  "_notes": [
+    "ריל אורגני 'טריקו לצוות', 1/12/2026. צילומים אמיתיים של מתן מתיבת החומרים (inbox/2026-11/01-12 טריקו לצוות), עריכה מקומית, $0.",
+    "טקסט על המסך: שכבות עם _slot (title = כותרת הפתיחה, על שתי הסצנות הראשונות; end = כרטיס הסיום). מחליפים אותן עם reel-tshirts/build.py --title ... --end ... ולא ביד.",
+    "גרסת טיוטה: הכותרות זמניות. הנוסח הסופי - מה שמתן בוחר מתוך posts.md של נועה.",
+    "הקליפים ב-reel-tshirts/footage/ נחתכים מהמקורות עם reel-tshirts/prep.py (הטבלה CLIPS שם היא המקור לזמנים ולחיתוכים). המקור צולם ב-25fps; חוץ מהקרטון, כל קליפ מותאם ל-30fps (מהירות 1.2) כדי שלא יהיו פריימים כפולים.",
+    "תווית היצרן שבצווארון קריאה ב-IMG_0634 וב-IMG_0639 - שני הקליפים חתוכים כך שהיא מחוץ לפריים (הקרטון מתחיל רק ב-1.76 שנ' מאותה סיבה). החיתוך של IMG_0634 מוציא גם את הקופסאות עם ההדפסים שבראש הפריים; לכן הכותרת בסצנות 1-2 יושבת ב-y=0.18, מעל הידיים.",
+    "הסדר (הערת מאיה, 30/11): הריל נגמר על ההדפס הגדול שבגב ולא על הקרטון (הריל 'מהקטלוג ועד הקרטון' כבר נגמר בקרטון). הקרטון הוא שוט קצר של שתי פעימות בין שני שוטי הגב.",
+    "לא נכנסו: IMG_2697 (הזמנה אחרת), IMG_0632 (1) (כפיל), IMG_0634 עד 2.4 שנ', IMG_0637 אחרי 3 שנ' (החשיפה קופצת).",
+    "מוזיקה: music-100bpm = bag-umbrella-music-20s (נוצרה ב-18/11 לריל התיק והמטרייה, מקורית), מההתחלה. 100 BPM - פעימה כל 0.6 שנ', וכל החיתוכים על פעימה. המכה האחרונה שלה (16.8) נופלת בתוך כרטיס הסיום.",
+    "סאונד מקורי: מושתק בכל הסצנות. בספקטרוגרמה יש בקילוף ובקרטון קווים טונליים (דיבור או רדיו), ובמכבש רק זמזום קבוע בלי רגע ששווה להשמיע."
+  ],
+  "audio": {
+    "music": {
+      "source": "footage/audio/music-100bpm.mp3",
+      "volume": 0.6,
+      "duck": false,
+      "fade_out": 0.3
+    },
+    "loudness": -14
+  },
+  "palette": {
+    "brand": "#13ABBD",
+    "accent": "#EA591B",
+    "ink": "#181B1E",
+    "light": "#FFFFFF"
+  },
+  "scenes": [
+    {
+      "_shot": "יד מניחה את פילם ה-DTF על החולצה",
+      "type": "clip",
+      "source": "footage/film-arrives.mp4",
+      "clip_start": 0.0,
+      "duration": 1.2,
+      "fit": "cover",
+      "overlays": [
+        {
+          "_slot": "title",
+          "kind": "headline",
+          "text": "הפילם יורד,\nהלוגו נשאר",
+          "anim": "none",
+          "start": 0,
+          "box": "dark",
+          "scale": 1.1,
+          "y": 0.18
+        }
+      ]
+    },
+    {
+      "_shot": "מיישרים את הפילם ומשחררים",
+      "type": "clip",
+      "source": "footage/film-placed.mp4",
+      "clip_start": 0.0,
+      "duration": 2.4,
+      "fit": "cover",
+      "overlays": [
+        {
+          "_slot": "title",
+          "kind": "headline",
+          "text": "הפילם יורד,\nהלוגו נשאר",
+          "anim": "none",
+          "start": 0,
+          "box": "dark",
+          "scale": 1.1,
+          "y": 0.18
+        }
+      ]
+    },
+    {
+      "_shot": "המכבש האדום יורד",
+      "type": "clip",
+      "source": "footage/press-down.mp4",
+      "clip_start": 0.0,
+      "duration": 2.4,
+      "fit": "cover"
+    },
+    {
+      "_shot": "מקלפים את הפילם, ההדפס נשאר על החזה",
+      "type": "clip",
+      "source": "footage/peel.mp4",
+      "clip_start": 0.0,
+      "duration": 2.4,
+      "fit": "cover"
+    },
+    {
+      "_shot": "ההדפס הגדול על הגב",
+      "type": "clip",
+      "source": "footage/back-wide.mp4",
+      "clip_start": 0.0,
+      "duration": 1.8,
+      "fit": "cover"
+    },
+    {
+      "_shot": "החולצות המקופלות בקרטון (שוט קצר)",
+      "type": "clip",
+      "source": "footage/carton.mp4",
+      "clip_start": 0.3,
+      "duration": 1.2,
+      "fit": "cover"
+    },
+    {
+      "_shot": "ההדפס הגדול על הגב, מקרוב - השוט שסוגר",
+      "type": "clip",
+      "source": "footage/back-close.mp4",
+      "clip_start": 0.0,
+      "duration": 3.0,
+      "fit": "cover"
+    },
+    {
+      "_shot": "כרטיס סיום",
+      "type": "gradient",
+      "shape": "radial",
+      "bg": "ink",
+      "bg2": "ink",
+      "duration": 3.6,
+      "overlays": [
+        {
+          "kind": "logo",
+          "source": "assets/logo.png",
+          "size": "large",
+          "anim": "fade",
+          "start": 0.1,
+          "y": 0.37
+        },
+        {
+          "_slot": "end",
+          "kind": "headline",
+          "text": "שלחו לנו את הלוגו",
+          "anim": "slide-up",
+          "start": 0.25,
+          "y": 0.52
+        }
+      ]
+    }
+  ]
+}
