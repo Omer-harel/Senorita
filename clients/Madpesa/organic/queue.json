@@ -961,6 +961,56 @@
       "alt_text": [],
       "status": "pending",
       "confirmed_at": "2026-11-30T10:06:17+02:00"
+    },
+    {
+      "key": "organic/2026-12-03-חנוכה-שמח#hanukkah",
+      "week": "organic/2026-12-03-חנוכה-שמח",
+      "post": "hanukkah",
+      "name": "חנוכה שמח",
+      "platform": "instagram",
+      "kind": "post",
+      "time": "2026-12-03T08:30",
+      "images": [
+        "clients/Madpesa/organic/2026-12-03-חנוכה-שמח/post-hanukkah.jpg"
+      ],
+      "caption": "כל השנה אנחנו מתעכבים על פרטים קטנים: הגוון של החוט, המקום המדויק של הלוגו.\n\nממחר בערב מצטרף אליהם פרט קטן חדש, עוד נר בכל ערב. ✨\n\nחנוכה שמח, מכולנו בסדנה.\n\n#חנוכה #חנוכהשמח #מהסדנה #מדפסה #Hanukkah",
+      "alt_text": [
+        "חנוכייה מפליז על משטח פשתן בהיר, באור חם. בשמש ובקנה הימני עומדים שני נרות בהירים שעוד לא הודלקו, ושאר הקנים ריקים. לידה ארבעה נרות מונחים, אחד מהם כתום, וסביבון עץ שעליו חרוט האייקון של מדפסה. מאחור סליל חוט רקמה בטורקיז. בפינה הלוגו של מדפסה."
+      ],
+      "status": "pending",
+      "confirmed_at": "2026-11-30T11:52:05+02:00"
+    },
+    {
+      "key": "organic/2026-12-03-חנוכה-שמח#hanukkah-story",
+      "week": "organic/2026-12-03-חנוכה-שמח",
+      "post": "hanukkah-story",
+      "name": "סטורי: חנוכה שמח",
+      "platform": "facebook",
+      "kind": "story",
+      "time": "2026-12-03T09:00",
+      "images": [
+        "clients/Madpesa/organic/2026-12-03-חנוכה-שמח/story-hanukkah.jpg"
+      ],
+      "caption": "",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-30T11:52:05+02:00"
+    },
+    {
+      "key": "organic/2026-12-03-חנוכה-שמח#hanukkah-story",
+      "week": "organic/2026-12-03-חנוכה-שמח",
+      "post": "hanukkah-story",
+      "name": "סטורי: חנוכה שמח",
+      "platform": "instagram",
+      "kind": "story",
+      "time": "2026-12-03T09:00",
+      "images": [
+        "clients/Madpesa/organic/2026-12-03-חנוכה-שמח/story-hanukkah.jpg"
+      ],
+      "caption": "",
+      "alt_text": [],
+      "status": "pending",
+      "confirmed_at": "2026-11-30T11:52:05+02:00"
     }
   ]
 }
