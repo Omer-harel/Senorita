@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-11-30T09:48:20.494985+00:00",
+  "client": "Madpesa",
+  "campaign": "../organic/2026-12-03-חנוכה-שמח",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Edit the first image. It is a real close-up phone photograph of a two-head embroidery machine with shallow depth of field: the embroidery head on the left is in sharp focus, the second head on the right and the thread spools in the background are blurred. Change ONLY the masked area, which is the top of the white beam between the two heads and the blurred background directly above it. Everything outside the mask stays exactly as photographed, unchanged: both embroidery heads, every label, number and marking on the machine, the thread tubes and the background. Do not restyle, relight, sharpen or clean up the photo.\n\nADD ONE OBJECT: a Hanukkah menorah (hanukkiah), the same object as in the second image. Modern and minimal, brushed brass: one straight horizontal bar on a single slim central stem with a flat rectangular base. On the bar stands one straight row of exactly NINE small cylindrical cups: four on one side, one in the centre raised higher on its own short stem (the shamash), four on the other side. Count them: 4 + 1 + 4 = 9, not 7, not 8, not 10. Exactly two slim ivory candles stand in it: one in the raised centre cup and one in the cup at the right-hand end of the bar, the end farther from the camera. The other seven cups are empty. The candles are NOT lit: clean white wicks, no flame, no glow, no smoke, no melted wax.\n\nWHERE: the menorah stands upright on the flat top surface of the white beam, in the middle of the space between the two heads, in front of the blurred thread spools. Its base rests flat on the beam with a small soft contact shadow. It is seen from the same oblique camera angle as the machine: its bar runs parallel to the front edge of the beam and recedes to the right in perspective, so the cups nearer the camera look slightly larger.\n\nSIZE: a realistic tabletop menorah, about 25 cm wide. It fits between the two heads without touching either of them, and with its candles it is roughly as tall as the thread spools behind it.\n\nFOCUS AND LOOK: it sits at middle depth, so it is slightly soft: the same amount of blur as the white beam it stands on and the orange emblem on the front of that beam. Softer than the sharp head on the left, clearly sharper than the spools behind it. Same soft, muted, neutral indoor light as the rest of the photo, same white balance and the same slight grain. Muted natural brass, no warm studio glow, no added highlights.\n\nAdd nothing else: no people, no hands, no new text, no engraving or symbols on the menorah, no dreidel, no loose candles, no decorations, no other new objects.",
+  "size": "1120x2000",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "workshop-close-base.png",
+    "menorah-ref.png"
+  ],
+  "output_tokens_total": 1374,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}

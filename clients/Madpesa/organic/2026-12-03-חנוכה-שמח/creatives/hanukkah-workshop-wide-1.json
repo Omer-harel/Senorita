@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-11-30T09:42:34.954740+00:00",
+  "client": "Madpesa",
+  "campaign": "../organic/2026-12-03-חנוכה-שמח",
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Edit the first image. It is a real phone photograph of an embroidery workshop: a white two-head embroidery machine in front of a white plastered wall with a sign. Change ONLY the masked area, which is the gap between the two embroidery heads just above the white beam of the machine. Everything outside the mask stays exactly as photographed, unchanged: the wall, the sign on the wall, the whole machine and every label and marking on it, the thread tubes, the stand, the floor and the stool. Do not restyle, relight, sharpen or clean up the photo.\n\nADD ONE OBJECT: a Hanukkah menorah (hanukkiah), the same object as in the second image. Modern and minimal, brushed brass: one straight horizontal bar on a single slim central stem with a flat rectangular base. On the bar stands one straight row of exactly NINE small cylindrical cups: four on the left, one in the centre raised higher on its own short stem (the shamash), four on the right. Count them: 4 + 1 + 4 = 9, not 7, not 8, not 10. Exactly two slim ivory candles stand in it: one in the raised centre cup and one in the cup at the far right end. The other seven cups are empty. The candles are NOT lit: clean white wicks, no flame, no glow, no smoke, no melted wax.\n\nWHERE: the menorah stands upright on the flat white top surface of the machine's beam, centred in the gap between the two heads, facing the camera straight on, exactly like the machine. It takes the place of the group of thread spools that stood in that gap. Behind it there is only the plain white plastered wall and the thin steel pole. Its base rests flat on the beam with a small soft contact shadow.\n\nSIZE: a realistic tabletop menorah, about 25 cm wide. Its bar spans roughly four fifths of the gap between the two heads, it touches neither head, and the tip of its tallest candle stays below the white thread tubes.\n\nLOOK: it must read as part of the same photograph. Same soft, diffuse, neutral indoor daylight as the rest of the photo, same white balance, same sharpness and the same slight phone-camera grain. Muted natural brass, no warm studio glow, no added highlights, no blur.\n\nAdd nothing else: no people, no hands, no new text, no engraving or symbols on the menorah, no dreidel, no loose candles, no decorations, no other new objects.",
+  "size": "1120x2000",
+  "quality": "high",
+  "endpoint": "images/edits",
+  "references": [
+    "workshop-wide-base.png",
+    "menorah-ref.png"
+  ],
+  "output_tokens_total": 1374,
+  "run_cost_usd": 0.0412,
+  "images_in_run": 1
+}
