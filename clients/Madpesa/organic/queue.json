@@ -890,8 +890,10 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-30T10:06:03+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-30T10:06:03+02:00",
+      "post_id": "1031318299242596",
+      "published_at": "2026-12-01T13:01:56+02:00"
     },
     {
       "key": "organic/2026-12-01-טריקו-לצוות#team-tshirt-story",
@@ -906,8 +908,11 @@
       ],
       "caption": "",
       "alt_text": [],
-      "status": "pending",
-      "confirmed_at": "2026-11-30T10:06:03+02:00"
+      "status": "published",
+      "confirmed_at": "2026-11-30T10:06:03+02:00",
+      "media_id": "18059532494584897",
+      "published_at": "2026-12-01T13:02:07+02:00",
+      "permalink": "https://www.instagram.com/stories/madpesa_workshop/4042494489609095948"
     },
     {
       "key": "organic/2026-12-02-חולצות-לצוות#team-shirts",
